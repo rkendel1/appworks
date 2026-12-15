@@ -41,6 +41,10 @@
 //    installs or starts a run, never opens a store or depends on Distribution Protocol, AppPort's runtime or FeltDB, and only
 //    src/server.ts serves HTTP. Nothing below it depends on it; the workspace may reach its CLI through an optional peer
 //    dependency, for the `studio` command only.
+// 11. @appport/capability-graph (private) builds the capability graph from assessments, extractions and citation-checked
+//    findings. It depends at run time only on @appport/assessment, @appport/extraction (types) and @appport/protocol
+//    (digests). It executes nothing, opens no network connection, calls no model and imports no provider SDK (findings
+//    arrive as data, whoever produced them), opens no store, and only its CLI writes a file. Nothing below it depends on it.
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -185,6 +189,25 @@ if (workspace) {
     if (/["']@appport\/services["']|["']express["']|createFeltDB\(/.test(text) && !file.endsWith("/src/store.ts")) fail(`${file} opens another store or service runtime; FeltDB is opened in src/store.ts only`);
     for (const [sdk, home] of Object.entries(providerSdks)) if (new RegExp(`from\\s+["']${sdk.replace("/", "\\/")}(?:/[^"']*)?["']`).test(text) && !file.endsWith(home)) fail(`${file} imports ${sdk}; only ${home.slice(1)} (its adapter) may`);
   }
+}
+const graph = byName["@appport/capability-graph"];
+if (!graph) fail("@appport/capability-graph is missing");
+else {
+  const allowed = new Set(["@appport/assessment", "@appport/extraction", "@appport/protocol"]);
+  for (const name of Object.keys({ ...graph.manifest.dependencies, ...graph.manifest.peerDependencies })) {
+    if (!allowed.has(name)) fail(`@appport/capability-graph depends on ${name}; it may depend only on ${[...allowed].join(", ")}`);
+  }
+  for (const file of walk(`${graph.dir}/src`).filter((f) => f.endsWith(".ts"))) {
+    const text = read(file);
+    if (/\beval\s*\(|new\s+Function\s*\(|child_process|node:vm\b|\bimport\s*\(|node:(?:http|https|http2|net|tls|dgram|dns|worker_threads|module)\b|\bfetch\s*\(|\bWebSocket\b|\brequire\s*\(/.test(text)) fail(`${file} contains a code-execution or network primitive; the graph reads its inputs and the checkout, nothing else`);
+    if (/["']@anthropic-ai\/|["']openai["']|["']@feltdb\/|["']@appport\/(?:core|sdk|workspace)["']/.test(text)) fail(`${file} imports a model SDK, a store or the AppPort runtime; findings arrive as data`);
+    const writes = text.match(/\b(?:writeFile|appendFile|mkdir|rmdir|rm|unlink|rename|chmod|chown|symlink|link|copyFile|truncate|utimes|cp|createWriteStream|mkdtemp)(?:Sync)?\s*\(/g) ?? [];
+    if (writes.length && !file.endsWith("/src/cli.ts")) fail(`${file} writes to the filesystem (${writes.join(", ")}); only the CLI writes, and only its output file`);
+  }
+}
+for (const lower of ["@appport/assessment", "@appport/extraction", "@appport/recipe", "@appport/recipe-distribution", "@appport/recipe-runtime", "@appport/recipe-studio"]) {
+  const m = byName[lower]?.manifest;
+  if (m && "@appport/capability-graph" in { ...m.dependencies, ...m.peerDependencies, ...m.devDependencies }) fail(`${lower} depends on @appport/capability-graph; the graph consumes them, never the reverse`);
 }
 for (const lower of ["@appport/assessment", "@appport/extraction", "@appport/recipe", "@appport/recipe-distribution", "@appport/recipe-runtime", "@appport/recipe-studio"]) {
   const m = byName[lower]?.manifest;

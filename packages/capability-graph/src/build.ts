@@ -1,0 +1,415 @@
+/**
+ * Builds `appworks.capability-graph/1` deterministically from:
+ *  - one assessment (static facts and inferences, with their evidence),
+ *  - any extractions of that revision (contracts, adapters, publications and behaviors verified against the real application),
+ *  - citation-checked findings (an agent's or a person's), which can add relationships, classifications and questions but
+ *    never upgrade a deterministic fact and never overwrite one: a disagreement is recorded as `contradictory`.
+ *
+ * Reads the pinned checkout only to check the revision, check citations and digest cited files. Writes nothing.
+ */
+import { createHash } from "node:crypto";
+import { digestOf } from "@appport/protocol";
+import { gitIdentity, readRepositoryFile, type ApplicationAssessment, type Candidate, type Evidence } from "@appport/assessment";
+import type { CapabilityExtraction, VerificationRecord } from "@appport/extraction";
+import {
+  FINDINGS_FORMAT,
+  GRAPH_FORMAT,
+  TOOL_NAME,
+  TOOL_VERSION,
+  type CapabilityGraph,
+  type Citation,
+  type EdgeKind,
+  type Finding,
+  type FindingsDocument,
+  type GraphEdge,
+  type GraphEvidence,
+  type GraphNode,
+  type NodeKind,
+  type RejectedFinding,
+  type Status
+} from "./model.js";
+
+export class GraphError extends Error {
+  constructor(
+    readonly code: string,
+    message: string
+  ) {
+    super(message);
+  }
+}
+
+export interface BuildInput {
+  assessment: ApplicationAssessment;
+  extractions?: CapabilityExtraction[];
+  findings?: FindingsDocument[];
+  /** The checkout at the assessment's revision. */
+  repo: string;
+  /** The graph this one supersedes: its accepted findings are re-validated here, never copied blindly. */
+  previous?: CapabilityGraph;
+  createdAt?: string;
+}
+
+/** Strength used only to summarize several supports of one node or edge; every support stays listed. */
+const RANK: Record<Status, number> = { contradictory: 7, tested: 6, dynamic: 5, observed: 4, inferred: 3, agent: 2, unknown: 1 };
+const strongest = (statuses: Status[]): Status =>
+  statuses.includes("contradictory") ? "contradictory" : statuses.reduce<Status>((a, b) => (RANK[b] > RANK[a] ? b : a), "unknown");
+
+const sha256 = (text: string) => createHash("sha256").update(text).digest("hex");
+const byId = <T extends { id: string }>(a: T, b: T) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+
+/** Which recorded behaviors support which relationship of an extracted capability. */
+const BEHAVIOR_EDGE: Array<{ prefix: string; edge: "realized-as" | "conforms-to" | "published-as" | "guarded-by" }> = [
+  { prefix: "integration.real-operation", edge: "realized-as" },
+  { prefix: "integration.source-revision", edge: "realized-as" },
+  { prefix: "integration.fulfillment-claim", edge: "published-as" },
+  { prefix: "integration.discoverable", edge: "published-as" },
+  { prefix: "integration.declaration-fails-closed", edge: "published-as" },
+  { prefix: "contract.", edge: "conforms-to" },
+  { prefix: "errors.", edge: "conforms-to" },
+  { prefix: "authorization.", edge: "guarded-by" }
+];
+
+const recordStatus = (records: VerificationRecord[]): Status => {
+  if (records.length === 0) return "unknown";
+  if (records.some((r) => r.status === "failed")) return "contradictory";
+  if (records.every((r) => r.status === "passed" && r.against === "real-application")) return "tested";
+  return "unknown";
+};
+
+class Builder {
+  readonly nodes = new Map<string, GraphNode>();
+  readonly edges = new Map<string, GraphEdge>();
+  readonly evidence = new Map<string, GraphEvidence>();
+  readonly unknowns: CapabilityGraph["unknowns"] = [];
+  private readonly assessmentEvidence: Map<string, Evidence>;
+
+  constructor(readonly assessment: ApplicationAssessment) {
+    this.assessmentEvidence = new Map(assessment.evidence.map((e) => [e.id, e]));
+  }
+
+  /** Brings an assessment record and everything it was derived from into the graph's evidence table. */
+  cite(id: string): string {
+    if (this.evidence.has(id)) return id;
+    const e = this.assessmentEvidence.get(id);
+    if (!e) throw new GraphError("EVIDENCE_MISSING", `assessment evidence ${id} is referenced but not present`);
+    this.evidence.set(id, { id, status: e.class, kind: e.kind, statement: e.observation, ...(e.location ? { location: e.location } : {}), ...(e.subject ? { subject: e.subject } : {}), ...(e.basis ? { basis: [...e.basis].sort() } : {}), source: "assessment" });
+    for (const b of e.basis ?? []) this.cite(b);
+    return id;
+  }
+
+  addEvidence(record: GraphEvidence): string {
+    this.evidence.set(record.id, record);
+    return record.id;
+  }
+
+  statusOf(refs: string[]): Status {
+    return strongest(refs.map((r) => this.evidence.get(r)?.status ?? "unknown"));
+  }
+
+  node(kind: NodeKind, key: string, label: string, refs: string[], attributes: Record<string, unknown> = {}): GraphNode {
+    const id = `${kind}:${key}`;
+    const existing = this.nodes.get(id);
+    if (existing) {
+      existing.evidence = [...new Set([...existing.evidence, ...refs])].sort();
+      existing.status = this.statusOf(existing.evidence);
+      Object.assign(existing.attributes, attributes);
+      return existing;
+    }
+    const node: GraphNode = { id, kind, label, status: this.statusOf(refs), evidence: [...new Set(refs)].sort(), attributes };
+    this.nodes.set(id, node);
+    return node;
+  }
+
+  edge(kind: EdgeKind, from: string, to: string, refs: string[], attributes: Record<string, unknown> = {}, status?: Status): GraphEdge {
+    const id = `${kind}:${from}->${to}`;
+    const existing = this.edges.get(id);
+    if (existing) {
+      existing.evidence = [...new Set([...existing.evidence, ...refs])].sort();
+      existing.status = status ? strongest([existing.status, status]) : this.statusOf(existing.evidence);
+      Object.assign(existing.attributes, attributes);
+      return existing;
+    }
+    const edge: GraphEdge = { id, kind, from, to, status: status ?? this.statusOf(refs), evidence: [...new Set(refs)].sort(), attributes };
+    this.edges.set(id, edge);
+    return edge;
+  }
+
+  /** go.function evidence by `path#name`, to give function nodes their declaration. */
+  private declarations?: Map<string, string[]>;
+  declarationOf(symbol: string, path: string): string[] {
+    if (!this.declarations) {
+      this.declarations = new Map();
+      for (const e of this.assessment.evidence)
+        if (e.kind === "go.function" && e.location && e.subject) {
+          const key = `${e.location.path}#${e.subject}`;
+          this.declarations.set(key, [...(this.declarations.get(key) ?? []), e.id]);
+        }
+    }
+    const name = symbol.split(/[:.]/).pop() ?? symbol;
+    const found = this.declarations.get(`${path}#${name}`) ?? [];
+    return found.length === 1 ? found.map((id) => this.cite(id)) : []; // an ambiguous declaration is not evidence of this one
+  }
+}
+
+function addOperation(b: Builder, app: string, c: Candidate): void {
+  const entryRefs = c.entryPoints.flatMap((e) => e.evidence).map((id) => b.cite(id));
+  const reach = c.readiness.criteria.find((r) => r.criterion === "reachability-complete");
+  const op = b.node("operation", c.id.replace(/^cand-/, ""), c.name, entryRefs, {
+    description: c.description,
+    entryPoints: c.entryPoints.map((e) => ({ kind: e.kind, subject: e.subject })),
+    readiness: c.readiness.class,
+    linkConfidence: c.confidence,
+    effect: c.exposure.effectBasis.effect,
+    reachabilityComplete: reach?.satisfied ?? false,
+    unresolvedCalls: c.dependencies.unresolvedCalls,
+    truncated: c.dependencies.truncated,
+    proposedCapability: c.exposure.capability?.name ?? null
+  });
+  b.edge("exposes", app, op.id, entryRefs);
+
+  if (c.implementation) {
+    const fn = b.node("function", c.implementation.symbol, c.implementation.symbol, [...c.implementation.evidence.map((id) => b.cite(id))], { path: c.implementation.location.path, location: c.implementation.location });
+    b.edge("reaches", op.id, fn.id, c.implementation.evidence.map((id) => b.cite(id)), { depth: 0, role: "handler", link: c.implementation.link });
+  }
+  for (const f of c.dependencies.reachableFunctions) {
+    const declared = b.declarationOf(f.symbol, f.path);
+    // Without a unique declaration, the node rests on the link that resolved the call to it.
+    const fn = b.node("function", f.symbol, f.symbol, declared.length ? declared : f.evidence.map((id) => b.cite(id)), { path: f.path });
+    b.edge("reaches", op.id, fn.id, f.evidence.map((id) => b.cite(id)), { depth: f.depth });
+  }
+  for (const p of c.dependencies.externalPackages) {
+    const pkg = b.node("package", p.importPath, p.importPath, p.evidence.map((id) => b.cite(id)), {});
+    b.edge("depends-on", op.id, pkg.id, p.evidence.map((id) => b.cite(id)));
+  }
+  for (const p of c.sideEffects.persistence) {
+    for (const id of p.evidence) {
+      const e = b.evidence.get(b.cite(id))!;
+      const path = e.location?.path ?? "unknown";
+      const access = b.node("data-access", path, `SQL in ${path}`, [id], { tablesKnown: false });
+      b.edge(p.operation === "write" ? "writes" : p.operation === "read" ? "reads" : "reads", op.id, access.id, [id], { statement: p.statement, ...(p.operation === "unknown" ? { operationKnown: false } : {}) });
+    }
+  }
+  for (const id of [...c.authorization.denials, ...c.authorization.policyReferences]) {
+    const e = b.evidence.get(b.cite(id))!;
+    const where = e.location ? `${e.location.path}:${e.location.startLine}` : id;
+    const policy = c.authorization.policyReferences.includes(id);
+    const auth = b.node("authority", `${policy ? "policy" : "denial"}:${where}`, policy ? `policy reference at ${where}` : `${e.subject ?? "denial"} at ${where}`, [id], { form: policy ? "policy-reference" : "denial-site", code: e.subject });
+    b.edge("guarded-by", op.id, auth.id, [id]);
+  }
+  for (const t of c.tests) {
+    const test = b.node("test", `${t.path}#${t.symbol}`, t.symbol, t.evidence.map((id) => b.cite(id)), { path: t.path });
+    b.edge("covered-by", op.id, test.id, t.evidence.map((id) => b.cite(id)));
+  }
+  for (const u of c.unknowns) b.unknowns.push({ subject: op.id, evidence: b.cite(u) });
+}
+
+function addExtraction(b: Builder, x: CapabilityExtraction): void {
+  const source = `extraction:${x.identity.name}@${x.identity.revision}`;
+  const opId = `operation:${x.assessment.candidate.id.replace(/^cand-/, "")}`;
+  if (!b.nodes.has(opId)) throw new GraphError("EXTRACTION_OPERATION_MISSING", `${source} names ${x.assessment.candidate.id}, which this assessment does not have`);
+
+  const refsFor = (prefix: string) =>
+    x.verification.records
+      .filter((r) => r.behavior.startsWith(prefix))
+      .map((r) =>
+        b.addEvidence({
+          id: `verification:${x.identity.name}@${x.identity.revision}:${r.behavior}`,
+          status: r.status === "passed" && r.against === "real-application" ? "tested" : r.status === "failed" ? "contradictory" : "unknown",
+          kind: `verification:${r.behavior}`,
+          statement: `${r.description} [${r.status}${r.against ? `, against ${r.against}` : ""}]${r.procedure ? ` (${r.procedure.reference})` : ""}`,
+          source
+        })
+      );
+  const recordsFor = (edge: string) => x.verification.records.filter((r) => BEHAVIOR_EDGE.some((m) => m.edge === edge && r.behavior.startsWith(m.prefix)));
+  const refsForEdge = (edge: string) => BEHAVIOR_EDGE.filter((m) => m.edge === edge).flatMap((m) => refsFor(m.prefix));
+
+  const cap = x.contract.capability;
+  const identity = b.addEvidence({ id: `extraction:${x.identity.name}@${x.identity.revision}`, status: "observed", kind: "extraction.artifact", statement: `extraction ${x.identity.name} revision ${x.identity.revision} (${x.digest}) at source ${x.source.revision}`, source });
+  const capability = b.node("capability", `${cap.contract}/${cap.name}@${cap.version}`, `${cap.name}@${cap.version}`, [identity], {
+    contract: cap.contract,
+    name: cap.name,
+    version: cap.version,
+    effect: x.sideEffects.effect,
+    stage: x.stage,
+    extraction: { name: x.identity.name, revision: x.identity.revision, digest: x.digest, previous: x.identity.previous ?? null }
+  });
+  const realizedRefs = refsForEdge("realized-as");
+  b.edge("realized-as", opId, capability.id, [identity, ...realizedRefs], {}, recordStatus(recordsFor("realized-as")));
+
+  const contract = b.node("contract", `${cap.contract}#${x.contract.capabilityDigest}`, `${cap.contract} ${cap.name}@${cap.version}`, [identity], { contractDigest: x.contract.contractDigest, capabilityDigest: x.contract.capabilityDigest, adopted: false });
+  b.edge("conforms-to", capability.id, contract.id, refsForEdge("conforms-to"), {}, recordStatus(recordsFor("conforms-to")));
+
+  if (x.adapter) {
+    const adapter = b.node("adapter", `${x.adapter.name}@${x.adapter.version}`, `${x.adapter.name} ${x.adapter.version}`, [identity], { files: x.adapter.files });
+    // Every verification record names the adapter digest in its subject: the adapter is what was exercised.
+    b.edge("adapted-by", capability.id, adapter.id, [identity], {}, recordStatus(x.verification.records));
+  }
+  if (x.fulfillment) {
+    const pub = b.node("publication", x.fulfillment.digest, `fulfillment claim ${x.fulfillment.provider.application} ${x.fulfillment.provider.capability}@${x.fulfillment.provider.version}`, [identity], { provider: x.fulfillment.provider, extensions: x.fulfillment.extensions });
+    b.edge("published-as", capability.id, pub.id, refsForEdge("published-as"), {}, recordStatus(recordsFor("published-as")));
+  }
+  x.authorization.requirements.forEach((requirement, i) => {
+    const auth = b.node("authority", `requirement:${cap.name}@${cap.version}#${i + 1}`, requirement, [identity], { form: "requirement" });
+    b.edge("guarded-by", capability.id, auth.id, refsForEdge("guarded-by"), {}, recordStatus(recordsFor("guarded-by")));
+  });
+  for (const q of x.questions) {
+    const ref = b.addEvidence({ id: `question:${x.identity.name}@${x.identity.revision}:${q.id}`, status: "unknown", kind: "extraction.question", statement: q.question, source });
+    b.unknowns.push({ subject: capability.id, evidence: ref });
+  }
+}
+
+/** Checks one citation against the pinned checkout. Returns a reason when it does not hold. */
+export function checkCitation(repo: string, c: Citation): string | undefined {
+  if (typeof c.quote !== "string" || c.quote.trim().length < 3) return `${c.path}:${c.line}: the quote is too short to identify anything`;
+  let text: string;
+  try {
+    text = readRepositoryFile(repo, c.path);
+  } catch (error) {
+    return `${c.path}: ${(error as Error).message}`;
+  }
+  const lines = text.split("\n");
+  if (!Number.isInteger(c.line) || c.line < 1 || c.line > lines.length) return `${c.path}:${c.line}: no such line`;
+  if (!lines[c.line - 1]!.includes(c.quote.trim())) return `${c.path}:${c.line}: the line does not contain ${JSON.stringify(c.quote.trim())}`;
+  return undefined;
+}
+
+function applyFinding(b: Builder, repo: string, f: Finding, producer: FindingsDocument["producer"]): string[] {
+  const reasons: string[] = [];
+  if (!/^[a-z0-9][a-z0-9._-]*$/.test(f.id)) reasons.push("the finding id is not a lower-case token");
+  if (!Array.isArray(f.citations) || f.citations.length === 0) reasons.push("a finding cites at least one line of the pinned source");
+  for (const c of f.citations ?? []) {
+    const problem = checkCitation(repo, c);
+    if (problem) reasons.push(problem);
+  }
+  if (!b.nodes.has(f.subject)) reasons.push(`subject ${f.subject} is not a node of this graph`);
+  if (f.kind === "relationship" && typeof f.object === "string" && !b.nodes.has(f.object)) reasons.push(`object ${f.object} is not a node of this graph`);
+  if (reasons.length) return reasons;
+
+  const ref = b.addEvidence({
+    id: `finding:${f.id}`,
+    status: "agent",
+    kind: `finding:${f.kind}`,
+    statement: `${f.statement} [${producer.kind} ${producer.name}${producer.model ? `, ${producer.model}` : ""}; citations ${f.citations.map((c) => `${c.path}:${c.line}`).join(", ")}]`,
+    location: { path: f.citations[0]!.path, startLine: f.citations[0]!.line, endLine: f.citations[0]!.line },
+    source: `finding:${f.id}`
+  });
+  const subject = b.nodes.get(f.subject)!;
+
+  if (f.kind === "unknown") {
+    b.unknowns.push({ subject: subject.id, evidence: b.addEvidence({ ...b.evidence.get(ref)!, status: "unknown", statement: `${f.question} — ${b.evidence.get(ref)!.statement}` }) });
+    return [];
+  }
+  if (f.kind === "classification") {
+    const prior = subject.attributes.classification as { value: string; evidence: string[] } | undefined;
+    subject.attributes.classification = prior && prior.value !== f.classification ? { value: "contradictory", candidates: [prior.value, f.classification], status: "contradictory", evidence: [...prior.evidence, ref] } : { value: f.classification, status: "agent", evidence: [...(prior?.evidence ?? []), ref] };
+    return [];
+  }
+
+  const object = typeof f.object === "string" ? b.nodes.get(f.object)! : b.node(f.object.kind, f.object.key, f.object.label, [ref], { introducedBy: f.id });
+  let status: Status = "agent";
+  const contradictions: string[] = [];
+  if (subject.kind === "operation" && subject.attributes.reachabilityComplete && subject.attributes.unresolvedCalls === 0) {
+    if (f.relation === "writes" && subject.attributes.effect === "observation")
+      contradictions.push("the assessment's complete call graph found no write for this operation");
+    if (f.relation === "reaches" && !b.edges.has(`reaches:${subject.id}->${object.id}`)) contradictions.push("the assessment's complete call graph does not reach this function");
+  }
+  if (contradictions.length) {
+    status = "contradictory";
+    b.addEvidence({ ...b.evidence.get(ref)!, statement: `${b.evidence.get(ref)!.statement}; contradicted: ${contradictions.join("; ")}` });
+  }
+  b.edge(f.relation, subject.id, object.id, [ref], {}, status);
+  return [];
+}
+
+export function buildGraph(input: BuildInput): CapabilityGraph {
+  const { assessment, repo } = input;
+  const at = gitIdentity(repo);
+  if (assessment.target.revision && at.revision !== assessment.target.revision)
+    throw new GraphError("REVISION_MISMATCH", `the checkout is at ${at.revision ?? "an unknown revision"}, the assessment at ${assessment.target.revision}`);
+
+  const b = new Builder(assessment);
+  const app = b.node("application", assessment.target.name, assessment.target.name, [], { repository: assessment.target.repository ?? null, revision: assessment.target.revision ?? null }).id;
+  for (const c of [...assessment.candidates].sort((x, y) => (x.id < y.id ? -1 : 1))) addOperation(b, app, c);
+
+  const sources: CapabilityGraph["sources"] = [{ kind: "assessment", format: assessment.format, digest: assessment.digest }];
+  for (const x of [...(input.extractions ?? [])].sort((p, q) => (p.identity.name < q.identity.name ? -1 : 1))) {
+    if (x.source.revision !== assessment.target.revision) throw new GraphError("EXTRACTION_REVISION", `extraction ${x.identity.name} is of ${x.source.revision}, the assessment of ${assessment.target.revision}`);
+    if (x.assessment.digest !== assessment.digest) throw new GraphError("EXTRACTION_ASSESSMENT", `extraction ${x.identity.name} was made from assessment ${x.assessment.digest}, not ${assessment.digest}`);
+    addExtraction(b, x);
+    sources.push({ kind: "extraction", format: x.format, digest: x.digest, name: `${x.identity.name}@${x.identity.revision}` });
+  }
+
+  const accepted: Finding[] = [];
+  const rejected: RejectedFinding[] = [];
+  const carried: string[] = [];
+  const stale: RejectedFinding[] = [];
+  const seen = new Set<string>();
+  for (const doc of input.findings ?? []) {
+    if (doc.format !== FINDINGS_FORMAT) throw new GraphError("FINDINGS_FORMAT", `findings must be ${FINDINGS_FORMAT}`);
+    if (doc.revision !== assessment.target.revision) {
+      for (const f of doc.findings) rejected.push({ id: f.id, reasons: [`cited against ${doc.revision}, not ${assessment.target.revision}`] });
+      continue;
+    }
+    sources.push({ kind: "findings", format: doc.format, digest: digestOf(doc), producer: doc.producer });
+    for (const f of doc.findings) {
+      if (seen.has(f.id)) {
+        rejected.push({ id: f.id, reasons: ["duplicate finding id"] });
+        continue;
+      }
+      seen.add(f.id);
+      const reasons = applyFinding(b, repo, f, doc.producer);
+      if (reasons.length) rejected.push({ id: f.id, reasons });
+      else accepted.push(f);
+    }
+  }
+  // A previous graph's findings are re-checked against this revision: those whose citations still hold are carried,
+  // the rest are stale and need investigating again. Nothing is carried on the previous graph's word.
+  if (input.previous) {
+    const producerOf = new Map(input.previous.sources.filter((s) => s.kind === "findings").map((s) => [s.digest, s.producer]));
+    const producer = [...producerOf.values()][0] ?? { kind: "agent" as const, name: "previous graph" };
+    for (const f of input.previous.findings.accepted) {
+      if (seen.has(f.id)) continue;
+      seen.add(f.id);
+      const reasons = applyFinding(b, repo, f, producer!);
+      if (reasons.length) stale.push({ id: f.id, reasons });
+      else {
+        accepted.push(f);
+        carried.push(f.id);
+      }
+    }
+  }
+
+  // Every file any evidence cites, by content digest: the basis of `impact`.
+  const files: Record<string, string> = {};
+  for (const e of b.evidence.values())
+    if (e.location && !(e.location.path in files)) {
+      try {
+        files[e.location.path] = `sha256:${sha256(readRepositoryFile(repo, e.location.path))}`;
+      } catch {
+        files[e.location.path] = "missing";
+      }
+    }
+
+  const body: Omit<CapabilityGraph, "digest"> = {
+    format: GRAPH_FORMAT,
+    graph: { createdAt: input.createdAt ?? new Date().toISOString() },
+    tool: { name: TOOL_NAME, version: TOOL_VERSION },
+    application: { name: assessment.target.name, ...(assessment.target.repository ? { repository: assessment.target.repository } : {}), ...(assessment.target.revision ? { revision: assessment.target.revision } : {}) },
+    sources,
+    files: Object.fromEntries(Object.entries(files).sort(([a], [c]) => (a < c ? -1 : 1))),
+    nodes: [...b.nodes.values()].sort(byId),
+    edges: [...b.edges.values()].sort(byId),
+    evidence: [...b.evidence.values()].sort(byId),
+    unknowns: b.unknowns.sort((x, y) => (x.subject + x.evidence < y.subject + y.evidence ? -1 : 1)),
+    findings: { accepted: accepted.sort(byId), rejected: rejected.sort(byId), carried: carried.sort(), stale: stale.sort(byId) },
+    ...(input.previous ? { previous: input.previous.digest } : {}),
+    scope: { grantsAuthority: false, verifiesBehavior: false, modifiesTarget: false }
+  };
+  return { ...body, digest: graphDigest(body) };
+}
+
+/** RFC 8785 canonical JSON, sha256, over the graph without `digest` and the volatile `graph`. */
+export function graphDigest(graph: Omit<CapabilityGraph, "digest"> | CapabilityGraph): string {
+  const { digest: _d, graph: _g, ...content } = graph as CapabilityGraph;
+  return digestOf(content);
+}

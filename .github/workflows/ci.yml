@@ -52,6 +52,11 @@ jobs:
       - run: pnpm vitest run packages/assessment/test/memos-full.test.ts
         env:
           APPWORKS_MEMOS_REPO: ${{ github.workspace }}/_memos
+      # The capability graph of the same revision: assessment, the committed verified extraction and the recorded,
+      # citation-checked findings, joined with every relationship's evidence status.
+      - run: pnpm vitest run packages/capability-graph/test/memos-graph.test.ts
+        env:
+          APPWORKS_MEMOS_REPO: ${{ github.workspace }}/_memos
       # Assess, build Memos (outside the checkout), run the behavioral suite against the real operation and the published
       # fulfillment claim, extract, verify, require the committed revisions/2/extraction.json to be exactly what this run
       # produces, confirm the checkout is unchanged, and require every known adapter defect (mutant) to be caught.
