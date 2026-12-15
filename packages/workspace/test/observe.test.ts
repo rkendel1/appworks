@@ -1,0 +1,205 @@
+/**
+ * Runtime evidence end to end: an observation plan, the `run-tests` approval of exactly that plan, the approved run in a
+ * fresh clone with a listed environment, the runtime-evidence artifact, and the graph that joins it. Needs a Go
+ * toolchain; the notes service below compiles with the standard library alone, so nothing is downloaded.
+ */
+import { execFileSync } from "node:child_process";
+import { describe, expect, it } from "vitest";
+import { traceLines, type ObservationPlan, type RuntimeEvidence } from "@appport/capability-graph";
+import type { ArtifactRecord, Project } from "../src/index.js";
+import { OPERATOR, VIEWER, advanceTo, notesRepository, openWorkspace, step, tempDir } from "./helpers.js";
+
+const GET_NOTE = "operation:notes.v1.NoteService.GetNote";
+const hasGo = (() => {
+  try {
+    execFileSync("go", ["version"], { stdio: "ignore" });
+    return true;
+  } catch {
+    return false;
+  }
+})();
+
+/** The notes service, compilable with the standard library: one passing test, one failing, one that looks for a secret. */
+const COMPILABLE: Record<string, string> = {
+  "go.mod": "module example.com/notes\n\ngo 1.22\n",
+  "gen/notes/notes.go": `package notes
+
+type Note struct {
+	Name string
+	Body string
+}
+
+type GetNoteRequest struct {
+	Name string
+}
+
+type DeleteNoteRequest struct {
+	Name string
+}
+`,
+  "server/service.go": `package server
+
+import (
+	"context"
+	"errors"
+
+	pb "example.com/notes/gen/notes"
+	"example.com/notes/store"
+)
+
+type Service struct {
+	Store *store.Store
+}
+
+func (s *Service) GetNote(ctx context.Context, request *pb.GetNoteRequest) (*pb.Note, error) {
+	if request.Name == "" {
+		return nil, errors.New("name is required")
+	}
+	if !s.allowed(ctx) {
+		return nil, errors.New("permission denied")
+	}
+	return s.Store.GetNote(ctx, request.Name)
+}
+
+func (s *Service) DeleteNote(ctx context.Context, request *pb.DeleteNoteRequest) (*pb.Note, error) {
+	if !s.allowed(ctx) {
+		return nil, errors.New("sign in")
+	}
+	return s.Store.DeleteNote(ctx, request.Name)
+}
+
+func (s *Service) allowed(ctx context.Context) bool {
+	return ctx != nil
+}
+`,
+  "store/store.go": `package store
+
+import (
+	"context"
+	"errors"
+
+	pb "example.com/notes/gen/notes"
+)
+
+type Store struct {
+	notes map[string]*pb.Note
+}
+
+const getNote = "SELECT body FROM note WHERE name = ?"
+
+func New() *Store {
+	return &Store{notes: map[string]*pb.Note{"notes/a": {Name: "notes/a", Body: "hello"}}}
+}
+
+func (s *Store) GetNote(ctx context.Context, name string) (*pb.Note, error) {
+	_ = getNote
+	note, ok := s.notes[name]
+	if !ok {
+		return nil, errors.New("not found")
+	}
+	return note, nil
+}
+
+func (s *Store) DeleteNote(ctx context.Context, name string) (*pb.Note, error) {
+	note, ok := s.notes[name]
+	if !ok {
+		return nil, errors.New("not found")
+	}
+	delete(s.notes, name)
+	return note, nil
+}
+`,
+  "server/service_test.go": `package server
+
+import (
+	"context"
+	"os"
+	"testing"
+
+	pb "example.com/notes/gen/notes"
+	"example.com/notes/store"
+)
+
+func TestGetNote(t *testing.T) {
+	t.Logf("secret=[%s] home=[%s]", os.Getenv("APPWORKS_OBSERVE_SECRET"), os.Getenv("HOME"))
+	s := &Service{Store: store.New()}
+	note, err := s.GetNote(context.Background(), &pb.GetNoteRequest{Name: "notes/a"})
+	if err != nil || note.Body != "hello" {
+		t.Fatalf("got %v, %v", note, err)
+	}
+}
+
+func TestGetNoteMissing(t *testing.T) {
+	s := &Service{Store: store.New()}
+	_, err := s.GetNote(context.Background(), &pb.GetNoteRequest{Name: "notes/none"})
+	t.Fatalf("a failing run is kept as evidence too (err=%v)", err)
+}
+`
+};
+
+describe.skipIf(!hasGo)("observing an operation's tests under approval", () => {
+  it("plans, refuses without approval, runs exactly the approved plan once, and joins what ran to the graph", async () => {
+    const { mirror } = notesRepository(COMPILABLE);
+    const home = tempDir("ws-observe-home-");
+    const ws = await openWorkspace({ home });
+    process.env.APPWORKS_OBSERVE_SECRET = "s3cr3t-value";
+    try {
+      const id = await advanceTo(ws, mirror, "assess");
+      await step(ws, OPERATOR, id, "map");
+      await step(ws, OPERATOR, id, "plan-observation", { operation: GET_NOTE });
+      const planRecord = (await ws.records<ArtifactRecord>(OPERATOR, "Artifact", id)).find((a) => a.kind === "observation-plan")!;
+      const plan = JSON.parse(JSON.stringify(planRecord.summary)) as { tests: string[] };
+      expect(plan.tests).toEqual(["TestGetNote", "TestGetNoteMissing"]);
+
+      // Nothing runs without an approval of exactly this plan, and a viewer cannot grant one.
+      await expect(step(ws, OPERATOR, id, "observe")).rejects.toMatchObject({ code: "APPROVAL_REQUIRED" });
+      const subject = await ws.approvalSubject(OPERATOR, id, "run-tests");
+      expect(subject.subject).toBe(planRecord.digest);
+      expect(subject.description).toMatch(/go test \.\/server -run \^TestGetNote\$ .*-coverpkg=\.\/\.\.\./);
+      expect(subject.description).toMatch(/GOPROXY=off/);
+      expect(subject.description).not.toMatch(/s3cr3t/);
+      await expect(ws.approve(VIEWER, id, { action: "run-tests", subject: subject.subject })).rejects.toMatchObject({ code: "UNAUTHORIZED" });
+      await expect(ws.approve(OPERATOR, id, { action: "run-tests", subject: "sha256:" + "0".repeat(64) })).rejects.toMatchObject({ code: "APPROVAL_SUBJECT_MISMATCH" });
+      await ws.approve(OPERATOR, id, { action: "run-tests", subject: subject.subject });
+
+      const after = (await step(ws, OPERATOR, id, "observe")) as Project;
+      expect(after.condition.reasons.map((r) => r.code)).toContain("RUNTIME_TESTS_NOT_PASSED");
+      // One approval, one run.
+      await expect(step(ws, OPERATOR, id, "observe")).rejects.toMatchObject({ code: "APPROVAL_CONSUMED" });
+
+      const record = (await ws.records<ArtifactRecord>(OPERATOR, "Artifact", id)).find((a) => a.kind === "runtime-evidence")!;
+      expect(record.summary).toMatchObject({ operation: GET_NOTE, outcomes: { passed: 1, failed: 1 } });
+      const evidence = JSON.parse(execFileSync("cat", [`${home}/${record.path}`], { encoding: "utf8" })) as RuntimeEvidence;
+      expect(evidence.digest).toBe(record.digest);
+      expect(evidence.application.revision).toBe(after.revision!.sha);
+      const passed = evidence.runs.find((r) => r.name === "TestGetNote")!;
+      expect(passed).toMatchObject({ outcome: "passed", verdict: "pass", exitCode: 0 });
+      // No inherited variable reached the test: not the secret, and HOME is the run's own empty directory.
+      expect(passed.outputTail).toMatch(/secret=\[\] home=\[[^\]]*observe-[^\]]*\/scratch\/home\]/);
+      expect(JSON.stringify(evidence)).not.toMatch(/s3cr3t/);
+      expect(passed.coverage!.executed["store/store.go"]!.length).toBeGreaterThan(0);
+      expect(evidence.runs.find((r) => r.name === "TestGetNoteMissing")).toMatchObject({ outcome: "failed", verdict: "fail" });
+      // The clone the tests ran in is gone. The pinned checkout was not touched: the next map re-checks its tree hash
+      // (content, modes and mtimes, .git included) and would refuse it.
+      expect(execFileSync("find", [`${home}/workspaces`, "-maxdepth", "3", "-name", "observe-*"], { encoding: "utf8" }).trim()).toBe("");
+
+      // Mapping joins it: the passing run that executed the handler establishes coverage; the failing one does not.
+      await step(ws, OPERATOR, id, "map");
+      const g = (await ws.graph(OPERATOR, id)).body;
+      const covered = (test: string) => g.edges.find((e) => e.kind === "covered-by" && e.from === GET_NOTE && e.to.endsWith(`#${test}`))!;
+      expect(covered("TestGetNote")).toMatchObject({ status: "dynamic", attributes: { exercised: true } });
+      expect(covered("TestGetNoteMissing").status).toBe("inferred");
+      expect(g.nodes.find((n) => n.id === "function:store:Store.GetNote")).toMatchObject({ status: "dynamic", attributes: { executedBy: ["TestGetNote", "TestGetNoteMissing"] } });
+      expect(g.nodes.find((n) => n.id === "function:store:Store.DeleteNote")!.attributes.executedBy).toBeUndefined();
+      expect(g.sources.some((s) => s.kind === "runtime" && s.digest === evidence.digest)).toBe(true);
+      const trace = traceLines(g, GET_NOTE).join("\n");
+      expect(trace).toMatch(/TestGetNote  \[dynamic\]  passed and executed the handler/);
+      expect(trace).toMatch(/TestGetNoteMissing: failed; handler executed/);
+      expect(trace).toMatch(/does not establish that a passing test exercises/);
+      expect(trace).toMatch(/nothing here proves semantics/);
+    } finally {
+      delete process.env.APPWORKS_OBSERVE_SECRET;
+      await ws.close();
+    }
+  }, 300_000);
+});

@@ -1,0 +1,131 @@
+{
+  "format": "appworks.observation-plan/1",
+  "application": {
+    "repository": "https://github.com/rkendel1/memos",
+    "revision": "e0ce8569589b2eccafd13e262ea3e320251858f2"
+  },
+  "graph": "sha256:80b3353be0850ead19bf384a1317607c0492b78d42ee18803064a8b7811da53f",
+  "assessment": "sha256:903ff71d3605c003636e258d3f416746daa2d92f1e063350aa10358569669267",
+  "operation": "operation:memos.api.MemoService.ListMemoReactions",
+  "handler": "function:server/api:APIService.ListMemoReactions",
+  "language": "go",
+  "tests": [
+    {
+      "node": "test:server/api/test/reaction_service_test.go#TestAssignedMemoReactionsFollowMemoReadAccess",
+      "name": "TestAssignedMemoReactionsFollowMemoReadAccess",
+      "path": "server/api/test/reaction_service_test.go",
+      "package": "server/api/test",
+      "argv": [
+        "go",
+        "test",
+        "./server/api/test",
+        "-run",
+        "^TestAssignedMemoReactionsFollowMemoReadAccess$",
+        "-count=1",
+        "-json",
+        "-covermode=set",
+        "-coverpkg=./...",
+        "-coverprofile={coverprofile}"
+      ]
+    },
+    {
+      "node": "test:server/api/test/reaction_service_test.go#TestListMemoReactionsSkipsMissingCreators",
+      "name": "TestListMemoReactionsSkipsMissingCreators",
+      "path": "server/api/test/reaction_service_test.go",
+      "package": "server/api/test",
+      "argv": [
+        "go",
+        "test",
+        "./server/api/test",
+        "-run",
+        "^TestListMemoReactionsSkipsMissingCreators$",
+        "-count=1",
+        "-json",
+        "-covermode=set",
+        "-coverpkg=./...",
+        "-coverprofile={coverprofile}"
+      ]
+    },
+    {
+      "node": "test:server/api/test/reaction_service_test.go#TestMemoReactionResourceNames",
+      "name": "TestMemoReactionResourceNames",
+      "path": "server/api/test/reaction_service_test.go",
+      "package": "server/api/test",
+      "argv": [
+        "go",
+        "test",
+        "./server/api/test",
+        "-run",
+        "^TestMemoReactionResourceNames$",
+        "-count=1",
+        "-json",
+        "-covermode=set",
+        "-coverpkg=./...",
+        "-coverprofile={coverprofile}"
+      ]
+    },
+    {
+      "node": "test:server/api/test/memo_service_test.go#TestMemoReadFailsClosedForMissingCreatorBeforePaginationAndChildren",
+      "name": "TestMemoReadFailsClosedForMissingCreatorBeforePaginationAndChildren",
+      "path": "server/api/test/memo_service_test.go",
+      "package": "server/api/test",
+      "argv": [
+        "go",
+        "test",
+        "./server/api/test",
+        "-run",
+        "^TestMemoReadFailsClosedForMissingCreatorBeforePaginationAndChildren$",
+        "-count=1",
+        "-json",
+        "-covermode=set",
+        "-coverpkg=./...",
+        "-coverprofile={coverprofile}"
+      ]
+    },
+    {
+      "node": "test:server/api/test/memo_move_test.go#TestMoveMemoPreservesIndependentConversation",
+      "name": "TestMoveMemoPreservesIndependentConversation",
+      "path": "server/api/test/memo_move_test.go",
+      "package": "server/api/test",
+      "argv": [
+        "go",
+        "test",
+        "./server/api/test",
+        "-run",
+        "^TestMoveMemoPreservesIndependentConversation$",
+        "-count=1",
+        "-json",
+        "-covermode=set",
+        "-coverpkg=./...",
+        "-coverprofile={coverprofile}"
+      ]
+    }
+  ],
+  "environment": {
+    "PATH": "/root/.claude/rm-guard/8beddfcb29c6873a59a90a6e17044983/refuse:/nix/var/nix/profiles/default/bin:/root/.local/bin:/root/.cargo/bin:/usr/local/go/bin:/opt/node22/bin:/opt/maven/bin:/opt/gradle/bin:/opt/rbenv/bin:/root/.bun/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+    "HOME": "{home}",
+    "TMPDIR": "{home}",
+    "GOMODCACHE": "/root/go/pkg/mod",
+    "GOCACHE": "/root/.cache/go-build",
+    "GOFLAGS": "-mod=mod",
+    "GOTOOLCHAIN": "auto",
+    "GOPROXY": "off",
+    "GOTELEMETRY": "off"
+  },
+  "isolation": [
+    "a fresh clone of the pinned revision, removed afterwards; the pinned checkout is not touched",
+    "no inherited environment variable: only those listed, so no host credential reaches the tests",
+    "HOME and TMPDIR are an empty directory of this run",
+    "GOPROXY=off: modules come only from the listed module cache",
+    "not a sandbox: the tests run as the workspace's user and AppWorks does not isolate their network"
+  ],
+  "limits": {
+    "timeoutSeconds": 600,
+    "outputBytes": 262144
+  },
+  "scope": {
+    "executesApplicationCode": true,
+    "network": "not isolated by AppWorks; GOPROXY=off"
+  },
+  "digest": "sha256:e0e1d8d16f6acf936809ba502690e87f546205458a765634ae0fdac64a8b7f24"
+}

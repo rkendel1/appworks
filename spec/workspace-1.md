@@ -278,6 +278,15 @@ enter the graph re-checked; nothing an investigator says is trusted on its word.
 failed or cancelled leaves `INVESTIGATION_*` as a visible gap. It executes nothing: running tests to observe behavior is
 runtime evidence, a separate approved step.
 
+### 8b. Runtime observation (`plan-observation`, `observe`; approval `run-tests`)
+
+`project plan-observation <id> --operation <op> [--tests A,B] [--timeout s]` writes an `observation-plan` artifact from the
+current graph (which must be of the current assessment) and executes nothing but `go env` for the cache paths. `observe` runs
+it only under a granted `run-tests` approval whose subject is the plan's digest, consumes the approval (one approval, one run),
+writes a `runtime-evidence` artifact whether tests pass or not (`RUNTIME_TESTS_NOT_PASSED` is a partial condition), and does
+not change the stage. `map` joins every runtime-evidence artifact of the revision planned from the current assessment.
+Process execution stays in `runner.ts` (boundary rule 8). See `spec/capability-graph-1.md` §5b.
+
 ## 9. Interfaces
 
 * **Web workspace:** server-delivered pages on loopback only, rendered with the vendored stack-ui 0.5.0 static release (unmodified, checked

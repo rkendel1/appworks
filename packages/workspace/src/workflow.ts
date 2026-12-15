@@ -13,10 +13,10 @@
  *      the run's outcome. A failure records the failure the same way. Nothing is applied twice.
  * A job record never decides anything: the project record and its evidence do.
  */
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { assessRepository, gitIdentity, verifyAssessment, type ApplicationAssessment } from "@appport/assessment";
 import { createExtraction, ExtractionRefused, observeCheckout, readPlan, verifyExtractionAt, type CapabilityExtraction } from "@appport/extraction";
 import { digestOf, type AppPortManifest } from "@appport/protocol";
@@ -29,13 +29,13 @@ import { adoptionProblems, proposeAdoption, type ContractAdoption } from "./adop
 import { buildPromotion, patchDigest, promotionProblems, readPromotionPlan, worktreeFileDigests, writePromotionFiles, type Promotion } from "./promotion.js";
 import { reconcile, type ExtractionBinding, type InventoryRecord, type MatchDecision } from "./reconcile.js";
 import { acquireCheckout, commitInfo, commitWorktree, createPromotionWorktree, worktreePatch, worktreeState, type RepositoryProvider } from "./repository.js";
-import { directoryDigest, installPackages, listExtractions, runExtraction, runPromotionVerification, startIntegration, type ExtractionEntry, type RunnerResult } from "./runner.js";
+import { directoryDigest, goCaches, installPackages, listExtractions, runExtraction, runObservation, runPromotionVerification, startIntegration, type ExtractionEntry, type RunnerResult } from "./runner.js";
 import { mergeProposals, routeProposals, verifyProposals } from "./surface.js";
 import { proposeInstallation, type AppPortInstallation } from "./install.js";
 import { sha256, Store, type Collection, type Write } from "./store.js";
 import { investigate, INVESTIGATION_FORMAT, type InvestigationLimits } from "./agent/investigator.js";
 import type { AgentAdapter } from "./agent/contract.js";
-import { buildGraph, locateCallSites, diffGraphs, FINDINGS_FORMAT, GRAPH_FORMAT, READABLE_GRAPH_FORMATS, GraphError, impact, summarize, type CapabilityGraph, type FindingReview, type FindingsDocument, type GraphDiff, type Impact } from "@appport/capability-graph";
+import { buildGraph, locateCallSites, diffGraphs, FINDINGS_FORMAT, GRAPH_FORMAT, READABLE_GRAPH_FORMATS, GraphError, impact, summarize, goTestVerdict, intact, OBSERVATION_PLAN_FORMAT, outcomeOf, parseGoCoverProfile, RUNTIME_EVIDENCE_FORMAT, sealPlan, sealRuntime, type ObservationPlan, type PlannedTest, type RuntimeEvidence, type TestRun, type CapabilityGraph, type FindingReview, type FindingsDocument, type GraphDiff, type Impact } from "@appport/capability-graph";
 
 export interface WorkspaceOptions {
   /** The workspace home: FeltDB state, artifact bodies and isolated checkouts. */
@@ -733,6 +733,10 @@ export class Workspace {
         return { subject, description: action === "commit" ? `Commit the reviewed patch ${promotion.patchDigest} (promotion ${promotion.digest}) on a local branch of the isolated worktree. Nothing is pushed.` : `${action} the committed promotion ${promotion.commit ?? "(not committed)"} on ${promotion.branch ?? "(no branch)"}.` };
       }
     }
+    if (action === "run-tests") {
+      const plan = (await this.body<ObservationPlan>(p.current.observationPlan, "observation plan")).body;
+      return { subject: plan.digest, description: `Run ${plan.tests.length} test(s) of ${p.repository.owner}/${p.repository.name} at ${plan.application.revision.slice(0, 12)} to observe ${plan.operation}, executing the application's code: ${plan.tests.map((t) => t.argv.join(" ")).join(" ; ")}. Environment, in full: ${Object.entries(plan.environment).map(([k, v]) => `${k}=${v}`).join(" ")}. ${plan.isolation.join("; ")}. Each test is limited to ${plan.limits.timeoutSeconds}s. Coverage shows what ran, not that it is correct.` };
+    }
     const x = p.current.extraction ? await this.body<CapabilityExtraction>(p.current.extraction, "extraction") : undefined;
     if (action === "promote") return { subject: digestOf({ action, verification: p.current.verification, extraction: x?.body.digest }), description: `Promote the verified extraction ${x ? `${x.body.identity.name} revision ${x.body.identity.revision} (${x.body.digest})` : ""} to a deployment.` };
     if (action === "pull-request") {
@@ -1054,6 +1058,10 @@ export class Workspace {
         return Promise.reject(new WorkspaceError("INVALID_INPUT", "an investigation needs an agent; start it with: appworks agent investigate <project> --subject <node-id>"));
       case "map":
         return this.map(principal, id, { ...(s("previous") ? { previous: s("previous")! } : {}) }, resuming);
+      case "plan-observation":
+        return this.planObservation(principal, id, { operation: s("operation") ?? "", ...(s("tests") ? { tests: s("tests")!.split(",").map((t) => t.trim()).filter(Boolean) } : {}), ...(s("timeout") ? { timeoutSeconds: Number(s("timeout")) } : {}) }, resuming);
+      case "observe":
+        return this.observe(principal, id, resuming);
       default:
         return Promise.reject(new WorkspaceError("INVALID_INPUT", `unknown step ${step}`));
     }
@@ -1183,6 +1191,103 @@ export class Workspace {
     });
   }
 
+  /**
+   * Plans an approved test run for one operation: the graph's tests covering it, each as one `go test` of exactly that
+   * test with coverage, in a fresh clone at the pinned revision, with an environment that is listed in full. Executes no
+   * application code; `observe` does, and only under a `run-tests` approval of this plan's digest.
+   */
+  planObservation(principal: Principal, id: string, input: { operation: string; tests?: string[]; timeoutSeconds?: number }, resuming = false): Promise<Started> {
+    const from = STAGES.slice(STAGES.indexOf("assessment-completed"));
+    return this.begin(principal, id, "plan-observation", { stage: { from }, input, resuming }, async ({ project: p, run }) => {
+      this.assertRevision(p);
+      const assessment = await this.body<ApplicationAssessment>(p.current.assessment, "assessment");
+      const g = await this.graph(principal, id);
+      if (g.body.sources.find((s) => s.kind === "assessment")?.digest !== assessment.body.digest) throw new WorkspaceError("EVIDENCE_STALE", `graph ${g.record.id} is not of the current assessment; run: appworks project map ${id}`);
+      const op = g.body.nodes.find((n) => n.id === input.operation);
+      if (op?.kind !== "operation") throw new WorkspaceError("NOT_FOUND", `${input.operation} is not an operation of graph ${g.record.id}`);
+      const handler = g.body.edges.find((e) => e.kind === "reaches" && e.from === op.id && e.attributes.role === "handler");
+      const handlerPath = handler ? (g.body.nodes.find((n) => n.id === handler.to)?.attributes.path as string | undefined) : undefined;
+      if (!handler || !handlerPath) throw new WorkspaceError("EVIDENCE_MISSING", `${op.id} has no linked handler: there is nothing a test could be seen to exercise`);
+      if (!handlerPath.endsWith(".go")) throw new WorkspaceError("UNSUPPORTED", `runtime observation runs Go tests; ${op.id}'s handler is ${handlerPath}`);
+      const covering = g.body.edges.filter((e) => e.kind === "covered-by" && e.from === op.id).map((e) => g.body.nodes.find((n) => n.id === e.to)!).filter((n) => n && (!input.tests?.length || input.tests.includes(n.id.split("#").at(-1)!)));
+      if (!covering.length) throw new WorkspaceError("NOT_FOUND", `no test the graph links to ${op.id}${input.tests?.length ? ` is named ${input.tests.join(", ")}` : ""}`);
+      const tests: PlannedTest[] = covering
+        .map((n) => {
+          const name = n.id.split("#").at(-1)!;
+          const path = n.attributes.path as string;
+          const pkg = dirname(path);
+          return { node: n.id, name, path, package: pkg, argv: ["go", "test", `./${pkg}`, "-run", `^${name}$`, "-count=1", "-json", "-covermode=set", "-coverpkg=./...", "-coverprofile={coverprofile}"] };
+        })
+        .sort((a, b) => (a.name < b.name ? -1 : 1));
+      const caches = await goCaches(this.home);
+      const plan = sealPlan({
+        format: OBSERVATION_PLAN_FORMAT,
+        application: { repository: p.repository.url, revision: p.revision!.sha },
+        graph: g.body.digest,
+        assessment: assessment.body.digest,
+        operation: op.id,
+        handler: handler.to,
+        language: "go",
+        tests,
+        environment: { PATH: process.env.PATH ?? "/usr/local/bin:/usr/bin:/bin", HOME: "{home}", TMPDIR: "{home}", GOMODCACHE: caches.GOMODCACHE, GOCACHE: caches.GOCACHE, GOFLAGS: "-mod=mod", GOTOOLCHAIN: "auto", GOPROXY: "off", GOTELEMETRY: "off" },
+        isolation: ["a fresh clone of the pinned revision, removed afterwards; the pinned checkout is not touched", "no inherited environment variable: only those listed, so no host credential reaches the tests", "HOME and TMPDIR are an empty directory of this run", "GOPROXY=off: modules come only from the listed module cache", "not a sandbox: the tests run as the workspace's user and AppWorks does not isolate their network"],
+        limits: { timeoutSeconds: input.timeoutSeconds && input.timeoutSeconds > 0 ? input.timeoutSeconds : 600, outputBytes: 256 * 1024 },
+        scope: { executesApplicationCode: true, network: "not isolated by AppWorks; GOPROXY=off" }
+      });
+      const { record, writes } = await this.existingOrWrite(p, "observation-plan", plan, run, { digest: plan.digest, format: OBSERVATION_PLAN_FORMAT, summary: { operation: op.id, tests: tests.map((t) => t.name), graph: g.body.digest } });
+      return { writes, current: { observationPlan: record.id }, evidence: [record.id, plan.digest], note: `planned ${tests.length} test run(s) of ${op.id} (${plan.digest}); nothing ran. Approve run-tests of ${plan.digest} to run them` };
+    });
+  }
+
+  /**
+   * Runs the approved observation plan and records what happened as runtime evidence, passed or not. The boundary
+   * re-reads the plan and requires a `run-tests` approval of exactly its digest, then consumes it: one approval, one run.
+   */
+  observe(principal: Principal, id: string, resuming = false): Promise<Started> {
+    const action = "run-tests";
+    const planOf = async (p: Project) => {
+      const plan = await this.body<ObservationPlan>(p.current.observationPlan, "observation plan");
+      if (plan.body.format !== OBSERVATION_PLAN_FORMAT || !intact(plan.body) || plan.body.digest !== plan.record.digest) throw new WorkspaceError("EVIDENCE_INVALID", `observation plan ${plan.record.id} does not match its record`);
+      if (plan.body.application.revision !== p.revision?.sha) throw new WorkspaceError("EVIDENCE_STALE", `observation plan ${plan.record.id} is for ${plan.body.application.revision}, the project is pinned at ${p.revision?.sha}`);
+      return plan.body;
+    };
+    const from = STAGES.slice(STAGES.indexOf("assessment-completed"));
+    const guard = async (p: Project) => void (await this.requireApproval(principal, p, action, (await planOf(p)).digest));
+    return this.begin(principal, id, "observe", { stage: { from }, resuming, guard }, async ({ project: p, run, signal }) => {
+      const checkout = this.assertRevision(p);
+      const plan = await planOf(p);
+      const approval = await this.requireApproval(principal, p, action, plan.digest);
+      const base = this.store.resolve(join("workspaces", p.id, p.revision!.sha, `observe-${plan.digest.slice(7, 19)}-${run.id.split(".").at(-1)}`));
+      const clone = join(base, "clone");
+      const scratch = join(base, "scratch");
+      rmSync(base, { recursive: true, force: true });
+      mkdirSync(scratch, { recursive: true });
+      let evidence: RuntimeEvidence;
+      try {
+        await createPromotionWorktree({ destination: clone, pinnedCheckout: checkout, canonicalUrl: p.repository.url, sha: p.revision!.sha });
+        if ((await worktreeState(clone)).head !== plan.application.revision) throw new WorkspaceError("DESTINATION_DIRTY", `the observation clone is not at ${plan.application.revision}`);
+        const module = /^module\s+(\S+)/m.exec(existsSync(join(clone, "go.mod")) ? readFileSync(join(clone, "go.mod"), "utf8") : "")?.[1];
+        const observed = await runObservation(plan, { clone, scratch, signal, now: () => this.iso() });
+        const sha = (text: string) => `sha256:${createHash("sha256").update(text).digest("hex")}`;
+        const runs: TestRun[] = plan.tests.map((t) => {
+          const r = observed.runs.find((x) => x.name === t.name);
+          if (!r) return { node: t.node, name: t.name, argv: t.argv, startedAt: this.iso(), durationMs: 0, exitCode: null, signal: null, outcome: "not-run", verdict: "none", outputTail: "", outputDigest: sha(""), note: "the run was stopped before this test" };
+          const verdict = goTestVerdict(r.output, t.name);
+          const coverage = r.profile && module ? parseGoCoverProfile(r.profile, module, sha(r.profile)) : undefined;
+          const note = r.timedOut ? `timed out after ${plan.limits.timeoutSeconds}s` : !r.profile ? "no cover profile was written" : !module ? "go.mod names no module: coverage could not be mapped" : undefined;
+          return { node: t.node, name: t.name, argv: t.argv, startedAt: r.startedAt, durationMs: r.durationMs, exitCode: r.exitCode, signal: r.signal, outcome: outcomeOf(r.exitCode, r.timedOut, verdict), verdict, ...(coverage ? { coverage } : {}), outputTail: r.output.slice(-4096), outputDigest: sha(r.output), ...(note ? { note } : {}) };
+        });
+        evidence = sealRuntime({ format: RUNTIME_EVIDENCE_FORMAT, plan: plan.digest, approval: approval.id, application: plan.application, graph: plan.graph, assessment: plan.assessment, operation: plan.operation, handler: plan.handler, runner: { toolchain: observed.toolchain, platform: `${process.platform}-${process.arch}` }, runs, scope: { provesSemantics: false, provesAuthorization: false, provesProductionBehavior: false } });
+      } finally {
+        rmSync(base, { recursive: true, force: true });
+      }
+      const counts = evidence.runs.reduce<Record<string, number>>((a, r) => ((a[r.outcome] = (a[r.outcome] ?? 0) + 1), a), {});
+      const stored = await this.existingOrWrite(p, "runtime-evidence", evidence, run, { digest: evidence.digest, format: RUNTIME_EVIDENCE_FORMAT, summary: { operation: evidence.operation, plan: plan.digest, outcomes: counts } });
+      const partial: Reason[] = evidence.runs.some((r) => r.outcome !== "passed") ? [{ code: "RUNTIME_TESTS_NOT_PASSED", message: evidence.runs.filter((r) => r.outcome !== "passed").map((r) => `${r.name} ${r.outcome}${r.note ? ` (${r.note})` : ""}`).join("; ") }] : [];
+      return { writes: [...stored.writes, this.consume(approval, run)], evidence: [stored.record.id, evidence.digest, approval.id], partial, effect: { runtime: evidence.digest, outcomes: counts }, note: `ran ${evidence.runs.length} approved test(s) of ${evidence.operation}: ${JSON.stringify(counts)}; map to join the runtime evidence to the graph` };
+    });
+  }
+
   /** Builds this project's capability graph. Reads the pinned checkout; executes nothing; does not move the stage. */
   map(principal: Principal, id: string, input: { previous?: string } = {}, resuming = false): Promise<Started> {
     const from = STAGES.slice(STAGES.indexOf("assessment-completed"));
@@ -1197,6 +1302,12 @@ export class Workspace {
         else partial.push({ code: "EXTRACTION_NOT_MAPPED", message: `extraction ${x.record.id} was not made from the current assessment at this revision` });
       }
       const findings = (await this.store.list<ArtifactRecord>("Artifact", { projectId: id })).filter((a) => a.kind === "findings" && a.revision === p.revision!.sha).sort((a, b) => (a.createdAt < b.createdAt ? -1 : 1)).map((a) => this.store.readArtifact<FindingsDocument>(a));
+      const runtime: RuntimeEvidence[] = [];
+      for (const a of (await this.store.list<ArtifactRecord>("Artifact", { projectId: id })).filter((x) => x.kind === "runtime-evidence" && x.revision === p.revision!.sha).sort((x, y) => (x.createdAt < y.createdAt ? -1 : 1))) {
+        const rt = this.store.readArtifact<RuntimeEvidence>(a);
+        if (rt.assessment === assessment.body.digest) runtime.push(rt);
+        else partial.push({ code: "RUNTIME_NOT_MAPPED", message: `runtime evidence ${a.id} was planned from another assessment` });
+      }
       const earlier = (await this.repositoryGraphs(p)).filter((g) => !input.previous || g.id === input.previous || g.digest === input.previous);
       if (input.previous && !earlier.length) throw new WorkspaceError("NOT_FOUND", `no graph ${input.previous} of ${p.repository.owner}/${p.repository.name}`);
       const previous = earlier.at(-1) ? this.store.readArtifact<CapabilityGraph>(earlier.at(-1)!) : undefined;
@@ -1204,7 +1315,7 @@ export class Workspace {
       try {
         const located = locateCallSites(assessment.body, checkout);
         if (located.reason) partial.push({ code: "CALL_SITES_NOT_LOCATED", message: `${located.reason}; a citation no resolved path reaches stays uncertain wherever calls are unresolved` });
-        graph = buildGraph({ assessment: assessment.body, repo: checkout, extractions, findings, reviews: await this.reviews(id), ...(located.callSites ? { callSites: located.callSites } : {}), ...(previous ? { previous } : {}), createdAt: this.iso() });
+        graph = buildGraph({ assessment: assessment.body, repo: checkout, extractions, findings, runtime, reviews: await this.reviews(id), ...(located.callSites ? { callSites: located.callSites } : {}), ...(previous ? { previous } : {}), createdAt: this.iso() });
       } catch (error) {
         if (error instanceof GraphError) throw new WorkspaceError(error.code, error.message);
         throw error;

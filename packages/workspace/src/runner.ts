@@ -11,7 +11,7 @@
 import { spawn, type ChildProcessByStdio } from "node:child_process";
 import type { Readable } from "node:stream";
 import { createHash } from "node:crypto";
-import { existsSync, lstatSync, readFileSync, readdirSync } from "node:fs";
+import { existsSync, lstatSync, mkdirSync, readFileSync, readdirSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
 import { WorkspaceError } from "./model.js";
 
@@ -187,4 +187,54 @@ export function startIntegration(directory: string, input: { timeoutMs?: number 
       fail(new WorkspaceError("INTEGRATION_NOT_STARTED", `the installed integration exited (${code}) before listening: ${output.slice(-2_000)}`));
     });
   });
+}
+
+// ---- approved test runs (runtime evidence) ---------------------------------------------------------------------
+
+/** Where the host's Go keeps modules and builds: shared read-mostly caches, named in the plan so the approver sees them. */
+export async function goCaches(cwd: string): Promise<{ GOMODCACHE: string; GOCACHE: string }> {
+  const env = { PATH: process.env.PATH ?? "", HOME: process.env.HOME ?? cwd, GOTOOLCHAIN: "local", GOTELEMETRY: "off" };
+  const r = await collect(spawn("go", ["env", "GOMODCACHE", "GOCACHE"], { cwd, env, stdio: ["ignore", "pipe", "pipe"] }), { timeoutMs: 30_000 }, "go env");
+  const [GOMODCACHE, GOCACHE] = r.output.trim().split("\n");
+  if (r.exitCode !== 0 || !GOMODCACHE || !GOCACHE) throw new WorkspaceError("RUNNER_FAILED", `go env failed: ${r.output.slice(-500)}`);
+  return { GOMODCACHE, GOCACHE };
+}
+
+export interface ObservedRun {
+  name: string;
+  argv: string[];
+  startedAt: string;
+  durationMs: number;
+  exitCode: number | null;
+  signal: string | null;
+  timedOut: boolean;
+  output: string;
+  /** The cover profile's text, when the run wrote one. */
+  profile?: string;
+}
+
+/**
+ * Runs an approved observation plan's commands in `clone` (a fresh clone at the plan's revision the caller owns), one
+ * process per test, with exactly the plan's environment (`{home}` → an empty directory under `scratch`): no variable is
+ * inherited, so no host credential reaches application code. Never throws for a failing test (that is a result).
+ */
+export async function runObservation(
+  plan: { tests: Array<{ name: string; argv: string[] }>; environment: Record<string, string>; limits: { timeoutSeconds: number; outputBytes: number } },
+  input: { clone: string; scratch: string; signal?: AbortSignal; now: () => string }
+): Promise<{ toolchain: string; runs: ObservedRun[] }> {
+  const home = join(input.scratch, "home");
+  mkdirSync(home, { recursive: true });
+  const env = Object.fromEntries(Object.entries(plan.environment).map(([k, v]) => [k, v.replaceAll("{home}", home)]));
+  const version = await collect(spawn("go", ["version"], { cwd: input.clone, env, stdio: ["ignore", "pipe", "pipe"] }), { timeoutMs: 120_000, ...(input.signal ? { signal: input.signal } : {}) }, "go version");
+  const runs: ObservedRun[] = [];
+  for (const test of plan.tests) {
+    const profilePath = join(input.scratch, `${test.name}.cover`);
+    const argv = test.argv.map((a) => a.replaceAll("{coverprofile}", profilePath));
+    const startedAt = input.now();
+    const t0 = Date.now();
+    const r = await collect(spawn(argv[0]!, argv.slice(1), { cwd: input.clone, env, stdio: ["ignore", "pipe", "pipe"] }), { timeoutMs: plan.limits.timeoutSeconds * 1000, ...(input.signal ? { signal: input.signal } : {}) }, `test ${test.name}`);
+    runs.push({ name: test.name, argv: test.argv, startedAt, durationMs: Date.now() - t0, exitCode: r.exitCode, signal: r.signal, timedOut: r.timedOut, output: r.output.slice(-plan.limits.outputBytes), ...(existsSync(profilePath) ? { profile: readFileSync(profilePath, "utf8") } : {}) });
+    if (input.signal?.aborted) break;
+  }
+  return { toolchain: version.output.trim(), runs };
 }

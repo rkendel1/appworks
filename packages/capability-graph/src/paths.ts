@@ -172,7 +172,8 @@ export function resolveCitation(g: GraphView, repo: string, c: { path: string; l
   const subjectNode = indexOf(g).node.get(subject);
   if (subjectNode?.kind !== "operation") return { ...base, ...where, relation: "not-applicable" };
   const p = operationPath(g, subject, fn.id, repo);
-  return { ...base, ...where, relation: p.relation, ...(p.hops ? { hops: p.hops } : {}), ...(p.paths ? { paths: p.paths } : {}), ...(p.note ? { note: p.note } : {}) };
+  const executedBy = indexOf(g).node.get(fn.id)?.attributes.executedBy as string[] | undefined;
+  return { ...base, ...where, relation: p.relation, ...(p.hops ? { hops: p.hops } : {}), ...(p.paths ? { paths: p.paths } : {}), ...(p.note ? { note: p.note } : {}), ...(executedBy?.length ? { executedBy } : {}) };
 }
 
 const READ_SIGNS = /\b(SELECT|FROM|JOIN)\b|\.(select|first|where|findOne|findMany|findUnique|findFirst|find|get|count|pluck)\s*\(/i;

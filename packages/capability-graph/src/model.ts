@@ -18,7 +18,8 @@ export const TOOL_VERSION = "0.1.0";
  * How a node or an edge is known. Kept apart, never merged into a score:
  * - `observed`: the source declares it (assessment observed evidence);
  * - `inferred`: derived statically from observed evidence (assessment inferred evidence);
- * - `dynamic`: seen while the application ran (a verification run against the real application, not a test assertion);
+ * - `dynamic`: seen while the application ran: a statement executed during an approved test run (runtime evidence), or a
+ *   test that ran and passed while executing the operation's handler. Never proof of correctness or production behavior;
  * - `tested`: a recorded behavior passed against the real application;
  * - `agent`: asserted by an agent with citations that were checked against the pinned source; never upgraded by repetition;
  * - `unknown`: a question the sources leave open;
@@ -195,6 +196,8 @@ export interface CitationResolution {
   hops?: PathHop[][];
   paths?: number;
   note?: string;
+  /** Tests whose approved run executed the enclosing function (runtime evidence): it ran, not that it is right. */
+  executedBy?: string[];
 }
 
 export interface RejectedFinding {
@@ -208,7 +211,7 @@ export interface CapabilityGraph {
   graph: { createdAt: string };
   tool: { name: string; version: string };
   application: { name: string; repository?: string; revision?: string };
-  sources: Array<{ kind: "assessment" | "extraction" | "findings"; format: string; digest: string; name?: string; producer?: FindingsDocument["producer"] }>;
+  sources: Array<{ kind: "assessment" | "extraction" | "findings" | "runtime"; format: string; digest: string; name?: string; producer?: FindingsDocument["producer"] }>;
   /** sha256 of every file any evidence cites, at `application.revision`: the basis of incremental re-analysis. */
   files: Record<string, string>;
   nodes: GraphNode[];

@@ -33,7 +33,7 @@ import { fileURLToPath } from "node:url";
 import { parseEnv } from "node:util";
 import { main as extractionMain } from "@appport/extraction";
 import type { CliIO } from "@appport/assessment";
-import { diffLines, explain, explainLines, summarize } from "@appport/capability-graph";
+import { diffLines, explain, explainLines, summarize, traceLines } from "@appport/capability-graph";
 import { ACTIONS, perform } from "./actions.js";
 import { environmentCredentials, localAuthority } from "./authority.js";
 import { agentConfig, createAgent } from "./agent/config.js";
@@ -55,7 +55,9 @@ const USAGE = `usage:
   appworks project <action> <id> [--<input> <value> ...]      actions: ${ACTIONS.join(" ")}
   appworks project submit-findings <id> --file <findings.json>
   appworks project review-finding <id> --finding <finding-id> --verdict accepted|rejected [--note <why>]
-  appworks project graph <id> [summary | explain <node-id> | findings | history | impact | diff [<from> [<to>]]] [--graph <artifact>] [--json]
+  appworks project graph <id> [summary | explain <node-id> | trace <operation-id> | findings | history | impact | diff [<from> [<to>]]] [--graph <artifact>] [--json]
+  appworks project plan-observation <id> --operation <operation-id> [--tests <Name,...>] [--timeout <seconds>]
+  appworks project approve <id> --action run-tests --subject <plan digest>;  appworks project observe <id>;  appworks project map <id>
   appworks agent run <id> [--end-to-end] [--agent <provider>] [--model <model>] [--task <text>] [--max-turns <n>] [--no-wait] [--json]
   appworks agent status <id> [--json]
   appworks agent stop <id> [--reason <text>]
@@ -450,14 +452,19 @@ async function graphQuery(ws: Workspace, principal: Principal, id: string, query
     }
     return out(x, () => explainLines(x));
   }
+  if (query === "trace") {
+    if (!rest[0]) throw new UsageError("graph trace needs an operation id");
+    return out({ graph: body.digest, operation: rest[0] }, () => traceLines(body, rest[0]!));
+  }
   if (query === "findings") {
     const f = body.findings;
     return out(f, () => [
       ...f.accepted.map((a) => `accepted  ${a.id}  ${a.kind} ${a.subject}${a.kind === "relationship" ? ` ${a.relation} ${typeof a.object === "string" ? a.object : `${a.object.kind}:${a.object.key}`}` : ""}  [${a.producer.kind} ${a.producer.name}${f.carried.includes(a.id) ? ", carried" : ""}${f.contradictory.includes(a.id) ? ", CONTRADICTED" : ""}]`),
       ...f.rejected.map((r) => `rejected  ${r.id}  ${r.reasons.join("; ")}`),
+      ...(f.uncertain ?? []).map((r) => `uncertain ${r.id}  ${r.reasons.join("; ")}`),
       ...f.stale.map((r) => `stale     ${r.id}  ${r.reasons.join("; ")}`),
       ...f.reviews.map((r) => `review    ${r.finding}  ${r.verdict} by ${r.by} at ${r.at}${r.note ? `: ${r.note}` : ""}`)
     ]);
   }
-  throw new UsageError(`unknown graph query ${query}; queries are summary, explain, findings, history, impact, diff`);
+  throw new UsageError(`unknown graph query ${query}; queries are summary, explain, trace, findings, history, impact, diff`);
 }

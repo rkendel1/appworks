@@ -38,7 +38,7 @@ Every node and edge has one summary `status` and the list of evidence it rests o
 |---|---|
 | `observed` | the source declares it (assessment `observed` evidence; an extraction artifact's own identity) |
 | `inferred` | derived statically from observed evidence (assessment `inferred`, with its `basis`) |
-| `dynamic` | seen while the application ran, outside a test assertion. **Reserved: no source produces it yet** |
+| `dynamic` | seen while the application ran: executed during an approved test run (§5b); a `covered-by` edge whose test passed while executing the handler |
 | `tested` | a recorded behavior **passed against the real application** (extraction verification records) |
 | `agent` | a finding whose citations were checked against the pinned source (§5) |
 | `unknown` | a question the sources leave open; a verification not run, inconclusive, or run against a stub |
@@ -196,6 +196,42 @@ which only UpsertMemoReaction reaches; none of the 81 unresolved call sites on L
 is refused. The corrected citation `memo_service_converter.go:186` (`convertReactionsFromStoreWithCreators`, `direct`) with
 `store/db/sqlite/user.go:223` (`DB.ListUsers`, `dispatch`) is accepted. All five manually adjudicated findings pass.
 
+## 5b. Runtime evidence (`appworks.runtime-evidence/1`)
+
+What an approved test run executed, joined to the graph as `dynamic` evidence. Running application code is never implicit:
+
+1. **Plan** (`appworks.observation-plan/1`, digest-identified): the operation, its handler, the graph's tests linked to it, and
+   for each the exact argv (`go test ./<pkg> -run ^Name$ -count=1 -json -covermode=set -coverpkg=./... -coverprofile=…`); the
+   whole environment (`PATH` and Go switches; `HOME`/`TMPDIR` an empty directory of the run; `GOPROXY=off`; the host's module and
+   build caches named by path); the isolation statement; per-test timeout and output limit; the graph and assessment digests.
+2. **Approval**: `run-tests` of exactly the plan's digest. The approval description shows every command and variable.
+3. **Run**: a fresh clone of the pinned revision (removed afterwards; the pinned checkout's tree hash is re-checked by the next
+   step), one process per test, no inherited variable. Not a sandbox: AppWorks does not isolate the tests' network or user.
+4. **Record**: per test, start time, duration, exit code or signal, the test's own `go test -json` verdict, the outcome
+   (`passed` only for verdict pass and exit 0; `failed`, `skipped`, `not-run` — exit 0 with no verdict —, `timed-out`,
+   `incomplete`), the executed blocks of its cover profile (repository-relative, the profile's digest), the output's digest
+   and tail. Failed and incomplete runs are kept. The artifact names its plan, approval, revision, graph and assessment, and
+   `scope` says it proves neither semantics, authorization correctness nor production behavior.
+
+**In the graph** (`BuildInput.runtime`; refused if not intact, of another revision, or planned from another assessment):
+
+* each run is `dynamic` evidence on its `test` node (`lastRun`);
+* each function containing an executed block gets that evidence and `executedBy` (its status becomes `dynamic`: it ran);
+* the operation's `covered-by` edge to the test rests on it (`dynamic`, `exercised: true`) **only if the test passed and executed
+  the handler**; otherwise the run opens an unknown on the operation ("does not establish that a passing test exercises …");
+* `reaches` edges get `executedDuring` as an attribute, **not** as support: a reached function that ran during a test may have
+  run for setup, not for the request, and one that did not run is not thereby unreachable;
+* citation resolutions carry `executedBy`, so `trace` shows, per claim: the cited line, its place on the path, and whether
+  that code ran in an approved run.
+
+`traceLines(graph, operation)` (`project graph <id> trace <operation>`) answers "why": findings with their producer, citations
+placed on the path and their execution, the tests and how their approved runs went, per-run counts of reached functions
+executed and not, and the open unknowns.
+
+On Memos at e0ce856 (`extractions/memos-reactions/observations/`), the five tests linked to ListMemoReactions passed and executed
+the handler. 45 of 56 statically reached functions ran in at least one; the 11 that never ran include the mysql and postgres
+implementations reached by interface dispatch (the tests use sqlite): the static call graph's over-approximation, made visible.
+
 ## 6. Incremental re-analysis
 
 * **Impact.** `impact(graph, checkout)` re-digests only the files in `files` and reports those changed or missing, the nodes and
@@ -233,6 +269,8 @@ checkout and says what must be investigated again.
 * Table naming and read/write signs are textual: a table named in a comment inside an on-path function that reads elsewhere
   would pass. The human review (§5) remains authoritative.
 * No event, message-handler, scheduled-job or outbound-integration edges yet: the assessment does not discover them.
-* `dynamic` evidence: see §5b once present.
+* Runtime evidence is Go only (`go test` coverage). Coverage is per test process, so a function that ran during a test may have
+  run for the test's setup rather than the request (on Memos, sqlite `DB.ListInstanceSettings` runs in every reaction test,
+  most likely while the test store is initialized).
 * The assessment's digest includes the checkout's `ref`; the same tree checked out on a branch and detached gives two digests,
   so an extraction made on one is refused against the other.

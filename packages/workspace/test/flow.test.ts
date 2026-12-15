@@ -10,7 +10,7 @@ describe("feltdb.flow is the authority for the workspace's model", () => {
     expect(STAGES).toEqual(["project-selected", "repository-acquired", "revision-pinned", "integration-inspected", "integration-proposed", "integration-installed", "capabilities-discovered", "assessment-completed", "inventory-reconciled", "candidate-selected", "extraction-planned", "awaiting-approval", "extraction-executed", "verification-completed", "ready-for-promotion", "contract-proposed", "contract-adopted", "promotion-proposed", "promotion-applied", "promotion-verified", "ready-for-review", "submitted-for-review"]);
     expect(STEPS["apply-promotion"]).toEqual({ name: "apply-promotion", from: ["promotion-proposed"], rerun: [], to: "promotion-applied", evidence: "patch", approval: "modify-integration" });
     expect(STEPS.execute).toEqual({ name: "execute", from: ["awaiting-approval"], rerun: [], to: "extraction-executed", evidence: "extraction", approval: "generate-files" });
-    expect(MODEL.approvalActions).toEqual(["generate-files", "adopt-contract", "modify-integration", "commit", "push", "pull-request", "promote"]);
+    expect(MODEL.approvalActions).toEqual(["generate-files", "adopt-contract", "modify-integration", "commit", "push", "pull-request", "promote", "run-tests"]);
   });
 
   it("refuses a flow that is not self-consistent", () => {
