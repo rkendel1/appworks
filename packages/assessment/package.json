@@ -35,9 +35,9 @@
     "clean": "tsc -b --clean"
   },
   "dependencies": {
-    "@appport/protocol": "1.3.0"
+    "@appport/protocol": "1.9.1"
   },
   "devDependencies": {
-    "@appport/schema": "1.1.3"
+    "@appport/schema": "1.2.4"
   }
 }

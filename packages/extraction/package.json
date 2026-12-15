@@ -33,8 +33,8 @@
   },
   "dependencies": {
     "@appport/assessment": "workspace:*",
-    "@appport/protocol": "1.3.0",
-    "@appport/schema": "1.1.3"
+    "@appport/protocol": "1.9.1",
+    "@appport/schema": "1.2.4"
   },
   "bin": {
     "appworks": "./dist/cli.js"

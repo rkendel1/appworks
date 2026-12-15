@@ -9,17 +9,17 @@ importers:
   .:
     devDependencies:
       '@types/node':
-        specifier: ^22.20.5
-        version: 22.20.5
+        specifier: ^22.20.8
+        version: 22.20.8
       tsx:
-        specifier: ^4.23.15
-        version: 4.23.15
+        specifier: ^4.23.16
+        version: 4.23.16
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
       vitest:
-        specifier: ^5.1.0
-        version: 5.1.0(@opentelemetry/api@1.9.1)(@types/node@22.20.5)(vite@7.3.7(@types/node@22.20.5)(tsx@4.23.15))
+        specifier: ^5.1.2
+        version: 5.1.2(@opentelemetry/api@1.9.1)(@types/node@22.20.8)(vite@7.3.7(@types/node@22.20.8)(tsx@4.23.16))
 
   extractions/memos-reactions:
     dependencies:
@@ -28,7 +28,7 @@ importers:
         version: 1.2.0
       '@appport/sdk':
         specifier: 1.2.2
-        version: 1.2.2(@types/node@22.20.5)(zod@4.6.7)
+        version: 1.2.2(@types/node@22.20.8)(zod@4.6.7)
     devDependencies:
       '@appport/assessment':
         specifier: workspace:*
@@ -43,12 +43,12 @@ importers:
   packages/assessment:
     dependencies:
       '@appport/protocol':
-        specifier: 1.3.0
-        version: 1.3.0
+        specifier: 1.9.1
+        version: 1.9.1
     devDependencies:
       '@appport/schema':
-        specifier: 1.1.3
-        version: 1.1.3
+        specifier: 1.2.4
+        version: 1.2.4
 
   packages/capability-graph:
     dependencies:
@@ -59,8 +59,8 @@ importers:
         specifier: workspace:*
         version: link:../extraction
       '@appport/protocol':
-        specifier: 1.3.0
-        version: 1.3.0
+        specifier: 1.9.1
+        version: 1.9.1
 
   packages/extraction:
     dependencies:
@@ -68,27 +68,27 @@ importers:
         specifier: workspace:*
         version: link:../assessment
       '@appport/protocol':
-        specifier: 1.3.0
-        version: 1.3.0
+        specifier: 1.9.1
+        version: 1.9.1
       '@appport/schema':
-        specifier: 1.1.3
-        version: 1.1.3
+        specifier: 1.2.4
+        version: 1.2.4
 
   packages/recipe:
     dependencies:
       '@appport/integration':
-        specifier: 1.2.2
-        version: 1.2.2
+        specifier: 1.2.10
+        version: 1.2.10
       '@appport/protocol':
-        specifier: 1.3.0
-        version: 1.3.0
+        specifier: 1.9.1
+        version: 1.9.1
       '@appport/schema':
-        specifier: 1.1.3
-        version: 1.1.3
+        specifier: 1.2.4
+        version: 1.2.4
     devDependencies:
       '@appport/core':
-        specifier: 1.4.0
-        version: 1.4.0
+        specifier: 1.15.1
+        version: 1.15.1
 
   packages/recipe-distribution:
     dependencies:
@@ -102,26 +102,26 @@ importers:
   packages/recipe-runtime:
     dependencies:
       '@appport/core':
-        specifier: 1.4.0
-        version: 1.4.0
+        specifier: 1.15.1
+        version: 1.15.1
       '@appport/protocol':
-        specifier: 1.3.0
-        version: 1.3.0
+        specifier: 1.9.1
+        version: 1.9.1
       '@appport/recipe':
         specifier: workspace:*
         version: link:../recipe
       '@appport/schema':
-        specifier: 1.1.3
-        version: 1.1.3
+        specifier: 1.2.4
+        version: 1.2.4
       '@feltdb/core':
-        specifier: 0.18.0
-        version: 0.18.0
+        specifier: 0.27.0
+        version: 0.27.0
 
   packages/recipe-studio:
     dependencies:
       '@appport/protocol':
-        specifier: 1.3.0
-        version: 1.3.0
+        specifier: 1.9.1
+        version: 1.9.1
       '@appport/recipe':
         specifier: workspace:*
         version: link:../recipe
@@ -135,14 +135,14 @@ importers:
   packages/workspace:
     dependencies:
       '@anthropic-ai/sdk':
-        specifier: 1.4.0
-        version: 1.4.0(zod@4.6.7)
+        specifier: 1.21.0
+        version: 1.21.0(zod@4.6.7)
       '@appport/assessment':
         specifier: workspace:*
         version: link:../assessment
       '@appport/client':
-        specifier: 1.1.5
-        version: 1.1.5
+        specifier: 1.3.1
+        version: 1.3.1
       '@appport/extraction':
         specifier: workspace:*
         version: link:../extraction
@@ -150,17 +150,17 @@ importers:
         specifier: 1.0.2
         version: 1.0.2
       '@appport/protocol':
-        specifier: 1.3.0
-        version: 1.3.0
+        specifier: 1.9.1
+        version: 1.9.1
       '@appport/schema':
-        specifier: 1.1.3
-        version: 1.1.3
+        specifier: 1.2.4
+        version: 1.2.4
       '@feltdb/core':
-        specifier: 0.18.0
-        version: 0.18.0
+        specifier: 0.27.0
+        version: 0.27.0
       openai:
-        specifier: 7.47.0
-        version: 7.47.0(zod@4.6.7)
+        specifier: 7.74.1
+        version: 7.74.1(zod@4.6.7)
     devDependencies:
       '@appport/recipe-distribution':
         specifier: workspace:*
@@ -172,13 +172,13 @@ importers:
         specifier: workspace:*
         version: link:../recipe-studio
       '@appport/sdk':
-        specifier: 1.4.0
-        version: 1.4.0(@types/node@22.20.5)(zod@4.6.7)
+        specifier: 1.15.2
+        version: 1.15.2(@types/node@22.20.8)(zod@4.6.7)
 
 packages:
 
-  '@anthropic-ai/sdk@1.4.0':
-    resolution: {integrity: sha512-tyuibnhQL57kLOx5oomY4Ld7jOVOPNC5v3IiyRtR3l+Friv66tI4VbuZYF2NMel/T0WMuQMBFOMKDBUbUh8gPA==}
+  '@anthropic-ai/sdk@1.21.0':
+    resolution: {integrity: sha512-9hYt+VatxGY+JGHesj7HWZ8UIi42o0uXMrJdVISjrmye/XnquLUIm2wowj33yeMN6X8DDxeAFCeRNz0J+MStbw==}
     hasBin: true
     peerDependencies:
       zod: ^3.25.0 || ^4.0.0
@@ -198,9 +198,9 @@ packages:
     resolution: {integrity: sha512-UJrM2MEntCODaVrqRDI6eCxRoF8SIOcky/xlRzwelSc3Gcz+S+qPZzx1Tt4pU+upmQnDjn5ijU4wghCskJI7ag==}
     engines: {node: '>=20'}
 
-  '@appport/authorization@1.0.7':
-    resolution: {integrity: sha512-87I0dNzpOG/T3VXFb/j4tVRKjuffjCDRLg11AghazCi1ZxjLQ4BlYCDhK2k+vmrVI9lzKziTvVLmxsmC9sBLbg==}
-    engines: {node: '>=20'}
+  '@appport/authorization@1.4.2':
+    resolution: {integrity: sha512-w9aHKuymgcVrEyRQCag+e9ND5hW9wMQ7rGNTq+CmLPdfO8aDjbWxdq/T6RKnDXc730Jozqw0KQ1HstattmS2Pg==}
+    engines: {node: '>=24'}
 
   '@appport/client@1.0.2':
     resolution: {integrity: sha512-OHFTiLHCd1X431ArYsDVtmoDuOghDSChwIzb4uX6iAqxOyZvqUvYius8+RwzNE30Mxv4bTzBGwnLK5f4ND8MiA==}
@@ -209,9 +209,9 @@ packages:
     resolution: {integrity: sha512-Azx/WxamjUx5H7+KSAfboEBwACm2FZpdg4L9yeWIuT9K7ufhguTrAG6HHqO6xXCVfTp/iQHfu9qAIxukF82tBA==}
     engines: {node: '>=20'}
 
-  '@appport/client@1.1.5':
-    resolution: {integrity: sha512-MpCrf0JUEhDHVC+F8ETn3C1XPSR3k0a9zXavky3T/3vAWQxABXMI0CgnN5bQSwnLrXYxd4PPtUGsFR0eNn0ziQ==}
-    engines: {node: '>=20'}
+  '@appport/client@1.3.1':
+    resolution: {integrity: sha512-fRT8KFEsa1IKaR4QCZqf89k0xBE2vU+XbqarkXaDzDbM43duGrqz5rVB7m1L/2Ccr9DzsCODScvz5OrqFG60xQ==}
+    engines: {node: '>=24'}
 
   '@appport/core@1.0.3':
     resolution: {integrity: sha512-1R9zypZlGZKgJVH6PTP2Sv/DFF3PA5KRs559qMyeLVQio0Mk7fJ03IDi9bmU/OKoJCbLERlskD2RNKlO2+yAqA==}
@@ -221,17 +221,17 @@ packages:
     resolution: {integrity: sha512-AAtd/NxoZ2xSPvJUrcMIrnDNgw6zqQ2BCVSwDYrkI4i0AkTINNZf7zTKRWfVgwSQHCeGvvajMZ9zS3K9Fi3JZg==}
     engines: {node: '>=20'}
 
-  '@appport/core@1.4.0':
-    resolution: {integrity: sha512-V9kpq9WcpIkzAwFwXdNoYe8MCrpu2j49XmB++u7n3EOmbnLI9Ktc48f6Ed4wQRHIDGUMx6LKquSlUlKl3ecSNg==}
-    engines: {node: '>=20'}
+  '@appport/core@1.15.1':
+    resolution: {integrity: sha512-KpeXPLKmYo+I/srOde3bIDmig900E20NuX0TehcJMEuHyRxFLtgRNzvGlj8hPZNPzEtUdsxvKqz495lyyQ9TeQ==}
+    engines: {node: '>=24'}
 
   '@appport/github@1.0.2':
     resolution: {integrity: sha512-LOT/3+0TSIHP4zMweMnVtrPS6LfkN5nT9klF8C3sT4CORrOR5aL//XfNYZCFoRl3NmK6ZcovPrCSNh8K+r9YNg==}
     engines: {node: '>=22'}
 
-  '@appport/integration@1.2.2':
-    resolution: {integrity: sha512-YvkipcNfgXWu1l4kaf/q9+uoGLEVvRlHE2noqjrzKietK3vmVFs4LcMdm2P6ei1hbwihgWqBc7IXxtthcw15iQ==}
-    engines: {node: '>=20'}
+  '@appport/integration@1.2.10':
+    resolution: {integrity: sha512-Lw8NEO6QKJVH7EY+UnH0Cp4gVKQ6AAKKYEVttwS0oObFEFfcTfst69MQOtMJf3s4oP5vMfQvv+3dgAohm7b4+g==}
+    engines: {node: '>=24'}
 
   '@appport/mcp@1.0.2':
     resolution: {integrity: sha512-KFDvRgvb6p91t4L+ptGkrNDWPZOHdtg1adyHCHnxs/ekxE0kxwSp7LxNjNRZ19at2WvZWjyzz2YbWgGttCTyTQ==}
@@ -240,19 +240,19 @@ packages:
     resolution: {integrity: sha512-5Uix7nHrDCna2/4TVuw+dBI2w9mS4A46H1QCh1ekHaD3qli+Z1Q0SPgGugJEliO2d3IemazZ96iRgGR/uR19Ig==}
     engines: {node: '>=20'}
 
-  '@appport/mcp@1.3.4':
-    resolution: {integrity: sha512-dep+Un1aRS9tz0UBxG4fa/Mu+nG4d20dBzOjjgriTEd8K2gIC2wGKp+uhkn8r5ebuepHS+y72F8RcM0nh1eohQ==}
-    engines: {node: '>=20'}
+  '@appport/mcp@1.5.4':
+    resolution: {integrity: sha512-NdyAyBC/j1OwFEjf0e68XovFkVyRbkxEA5X8ZsOGdrmqNw8HBsVV1EQDa6xQ+n5B9bZRpNVz7tNwde3h6xaUpw==}
+    engines: {node: '>=24'}
+
+  '@appport/mobile@1.0.17':
+    resolution: {integrity: sha512-K7rbLGp81z+LCxmupxF0i695HquITK8Nh0rJYSvuGSxeAVAd7IOM1TAZe79FuOPqwTGccFQKpF6h0HCguJFEeQ==}
+    engines: {node: '>=24'}
 
   '@appport/mobile@1.0.2':
     resolution: {integrity: sha512-SZP98i7jGIo7GA1UA9dLIRDoAKUS7FIlFGxRoqwJtNfxo7Jf/JI9btwsJjmi97i5s3GaeAGoVvqTwsKXVUR67A==}
 
   '@appport/mobile@1.0.5':
     resolution: {integrity: sha512-0Y1S3maTDyP/sEr6pEqs/xOcAp5g+EJVjMCLGnFNINCRX16p9cWs4qJz7104C4ZOqF/t44dG2V2bYw41trEc6A==}
-    engines: {node: '>=20'}
-
-  '@appport/mobile@1.0.9':
-    resolution: {integrity: sha512-N8n4QSA1+BGKEOrhJY35stbA3Wc5aQMI9iN0WCNd8R0eRskCWmNLtHSTU3GpPuljJkNX1yBS/ii0MLENCnf5VQ==}
     engines: {node: '>=20'}
 
   '@appport/protocol@1.0.2':
@@ -266,9 +266,9 @@ packages:
     resolution: {integrity: sha512-zvJMFVQ6ZsBbvwuA0lfF/DEGAMz5LOR4UConUg1yCe+3ZNqRamhqNbEFxDfAsqYLPy8QGQK1q+s/rwg46y64dw==}
     engines: {node: '>=20'}
 
-  '@appport/protocol@1.3.0':
-    resolution: {integrity: sha512-hN7QxuaaXtx5GTJTwR5jokpxCNuTJPwS9ovgLf4lUHWlE2gDf2iNF0tap6Xi0zrd/A957iuu0xyYxQUNQN6RWw==}
-    engines: {node: '>=20'}
+  '@appport/protocol@1.9.1':
+    resolution: {integrity: sha512-HfwQKYoAHiSfU0K7O1IBUekZSC6B6DJEzrPzk4U9S0A6Aq72Oo91vyhIWf+St5rmwPkfzpEiQff9gQR9xgtvTw==}
+    engines: {node: '>=24'}
 
   '@appport/schema@1.0.2':
     resolution: {integrity: sha512-agxz785gdmJ13qR/DlHTI28hUkdjusYsPi//4P6DX3vb4fNr3svuEH8G7ePcpg/NGxHRBZgbfZYV3PPVpvKEPg==}
@@ -281,25 +281,25 @@ packages:
     resolution: {integrity: sha512-CGoeza3LHNQvs/ghBkAp1owPLSqiITixiXwTAyMdrrg3IEYDpjRfNXifX3zucWy6IQQYkXzeLqdcWZxCZOCRqA==}
     engines: {node: '>=20'}
 
-  '@appport/schema@1.1.3':
-    resolution: {integrity: sha512-8Bw7qlDDW5gTPRqWY9ctKu4I6VZicE09e1SDjRUmUTMZ739y7ptq1kRi2wNylIdTLPh9d5qwxISPBos/YZsYzg==}
-    engines: {node: '>=20'}
+  '@appport/schema@1.2.4':
+    resolution: {integrity: sha512-8YNDLTi/fGTKyySGT523FxNrXgjlPXRHhsoxBTSmfGBAzmoMwa6Ixvdfa6po4PBMEg5MQ2IfgJQRRafzshKq8Q==}
+    engines: {node: '>=24'}
 
   '@appport/sdk@1.1.22':
     resolution: {integrity: sha512-cxT90DzVYq9wRTZH0Ich5DQTSogUFHCGJwMSgPJd0gO81iecBpRAf67QhspgfRzbh889FrMr0l9KMBdqqbUV4A==}
     engines: {node: '>=20'}
 
-  '@appport/sdk@1.2.2':
-    resolution: {integrity: sha512-h3zkIAqf5vxAthTtMK0LgEtvopblqLlqgnpXn9OMSCNnVQm4dV+WndJodU2EpHOzHwlH+5n6OL+EbVrHr8x/NA==}
-    engines: {node: '>=20'}
+  '@appport/sdk@1.15.2':
+    resolution: {integrity: sha512-3AJOOJfwpqPeCZqB4ZNpI8xUclP6NCzr0S9JNZHsClaUGK8wxEiBNa35qPqnrh/MXU2aFUTn7jXt4LhgZnvaqg==}
+    engines: {node: '>=24'}
     peerDependencies:
       '@types/node': '>=20'
     peerDependenciesMeta:
       '@types/node':
         optional: true
 
-  '@appport/sdk@1.4.0':
-    resolution: {integrity: sha512-IpalQX+x5YWKYa3TCbnDJ5UGZi11l7QV7Vzq/voRVjdzgsnvARslfUEDDOYtldabd4jeG6IbnhGcsyDDhv95Rw==}
+  '@appport/sdk@1.2.2':
+    resolution: {integrity: sha512-h3zkIAqf5vxAthTtMK0LgEtvopblqLlqgnpXn9OMSCNnVQm4dV+WndJodU2EpHOzHwlH+5n6OL+EbVrHr8x/NA==}
     engines: {node: '>=20'}
     peerDependencies:
       '@types/node': '>=20'
@@ -319,9 +319,9 @@ packages:
       '@types/node':
         optional: true
 
-  '@appport/server@1.1.5':
-    resolution: {integrity: sha512-eKLu+CBWN/Yiv/Px7pkpUrqAvFGCZ+XcZ3T2s5q9h8uZJGJRsD4W+TJXhQH+LpULRESQCni32p7+ypNeGHsxhw==}
-    engines: {node: '>=20'}
+  '@appport/server@1.5.4':
+    resolution: {integrity: sha512-8HKerJas0QIwljjMSFzPFVRYGf4wqHcUITCiOkFdVCIM+3gppTXv83D+O6UXiy8/aGEWMnLgHB3alCtnUC3RRg==}
+    engines: {node: '>=24'}
     peerDependencies:
       '@types/node': '>=20'
     peerDependenciesMeta:
@@ -336,12 +336,12 @@ packages:
     resolution: {integrity: sha512-IHVr1zWcDU86Ps5rkWoPwGVo8cNYkK2FTDKYetWsqhHzHmFguYLMkWrWIQYT1cuNeIQxrsiyI0oARLttcABmMw==}
     hasBin: true
 
-  '@appport/transport-electron@1.0.10':
-    resolution: {integrity: sha512-N0t9M0e/2rRC8IquGVQ/UadX2Tou9EBlbze9B30+DRq5TVK0uudz5YwoiyNAkpwTFJJkZPZ/5ySbxcY/hH7U6A==}
-    engines: {node: '>=20'}
-
   '@appport/transport-electron@1.0.2':
     resolution: {integrity: sha512-jMPlQ1Ho93YxMdO52hY8ojy5nqSTvG8AqzOAQgZ80eSrkloYjdfvk83kS9WQIxrvd9V9N6knSKCBtGWy/PbA5g==}
+
+  '@appport/transport-electron@1.0.25':
+    resolution: {integrity: sha512-q07GWCGBcz+NGJocEZTvU/+c/RBeS7lW21AOnyeXJmPWyV8J31Y3kfOAAb+APlmWpACoMLAm8pWC/Qo6Yeq+xQ==}
+    engines: {node: '>=24'}
 
   '@appport/transport-electron@1.0.5':
     resolution: {integrity: sha512-kDBe05Y0jSHG0HPZtCR4N3ce0QhuAICyTf/GkIierA64fvr5WMuyjI4JAHwZfLLsMgPb+8YOTqa4/UgDRYNS9Q==}
@@ -354,20 +354,24 @@ packages:
     resolution: {integrity: sha512-mkux9ZP3e9PcyPSC+PPmdJL06ZgOgXiud/j0kW0jff2H3sJPTGU8Ao0V4KkPl++qQV2DUMHlV0Ef41omqy5x/g==}
     engines: {node: '>=20'}
 
-  '@appport/transport-http@1.1.5':
-    resolution: {integrity: sha512-9mJrz1MWNG6edW4Xj48DqCC7WhQD8Nys+G/y6dfsUutSSu3JTufYfy4HA4qReK1e+rDPIp3sXitvW+X33qqyHQ==}
-    engines: {node: '>=20'}
-
-  '@appport/transport-inprocess@1.0.10':
-    resolution: {integrity: sha512-U4f9mZu9PL2Eckk49RbABfu3qZL2wxfGD6IqSTO+BBJVhQUcUaGhk/F9i/fBc37/kHhV12qI5cbLjdYQTuw4tQ==}
-    engines: {node: '>=20'}
+  '@appport/transport-http@1.2.1':
+    resolution: {integrity: sha512-YV0D9fGzHQNlPbdE54cNO/X0YpZKi9vsQwA6qbb068Dl2FhIDnr603wCeEdOE92vzQVgVtOGHkoCB8BB6XV2gg==}
+    engines: {node: '>=24'}
 
   '@appport/transport-inprocess@1.0.2':
     resolution: {integrity: sha512-21xniOwr7qqGWuHCaC2IfHJcfjw/j360+pqepvkdmfClCMI2VoHXThUUyUOZSyJ7GT1haxQLDEfCcsBF5AudiQ==}
 
+  '@appport/transport-inprocess@1.0.25':
+    resolution: {integrity: sha512-r8DXAo5OWEV/NPAp/b5YKe3T1QspCKLvRcRO/t2WJJRw7f2t/S/t2oQ4dc+lNhGNheZQfKoHMW4orBF2yUYT3g==}
+    engines: {node: '>=24'}
+
   '@appport/transport-inprocess@1.0.5':
     resolution: {integrity: sha512-nHk0YobD6HQ1bFrktpJPMJbclmBaOW56UtW9wqFb4cbvQ0h3N8BY4eeRf0bxeXvOJHe+ZNks0AdbI/2kxA4uPA==}
     engines: {node: '>=20'}
+
+  '@appport/transport-tauri@1.0.17':
+    resolution: {integrity: sha512-R1FdGj/7zhfzzRRDU1NPRP5OrwA1Mg6IZJVv/2UWZQpspBin7vCCLEIFkdASjS+j0+lNS7HaKKjXzzI1jeAz3A==}
+    engines: {node: '>=24'}
 
   '@appport/transport-tauri@1.0.2':
     resolution: {integrity: sha512-8wOoP9pyY9m84JiRG+AVjPrT5VtRVNsGLliK0q0TBl9TsKv9D+m/+kNQe8MY8FoVa4YH3Yu/4Ye1vQDTQA3GxA==}
@@ -376,19 +380,15 @@ packages:
     resolution: {integrity: sha512-8j7YhQ9V2uM+hD1fTi6/zXMv5qNvDQqs85UPdZbWP2ueaWIFYEshuBU3ieni5gZc6qxt9T02KP9oUKmO3N5wzg==}
     engines: {node: '>=20'}
 
-  '@appport/transport-tauri@1.0.9':
-    resolution: {integrity: sha512-1VmXRvwbDpNu6TN+4RAWel9OAXDVhNLYSKuJc3Z+ALiLKRCdgJk0CxrqwJV3tntXztO28kF4l9rmvDkgCMpCzQ==}
-    engines: {node: '>=20'}
+  '@appport/transport-websocket@1.0.17':
+    resolution: {integrity: sha512-/g7Pm2SG9d4JTpfcjFzsC854nJVcnqmS6ckZ6WKuhV6t53oNPxe+eEe8CqKwZz4VWTUnKPbQTp2fZsg8le8IQg==}
+    engines: {node: '>=24'}
 
   '@appport/transport-websocket@1.0.2':
     resolution: {integrity: sha512-zIQ0bCo74JnwyqNoGdvAl9UeV6HIPGuuCgs22mFhpLNDU9mDyAINiP8euSwthtWzJBbqGWPtZ/9XOjFA/S3zWA==}
 
   '@appport/transport-websocket@1.0.5':
     resolution: {integrity: sha512-VZhxCks7PBhXWGgG3eEpnJXG/HFDp2CYHyNI3JZ1V2RwRwx2kLz7I+rIVVLVxn6T7vEwaInCxwse7QnkTFoaIg==}
-    engines: {node: '>=20'}
-
-  '@appport/transport-websocket@1.0.9':
-    resolution: {integrity: sha512-zyP8Th51SfXJ2oF64gVpr0525z/IJfp/wrkAa5hv95Za+t6qdwxtb0uQ0DhDSfxC/gYJaL72LL4FzTNwtZjr4Q==}
     engines: {node: '>=20'}
 
   '@authboundry/core-darwin-arm64@1.15.3':
@@ -784,9 +784,9 @@ packages:
       react-router-dom:
         optional: true
 
-  '@feltdb/core@0.18.0':
-    resolution: {integrity: sha512-sdp2vlaaatlUPULRfMYlSbdsaH1fOsJnweU+zBF1S3TkLXK2zbpfpakOn4Fg9lKJDw2X5Md9ExRrOswx78+VXA==}
-    engines: {node: '>=14'}
+  '@feltdb/core@0.27.0':
+    resolution: {integrity: sha512-HvGr3mRI1/V6Lwndz6GnMZybk48uIUGcm+JSeMgu8JZ/k5r5GBlVnZ5ubtuRD4uLoJceAqIeJjMX1Q3ZB8p6WQ==}
+    engines: {node: '>=24'}
     hasBin: true
     peerDependencies:
       react: ^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
@@ -1056,8 +1056,8 @@ packages:
   '@types/estree@1.0.9':
     resolution: {integrity: sha512-GhdPgy1el4/ImP05X05Uw4cw2/M93BCUmnEvWZNStlCzEKME4Fkk+YpoA5OiHNQmoS7Cafb8Xa3Pya8m1Qrzeg==}
 
-  '@types/node@22.20.5':
-    resolution: {integrity: sha512-U2+DNr+wSjpsTS/wZGYHq7GcwfuSmKiKvoPvK22zwTlRhU91yOniN4qRR5KhIjvif7ysw/dz/hKmfDH0Ris4aA==}
+  '@types/node@22.20.8':
+    resolution: {integrity: sha512-HIbu2jGjtyPQptTmB/D/rtGXwdz5ZRxQ9AkMJCT/t7jNNg/+91X+pOBGV9/PC1Qt78QXrnptUfkssoDQyWgsAA==}
 
   '@typescript/typescript-aix-ppc64@7.0.2':
     resolution: {integrity: sha512-MTKKkWB7p/0E9xi1d1tHtZ5PiLkGEMIq88pK2CubZjOsLtYTLqhgIgi6zepFa+9GHZ6h05NMCkQxGKiPXMxXtQ==}
@@ -1179,8 +1179,8 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@vitest/mocker@5.1.0':
-    resolution: {integrity: sha512-5umB9/jlWcqVS6fsrFmv5Gdnpu6wAUio/lEOwAmvB7v+lFo/IW2B9FhAD0p19GCULTgMzLCdUmuCDCnAzWgppQ==}
+  '@vitest/mocker@5.1.2':
+    resolution: {integrity: sha512-UGc97wUIy0Ji2+9GxzHEJiOhiwkaukgE7VYcUNnjpX3sWnwQ8XogmNXX4WyOukxYgKb8Nh2XFa7KId0ZjpmVhQ==}
     peerDependencies:
       msw: ^2.4.9 || ^3.0.0
       vite: ^6.0.0 || ^7.0.0 || ^8.0.0
@@ -1190,8 +1190,8 @@ packages:
       vite:
         optional: true
 
-  '@vitest/spy@5.1.0':
-    resolution: {integrity: sha512-2DPO5OMHWKrBngC+fCmTQqemNF0gidRhp3lxbBmRhW+M1XJrfgPpqNqWVevXtn2f2ufD5ZaR1B6B641aAlcX5A==}
+  '@vitest/spy@5.1.2':
+    resolution: {integrity: sha512-PQl0/3+p9GaY71+MHywN6oyHfLhVDD5kcbm7oNRldA2F0ExMU3S8RQdnpteJ9gFAdK5P6KCgE6LqCpUgy57KzA==}
 
   accepts@1.3.8:
     resolution: {integrity: sha512-PYAthTa2m2VKxuvSD3DPC/Gy+U+sOA1LAuT8mkmRuvw+NACSaeXEQ+NHcVF7rONl6qcaxV3Uuemwawk+7+SJLw==}
@@ -1587,8 +1587,8 @@ packages:
   once@1.4.0:
     resolution: {integrity: sha512-lNaJgI+2Q5URQBkccEKHTQOPaXdUxnZZElQTZY0MFUAuaEqe1E+Nyvgdz/aIyNi6Z9MzO5dv1H8n58/GELp3+w==}
 
-  openai@7.47.0:
-    resolution: {integrity: sha512-BYa2RYgocAv9WjPUJmNu8fICuA1fFhkTBEpiR3sC5L1K6v8Hnhc8pcnQEhu8l/+W1XKA+JUaBa7HpT+AK1s77w==}
+  openai@7.74.1:
+    resolution: {integrity: sha512-2XXU2YPPmhc9MxX6C9qmQa7WjhbTRjh3Ix1j70Etcng51iwXu3G85NT5xLgfQq+vugkn4MZd66T0kUA8cgdxFA==}
     engines: {node: '>=22.0.0'}
     peerDependencies:
       '@aws-sdk/credential-provider-node': '>=3.972.0 <4'
@@ -1762,8 +1762,8 @@ packages:
   ts-algebra@2.0.0:
     resolution: {integrity: sha512-FPAhNPFMrkwz76P7cdjdmiShwMynZYN6SgOujD1urY4oNm80Ou9oMdmbR45LotcKOXoy7wSmHkRFE6Mxbrhefw==}
 
-  tsx@4.23.15:
-    resolution: {integrity: sha512-Yiex1Ovn8z2xPpOWckIiysV1SSyRMY9BkLF++q0yKiDxCqRhosKfMg3janKkiLBwZ5c/YryloKwGZcrEmtwxKw==}
+  tsx@4.23.16:
+    resolution: {integrity: sha512-AdAQF29QXfohymtFo7DAJVTfkiWrfPNVxlfs0vrS9Sly/FZfPBJRG308k51LNHY6lxPCdjIlxKwCGVY2kyqmKA==}
     engines: {node: '>=18.0.0'}
     hasBin: true
 
@@ -1838,20 +1838,20 @@ packages:
       yaml:
         optional: true
 
-  vitest@5.1.0:
-    resolution: {integrity: sha512-MzmNFnrwa8v8lF1bLxw3UJ4EREwVOVb75VqJZmUDRjJ6EluK/x9th7qTbaeDk41WxE1GxWqmTXcdsfobfH5sOA==}
+  vitest@5.1.2:
+    resolution: {integrity: sha512-VIa2wXV208WraXUbzH+dQUrGcFpPuaiRA8HlhXS8R6/sy9cynw6OMqGj8fmAlH1hot7huTCtWUE14+FdXU3eLw==}
     engines: {node: ^22.12.0 || ^24.0.0 || >=26.0.0}
     hasBin: true
     peerDependencies:
       '@edge-runtime/vm': '*'
       '@opentelemetry/api': ^1.9.0
       '@types/node': ^22.0.0 || >=24.0.0
-      '@vitest/browser-playwright': 5.1.0
-      '@vitest/browser-preview': 5.1.0
+      '@vitest/browser-playwright': 5.1.2
+      '@vitest/browser-preview': 5.1.2
       '@vitest/browser-webdriverio': ^5.0.0-beta.5 || >=5.0.0
-      '@vitest/coverage-istanbul': 5.1.0
-      '@vitest/coverage-v8': 5.1.0
-      '@vitest/ui': 5.1.0
+      '@vitest/coverage-istanbul': 5.1.2
+      '@vitest/coverage-v8': 5.1.2
+      '@vitest/ui': 5.1.2
       happy-dom: '*'
       jsdom: '*'
       vite: ^6.4.0 || ^7.0.0 || ^8.0.0
@@ -1902,7 +1902,7 @@ packages:
 
 snapshots:
 
-  '@anthropic-ai/sdk@1.4.0(zod@4.6.7)':
+  '@anthropic-ai/sdk@1.21.0(zod@4.6.7)':
     dependencies:
       '@opentelemetry/api': 1.9.1
       json-schema-to-ts: 3.1.1
@@ -1922,9 +1922,9 @@ snapshots:
     dependencies:
       '@appport/protocol': 1.1.0
 
-  '@appport/authorization@1.0.7':
+  '@appport/authorization@1.4.2':
     dependencies:
-      '@appport/protocol': 1.3.0
+      '@appport/protocol': 1.9.1
 
   '@appport/client@1.0.2':
     dependencies:
@@ -1934,9 +1934,9 @@ snapshots:
     dependencies:
       '@appport/protocol': 1.1.0
 
-  '@appport/client@1.1.5':
+  '@appport/client@1.3.1':
     dependencies:
-      '@appport/protocol': 1.3.0
+      '@appport/protocol': 1.9.1
 
   '@appport/core@1.0.3':
     dependencies:
@@ -1950,11 +1950,11 @@ snapshots:
       '@appport/protocol': 1.1.0
       '@appport/schema': 1.1.0
 
-  '@appport/core@1.4.0':
+  '@appport/core@1.15.1':
     dependencies:
-      '@appport/authorization': 1.0.7
-      '@appport/protocol': 1.3.0
-      '@appport/schema': 1.1.3
+      '@appport/authorization': 1.4.2
+      '@appport/protocol': 1.9.1
+      '@appport/schema': 1.2.4
 
   '@appport/github@1.0.2':
     dependencies:
@@ -1970,10 +1970,10 @@ snapshots:
       - react-router-dom
       - supports-color
 
-  '@appport/integration@1.2.2':
+  '@appport/integration@1.2.10':
     dependencies:
-      '@appport/protocol': 1.3.0
-      '@appport/schema': 1.1.3
+      '@appport/protocol': 1.9.1
+      '@appport/schema': 1.2.4
 
   '@appport/mcp@1.0.2':
     dependencies:
@@ -1990,15 +1990,22 @@ snapshots:
       - supports-color
       - zod
 
-  '@appport/mcp@1.3.4(zod@4.6.7)':
+  '@appport/mcp@1.5.4(zod@4.6.7)':
     dependencies:
-      '@appport/core': 1.4.0
-      '@appport/protocol': 1.3.0
+      '@appport/core': 1.15.1
+      '@appport/protocol': 1.9.1
       '@modelcontextprotocol/sdk': 1.32.1(zod@4.6.7)
     transitivePeerDependencies:
       - '@cfworker/json-schema'
       - supports-color
       - zod
+
+  '@appport/mobile@1.0.17':
+    dependencies:
+      '@appport/client': 1.3.1
+      '@appport/protocol': 1.9.1
+      '@appport/transport-http': 1.2.1
+      '@appport/transport-websocket': 1.0.17
 
   '@appport/mobile@1.0.2':
     dependencies:
@@ -2014,20 +2021,13 @@ snapshots:
       '@appport/transport-http': 1.1.1
       '@appport/transport-websocket': 1.0.5
 
-  '@appport/mobile@1.0.9':
-    dependencies:
-      '@appport/client': 1.1.5
-      '@appport/protocol': 1.3.0
-      '@appport/transport-http': 1.1.5
-      '@appport/transport-websocket': 1.0.9
-
   '@appport/protocol@1.0.2': {}
 
   '@appport/protocol@1.1.0': {}
 
   '@appport/protocol@1.2.0': {}
 
-  '@appport/protocol@1.3.0': {}
+  '@appport/protocol@1.9.1': {}
 
   '@appport/schema@1.0.2':
     dependencies:
@@ -2041,9 +2041,9 @@ snapshots:
     dependencies:
       '@appport/protocol': 1.2.0
 
-  '@appport/schema@1.1.3':
+  '@appport/schema@1.2.4':
     dependencies:
-      '@appport/protocol': 1.3.0
+      '@appport/protocol': 1.9.1
 
   '@appport/sdk@1.1.22':
     dependencies:
@@ -2061,7 +2061,29 @@ snapshots:
       '@appport/transport-tauri': 1.0.2
       '@appport/transport-websocket': 1.0.2
 
-  '@appport/sdk@1.2.2(@types/node@22.20.5)(zod@4.6.7)':
+  '@appport/sdk@1.15.2(@types/node@22.20.8)(zod@4.6.7)':
+    dependencies:
+      '@appport/authorization': 1.4.2
+      '@appport/client': 1.3.1
+      '@appport/core': 1.15.1
+      '@appport/mcp': 1.5.4(zod@4.6.7)
+      '@appport/mobile': 1.0.17
+      '@appport/protocol': 1.9.1
+      '@appport/schema': 1.2.4
+      '@appport/server': 1.5.4(@types/node@22.20.8)
+      '@appport/transport-electron': 1.0.25(@types/node@22.20.8)
+      '@appport/transport-http': 1.2.1
+      '@appport/transport-inprocess': 1.0.25(@types/node@22.20.8)
+      '@appport/transport-tauri': 1.0.17
+      '@appport/transport-websocket': 1.0.17
+    optionalDependencies:
+      '@types/node': 22.20.8
+    transitivePeerDependencies:
+      - '@cfworker/json-schema'
+      - supports-color
+      - zod
+
+  '@appport/sdk@1.2.2(@types/node@22.20.8)(zod@4.6.7)':
     dependencies:
       '@appport/authorization': 1.0.4
       '@appport/client': 1.1.1
@@ -2070,36 +2092,14 @@ snapshots:
       '@appport/mobile': 1.0.5
       '@appport/protocol': 1.1.0
       '@appport/schema': 1.1.0
-      '@appport/server': 1.1.1(@types/node@22.20.5)
-      '@appport/transport-electron': 1.0.5(@types/node@22.20.5)
+      '@appport/server': 1.1.1(@types/node@22.20.8)
+      '@appport/transport-electron': 1.0.5(@types/node@22.20.8)
       '@appport/transport-http': 1.1.1
-      '@appport/transport-inprocess': 1.0.5(@types/node@22.20.5)
+      '@appport/transport-inprocess': 1.0.5(@types/node@22.20.8)
       '@appport/transport-tauri': 1.0.5
       '@appport/transport-websocket': 1.0.5
     optionalDependencies:
-      '@types/node': 22.20.5
-    transitivePeerDependencies:
-      - '@cfworker/json-schema'
-      - supports-color
-      - zod
-
-  '@appport/sdk@1.4.0(@types/node@22.20.5)(zod@4.6.7)':
-    dependencies:
-      '@appport/authorization': 1.0.7
-      '@appport/client': 1.1.5
-      '@appport/core': 1.4.0
-      '@appport/mcp': 1.3.4(zod@4.6.7)
-      '@appport/mobile': 1.0.9
-      '@appport/protocol': 1.3.0
-      '@appport/schema': 1.1.3
-      '@appport/server': 1.1.5(@types/node@22.20.5)
-      '@appport/transport-electron': 1.0.10(@types/node@22.20.5)
-      '@appport/transport-http': 1.1.5
-      '@appport/transport-inprocess': 1.0.10(@types/node@22.20.5)
-      '@appport/transport-tauri': 1.0.9
-      '@appport/transport-websocket': 1.0.9
-    optionalDependencies:
-      '@types/node': 22.20.5
+      '@types/node': 22.20.8
     transitivePeerDependencies:
       - '@cfworker/json-schema'
       - supports-color
@@ -2111,21 +2111,21 @@ snapshots:
       '@appport/core': 1.0.3
       '@appport/protocol': 1.0.2
 
-  '@appport/server@1.1.1(@types/node@22.20.5)':
+  '@appport/server@1.1.1(@types/node@22.20.8)':
     dependencies:
       '@appport/authorization': 1.0.4
       '@appport/core': 1.1.0
       '@appport/protocol': 1.1.0
     optionalDependencies:
-      '@types/node': 22.20.5
+      '@types/node': 22.20.8
 
-  '@appport/server@1.1.5(@types/node@22.20.5)':
+  '@appport/server@1.5.4(@types/node@22.20.8)':
     dependencies:
-      '@appport/authorization': 1.0.7
-      '@appport/core': 1.4.0
-      '@appport/protocol': 1.3.0
+      '@appport/authorization': 1.4.2
+      '@appport/core': 1.15.1
+      '@appport/protocol': 1.9.1
     optionalDependencies:
-      '@types/node': 22.20.5
+      '@types/node': 22.20.8
 
   '@appport/services@0.3.2':
     dependencies:
@@ -2148,25 +2148,25 @@ snapshots:
       - react-router-dom
       - supports-color
 
-  '@appport/transport-electron@1.0.10(@types/node@22.20.5)':
-    dependencies:
-      '@appport/client': 1.1.5
-      '@appport/protocol': 1.3.0
-      '@appport/server': 1.1.5(@types/node@22.20.5)
-    transitivePeerDependencies:
-      - '@types/node'
-
   '@appport/transport-electron@1.0.2':
     dependencies:
       '@appport/client': 1.0.2
       '@appport/protocol': 1.0.2
       '@appport/server': 1.0.2
 
-  '@appport/transport-electron@1.0.5(@types/node@22.20.5)':
+  '@appport/transport-electron@1.0.25(@types/node@22.20.8)':
+    dependencies:
+      '@appport/client': 1.3.1
+      '@appport/protocol': 1.9.1
+      '@appport/server': 1.5.4(@types/node@22.20.8)
+    transitivePeerDependencies:
+      - '@types/node'
+
+  '@appport/transport-electron@1.0.5(@types/node@22.20.8)':
     dependencies:
       '@appport/client': 1.1.1
       '@appport/protocol': 1.1.0
-      '@appport/server': 1.1.1(@types/node@22.20.5)
+      '@appport/server': 1.1.1(@types/node@22.20.8)
     transitivePeerDependencies:
       - '@types/node'
 
@@ -2180,18 +2180,10 @@ snapshots:
       '@appport/client': 1.1.1
       '@appport/protocol': 1.1.0
 
-  '@appport/transport-http@1.1.5':
+  '@appport/transport-http@1.2.1':
     dependencies:
-      '@appport/client': 1.1.5
-      '@appport/protocol': 1.3.0
-
-  '@appport/transport-inprocess@1.0.10(@types/node@22.20.5)':
-    dependencies:
-      '@appport/client': 1.1.5
-      '@appport/protocol': 1.3.0
-      '@appport/server': 1.1.5(@types/node@22.20.5)
-    transitivePeerDependencies:
-      - '@types/node'
+      '@appport/client': 1.3.1
+      '@appport/protocol': 1.9.1
 
   '@appport/transport-inprocess@1.0.2':
     dependencies:
@@ -2199,13 +2191,26 @@ snapshots:
       '@appport/protocol': 1.0.2
       '@appport/server': 1.0.2
 
-  '@appport/transport-inprocess@1.0.5(@types/node@22.20.5)':
+  '@appport/transport-inprocess@1.0.25(@types/node@22.20.8)':
+    dependencies:
+      '@appport/client': 1.3.1
+      '@appport/protocol': 1.9.1
+      '@appport/server': 1.5.4(@types/node@22.20.8)
+    transitivePeerDependencies:
+      - '@types/node'
+
+  '@appport/transport-inprocess@1.0.5(@types/node@22.20.8)':
     dependencies:
       '@appport/client': 1.1.1
       '@appport/protocol': 1.1.0
-      '@appport/server': 1.1.1(@types/node@22.20.5)
+      '@appport/server': 1.1.1(@types/node@22.20.8)
     transitivePeerDependencies:
       - '@types/node'
+
+  '@appport/transport-tauri@1.0.17':
+    dependencies:
+      '@appport/client': 1.3.1
+      '@appport/protocol': 1.9.1
 
   '@appport/transport-tauri@1.0.2':
     dependencies:
@@ -2217,10 +2222,10 @@ snapshots:
       '@appport/client': 1.1.1
       '@appport/protocol': 1.1.0
 
-  '@appport/transport-tauri@1.0.9':
+  '@appport/transport-websocket@1.0.17':
     dependencies:
-      '@appport/client': 1.1.5
-      '@appport/protocol': 1.3.0
+      '@appport/client': 1.3.1
+      '@appport/protocol': 1.9.1
 
   '@appport/transport-websocket@1.0.2':
     dependencies:
@@ -2231,11 +2236,6 @@ snapshots:
     dependencies:
       '@appport/client': 1.1.1
       '@appport/protocol': 1.1.0
-
-  '@appport/transport-websocket@1.0.9':
-    dependencies:
-      '@appport/client': 1.1.5
-      '@appport/protocol': 1.3.0
 
   '@authboundry/core-darwin-arm64@1.15.3':
     optional: true
@@ -2430,7 +2430,7 @@ snapshots:
 
   '@feltdb/core@0.11.9': {}
 
-  '@feltdb/core@0.18.0': {}
+  '@feltdb/core@0.27.0': {}
 
   '@hono/node-server@2.1.5(hono@4.13.13)':
     dependencies:
@@ -2635,7 +2635,7 @@ snapshots:
 
   '@types/estree@1.0.9': {}
 
-  '@types/node@22.20.5':
+  '@types/node@22.20.8':
     dependencies:
       undici-types: 6.21.0
 
@@ -2699,16 +2699,16 @@ snapshots:
   '@typescript/typescript-win32-x64@7.0.2':
     optional: true
 
-  '@vitest/mocker@5.1.0(vite@7.3.7(@types/node@22.20.5)(tsx@4.23.15))':
+  '@vitest/mocker@5.1.2(vite@7.3.7(@types/node@22.20.8)(tsx@4.23.16))':
     dependencies:
       '@jridgewell/trace-mapping': 0.3.31
-      '@vitest/spy': 5.1.0
+      '@vitest/spy': 5.1.2
       estree-walker: 3.0.3
       magic-string: 1.4.5
     optionalDependencies:
-      vite: 7.3.7(@types/node@22.20.5)(tsx@4.23.15)
+      vite: 7.3.7(@types/node@22.20.8)(tsx@4.23.16)
 
-  '@vitest/spy@5.1.0': {}
+  '@vitest/spy@5.1.2': {}
 
   accepts@1.3.8:
     dependencies:
@@ -3173,7 +3173,7 @@ snapshots:
     dependencies:
       wrappy: 1.0.2
 
-  openai@7.47.0(zod@4.6.7):
+  openai@7.74.1(zod@4.6.7):
     optionalDependencies:
       zod: 4.6.7
 
@@ -3385,7 +3385,7 @@ snapshots:
 
   ts-algebra@2.0.0: {}
 
-  tsx@4.23.15:
+  tsx@4.23.16:
     dependencies:
       esbuild: 0.28.2
     optionalDependencies:
@@ -3435,7 +3435,7 @@ snapshots:
 
   vary@1.1.2: {}
 
-  vite@7.3.7(@types/node@22.20.5)(tsx@4.23.15):
+  vite@7.3.7(@types/node@22.20.8)(tsx@4.23.16):
     dependencies:
       esbuild: 0.28.2
       fdir: 6.5.0(picomatch@4.0.7)
@@ -3444,14 +3444,14 @@ snapshots:
       rollup: 4.64.10
       tinyglobby: 0.2.17
     optionalDependencies:
-      '@types/node': 22.20.5
+      '@types/node': 22.20.8
       fsevents: 2.3.3
-      tsx: 4.23.15
+      tsx: 4.23.16
 
-  vitest@5.1.0(@opentelemetry/api@1.9.1)(@types/node@22.20.5)(vite@7.3.7(@types/node@22.20.5)(tsx@4.23.15)):
+  vitest@5.1.2(@opentelemetry/api@1.9.1)(@types/node@22.20.8)(vite@7.3.7(@types/node@22.20.8)(tsx@4.23.16)):
     dependencies:
       '@types/chai': 5.2.3
-      '@vitest/mocker': 5.1.0(vite@7.3.7(@types/node@22.20.5)(tsx@4.23.15))
+      '@vitest/mocker': 5.1.2(vite@7.3.7(@types/node@22.20.8)(tsx@4.23.16))
       chai: 6.3.0
       es-module-lexer: 2.3.2
       expect-type: 1.4.0
@@ -3462,11 +3462,11 @@ snapshots:
       tinybench: 6.2.3
       tinyexec: 1.3.1
       tinyglobby: 0.2.17
-      vite: 7.3.7(@types/node@22.20.5)(tsx@4.23.15)
+      vite: 7.3.7(@types/node@22.20.8)(tsx@4.23.16)
       why-is-node-running: 3.2.1
     optionalDependencies:
       '@opentelemetry/api': 1.9.1
-      '@types/node': 22.20.5
+      '@types/node': 22.20.8
     transitivePeerDependencies:
       - msw
 
