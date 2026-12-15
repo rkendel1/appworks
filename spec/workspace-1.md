@@ -28,9 +28,9 @@ and the boundaries it enforces. The code is in `packages/workspace`; the durable
 | `Project` | project | repository identity, selected ref, pinned revision, stage, condition, current evidence (ids), active run, history counter |
 | `StageEvent` | transition, failure, cancellation, approval or action | append-only; `projectId.NNNN` |
 | `Run` | attempt at a step or action | lease (`owner`, `leaseExpiresAt`), status, error, recorded external effect, inputs |
-| `Artifact` | stored body | kind (`integration`, `discovery`, `assessment`, `inventory`, `plan`, `extraction`, `verification-log`), digests, partial reasons |
+| `Artifact` | stored body | kind (`integration`, `discovery`, `assessment`, `inventory`, `plan`, `extraction`, `verification-log`, `capability-graph`, `findings`, ...), digests, partial reasons |
 | `Approval` | action and exact subject | `requested` → `granted` → `consumed` |
-| `Decision` | operator decision | candidate selection, match assertion, promotion status |
+| `Decision` | operator decision | candidate selection, match assertion, promotion status, contract adoption, finding review |
 | `Verification` | verification of an extraction | integrity findings, behavior counts by target, checkout check, reasons, the digests it was made for |
 | `AgentRun` | agent run on a project | agent identity (provider, implementation, model; never a credential), task, limits, lease, status, pause, outcome, usage, recorded agent switches; `Project.agentRun` names the run holding the project |
 | `AgentTurn` | decision of an agent run | the proposed decision, validation problems, the action, the workflow run it started, the recorded result and its class; written `executing` before the action runs |
@@ -104,6 +104,13 @@ repeated. An action whose external effect was recorded on a run (a pull request)
   discovery record lists every probe and the source lines behind it; an origin given by a person overrides the search.
 * **Nothing from the repository is executed** by acquisition, inspection, discovery, assessment or reconciliation. The only step that
   runs anything is `execute`, which runs the reviewed extraction's runner after its approval.
+
+## 3a. The capability graph
+
+`map` (from `assessment-completed` on; it does not move the stage), `submit-findings`, `review-finding` and the read-only
+`project graph <id> [summary|explain|findings|history|impact|diff]` keep the capability graph as a workspace asset. The graph,
+its findings and their reviews are described in spec/capability-graph-1.md §6a. Mapping reads the pinned checkout (refused if
+it changed since pinning) and runs nothing.
 
 ## 4a. Installing AppPort (`appworks.appport-installation/1`)
 

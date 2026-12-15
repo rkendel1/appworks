@@ -140,6 +140,9 @@ importers:
       '@appport/assessment':
         specifier: workspace:*
         version: link:../assessment
+      '@appport/capability-graph':
+        specifier: workspace:*
+        version: link:../capability-graph
       '@appport/client':
         specifier: 1.3.1
         version: 1.3.1

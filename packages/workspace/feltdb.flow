@@ -60,7 +60,7 @@ app appworks_workspace {
   collection Artifact {
     id: text
     projectId: text
-    kind: enum(integration, integration-proposal, integration-install, discovery, assessment, inventory, plan, extraction, verification-log, adoption, promotion, patch, promotion-verification, promotion-log)
+    kind: enum(integration, integration-proposal, integration-install, discovery, assessment, inventory, plan, extraction, verification-log, adoption, promotion, patch, promotion-verification, promotion-log, capability-graph, findings)
     fileDigest: text
     digest: text?
     format: text?
@@ -94,7 +94,7 @@ app appworks_workspace {
   collection Decision {
     id: text
     projectId: text
-    kind: enum(match-assertion, candidate-selection, promotion-status, contract-adoption)
+    kind: enum(match-assertion, candidate-selection, promotion-status, contract-adoption, finding-review)
     at: datetime
     by: text?
     candidate: text?
@@ -111,6 +111,7 @@ app appworks_workspace {
     adoption: text?
     adoptionDigest: text?
     contract: json?
+    graph: text?
     index projectId using hash(projectId)
   }
 

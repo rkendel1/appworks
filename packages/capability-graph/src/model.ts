@@ -90,9 +90,19 @@ export interface GraphNode {
   attributes: Record<string, unknown>;
 }
 
+/**
+ * Which graph an edge belongs to. `call-graph` edges (reaches, depends-on) are implementation evidence: a function being
+ * reachable from an operation, or a package being imported, says nothing about what the operation means. Every other
+ * edge is a capability relationship (exposes, reads, writes, guarded-by, covered-by, ...). The two are never merged.
+ */
+export type EdgeLayer = "call-graph" | "capability";
+export const CALL_GRAPH_EDGES: readonly EdgeKind[] = ["reaches", "depends-on"];
+export const layerOf = (kind: EdgeKind): EdgeLayer => (CALL_GRAPH_EDGES.includes(kind) ? "call-graph" : "capability");
+
 export interface GraphEdge {
   id: string;
   kind: EdgeKind;
+  layer: EdgeLayer;
   from: string;
   to: string;
   status: Status;
@@ -122,12 +132,23 @@ export type Finding =
   | { id: string; kind: "classification"; subject: string; classification: "business-capability" | "transport-wrapper" | "infrastructure" | "internal"; statement: string; citations: Citation[] }
   | { id: string; kind: "unknown"; subject: string; question: string; statement: string; citations: Citation[] };
 
+export type Producer = { kind: "agent" | "person"; name: string; model?: string };
+
+/** A person's judgement of one finding, recorded by whoever stores the graph (the workspace keeps it as a decision). */
+export interface FindingReview {
+  finding: string;
+  verdict: "accepted" | "rejected";
+  by: string;
+  at: string;
+  note?: string;
+}
+
 export interface FindingsDocument {
   format: typeof FINDINGS_FORMAT;
   /** The source revision the citations were made against. */
   revision: string;
   /** Who produced them: a model and provider, a person, a session. Recorded, never trusted. */
-  producer: { kind: "agent" | "person"; name: string; model?: string };
+  producer: Producer;
   findings: Finding[];
 }
 
@@ -149,8 +170,12 @@ export interface CapabilityGraph {
   edges: GraphEdge[];
   evidence: GraphEvidence[];
   unknowns: Array<{ subject: string; evidence: EvidenceRef }>;
-  /** Accepted findings are kept whole, so a later graph can re-validate them against its own revision. */
-  findings: { accepted: Finding[]; rejected: RejectedFinding[]; carried: string[]; stale: RejectedFinding[] };
+  /**
+   * Accepted findings are kept whole, with who produced them, so a later graph can re-validate them against its own
+   * revision. `contradictory` lists accepted findings whose relationship the deterministic evidence contradicts: kept, not
+   * hidden. `reviews` are the people's judgements this graph applied (a rejected review keeps a finding out).
+   */
+  findings: { accepted: Array<Finding & { producer: Producer }>; rejected: RejectedFinding[]; carried: string[]; stale: RejectedFinding[]; contradictory: string[]; reviews: FindingReview[] };
   previous?: string;
   scope: { grantsAuthority: false; verifiesBehavior: false; modifiesTarget: false };
   digest: string;

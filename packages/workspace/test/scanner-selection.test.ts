@@ -260,7 +260,8 @@ describe("what the advisor says, and what the CLI and the page show", () => {
       const v = await view(ws, id);
       expect(v.project.stage).toBe("inventory-reconciled");
       expect(v.next.summary).toMatch(/2 candidates were found \(2 HTTP routes, 0 RPCs\) and none can be extracted yet/);
-      expect(actions(v)).toEqual(["assess:1", "cancel"]);
+      expect(actions(v)).toEqual(["assess:1", "map", "cancel"]);
+      // HTTP routes cannot be extracted yet, but they are operations: the graph maps them.
       expect(v.next.actions.find((a) => a.action === "assess")!.label).toBe("Re-assess with scanner 1");
     } finally {
       await ws.close();

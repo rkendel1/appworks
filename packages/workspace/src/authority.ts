@@ -10,7 +10,8 @@
 import { WorkspaceError, type CredentialReference, type Principal } from "./model.js";
 
 /**
- * Actions: `project.read`, `project.create`, `project.advance` (workflow steps), `project.cancel`, `approval.grant:<action>`
+ * Actions: `project.read`, `project.create`, `project.advance` (workflow steps, mapping, submitting findings),
+ * `project.cancel`, `finding.review` (accepting or rejecting a finding of the capability graph), `approval.grant:<action>`
  * (granting an approval for one action class), `action:<action>` (performing an approved action) and `github:<capability>`
  * (a @appport/github capability, e.g. `github:github.repository.read`).
  */
