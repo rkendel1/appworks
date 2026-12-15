@@ -59,7 +59,7 @@ describe("the capability graph as a workspace asset", () => {
       expect(g.body.application.revision).toBe(sha);
       expect(g.body.findings.accepted.map((f) => [f.id, f.producer.name])).toEqual([["get-note-reads-note", "investigator"]]);
       expect(g.body.findings.rejected.map((f) => f.id)).toEqual(["made-up"]);
-      expect(g.body.edges.every((e) => e.layer === (["reaches", "depends-on"].includes(e.kind) ? "call-graph" : "capability"))).toBe(true);
+      expect(g.body.edges.every((e) => e.layer === (["reaches", "calls", "depends-on"].includes(e.kind) ? "call-graph" : "capability"))).toBe(true);
       expect(g.record.summary).toMatchObject({ findings: { accepted: 1, rejected: 1 } });
     } finally {
       await ws.close();

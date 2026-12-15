@@ -215,11 +215,14 @@ export async function investigate(options: InvestigateOptions): Promise<Investig
         }
         case "finding.propose@1": {
           const f = a.finding as Finding;
-          const reasons = checkFinding(graph, options.checkout, f);
-          proposals.push({ turn, id: typeof f?.id === "string" ? f.id : "", accepted: reasons.length === 0, reasons });
-          if (reasons.length) return { status: "refused", code: "FINDING_REFUSED", summary: `finding ${String(f?.id)} does not hold: ${reasons.join("; ")}`, class: "none" };
+          const checked = checkFinding(graph, options.checkout, f);
+          const reasons = checked.reasons;
+          proposals.push({ turn, id: typeof f?.id === "string" ? f.id : "", accepted: reasons.length === 0 && checked.uncertain.length === 0, reasons: [...reasons, ...checked.uncertain.map((u) => `uncertain: ${u}`)] });
+          const placed = checked.citations.map((c) => `${c.path}:${c.line} ${c.relation}${c.function ? ` in ${c.function}` : ""}`).join("; ");
+          if (reasons.length) return { status: "refused", code: "FINDING_REFUSED", summary: `finding ${String(f?.id)} does not hold: ${reasons.join("; ")}`, class: "none", ...(placed ? { data: placed } : {}) };
           proposed.set(f.id, f);
-          return { status: "succeeded", summary: `finding ${f.id} holds against the source and the graph and is recorded`, class: "none" };
+          if (checked.uncertain.length) return { status: "succeeded", code: "FINDING_UNCERTAIN", summary: `finding ${f.id} is recorded as uncertain, not established: ${checked.uncertain.join("; ")}. Cite the code on this operation's path that establishes it, under the same id, to replace it.`, class: "none", data: placed };
+          return { status: "succeeded", summary: `finding ${f.id} holds against the source, the graph and this operation's path (${placed}) and is recorded`, class: "none" };
         }
       }
       return { status: "invalid", code: "ACTION_UNKNOWN", summary: `${d.action} is not an investigator action` };

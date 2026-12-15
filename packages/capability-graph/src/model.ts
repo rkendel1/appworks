@@ -7,7 +7,9 @@
  * carries forward what its sources establish.
  */
 
-export const GRAPH_FORMAT = "appworks.capability-graph/1";
+export const GRAPH_FORMAT = "appworks.capability-graph/2";
+/** Graphs a successor may name as `previous`: their findings are re-validated under the current rules, never copied. */
+export const READABLE_GRAPH_FORMATS: readonly string[] = ["appworks.capability-graph/1", GRAPH_FORMAT];
 export const FINDINGS_FORMAT = "appworks.capability-findings/1";
 export const TOOL_NAME = "@appport/capability-graph";
 export const TOOL_VERSION = "0.1.0";
@@ -44,6 +46,7 @@ export type NodeKind = (typeof NODE_KINDS)[number];
 export const EDGE_KINDS = [
   "exposes", // application -> operation
   "reaches", // operation -> function (static call graph, with depth)
+  "calls", // function -> function (one resolved call, with its sites: direct or interface dispatch, nested or not)
   "reads",
   "writes",
   "accesses", // data-access -> data
@@ -96,7 +99,7 @@ export interface GraphNode {
  * edge is a capability relationship (exposes, reads, writes, guarded-by, covered-by, ...). The two are never merged.
  */
 export type EdgeLayer = "call-graph" | "capability";
-export const CALL_GRAPH_EDGES: readonly EdgeKind[] = ["reaches", "depends-on"];
+export const CALL_GRAPH_EDGES: readonly EdgeKind[] = ["reaches", "calls", "depends-on"];
 export const layerOf = (kind: EdgeKind): EdgeLayer => (CALL_GRAPH_EDGES.includes(kind) ? "call-graph" : "capability");
 
 export interface GraphEdge {
@@ -152,6 +155,48 @@ export interface FindingsDocument {
   findings: Finding[];
 }
 
+/**
+ * Where a cited line sits relative to the operation a finding is about, from the graph's resolved calls only.
+ * `handler`: in the operation's handler. `direct`: a function the handler calls unconditionally, by name.
+ * `transitive`: reached through unconditional calls by name. `conditional`: every path passes a call inside a nested
+ * block (a branch, loop or closure): it may not run for a given request. `dispatch`: every path passes an interface call
+ * that may dispatch to this implementation among others. `uncertain`: no resolved path, and an unresolved call on the
+ * operation's path names it, or the graph was built without the located unresolved sites (`BuildInput.callSites`), or
+ * the operation's call graph was truncated. `unreached`: no resolved path, and none of the operation's located
+ * unresolved call sites names it (a call through a function value that names it differently would still be missed).
+ * `test`: a test file. `outside-function`: not inside a known function (a declaration, a schema, configuration).
+ * `no-call-graph`: the graph has no call graph for the subject (another language's analyzer is missing).
+ * Static: none of these says the code executes for a request; runtime evidence says what ran.
+ */
+export type PathRelation = "handler" | "direct" | "transitive" | "conditional" | "dispatch" | "uncertain" | "unreached" | "test" | "outside-function" | "no-call-graph" | "not-applicable";
+export const ON_PATH: readonly PathRelation[] = ["handler", "direct", "transitive", "conditional", "dispatch"];
+
+export interface PathHop {
+  from: string;
+  to: string;
+  line: number;
+  path: string;
+  dispatch: "direct" | "interface";
+  nested: boolean;
+}
+
+export interface CitationResolution {
+  path: string;
+  line: number;
+  quote: string;
+  /** The revision and file content the citation was checked against. */
+  revision: string;
+  fileDigest: string;
+  /** The innermost known function whose declaration contains the line. */
+  function?: string;
+  range?: { startLine: number; endLine: number };
+  relation: PathRelation;
+  /** Shortest resolved path(s) from the handler, at most three; `paths` counts all shortest ones found (capped). */
+  hops?: PathHop[][];
+  paths?: number;
+  note?: string;
+}
+
 export interface RejectedFinding {
   id: string;
   reasons: string[];
@@ -175,7 +220,18 @@ export interface CapabilityGraph {
    * revision. `contradictory` lists accepted findings whose relationship the deterministic evidence contradicts: kept, not
    * hidden. `reviews` are the people's judgements this graph applied (a rejected review keeps a finding out).
    */
-  findings: { accepted: Array<Finding & { producer: Producer }>; rejected: RejectedFinding[]; carried: string[]; stale: RejectedFinding[]; contradictory: string[]; reviews: FindingReview[] };
+  findings: {
+    accepted: Array<Finding & { producer: Producer }>;
+    rejected: RejectedFinding[];
+    /** Findings whose cited code could not be placed on the subject's path: kept as unknowns of the subject, not applied. */
+    uncertain: RejectedFinding[];
+    carried: string[];
+    stale: RejectedFinding[];
+    contradictory: string[];
+    reviews: FindingReview[];
+    /** How each accepted or uncertain finding's citations resolved: file, revision, enclosing function, path. */
+    citations: Record<string, CitationResolution[]>;
+  };
   previous?: string;
   scope: { grantsAuthority: false; verifiesBehavior: false; modifiesTarget: false };
   digest: string;

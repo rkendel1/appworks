@@ -33,7 +33,8 @@ const readsUserTable: Finding = {
   relation: "reads",
   object: { kind: "data", key: "table:user", label: "table user" },
   statement: "GetUser reads the user table.",
-  citations: [{ path: "store/db/sqlite/user.go", line: 99, quote: "SELECT row_status FROM user WHERE id = ?" }]
+  // DB.ListUsers, reached from the GetUser handler through Store.GetUser → Store.ListUsers.
+  citations: [{ path: "store/db/sqlite/user.go", line: 223, quote: "FROM user" }]
 };
 
 let repo: string;
@@ -91,7 +92,7 @@ describe("findings", () => {
       repo,
       findings: [
         findings(revision, [
-          { ...readsUserTable, id: "wrong-quote", citations: [{ path: "store/db/sqlite/user.go", line: 99, quote: "DELETE FROM user" }] },
+          { ...readsUserTable, id: "wrong-quote", citations: [{ path: "store/db/sqlite/user.go", line: 223, quote: "DELETE FROM user" }] },
           { ...readsUserTable, id: "wrong-line", citations: [{ path: "store/db/sqlite/user.go", line: 9999, quote: "SELECT row_status" }] },
           { ...readsUserTable, id: "escape", citations: [{ path: "../../etc/hosts", line: 1, quote: "localhost" }] },
           { ...readsUserTable, id: "uncited", citations: [] },
@@ -114,7 +115,9 @@ describe("findings", () => {
     const observed = base.edges.find((e) => e.from === GET_USER && e.kind === "reaches" && e.status === "inferred")!;
     const handler = base.nodes.find((n) => n.id === observed.to)!;
     const path = handler.attributes.path as string;
-    const line = readFileSync(join(repo, path), "utf8").split("\n").findIndex((l) => l.trim().length > 5) + 1;
+    // Its declaration line: a citation on the path, in the function the relationship names.
+    const name = observed.to.split(/[:.]/).at(-1)!;
+    const line = readFileSync(join(repo, path), "utf8").split("\n").findIndex((l) => l.startsWith("func ") && l.includes(` ${name}(`)) + 1;
     const quote = readFileSync(join(repo, path), "utf8").split("\n")[line - 1]!.trim();
     const g = buildGraph({ assessment, repo, findings: [findings(revision, [{ id: "repeat", kind: "relationship", subject: GET_USER, relation: "reaches", object: observed.to, statement: "same thing", citations: [{ path, line, quote }] }])] });
     const edge = g.edges.find((e) => e.id === observed.id)!;
@@ -124,12 +127,15 @@ describe("findings", () => {
 
   it("records a disagreement with a complete call graph as contradictory, keeping both sides", () => {
     const complete = structuredClone(assessment);
-    const c = complete.candidates.find((x) => x.id === "cand-memos.api.UserService.GetUser")!;
+    // Forge a complete, observation-only call graph for UpdateUser, then cite the UPDATE on its real path.
+    const UPDATE_USER = "operation:memos.api.UserService.UpdateUser";
+    const c = complete.candidates.find((x) => x.id === "cand-memos.api.UserService.UpdateUser")!;
     c.dependencies.unresolvedCalls = 0;
     c.exposure.effectBasis.effect = "observation";
     c.readiness.criteria = c.readiness.criteria.map((r) => (r.criterion === "reachability-complete" ? { ...r, satisfied: true } : r));
-    const g = buildGraph({ assessment: complete, repo, findings: [findings(revision, [{ ...readsUserTable, id: "claims-write", relation: "writes" }])] });
-    const edge = g.edges.find((e) => e.id === `writes:${GET_USER}->data:table:user`)!;
+    const claim: Finding = { ...readsUserTable, id: "claims-write", subject: UPDATE_USER, relation: "writes", statement: "UpdateUser writes the user table.", citations: [{ path: "store/db/sqlite/user.go", line: 68, quote: "UPDATE user" }] };
+    const g = buildGraph({ assessment: complete, repo, findings: [findings(revision, [claim])] });
+    const edge = g.edges.find((e) => e.id === `writes:${UPDATE_USER}->data:table:user`)!;
     expect(edge.status).toBe("contradictory");
     expect(g.evidence.find((e) => e.id === "finding:claims-write")!.statement).toMatch(/contradicted: .*no write/);
     // The contradicted finding is kept and listed, not hidden.
@@ -139,7 +145,7 @@ describe("findings", () => {
 
   it("keeps the call graph and the capability graph apart", () => {
     const g = buildGraph({ assessment, repo, findings: [findings(revision, [readsUserTable])] });
-    for (const e of g.edges) expect(e.layer, e.id).toBe(e.kind === "reaches" || e.kind === "depends-on" ? "call-graph" : "capability");
+    for (const e of g.edges) expect(e.layer, e.id).toBe(["reaches", "calls", "depends-on"].includes(e.kind) ? "call-graph" : "capability");
     expect(g.edges.find((e) => e.id === `reads:${GET_USER}->data:table:user`)!.layer).toBe("capability");
   });
 

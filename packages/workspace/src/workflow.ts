@@ -35,7 +35,7 @@ import { proposeInstallation, type AppPortInstallation } from "./install.js";
 import { sha256, Store, type Collection, type Write } from "./store.js";
 import { investigate, INVESTIGATION_FORMAT, type InvestigationLimits } from "./agent/investigator.js";
 import type { AgentAdapter } from "./agent/contract.js";
-import { buildGraph, diffGraphs, FINDINGS_FORMAT, GRAPH_FORMAT, GraphError, impact, summarize, type CapabilityGraph, type FindingReview, type FindingsDocument, type GraphDiff, type Impact } from "@appport/capability-graph";
+import { buildGraph, locateCallSites, diffGraphs, FINDINGS_FORMAT, GRAPH_FORMAT, READABLE_GRAPH_FORMATS, GraphError, impact, summarize, type CapabilityGraph, type FindingReview, type FindingsDocument, type GraphDiff, type Impact } from "@appport/capability-graph";
 
 export interface WorkspaceOptions {
   /** The workspace home: FeltDB state, artifact bodies and isolated checkouts. */
@@ -1096,7 +1096,7 @@ export class Workspace {
     const record = artifact ? graphs.find((g) => g.id === artifact || g.digest === artifact) : graphs.filter((g) => g.project === id && g.current).at(-1);
     if (!record) throw new WorkspaceError(artifact ? "NOT_FOUND" : "EVIDENCE_MISSING", artifact ? `no graph ${artifact} of ${p.repository.owner}/${p.repository.name}` : `project ${id} has no graph of its current assessment; run: appworks project map ${id}`);
     const body = this.store.readArtifact<CapabilityGraph>(record);
-    if (body.format !== GRAPH_FORMAT || body.digest !== record.digest) throw new WorkspaceError("EVIDENCE_INVALID", `graph ${record.id} does not match its record`);
+    if (!READABLE_GRAPH_FORMATS.includes(body.format) || body.digest !== record.digest) throw new WorkspaceError("EVIDENCE_INVALID", `graph ${record.id} does not match its record`);
     return { record, body };
   }
 
@@ -1202,7 +1202,9 @@ export class Workspace {
       const previous = earlier.at(-1) ? this.store.readArtifact<CapabilityGraph>(earlier.at(-1)!) : undefined;
       let graph: CapabilityGraph;
       try {
-        graph = buildGraph({ assessment: assessment.body, repo: checkout, extractions, findings, reviews: await this.reviews(id), ...(previous ? { previous } : {}), createdAt: this.iso() });
+        const located = locateCallSites(assessment.body, checkout);
+        if (located.reason) partial.push({ code: "CALL_SITES_NOT_LOCATED", message: `${located.reason}; a citation no resolved path reaches stays uncertain wherever calls are unresolved` });
+        graph = buildGraph({ assessment: assessment.body, repo: checkout, extractions, findings, reviews: await this.reviews(id), ...(located.callSites ? { callSites: located.callSites } : {}), ...(previous ? { previous } : {}), createdAt: this.iso() });
       } catch (error) {
         if (error instanceof GraphError) throw new WorkspaceError(error.code, error.message);
         throw error;

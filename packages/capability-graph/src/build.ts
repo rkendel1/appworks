@@ -8,8 +8,9 @@
  * Reads the pinned checkout only to check the revision, check citations and digest cited files. Writes nothing.
  */
 import { createHash } from "node:crypto";
+import { claimProblems, resolveCitation, type GraphView } from "./paths.js";
 import { digestOf } from "@appport/protocol";
-import { gitIdentity, readRepositoryFile, type ApplicationAssessment, type Candidate, type Evidence } from "@appport/assessment";
+import { assessRepositoryWithCallSites, gitIdentity, readRepositoryFile, type ApplicationAssessment, type Candidate, type DeclaredFunction, type Evidence, type ResolvedCallSite, type UnresolvedCallSite } from "@appport/assessment";
 import type { CapabilityExtraction, VerificationRecord } from "@appport/extraction";
 import {
   EDGE_KINDS,
@@ -20,6 +21,7 @@ import {
   TOOL_VERSION,
   type CapabilityGraph,
   type Citation,
+  type CitationResolution,
   type EdgeKind,
   type Finding,
   type FindingsDocument,
@@ -43,6 +45,16 @@ export class GraphError extends Error {
   }
 }
 
+/** Every call site in reached functions, located by re-running the assessment's scanner (`locateCallSites`). */
+export interface CallSites {
+  /** The digest of the assessment they were located for. */
+  assessment: string;
+  unresolved: UnresolvedCallSite[];
+  resolved: ResolvedCallSite[];
+  /** Every declared function, reached or not, so a citation in one no operation reaches is placed in it. */
+  functions: DeclaredFunction[];
+}
+
 export interface BuildInput {
   assessment: ApplicationAssessment;
   extractions?: CapabilityExtraction[];
@@ -53,6 +65,12 @@ export interface BuildInput {
   previous?: CapabilityGraph;
   /** People's judgements of findings: a rejected finding stays out of this graph, with the reviewer's reason. */
   reviews?: FindingReview[];
+  /**
+   * The located unresolved call sites behind the assessment's `unknown.calls` counts (`assessRepositoryWithCallSites`),
+   * for the assessment with this digest. Without them a cited function no resolved path reaches is `uncertain`, never
+   * `unreached`, for an operation with unresolved calls: the graph cannot tell whether one of them reaches it.
+   */
+  callSites?: CallSites;
   createdAt?: string;
 }
 
@@ -88,6 +106,12 @@ class Builder {
   readonly edges = new Map<string, GraphEdge>();
   readonly evidence = new Map<string, GraphEvidence>();
   readonly unknowns: CapabilityGraph["unknowns"] = [];
+  readonly citations = new Map<string, CitationResolution[]>();
+  private viewed?: GraphView;
+  /** The graph as built so far, for path questions: fixed once findings start being applied. */
+  view(): GraphView {
+    return (this.viewed ??= { nodes: [...this.nodes.values()], edges: [...this.edges.values()], application: { revision: this.assessment.target.revision } });
+  }
   /** Findings the deterministic evidence, or another finding, contradicts. */
   readonly contradicted = new Set<string>();
   private readonly assessmentEvidence: Map<string, Evidence>;
@@ -104,6 +128,10 @@ class Builder {
     this.evidence.set(id, { id, status: e.class, kind: e.kind, statement: e.observation, ...(e.location ? { location: e.location } : {}), ...(e.subject ? { subject: e.subject } : {}), ...(e.basis ? { basis: [...e.basis].sort() } : {}), source: "assessment" });
     for (const b of e.basis ?? []) this.cite(b);
     return id;
+  }
+
+  allAssessmentEvidence(): Evidence[] {
+    return [...this.assessmentEvidence.values()];
   }
 
   addEvidence(record: GraphEvidence): string {
@@ -212,6 +240,143 @@ function addOperation(b: Builder, app: string, c: Candidate): void {
   for (const u of c.unknowns) b.unknowns.push({ subject: op.id, evidence: b.cite(u) });
 }
 
+/**
+ * Block nesting of a Go call site inside its function: whether the call sits inside a branch, loop, switch or closure
+ * (it may not run on every call of the function). Counts block braces only: a composite literal's braces, strings,
+ * raw strings and comments are skipped.
+ */
+export function goNested(lines: string[], declLine: number, callLine: number): boolean {
+  const stack: Array<"block" | "literal" | "body"> = [];
+  let raw = false;
+  for (let n = declLine; n <= callLine && n <= lines.length; n++) {
+    let line = lines[n - 1]!;
+    if (n === callLine) return stack.filter((t) => t === "block").length > 0 || (stack.length > 0 && stack[0] !== "body");
+    let out = "";
+    for (let i = 0; i < line.length; i++) {
+      const ch = line[i]!;
+      if (raw) {
+        if (ch === "`") raw = false;
+        continue;
+      }
+      if (ch === "`") raw = true;
+      else if (ch === '"' || ch === "'") {
+        for (i++; i < line.length && line[i] !== ch; i++) if (line[i] === "\\") i++;
+      } else if (ch === "/" && line[i + 1] === "/") break;
+      else out += ch;
+    }
+    line = out;
+    for (let i = 0; i < line.length; i++) {
+      if (line[i] === "{") {
+        const before = line.slice(0, i).trim();
+        const kind = stack.length === 0 ? "body" : /^(}\s*)?(if|for|switch|select|else|go|defer)\b/.test(before) || /^}\s*else\b/.test(before) || /\bfunc\b[^{]*$/.test(before) ? "block" : "literal";
+        stack.push(kind);
+      } else if (line[i] === "}") stack.pop();
+    }
+  }
+  return false;
+}
+
+/**
+ * The resolved call graph, function to function, from the assessment's call links: one `calls` edge per caller and
+ * callee, with every call site (direct or interface dispatch, nested or not). Each function node gets its declared
+ * range and its unresolved call sites. Nothing here says a call executes for a request.
+ */
+function addCallGraph(b: Builder, repo: string, callSites?: CallSites): void {
+  const files = new Map<string, string[]>();
+  const source = (path: string) => {
+    if (!files.has(path)) {
+      try {
+        files.set(path, readRepositoryFile(repo, path).split("\n"));
+      } catch {
+        files.set(path, []);
+      }
+    }
+    return files.get(path)!;
+  };
+  // Functions no operation reaches: declared, observed, and on no operation's path.
+  for (const f of callSites?.functions ?? []) {
+    if (b.nodes.has(`function:${f.symbol}`)) continue;
+    const ref = b.addEvidence({
+      id: `declaration:${createHash("sha256").update(`${f.path}\0${f.startLine}\0${f.symbol}`).digest("hex").slice(0, 16)}`,
+      status: "observed",
+      kind: "go.function",
+      statement: `${f.symbol} is declared`,
+      location: { path: f.path, startLine: f.startLine, endLine: f.endLine },
+      subject: f.symbol,
+      source: "assessment-call-sites"
+    });
+    b.node("function", f.symbol, f.symbol, [ref], { path: f.path, location: { path: f.path, startLine: f.startLine, endLine: f.endLine }, reachedByAnOperation: false });
+  }
+  const byFile = new Map<string, Array<{ id: string; startLine: number; endLine: number }>>();
+  for (const n of b.nodes.values()) {
+    if (n.kind !== "function") continue;
+    const decl = n.evidence.map((r) => b.evidence.get(r)).find((e) => e?.kind === "go.function" && e.location);
+    const loc = (n.attributes.location as { path: string; startLine: number; endLine: number } | undefined) ?? (decl?.location ? { path: decl.location.path, startLine: decl.location.startLine, endLine: decl.location.endLine } : undefined);
+    if (!loc) continue;
+    n.attributes.range = { startLine: loc.startLine, endLine: loc.endLine };
+    byFile.set(loc.path, [...(byFile.get(loc.path) ?? []), { id: n.id, startLine: loc.startLine, endLine: loc.endLine }]);
+  }
+  const enclosing = (path: string, line: number) => (byFile.get(path) ?? []).filter((f) => f.startLine <= line && line <= f.endLine).sort((x, y) => x.endLine - x.startLine - (y.endLine - y.startLine))[0];
+  const all = b.allAssessmentEvidence();
+  const byId = new Map(all.map((e) => [e.id, e]));
+  const sites = new Map<string, { from: string; to: string; refs: string[]; sites: Array<{ line: number; path: string; dispatch: "direct" | "interface"; nested: boolean }> }>();
+  for (const e of all) {
+    if ((e.kind !== "link.call" && e.kind !== "link.interface-call") || !e.subject || !e.basis?.length) continue;
+    const call = byId.get(e.basis[0]!);
+    if (!call?.location) continue;
+    const to = `function:${e.subject}`;
+    const caller = enclosing(call.location.path, call.location.startLine);
+    if (!caller || !b.nodes.has(to)) continue;
+    const key = `${caller.id}->${to}`;
+    const entry = sites.get(key) ?? { from: caller.id, to, refs: [], sites: [] };
+    entry.refs.push(e.id);
+    const dispatch = e.kind === "link.interface-call" ? "interface" : "direct";
+    if (!entry.sites.some((s) => s.line === call.location!.startLine && s.path === call.location!.path && s.dispatch === dispatch))
+      entry.sites.push({ line: call.location.startLine, path: call.location.path, dispatch, nested: goNested(source(call.location.path), caller.startLine, call.location.startLine) });
+    sites.set(key, entry);
+  }
+  // Every resolved site, when located: the artifact's links hold only the first route to each callee per operation.
+  for (const site of callSites?.resolved ?? []) {
+    const from = `function:${site.caller}`;
+    if (!b.nodes.has(from)) continue;
+    const caller = enclosing(site.path, site.line);
+    const nested = caller ? goNested(source(site.path), caller.startLine, site.line) : false;
+    for (const target of site.targets) {
+      const to = `function:${target}`;
+      if (!b.nodes.has(to)) continue;
+      const key = `${from}->${to}`;
+      const entry = sites.get(key) ?? { from, to, refs: [], sites: [] };
+      if (entry.sites.some((s) => s.line === site.line && s.path === site.path && s.dispatch === site.via)) continue;
+      entry.refs.push(
+        b.addEvidence({
+          id: `callsite:${createHash("sha256").update(`${site.path}\0${site.line}\0${site.callee}\0${target}`).digest("hex").slice(0, 16)}`,
+          status: "inferred",
+          kind: site.via === "interface" ? "call-site.interface" : "call-site",
+          statement: site.via === "interface" ? `${site.caller} calls ${site.callee}, an interface call that may dispatch to ${target}` : `${site.caller} calls ${site.callee}, which resolves to ${target}`,
+          location: { path: site.path, startLine: site.line, endLine: site.line },
+          subject: target,
+          source: "assessment-call-sites"
+        })
+      );
+      entry.sites.push({ line: site.line, path: site.path, dispatch: site.via, nested });
+      sites.set(key, entry);
+    }
+  }
+  for (const s of [...sites.values()].sort((x, y) => (x.from + x.to < y.from + y.to ? -1 : 1)))
+    b.edge("calls", s.from, s.to, s.refs.map((id) => (id.startsWith("callsite:") ? id : b.cite(id))), { sites: s.sites.sort((x, y) => x.line - y.line || (x.dispatch < y.dispatch ? -1 : 1)) });
+  // Call sites the resolver could not resolve: where the static call graph stops knowing. Only located sites for this
+  // very assessment are used; an operation's count without them leaves every unreached citation uncertain.
+  if (!callSites) return;
+  const unresolved = new Map<string, Array<{ line: number; callee: string }>>();
+  for (const site of callSites.unresolved) {
+    const id = `function:${site.caller}`;
+    if (!b.nodes.has(id)) continue;
+    unresolved.set(id, [...(unresolved.get(id) ?? []), { line: site.line, callee: site.callee }]);
+  }
+  for (const [id, list] of unresolved) b.nodes.get(id)!.attributes.unresolvedCallSites = list.sort((x, y) => x.line - y.line || (x.callee < y.callee ? -1 : 1));
+  for (const n of b.nodes.values()) if (n.kind === "operation") n.attributes.unresolvedCallSitesLocated = true;
+}
+
 function addExtraction(b: Builder, x: CapabilityExtraction): void {
   const source = `extraction:${x.identity.name}@${x.identity.revision}`;
   const opId = `operation:${x.assessment.candidate.id.replace(/^cand-/, "")}`;
@@ -312,14 +477,30 @@ function findingProblems(hasNode: (id: string) => boolean, repo: string, f: Find
  * Checks a finding against a built graph and its checkout, as the build will: for an investigator to learn at once
  * whether what it proposes holds. Contradiction with deterministic evidence is decided by the build, not here.
  */
-export function checkFinding(graph: CapabilityGraph, repo: string, f: Finding): string[] {
+export function checkFinding(graph: CapabilityGraph, repo: string, f: Finding): { reasons: string[]; uncertain: string[]; citations: CitationResolution[] } {
   const ids = new Set(graph.nodes.map((n) => n.id));
-  return findingProblems((id) => ids.has(id), repo, f);
+  return assessFindingAgainst(graph, (id) => ids.has(id), repo, f);
 }
 
-function applyFinding(b: Builder, repo: string, f: Finding, producer: FindingsDocument["producer"]): string[] {
-  const reasons = findingProblems((id) => b.nodes.has(id), repo, f);
-  if (reasons.length) return reasons;
+/** The textual checks, then where each citation sits and whether the citations can carry the claim. */
+export function assessFindingAgainst(view: GraphView, hasNode: (id: string) => boolean, repo: string, f: Finding): { reasons: string[]; uncertain: string[]; citations: CitationResolution[] } {
+  const reasons = findingProblems(hasNode, repo, f);
+  if (reasons.length) return { reasons, uncertain: [], citations: [] };
+  const citations = f.citations.map((c) => resolveCitation(view, repo, c, f.subject));
+  const claim = claimProblems(view, repo, f, citations);
+  return { reasons: claim.reject, uncertain: claim.uncertain, citations };
+}
+
+function applyFinding(b: Builder, repo: string, f: Finding, producer: FindingsDocument["producer"]): { reasons: string[]; uncertain: string[] } {
+  const checked = assessFindingAgainst(b.view(), (id) => b.nodes.has(id), repo, f);
+  if (checked.reasons.length) return { reasons: checked.reasons, uncertain: [] };
+  b.citations.set(f.id, checked.citations);
+  if (checked.uncertain.length) {
+    // Kept, visibly, as something not established about the subject; nothing is applied on its word.
+    const ref = b.addEvidence({ id: `finding:${f.id}`, status: "unknown", kind: `finding:${f.kind}:uncertain`, statement: `not established: ${f.statement} [${producer.kind} ${producer.name}${producer.model ? `, ${producer.model}` : ""}; ${checked.uncertain.join("; ")}]`, location: { path: f.citations[0]!.path, startLine: f.citations[0]!.line, endLine: f.citations[0]!.line }, source: `finding:${f.id}` });
+    b.unknowns.push({ subject: f.subject, evidence: ref });
+    return { reasons: [], uncertain: checked.uncertain };
+  }
 
   const ref = b.addEvidence({
     id: `finding:${f.id}`,
@@ -333,13 +514,13 @@ function applyFinding(b: Builder, repo: string, f: Finding, producer: FindingsDo
 
   if (f.kind === "unknown") {
     b.unknowns.push({ subject: subject.id, evidence: b.addEvidence({ ...b.evidence.get(ref)!, status: "unknown", statement: `${f.question} — ${b.evidence.get(ref)!.statement}` }) });
-    return [];
+    return { reasons: [], uncertain: [] };
   }
   if (f.kind === "classification") {
     const prior = subject.attributes.classification as { value: string; evidence: string[] } | undefined;
     if (prior && prior.value !== f.classification) for (const id of [f.id, ...prior.evidence.filter((e) => e.startsWith("finding:")).map((e) => e.slice(8))]) b.contradicted.add(id);
     subject.attributes.classification = prior && prior.value !== f.classification ? { value: "contradictory", candidates: [prior.value, f.classification], status: "contradictory", evidence: [...prior.evidence, ref] } : { value: f.classification, status: "agent", evidence: [...(prior?.evidence ?? []), ref] };
-    return [];
+    return { reasons: [], uncertain: [] };
   }
 
   const object = typeof f.object === "string" ? b.nodes.get(f.object)! : b.node(f.object.kind, f.object.key, f.object.label, [ref], { introducedBy: f.id });
@@ -355,8 +536,22 @@ function applyFinding(b: Builder, repo: string, f: Finding, producer: FindingsDo
     b.contradicted.add(f.id);
     b.addEvidence({ ...b.evidence.get(ref)!, statement: `${b.evidence.get(ref)!.statement}; contradicted: ${contradictions.join("; ")}` });
   }
-  b.edge(f.relation, subject.id, object.id, [ref], {}, status);
-  return [];
+  const qualifiers = [...new Set(checked.citations.filter((c) => c.relation === "conditional" || c.relation === "dispatch").map((c) => c.relation))].sort();
+  b.edge(f.relation, subject.id, object.id, [ref], qualifiers.length ? { path: qualifiers } : {}, status);
+  return { reasons: [], uncertain: [] };
+}
+
+/**
+ * Re-runs the assessment's own scanner, with its recorded configuration, on the checkout to locate the unresolved call
+ * sites it counted. They are returned only when the re-run reproduces the assessment's digest: otherwise they would
+ * describe some other reading of the code.
+ */
+export function locateCallSites(assessment: ApplicationAssessment, repo: string): { callSites?: BuildInput["callSites"]; reason?: string } {
+  const c = assessment.configuration;
+  const scanner = c.scanner.endsWith("/2") ? 2 : 1;
+  const { assessment: again, unresolvedCalls, resolvedCalls, functions } = assessRepositoryWithCallSites(repo, { scanner, maxFileBytes: c.maxFileBytes, excludedDirectories: c.excludedDirectories, maxCallDepth: c.maxCallDepth, maxReachableFunctions: c.maxReachableFunctions, smallSurface: c.smallSurface });
+  if (again.digest !== assessment.digest) return { reason: `re-assessing the checkout gave ${again.digest}, not ${assessment.digest}; call sites not located` };
+  return { callSites: { assessment: assessment.digest, unresolved: unresolvedCalls, resolved: resolvedCalls, functions } };
 }
 
 export function buildGraph(input: BuildInput): CapabilityGraph {
@@ -368,6 +563,9 @@ export function buildGraph(input: BuildInput): CapabilityGraph {
   const b = new Builder(assessment);
   const app = b.node("application", assessment.target.name, assessment.target.name, [], { repository: assessment.target.repository ?? null, revision: assessment.target.revision ?? null }).id;
   for (const c of [...assessment.candidates].sort((x, y) => (x.id < y.id ? -1 : 1))) addOperation(b, app, c);
+  if (input.callSites && input.callSites.assessment !== assessment.digest)
+    throw new GraphError("CALL_SITES_MISMATCH", `the call sites were located for assessment ${input.callSites.assessment}, not ${assessment.digest}`);
+  addCallGraph(b, repo, input.callSites);
 
   const sources: CapabilityGraph["sources"] = [{ kind: "assessment", format: assessment.format, digest: assessment.digest }];
   for (const x of [...(input.extractions ?? [])].sort((p, q) => (p.identity.name < q.identity.name ? -1 : 1))) {
@@ -378,6 +576,7 @@ export function buildGraph(input: BuildInput): CapabilityGraph {
   }
 
   const accepted: Array<Finding & { producer: Producer }> = [];
+  const uncertain: RejectedFinding[] = [];
   const contradicted = b.contradicted;
   const reviews = [...(input.reviews ?? [])].sort((x, y) => (x.finding + x.at < y.finding + y.at ? -1 : 1));
   // The latest review of a finding is the one that holds.
@@ -403,8 +602,10 @@ export function buildGraph(input: BuildInput): CapabilityGraph {
         continue;
       }
       seen.add(f.id);
-      const reasons = refusedInReview(f.id) ?? applyFinding(b, repo, f, doc.producer);
-      if (reasons.length) rejected.push({ id: f.id, reasons });
+      const refused = refusedInReview(f.id);
+      const result = refused ? { reasons: refused, uncertain: [] } : applyFinding(b, repo, f, doc.producer);
+      if (result.reasons.length) rejected.push({ id: f.id, reasons: result.reasons });
+      else if (result.uncertain.length) uncertain.push({ id: f.id, reasons: result.uncertain });
       else accepted.push({ ...f, producer: doc.producer });
     }
   }
@@ -421,8 +622,8 @@ export function buildGraph(input: BuildInput): CapabilityGraph {
         rejected.push({ id: f.id, reasons: refused });
         continue;
       }
-      const reasons = applyFinding(b, repo, f as Finding, producer);
-      if (reasons.length) stale.push({ id: f.id, reasons });
+      const result = applyFinding(b, repo, f as Finding, producer);
+      if (result.reasons.length || result.uncertain.length) stale.push({ id: f.id, reasons: [...result.reasons, ...result.uncertain.map((u) => `not established at this revision: ${u}`)] });
       else {
         accepted.push({ ...(f as Finding), producer });
         carried.push(f.id);
@@ -452,7 +653,7 @@ export function buildGraph(input: BuildInput): CapabilityGraph {
     edges: [...b.edges.values()].sort(byId),
     evidence: [...b.evidence.values()].sort(byId),
     unknowns: b.unknowns.sort((x, y) => (x.subject + x.evidence < y.subject + y.evidence ? -1 : 1)),
-    findings: { accepted: accepted.sort(byId), rejected: rejected.sort(byId), carried: carried.sort(), stale: stale.sort(byId), contradictory: [...contradicted].filter((id) => accepted.some((f) => f.id === id)).sort(), reviews },
+    findings: { accepted: accepted.sort(byId), rejected: rejected.sort(byId), carried: carried.sort(), uncertain: uncertain.sort(byId), stale: stale.sort(byId), contradictory: [...contradicted].filter((id) => accepted.some((f) => f.id === id)).sort(), reviews, citations: Object.fromEntries([...b.citations].filter(([id]) => accepted.some((f) => f.id === id) || uncertain.some((f) => f.id === id)).sort(([x], [y]) => (x < y ? -1 : 1))) },
     ...(input.previous ? { previous: input.previous.digest } : {}),
     scope: { grantsAuthority: false, verifiesBehavior: false, modifiesTarget: false }
   };

@@ -2,7 +2,9 @@
 
 ## Unreleased
 
-Dependency refresh to the current AppPort stack. No change to the API or to behavior.
+- `assessRepositoryWithCallSites(path, options)`: the same artifact as `assessRepository` (digest unchanged), plus every call site in functions an operation reaches — resolved (with all targets, direct or interface) and unresolved (the sites behind `unknown.calls`) — and every declared Go function. The artifact records a call link only on an operation's first route to a callee and does not locate unresolved calls; these lists do, without changing scanner 1's output. Used by `@appport/capability-graph` to place citations on an operation's path.
+
+Dependency refresh to the current AppPort stack. No change to behavior.
 
 - `@appport/protocol` 1.3.0 → 1.9.1, `@appport/schema` 1.1.3 → 1.2.4.
 - The committed Memos assessment and extraction (revision 2) reproduce byte-for-byte on these versions, so assessment digests are unchanged.

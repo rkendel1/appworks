@@ -101,7 +101,7 @@ export interface Summary {
   operations: { total: number; byReadiness: Record<string, number>; readOnly: number; writes: number };
   capabilities: Array<{ id: string; status: Status; realizedBy: string[]; relationships: Array<{ kind: string; to: string; status: Status }> }>;
   unknowns: number;
-  findings: { accepted: number; rejected: number; carried: number; stale: number; contradictory: number; reviewed: number };
+  findings: { accepted: number; rejected: number; uncertain: number; carried: number; stale: number; contradictory: number; reviewed: number };
   layers: Record<EdgeLayer, number>;
 }
 
@@ -126,7 +126,7 @@ export function summarize(graph: CapabilityGraph): Summary {
         relationships: graph.edges.filter((e) => e.from === c.id).map((e) => ({ kind: e.kind, to: e.to, status: e.status }))
       })),
     unknowns: graph.unknowns.length,
-    findings: { accepted: graph.findings.accepted.length, rejected: graph.findings.rejected.length, carried: graph.findings.carried.length, stale: graph.findings.stale.length, contradictory: graph.findings.contradictory?.length ?? 0, reviewed: graph.findings.reviews?.length ?? 0 },
+    findings: { accepted: graph.findings.accepted.length, rejected: graph.findings.rejected.length, uncertain: graph.findings.uncertain?.length ?? 0, carried: graph.findings.carried.length, stale: graph.findings.stale.length, contradictory: graph.findings.contradictory?.length ?? 0, reviewed: graph.findings.reviews?.length ?? 0 },
     layers: { capability: graph.edges.filter((e) => (e.layer ?? layerOf(e.kind)) === "capability").length, "call-graph": graph.edges.filter((e) => (e.layer ?? layerOf(e.kind)) === "call-graph").length }
   };
 }
