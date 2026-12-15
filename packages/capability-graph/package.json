@@ -1,0 +1,41 @@
+{
+  "name": "@appport/capability-graph",
+  "version": "0.1.0",
+  "private": true,
+  "description": "AppWorks capability graph: one durable, evidence-backed representation of an application's operations, capabilities and their relationships, built deterministically from an assessment, extractions and citation-checked findings, with per-file provenance for incremental re-analysis. Executes nothing and grants no authority.",
+  "license": "UNLICENSED",
+  "engines": {
+    "node": ">=20"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/rkendel1/appworks.git",
+    "directory": "packages/capability-graph"
+  },
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "bin": {
+    "appworks-graph": "./dist/cli.js"
+  },
+  "scripts": {
+    "build": "tsc -b",
+    "clean": "tsc -b --clean"
+  },
+  "dependencies": {
+    "@appport/assessment": "workspace:*",
+    "@appport/extraction": "workspace:*",
+    "@appport/protocol": "1.3.0"
+  }
+}

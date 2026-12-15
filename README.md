@@ -5,6 +5,10 @@ in applications that already exist. It is built on [AppPort](https://github.com/
 discoverable and invocable through canonical capability contracts, and uses
 [Distribution Protocol](https://github.com/rkendel1/distribution-protocol) to publish and acquire packages.
 
+- **[Restart (2026-12-15)](docs/restart/README.md): AppWorks as an application understanding, capability enablement and compilation
+  platform. Recovery report, architecture, capability graph, compiler design grounded in AppBoundry's contracts, scriptc
+  feasibility, plan and evidence.**
+- [Capability graph specification](spec/capability-graph-1.md): `appworks.capability-graph/1` and `appworks.capability-findings/1`.
 - [Product charter](docs/charter.md): mission, the three concepts (capability, package, recipe), the two entry points, and what exists today.
 - [Architecture](docs/architecture.md): layers, repositories versus package names, dependency rules.
 - [Compatibility and evolution](docs/compatibility.md): versioning, the AppPort APIs used before they are published, provenance.
@@ -37,6 +41,7 @@ Published under the `@appport/*` ecosystem scope; owned, versioned and released 
 | [`@appport/recipe-studio`](packages/recipe-studio) | author, check against an environment, preview and package a recipe; `appworks studio` (private) | `@appport/recipe`, `@appport/recipe-distribution` (`packageForPublish` only), `@appport/recipe-runtime` (types only) |
 | [`@appport/recipe-runtime`](packages/recipe-runtime) | durable recipe execution through AppPort: verification, crash recovery, reconciliation; `appworks recipe` (private) | `@appport/recipe`, `@appport/core` 1.4.0, `@feltdb/core` 0.18.0 |
 | [`@appport/assessment`](packages/assessment) | static assessment of an existing repository: evidence, capability candidates, readiness, a recommended exposure candidate (`appworks-assess`) | `@appport/protocol` 1.3.0 |
+| [`@appport/capability-graph`](packages/capability-graph) | the capability graph: assessment + extractions + citation-checked findings, with per-relationship evidence status, `explain` and incremental `impact` (`appworks-graph`; private) | `@appport/assessment`, `@appport/extraction`, `@appport/protocol` 1.3.0 |
 | [`@appport/workspace`](packages/workspace) | the project workspace and orchestrator (private, not published): FeltDB-backed workflow from a pinned revision to a verified extraction, contract adoption and a verified, reviewable integration change; web workspace and `appworks project` / `appworks serve`; the agent runtime (`appworks agent`) with Anthropic, OpenAI and deterministic agents | `@appport/extraction`, `@appport/assessment`, `@appport/client` 1.1.5, `@appport/github` 1.0.2, `@appport/protocol` 1.3.0, `@appport/schema` 1.1.3, `@feltdb/core` 0.18.0, `@anthropic-ai/sdk` 1.4.0, `openai` 7.47.0 |
 | [`@appport/extraction`](packages/extraction) | extraction artifacts: eligibility, contract and mapping checks, adapter identity, fulfillment declarations, per-behavior verification records, revision rules; the `appworks` CLI | `@appport/assessment`, `@appport/protocol` 1.3.0, `@appport/schema` 1.1.3 |
 

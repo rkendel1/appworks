@@ -1,0 +1,67 @@
+{
+  "format": "appworks.capability-findings/1",
+  "revision": "e0ce8569589b2eccafd13e262ea3e320251858f2",
+  "producer": { "kind": "agent", "name": "claude-code session (AppWorks restart, 2026-12-15)", "model": "recorded in the session, not here" },
+  "findings": [
+    {
+      "id": "reactions-list-reads-reaction-table",
+      "kind": "relationship",
+      "subject": "operation:memos.api.MemoService.ListMemoReactions",
+      "relation": "reads",
+      "object": { "kind": "data", "key": "table:reaction", "label": "table reaction" },
+      "statement": "The operation's results come from the reaction table: the handler calls Store.ListReactions filtered by the memo id, and the SQLite driver selects from reaction ordered by id.",
+      "citations": [
+        { "path": "server/api/reaction_service.go", "line": 36, "quote": "reactions, err := s.Store.ListReactions(ctx, &store.FindReaction{" },
+        { "path": "store/db/sqlite/reaction.go", "line": 87, "quote": "FROM reaction" },
+        { "path": "store/db/sqlite/reaction.go", "line": 89, "quote": "ORDER BY id ASC" }
+      ]
+    },
+    {
+      "id": "reactions-list-reads-memo-table",
+      "kind": "relationship",
+      "subject": "operation:memos.api.MemoService.ListMemoReactions",
+      "relation": "reads",
+      "object": { "kind": "data", "key": "table:memo", "label": "table memo" },
+      "statement": "Before listing, the handler loads the parent memo by UID (Store.GetMemo) to decide read access; the SQLite driver selects from memo.",
+      "citations": [
+        { "path": "server/api/reaction_service.go", "line": 24, "quote": "memo, err := s.Store.GetMemo(ctx, &store.FindMemo{UID: &memoUID})" },
+        { "path": "store/db/sqlite/memo.go", "line": 222, "quote": "FROM `memo`" }
+      ]
+    },
+    {
+      "id": "reactions-list-access-decided-per-memo",
+      "kind": "relationship",
+      "subject": "operation:memos.api.MemoService.ListMemoReactions",
+      "relation": "guarded-by",
+      "object": { "kind": "authority", "key": "resource:memo-read-access", "label": "read access to the parent memo (CheckMemoReadContext): NotFound, Unauthenticated or PermissionDenied" },
+      "statement": "Authorization is decided per resource, on the parent memo, inside the handler; the transport lists the method in PublicMethods, so the transport-level ACL alone does not describe who may call it.",
+      "citations": [
+        { "path": "server/api/reaction_service.go", "line": 32, "quote": "if err := s.checkMemoReadAccess(ctx, memo); err != nil {" },
+        { "path": "server/api/memo_access.go", "line": 48, "quote": "return memoAccessDecisionError(access.CheckMemoReadContext(readContext))" },
+        { "path": "server/api/acl_config.go", "line": 36, "quote": "\"/memos.api.MemoService/ListMemoReactions\":    {}," }
+      ]
+    },
+    {
+      "id": "reactions-list-is-business-capability",
+      "kind": "classification",
+      "subject": "operation:memos.api.MemoService.ListMemoReactions",
+      "classification": "business-capability",
+      "statement": "A user-meaningful read (who reacted how to a memo) with its own authorization decision and data, not a transport wrapper around another operation.",
+      "citations": [
+        { "path": "proto/api/memo_service.proto", "line": 613, "quote": "message ListMemoReactionsRequest {" },
+        { "path": "server/api/reaction_service.go", "line": 18, "quote": "func (s *APIService) ListMemoReactions(" }
+      ]
+    },
+    {
+      "id": "reactions-list-pagination-ignored",
+      "kind": "unknown",
+      "subject": "operation:memos.api.MemoService.ListMemoReactions",
+      "question": "page_size and page_token are declared but the handler reads only parent and returns every reaction with no next_page_token: should a portable contract keep pagination fields that the implementation ignores, and what bounds the result size?",
+      "statement": "The proto says page_size is currently ignored; the handler body (lines 18-51) reads request.Parent only.",
+      "citations": [
+        { "path": "proto/api/memo_service.proto", "line": 622, "quote": "Currently ignored; all reactions are returned." },
+        { "path": "server/api/reaction_service.go", "line": 20, "quote": "memoUID, err := ExtractMemoUIDFromName(request.Parent)" }
+      ]
+    }
+  ]
+}
