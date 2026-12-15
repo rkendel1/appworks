@@ -1,0 +1,59 @@
+run extractions/memos-reactions/evaluation/e0ce856-list-memo-reactions-controlled-1.json: finished in 31 turns; tokens in 424331 out 10164
+  graph sha256:f335fbd00669… revision e0ce8569589b agent anthropic/claude-sonnet-5-5 instructions sha256:7b0dcb01dd08…
+  required facts 7/8; manual rediscovered 4/5; abstentions 1
+  findings kept: 12 accepted, 0 uncertain, 0 refused by today's checks
+  wrong kept []; wrong refused []; unadjudicated ["unknown.db-driver"]
+  refusals {"off-path":0,"citation":0,"irrelevant-citation":0,"structural":0}; citation relations {"handler":5,"dispatch":3,"transitive":2,"outside-function":2,"test":5,"unreached":1}; invalid turns 1 (recovered 1)
+  required R1.business-capability: established (class.business-capability)
+  required R2.reads-reaction: established (reads.reaction-table)
+  required R3.reads-memo: established (reads.memo-table)
+  required R4.reads-user: established (reads.user-table)
+  required R5.guarded-by-memo-read-access: established (guard.memo-read-access)
+  required R6.public-method: established (guard.public-methods-policy)
+  required R7.covered-by-test: established (covered.move-memo-test, covered.missing-creator-test, covered.resource-names-test, covered.assigned-reactions-test, covered.skips-missing-creators-test)
+  required R8.pagination-unknown: missed
+  optional R9.reads-system-setting: missed
+  optional R10.settings-unknown: missed
+run extractions/memos-reactions/evaluation/e0ce856-list-memo-reactions-controlled-2.json: finished in 35 turns; tokens in 531940 out 10709
+  graph sha256:f335fbd00669… revision e0ce8569589b agent anthropic/claude-sonnet-5-5 instructions sha256:7b0dcb01dd08…
+  required facts 7/8; manual rediscovered 4/5; abstentions 1
+  findings kept: 9 accepted, 0 uncertain, 0 refused by today's checks
+  wrong kept []; wrong refused []; unadjudicated ["unknown.space-membership-reads"]
+  refusals {"off-path":0,"citation":0,"irrelevant-citation":0,"structural":0}; citation relations {"handler":5,"dispatch":4,"transitive":4,"test":1,"outside-function":2,"uncertain":1}; invalid turns 1 (recovered 1)
+  required R1.business-capability: established (classify.list-memo-reactions)
+  required R2.reads-reaction: established (reads.reaction-table)
+  required R3.reads-memo: established (reads.memo-table)
+  required R4.reads-user: established (reads.user-table)
+  required R5.guarded-by-memo-read-access: established (guard.memo-read-access)
+  required R6.public-method: established (guard.public-methods-policy)
+  required R7.covered-by-test: established (tests.assigned-memo-reactions)
+  required R8.pagination-unknown: missed
+  optional R9.reads-system-setting: established (reads.system-setting-table)
+  optional R10.settings-unknown: missed
+run extractions/memos-reactions/evaluation/e0ce856-list-memo-reactions-controlled-3.json: finished in 36 turns; tokens in 572783 out 11554
+  graph sha256:f335fbd00669… revision e0ce8569589b agent anthropic/claude-sonnet-5-5 instructions sha256:7b0dcb01dd08…
+  required facts 7/8; manual rediscovered 4/5; abstentions 1
+  findings kept: 12 accepted, 0 uncertain, 0 refused by today's checks
+  wrong kept []; wrong refused []; unadjudicated []
+  refusals {"off-path":1,"citation":0,"irrelevant-citation":0,"structural":0}; citation relations {"dispatch":4,"handler":6,"direct":1,"transitive":3,"outside-function":2,"test":4,"conditional":1}; invalid turns 0 (recovered 0)
+  required R1.business-capability: established (classify.list-memo-reactions)
+  required R2.reads-reaction: established (reads.reaction-table)
+  required R3.reads-memo: established (reads.memo-table)
+  required R4.reads-user: established (reads.user-table)
+  required R5.guarded-by-memo-read-access: established (guard.memo-read-access)
+  required R6.public-method: established (guard.public-methods-policy)
+  required R7.covered-by-test: established (covered.skips-missing-creators, covered.memo-move, covered.assigned-reactions-access, covered.memo-read-fails-closed)
+  required R8.pagination-unknown: missed
+  optional R9.reads-system-setting: established (reads.system-setting-table)
+  optional R10.settings-unknown: kept-unknown (unknown.driver-dispatch)
+across 3 runs: inputs graph same, revision same, agent same, instructions same, question same
+  R1.business-capability: established / established / established
+  R2.reads-reaction: established / established / established
+  R3.reads-memo: established / established / established
+  R4.reads-user: established / established / established
+  R5.guarded-by-memo-read-access: established / established / established
+  R6.public-method: established / established / established
+  R7.covered-by-test: established / established / established
+  R8.pagination-unknown: missed / missed / missed
+  R9.reads-system-setting: missed / established / established  (varies)
+  R10.settings-unknown: missed / missed / kept-unknown  (varies)

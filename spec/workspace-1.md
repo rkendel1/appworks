@@ -287,6 +287,31 @@ writes a `runtime-evidence` artifact whether tests pass or not (`RUNTIME_TESTS_N
 not change the stage. `map` joins every runtime-evidence artifact of the revision planned from the current assessment.
 Process execution stays in `runner.ts` (boundary rule 8). See `spec/capability-graph-1.md` §5b.
 
+### 8c. Evaluating investigations (`appworks agent evaluate`; `appworks.investigation-reference/1`)
+
+An investigation is scored against a **reference**: facts about one subject that a person adjudicated at one revision, each
+with a matcher (kind, relation, classification, object, words mentioned, cited paths), whether it is required, where it
+came from (`manual`, a run) and whether the right answer is to establish it or to keep it as an unknown. The reference
+also lists claims known to be wrong. `appworks agent evaluate <project> --reference <file> [--transcripts <file,...>]`
+reads only: it re-checks every proposal of each transcript with today's checks against the project's current graph and
+pinned checkout, then reports, per run:
+
+- per fact: established, kept as unknown, uncertain, refused or missed (a fact found by several findings counts once);
+- rediscovery of the required and of the manual facts; abstentions (unknowns kept);
+- wrong claims kept (against the run) and wrong claims refused (the checks working);
+- findings that match no fact, **listed for a person, not scored** (the scorer never decides that a new finding is right);
+- refusals by class (off-path, citation, irrelevant citation, structural) and kept citations by path relation;
+- invalid turns and whether the next turn recovered; turns, tokens and the outcome;
+- verdicts that changed between the checks the run had and today's;
+- what the run saw: graph digest, revision, agent (provider, implementation, model), investigator version, and the
+  **instructions digest** (task, the subject's brief, actions, rules: what the agent was told that does not vary by turn).
+
+Across runs it says whether graph, revision, agent, instructions and question were the same, and which facts varied. Two
+runs with the same inputs differ only by the model's variance; a run with a different graph or brief is not a repetition.
+The brief includes the findings already in the graph, so repeated runs are made on a graph without them and are not
+mapped (`agent investigate --no-map`): otherwise each run is shown the previous run's answers. Cost is reported in tokens;
+no price is assumed.
+
 ## 9. Interfaces
 
 * **Web workspace:** server-delivered pages on loopback only, rendered with the vendored stack-ui 0.5.0 static release (unmodified, checked

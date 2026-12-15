@@ -29,3 +29,4 @@ export { toolName, ASK_TOOL, FINISH_TOOL } from "./agent/providers/shared.js";
 export { mergeProposals, nameFor, routeProposals, scanRoutes, verifyProposals, type ProposedCapability, type Citation } from "./surface.js";
 export { proposeInstallation, APPPORT_SDK_VERSION, INSTALLATION_FORMAT, type AppPortInstallation, type InstallationFile } from "./install.js";
 export { installPackages, startIntegration, type RunningIntegration, type RunnerResult } from "./runner.js";
+export { scoreInvestigation, compareRuns, evaluationLines, matches, refusalClass, REFERENCE_FORMAT, EVALUATION_FORMAT, type InvestigationReference, type ReferenceFact, type FactMatch, type RunScore, type ProposalVerdict, type RefusalClass, type Recheck } from "./agent/evaluate.js";

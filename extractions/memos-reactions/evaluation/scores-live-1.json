@@ -1,0 +1,373 @@
+{
+  "scores": [
+    {
+      "format": "appworks.investigation-evaluation/1",
+      "run": "extractions/memos-reactions/investigations/e0ce856-list-memo-reactions-live-1.json",
+      "subject": "operation:memos.api.MemoService.ListMemoReactions",
+      "graph": "sha256:2cd34d49960ffe5b4eaab94355b9213d6c0f3ebcdfdbe4395e20334f12a87df9",
+      "revision": "e0ce8569589b2eccafd13e262ea3e320251858f2",
+      "agent": {
+        "provider": "anthropic",
+        "implementation": "appworks-anthropic@1",
+        "model": "claude-sonnet-5-5"
+      },
+      "investigator": "appworks-investigator@1",
+      "instructions": null,
+      "question": "Investigate this subject from its entry point to its side effects. Which data does it read and write (name the tables or stores)? What authorization guards it, and where is that decided? Which tests exercise it? Is it a business capability, a transport wrapper, infrastructure or internal? Record every relationship you can cite in the source, and record what you cannot determine as an unknown.",
+      "outcome": {
+        "kind": "finished",
+        "reason": "done: Recorded findings for ListMemoReactions: it reads the reaction, memo and user tables. It is guarded by the PublicMethods policy (no login needed at the interceptor) and by checkMemoReadAccess in the service layer. It is covered by TestAssignedMemoReactionsFollowMemoReadAccess. It is classified as a business capability. The one thing I could not trace is the instance_setting read the graph reports, so I recorded it as an unknown. The source shows no writes. The other covering tests the graph lists (memo_move_test.go, memo_service_test.go, and two more in reaction_service_test.go) are not recorded as findings."
+      },
+      "turns": 28,
+      "usage": {
+        "inputTokens": 370431,
+        "outputTokens": 9429
+      },
+      "proposals": [
+        {
+          "turn": 5,
+          "id": "reads.reaction.table",
+          "recorded": "accepted",
+          "now": "accepted",
+          "classes": [],
+          "reasons": [],
+          "relations": [
+            "dispatch",
+            "handler"
+          ],
+          "facts": [
+            "R2.reads-reaction"
+          ],
+          "wrong": []
+        },
+        {
+          "turn": 6,
+          "id": "guarded-by.memo-read-access",
+          "recorded": "accepted",
+          "now": "accepted",
+          "classes": [],
+          "reasons": [],
+          "relations": [
+            "handler",
+            "direct"
+          ],
+          "facts": [
+            "R5.guarded-by-memo-read-access"
+          ],
+          "wrong": []
+        },
+        {
+          "turn": 7,
+          "id": "classification.list-memo-reactions",
+          "recorded": "accepted",
+          "now": "accepted",
+          "classes": [],
+          "reasons": [],
+          "relations": [
+            "handler",
+            "handler"
+          ],
+          "facts": [
+            "R1.business-capability"
+          ],
+          "wrong": []
+        },
+        {
+          "turn": 9,
+          "id": "guarded-by.public-method-policy",
+          "recorded": "accepted",
+          "now": "accepted",
+          "classes": [],
+          "reasons": [],
+          "relations": [
+            "outside-function",
+            "outside-function"
+          ],
+          "facts": [
+            "R6.public-method"
+          ],
+          "wrong": []
+        },
+        {
+          "turn": 11,
+          "id": "covered-by.assigned-memo-reactions",
+          "recorded": "accepted",
+          "now": "accepted",
+          "classes": [],
+          "reasons": [],
+          "relations": [
+            "test",
+            "test"
+          ],
+          "facts": [
+            "R7.covered-by-test"
+          ],
+          "wrong": []
+        },
+        {
+          "turn": 17,
+          "id": "reads.memo.table",
+          "recorded": "accepted",
+          "now": "accepted",
+          "classes": [],
+          "reasons": [],
+          "relations": [
+            "handler",
+            "dispatch"
+          ],
+          "facts": [
+            "R3.reads-memo"
+          ],
+          "wrong": []
+        },
+        {
+          "turn": 23,
+          "id": "reads.user.table",
+          "recorded": "accepted",
+          "now": "refused",
+          "classes": [
+            "off-path"
+          ],
+          "reasons": [
+            "server/api/reaction_service.go:171 is in function:server/api:APIService.convertReactionFromStore, which this operation does not reach: no resolved call path from the handler of operation:memos.api.MemoService.ListMemoReactions reaches function:server/api:APIService.convertReactionFromStore, and none of the 81 unresolved call sites on its path names convertReactionFromStore; it is reached by 1 other operation(s), e.g. operation:memos.api.MemoService.UpsertMemoReaction"
+          ],
+          "relations": [
+            "transitive",
+            "dispatch",
+            "unreached"
+          ],
+          "facts": [
+            "R4.reads-user"
+          ],
+          "wrong": []
+        },
+        {
+          "turn": 27,
+          "id": "unknown.instance-setting-read",
+          "recorded": "accepted",
+          "now": "accepted",
+          "classes": [],
+          "reasons": [],
+          "relations": [
+            "handler",
+            "unreached"
+          ],
+          "facts": [
+            "R10.settings-unknown"
+          ],
+          "wrong": []
+        }
+      ],
+      "facts": [
+        {
+          "id": "R1.business-capability",
+          "required": true,
+          "expected": "established",
+          "result": "established",
+          "by": [
+            "classification.list-memo-reactions"
+          ]
+        },
+        {
+          "id": "R2.reads-reaction",
+          "required": true,
+          "expected": "established",
+          "result": "established",
+          "by": [
+            "reads.reaction.table"
+          ]
+        },
+        {
+          "id": "R3.reads-memo",
+          "required": true,
+          "expected": "established",
+          "result": "established",
+          "by": [
+            "reads.memo.table"
+          ]
+        },
+        {
+          "id": "R4.reads-user",
+          "required": true,
+          "expected": "established",
+          "result": "refused",
+          "by": [
+            "reads.user.table"
+          ]
+        },
+        {
+          "id": "R5.guarded-by-memo-read-access",
+          "required": true,
+          "expected": "established",
+          "result": "established",
+          "by": [
+            "guarded-by.memo-read-access"
+          ]
+        },
+        {
+          "id": "R6.public-method",
+          "required": true,
+          "expected": "established",
+          "result": "established",
+          "by": [
+            "guarded-by.public-method-policy"
+          ]
+        },
+        {
+          "id": "R7.covered-by-test",
+          "required": true,
+          "expected": "established",
+          "result": "established",
+          "by": [
+            "covered-by.assigned-memo-reactions"
+          ]
+        },
+        {
+          "id": "R8.pagination-unknown",
+          "required": true,
+          "expected": "unknown",
+          "result": "missed",
+          "by": []
+        },
+        {
+          "id": "R9.reads-system-setting",
+          "required": false,
+          "expected": "established",
+          "result": "missed",
+          "by": []
+        },
+        {
+          "id": "R10.settings-unknown",
+          "required": false,
+          "expected": "unknown",
+          "result": "kept-unknown",
+          "by": [
+            "unknown.instance-setting-read"
+          ]
+        }
+      ],
+      "metrics": {
+        "requiredFound": 6,
+        "required": 8,
+        "manualRediscovered": 4,
+        "manual": 5,
+        "kept": {
+          "accepted": 7,
+          "uncertain": 0,
+          "refused": 1
+        },
+        "wrongKept": [],
+        "wrongRefused": [],
+        "unadjudicated": [],
+        "abstentions": 1,
+        "refusalClasses": {
+          "off-path": 1,
+          "citation": 0,
+          "irrelevant-citation": 0,
+          "structural": 0
+        },
+        "citationRelations": {
+          "dispatch": 2,
+          "handler": 6,
+          "direct": 1,
+          "outside-function": 2,
+          "test": 2,
+          "unreached": 1
+        },
+        "invalidTurns": 1,
+        "recovered": 1,
+        "verdictChanged": [
+          "reads.user.table@23: accepted -> refused"
+        ]
+      }
+    }
+  ],
+  "comparison": {
+    "runs": 1,
+    "controlled": {
+      "graph": true,
+      "revision": true,
+      "agent": true,
+      "instructions": true,
+      "question": true
+    },
+    "facts": [
+      {
+        "id": "R1.business-capability",
+        "results": [
+          "established"
+        ],
+        "stable": true
+      },
+      {
+        "id": "R2.reads-reaction",
+        "results": [
+          "established"
+        ],
+        "stable": true
+      },
+      {
+        "id": "R3.reads-memo",
+        "results": [
+          "established"
+        ],
+        "stable": true
+      },
+      {
+        "id": "R4.reads-user",
+        "results": [
+          "refused"
+        ],
+        "stable": true
+      },
+      {
+        "id": "R5.guarded-by-memo-read-access",
+        "results": [
+          "established"
+        ],
+        "stable": true
+      },
+      {
+        "id": "R6.public-method",
+        "results": [
+          "established"
+        ],
+        "stable": true
+      },
+      {
+        "id": "R7.covered-by-test",
+        "results": [
+          "established"
+        ],
+        "stable": true
+      },
+      {
+        "id": "R8.pagination-unknown",
+        "results": [
+          "missed"
+        ],
+        "stable": true
+      },
+      {
+        "id": "R9.reads-system-setting",
+        "results": [
+          "missed"
+        ],
+        "stable": true
+      },
+      {
+        "id": "R10.settings-unknown",
+        "results": [
+          "kept-unknown"
+        ],
+        "stable": true
+      }
+    ],
+    "tokens": [
+      379860
+    ],
+    "turns": [
+      28
+    ]
+  }
+}

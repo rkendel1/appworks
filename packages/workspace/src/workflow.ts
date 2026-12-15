@@ -33,9 +33,10 @@ import { directoryDigest, goCaches, installPackages, listExtractions, runExtract
 import { mergeProposals, routeProposals, verifyProposals } from "./surface.js";
 import { proposeInstallation, type AppPortInstallation } from "./install.js";
 import { sha256, Store, type Collection, type Write } from "./store.js";
-import { investigate, INVESTIGATION_FORMAT, type InvestigationLimits } from "./agent/investigator.js";
+import { investigate, INVESTIGATION_FORMAT, type Investigation, type InvestigationLimits } from "./agent/investigator.js";
+import { scoreInvestigation, type InvestigationReference, type RunScore } from "./agent/evaluate.js";
 import type { AgentAdapter } from "./agent/contract.js";
-import { buildGraph, locateCallSites, diffGraphs, FINDINGS_FORMAT, GRAPH_FORMAT, READABLE_GRAPH_FORMATS, GraphError, impact, summarize, goTestVerdict, intact, OBSERVATION_PLAN_FORMAT, outcomeOf, parseGoCoverProfile, RUNTIME_EVIDENCE_FORMAT, sealPlan, sealRuntime, type ObservationPlan, type PlannedTest, type RuntimeEvidence, type TestRun, type CapabilityGraph, type FindingReview, type FindingsDocument, type GraphDiff, type Impact } from "@appport/capability-graph";
+import { buildGraph, checkFinding, locateCallSites, diffGraphs, FINDINGS_FORMAT, GRAPH_FORMAT, READABLE_GRAPH_FORMATS, GraphError, impact, summarize, goTestVerdict, intact, OBSERVATION_PLAN_FORMAT, outcomeOf, parseGoCoverProfile, RUNTIME_EVIDENCE_FORMAT, sealPlan, sealRuntime, type ObservationPlan, type PlannedTest, type RuntimeEvidence, type TestRun, type CapabilityGraph, type FindingReview, type FindingsDocument, type GraphDiff, type Impact } from "@appport/capability-graph";
 
 export interface WorkspaceOptions {
   /** The workspace home: FeltDB state, artifact bodies and isolated checkouts. */
@@ -1162,6 +1163,26 @@ export class Workspace {
     return (await this.store.list<{ kind: string; name: string; status: string; by: string; at: string; rationale?: string }>("Decision", { projectId }))
       .filter((d) => d.kind === "finding-review")
       .map((d) => ({ finding: d.name, verdict: d.status as FindingReview["verdict"], by: d.by, at: d.at, ...(d.rationale ? { note: d.rationale } : {}) }));
+  }
+
+  /**
+   * Scores investigations against an adjudicated reference: every proposal re-checked by today's checks against the
+   * current graph and the pinned checkout. Reads only; records nothing. Without transcripts given, scores this project's
+   * investigations of the reference's subject.
+   */
+  async evaluateInvestigations(principal: Principal, id: string, reference: InvestigationReference, transcripts?: Array<{ run: string; body: Investigation }>): Promise<RunScore[]> {
+    await requireAllowed(this.authority, principal, "project.read", { project: id });
+    const p = await this.load(id);
+    const checkout = this.assertRevision(p);
+    if (p.revision!.sha !== reference.revision) throw new WorkspaceError("INVALID_INPUT", `the reference was adjudicated at ${reference.revision}; the project is pinned at ${p.revision!.sha}`);
+    const g = await this.graph(principal, id);
+    const runs =
+      transcripts ??
+      (await this.store.list<ArtifactRecord & { run: string }>("Artifact", { projectId: id }))
+        .filter((a) => a.kind === "investigation")
+        .map((a) => ({ run: a.run, body: this.store.readArtifact<Investigation>(a) }))
+        .filter((t) => t.body.subject === reference.subject);
+    return runs.map((t) => scoreInvestigation(t.body, reference, { run: t.run, recheck: (f) => checkFinding(g.body, checkout, f) }));
   }
 
   /**

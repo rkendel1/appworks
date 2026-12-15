@@ -16,7 +16,8 @@
  *                 request-approval approval-subject --action approve --action --subject execute verify ready
  *                 assert-match --capability --candidate --rationale cancel [--reason] resume
  *                 pull-request --head --base | commit | push | promote | modify-integration
- *   appworks serve [--port 4300] [--host 127.0.0.1]
+ *   appworks agent evaluate <id> --reference <file> [--transcripts <file,...>] [--json]   score investigations, re-checked today; reads only
+  appworks serve [--port 4300] [--host 127.0.0.1]
  *
  * Global options: --home <dir> (APPWORKS_HOME, default ~/.appworks), --extractions <dir> (APPWORKS_EXTRACTIONS, default
  * ./extractions). APPWORKS_LEASE_MS sets a run's lease (default 60000): how long a dead worker holds a project. The acting principal is the operating-system user; `<home>/policy.json` (principal → permitted
@@ -39,6 +40,8 @@ import { environmentCredentials, localAuthority } from "./authority.js";
 import { agentConfig, createAgent } from "./agent/config.js";
 import { agentService, agentView, performAgent, type AgentView } from "./agent/operations.js";
 import { DEFAULT_LIMITS, describeAgent } from "./agent/runner.js";
+import { compareRuns, evaluationLines, type InvestigationReference } from "./agent/evaluate.js";
+import type { Investigation } from "./agent/investigator.js";
 import type { AgentAdapter } from "./agent/contract.js";
 import { WorkspaceError, type Principal } from "./model.js";
 import { gitProvider, githubProvider } from "./repository.js";
@@ -63,13 +66,13 @@ const USAGE = `usage:
   appworks agent stop <id> [--reason <text>]
   appworks agent resume <id> [--end-to-end] [--answer <text>] [--switch-agent --agent <provider> [--model <model>]] [--no-wait] [--json]
   appworks agent check [--agent <provider>] [--model <model>] [--json]
-  appworks agent investigate <id> --subject <node-id> [--question <text>] [--agent <provider>] [--model <model>] [--max-turns <n>] [--json]
+  appworks agent investigate <id> --subject <node-id> [--question <text>] [--agent <provider>] [--model <model>] [--max-turns <n>] [--no-map] [--json]
   appworks serve [--port <port>] [--host 127.0.0.1]
   global: [--home <dir>] [--extractions <dir>] [--env-file <path>] (default ./.env.local when present; never printed)`;
 
 class UsageError extends Error {}
 
-const FLAGS = new Set(["json", "switch-agent", "no-wait", "end-to-end"]);
+const FLAGS = new Set(["json", "switch-agent", "no-wait", "end-to-end", "no-map"]);
 
 /**
  * The environment commands read: the process environment over `.env.local` (or `--env-file`), which is optional and
@@ -265,6 +268,20 @@ export async function main(argv: string[], io: CliIO = { out: (t) => process.std
         io.out(options.json ? JSON.stringify(shown, null, 2) : `agent: ${describeAgent(made.agent.identity)}; key ${config.key ? `${config.key.variable} is set` : "not needed"}; limits ${config.limits.maxTurns} turns, ${config.limits.decisionTimeoutMs}ms per decision, ${config.limits.maxRetries} retries`);
         return 0;
       }
+      if (sub === "evaluate") {
+        if (!id || extra.length || typeof options.reference !== "string") throw new UsageError("agent evaluate takes one project id and --reference <file>");
+        const reference = JSON.parse(readFileSync(resolve(options.reference), "utf8")) as InvestigationReference;
+        const transcripts =
+          typeof options.transcripts === "string"
+            ? options.transcripts.split(",").map((f) => ({ run: f.trim(), body: JSON.parse(readFileSync(resolve(f.trim()), "utf8")) as Investigation }))
+            : undefined;
+        const opened = await openWorkspace(options, environment);
+        ws = opened.ws;
+        const scores = await ws.evaluateInvestigations(opened.principal, id, reference, transcripts);
+        if (!scores.length) throw new WorkspaceError("NOT_FOUND", `project ${id} has no investigation of ${reference.subject}`);
+        io.out(options.json ? JSON.stringify({ scores, comparison: compareRuns(scores) }, null, 2) : evaluationLines(scores).join("\n"));
+        return 0;
+      }
       if (sub === "investigate") {
         if (!id || extra.length || typeof options.subject !== "string") throw new UsageError("agent investigate takes one project id and --subject <node-id>");
         const override = { ...(typeof options.agent === "string" ? { provider: options.agent } : {}), ...(typeof options.model === "string" ? { model: options.model } : {}) };
@@ -278,7 +295,13 @@ export async function main(argv: string[], io: CliIO = { out: (t) => process.std
         io.err(`agent investigate: ${started.run} (${describeAgent(made.agent.identity)})`);
         ran = true;
         await started.done;
-        // The findings that held enter the graph only by mapping, where they are checked again.
+        // The findings that held enter the graph only by mapping, where they are checked again. Repeated runs that must
+        // see the same graph (an evaluation) leave it as it was: --no-map.
+        if (options["no-map"] === true) {
+          const investigation = (await ws.records<{ kind: string; run: string; summary: Record<string, unknown> }>(opened.principal, "Artifact", id)).find((a) => a.kind === "investigation" && a.run === started.run);
+          io.out(options.json ? JSON.stringify({ investigation }, null, 2) : `investigation ${started.run}: ${JSON.stringify(investigation?.summary ?? {})}; not mapped`);
+          return 0;
+        }
         await (await ws.dispatch(opened.principal, id, "map", {})).done;
         const { body } = await ws.graph(opened.principal, id);
         const investigation = (await ws.records<{ kind: string; run: string; summary: Record<string, unknown> }>(opened.principal, "Artifact", id)).find((a) => a.kind === "investigation" && a.run === started.run);
@@ -290,7 +313,7 @@ export async function main(argv: string[], io: CliIO = { out: (t) => process.std
         }
         return 0;
       }
-      if (!sub || !["run", "status", "stop", "resume"].includes(sub)) throw new UsageError("agent needs run, status, stop, resume, investigate or check");
+      if (!sub || !["run", "status", "stop", "resume"].includes(sub)) throw new UsageError("agent needs run, status, stop, resume, investigate, evaluate or check");
       if (!id || extra.length) throw new UsageError(`agent ${sub} takes exactly one project id`);
       const opened = await openWorkspace(options, environment);
       ws = opened.ws;

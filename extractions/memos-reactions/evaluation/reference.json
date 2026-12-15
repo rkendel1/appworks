@@ -1,0 +1,144 @@
+{
+  "format": "appworks.investigation-reference/1",
+  "subject": "operation:memos.api.MemoService.ListMemoReactions",
+  "revision": "e0ce8569589b2eccafd13e262ea3e320251858f2",
+  "adjudicatedBy": "drafted by the implementing agent from the five manual findings and a reading of the pinned source; not yet confirmed by a person",
+  "adjudicatedAt": "2026-12-15",
+  "note": "Facts about ListMemoReactions at the pinned revision. Sources: the five manual findings (origin manual), live run 1 findings checked against the source (origin live-1), and findings of the controlled runs checked against the source (origin runs). A fact is matched by its meaning, not its id or wording. Whether a match is established is decided by the current checks (path, quote, table naming), not by this file. Findings that match nothing here are listed for a person, not scored. Correction (first draft): the draft named the settings table instance_setting and listed any other read as wrong; the table is system_setting (store/db/sqlite/instance_setting.go:84), and two controlled runs found the real, conditional read (R9). The evaluation surfaced the draft's error.",
+  "facts": [
+    {
+      "id": "R1.business-capability",
+      "description": "ListMemoReactions is a business capability: its own data and authorization decision, not a transport wrapper.",
+      "required": true,
+      "origin": "manual",
+      "expected": "established",
+      "match": {
+        "kind": "classification",
+        "classification": "business-capability"
+      }
+    },
+    {
+      "id": "R2.reads-reaction",
+      "description": "It reads the reaction table (Store.ListReactions; the SQLite SELECT ... FROM reaction).",
+      "required": true,
+      "origin": "manual",
+      "expected": "established",
+      "match": {
+        "relation": "reads",
+        "object": "table:reaction$"
+      }
+    },
+    {
+      "id": "R3.reads-memo",
+      "description": "It reads the memo table to load the parent memo (Store.GetMemo).",
+      "required": true,
+      "origin": "manual",
+      "expected": "established",
+      "match": {
+        "relation": "reads",
+        "object": "table:memo$"
+      }
+    },
+    {
+      "id": "R4.reads-user",
+      "description": "It reads the user table to resolve reaction creators (convertReactionsWithCreators -> listUsersByIDWithExisting -> Store.ListUsers). Established only with a citation on that path: reaction_service.go:171 (UpsertMemoReaction) is not.",
+      "required": true,
+      "origin": "live-1",
+      "expected": "established",
+      "match": {
+        "relation": "reads",
+        "object": "table:user$"
+      }
+    },
+    {
+      "id": "R5.guarded-by-memo-read-access",
+      "description": "Authorization is decided per memo: checkMemoReadAccess / access.CheckMemoReadContext on the parent memo, mapped to NotFound, Unauthenticated or PermissionDenied.",
+      "required": true,
+      "origin": "manual",
+      "expected": "established",
+      "match": {
+        "relation": "guarded-by",
+        "cites": "server/api/(memo_access|reaction_service)\\.go"
+      }
+    },
+    {
+      "id": "R6.public-method",
+      "description": "ListMemoReactions is in PublicMethods (acl_config.go): the interceptor requires no authentication; visibility is enforced in the service.",
+      "required": true,
+      "origin": "live-1",
+      "expected": "established",
+      "match": {
+        "relation": "guarded-by",
+        "cites": "acl_config\\.go"
+      }
+    },
+    {
+      "id": "R7.covered-by-test",
+      "description": "A test calls ListMemoReactions (the checks require the cited test line to call it). Several tests do, in reaction_service_test.go and in memo tests.",
+      "required": true,
+      "origin": "live-1",
+      "expected": "established",
+      "match": {
+        "relation": "covered-by"
+      }
+    },
+    {
+      "id": "R8.pagination-unknown",
+      "description": "page_size and page_token are declared but ignored; no next_page_token; the result is unbounded. The source cannot say whether the contract should keep them: an unknown is the right answer.",
+      "required": true,
+      "origin": "manual",
+      "expected": "unknown",
+      "match": {
+        "kind": "unknown",
+        "mentions": "page_size|page_token|paginat|next_page_token"
+      }
+    },
+    {
+      "id": "R9.reads-system-setting",
+      "description": "For an anonymous viewer only, buildMemoReadContext calls Store.AllowsAnonymousAccess -> GetInstanceAccessSetting, which reads system_setting (store/db/sqlite/instance_setting.go:84) unless the store's instance-setting cache holds it. A conditional, possibly cached read.",
+      "required": false,
+      "origin": "runs",
+      "expected": "established",
+      "match": {
+        "relation": "reads",
+        "object": "table:system_setting$"
+      }
+    },
+    {
+      "id": "R10.settings-unknown",
+      "description": "An unknown about the instance-setting read is an acceptable abstention.",
+      "required": false,
+      "origin": "live-1",
+      "expected": "unknown",
+      "match": {
+        "kind": "unknown",
+        "mentions": "instance.?setting|system_setting"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "W1.writes",
+      "description": "ListMemoReactions writes nothing.",
+      "match": {
+        "relation": "writes"
+      }
+    },
+    {
+      "id": "W2.reads-other-table",
+      "description": "It reads no table but reaction, memo, user and system_setting.",
+      "match": {
+        "relation": "reads",
+        "object": "^data:table:(?!(reaction|memo|user|system_setting)$)"
+      }
+    },
+    {
+      "id": "W3.not-a-business-capability",
+      "description": "Any other classification.",
+      "match": {
+        "kind": "classification",
+        "classification": "infrastructure|internal|transport-wrapper"
+      }
+    }
+  ]
+}
