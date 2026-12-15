@@ -3,7 +3,7 @@
  */
 import { createHash } from "node:crypto";
 import { readRepositoryFile } from "@appport/assessment";
-import type { CapabilityGraph, GraphEdge, GraphEvidence, GraphNode, Status } from "./model.js";
+import { layerOf, type CapabilityGraph, type EdgeLayer, type GraphEdge, type GraphEvidence, type GraphNode, type RejectedFinding, type Status } from "./model.js";
 
 export interface Explanation {
   node: GraphNode;
@@ -101,7 +101,8 @@ export interface Summary {
   operations: { total: number; byReadiness: Record<string, number>; readOnly: number; writes: number };
   capabilities: Array<{ id: string; status: Status; realizedBy: string[]; relationships: Array<{ kind: string; to: string; status: Status }> }>;
   unknowns: number;
-  findings: { accepted: number; rejected: number; carried: number; stale: number };
+  findings: { accepted: number; rejected: number; carried: number; stale: number; contradictory: number; reviewed: number };
+  layers: Record<EdgeLayer, number>;
 }
 
 export function summarize(graph: CapabilityGraph): Summary {
@@ -125,6 +126,131 @@ export function summarize(graph: CapabilityGraph): Summary {
         relationships: graph.edges.filter((e) => e.from === c.id).map((e) => ({ kind: e.kind, to: e.to, status: e.status }))
       })),
     unknowns: graph.unknowns.length,
-    findings: { accepted: graph.findings.accepted.length, rejected: graph.findings.rejected.length, carried: graph.findings.carried.length, stale: graph.findings.stale.length }
+    findings: { accepted: graph.findings.accepted.length, rejected: graph.findings.rejected.length, carried: graph.findings.carried.length, stale: graph.findings.stale.length, contradictory: graph.findings.contradictory?.length ?? 0, reviewed: graph.findings.reviews?.length ?? 0 },
+    layers: { capability: graph.edges.filter((e) => (e.layer ?? layerOf(e.kind)) === "capability").length, "call-graph": graph.edges.filter((e) => (e.layer ?? layerOf(e.kind)) === "call-graph").length }
   };
+}
+
+/**
+ * What changed between two graphs of one application: the cited files, the nodes and edges (by layer), the findings
+ * (new, carried, stale, dropped, contradicted) and the unknowns. `before` is normally `after.previous`, but any two graphs
+ * of the same application compare.
+ */
+export interface GraphDiff {
+  application: string;
+  from: { digest: string; revision?: string };
+  to: { digest: string; revision?: string };
+  successor: boolean;
+  files: { changed: string[]; added: string[]; removed: string[] };
+  nodes: { added: string[]; removed: string[]; status: Array<{ id: string; from: Status; to: Status }> };
+  edges: Record<EdgeLayer, { added: string[]; removed: string[]; status: Array<{ id: string; from: Status; to: Status }> }>;
+  findings: { new: string[]; carried: string[]; stale: RejectedFinding[]; dropped: string[]; contradictory: string[] };
+  unknowns: { opened: string[]; closed: string[] };
+}
+
+export function diffGraphs(before: CapabilityGraph, after: CapabilityGraph): GraphDiff {
+  if (before.application.name !== after.application.name) throw new Error(`the graphs are of ${before.application.name} and ${after.application.name}, not one application`);
+  const keyed = <T extends { id: string; status: Status }>(a: T[], b: T[]) => {
+    const was = new Map(a.map((x) => [x.id, x]));
+    const now = new Map(b.map((x) => [x.id, x]));
+    return {
+      added: [...now.keys()].filter((id) => !was.has(id)).sort(),
+      removed: [...was.keys()].filter((id) => !now.has(id)).sort(),
+      status: [...now.values()].filter((x) => was.has(x.id) && was.get(x.id)!.status !== x.status).map((x) => ({ id: x.id, from: was.get(x.id)!.status, to: x.status })).sort((x, y) => (x.id < y.id ? -1 : 1))
+    };
+  };
+  const layer = (g: CapabilityGraph, l: EdgeLayer) => g.edges.filter((e) => (e.layer ?? layerOf(e.kind)) === l);
+  const paths = new Set([...Object.keys(before.files), ...Object.keys(after.files)]);
+  const files = { changed: [] as string[], added: [] as string[], removed: [] as string[] };
+  for (const p of [...paths].sort()) {
+    const a = before.files[p], b = after.files[p];
+    if (a === undefined || (a === "missing" && b !== "missing")) files.added.push(p);
+    else if (b === undefined || (b === "missing" && a !== "missing")) files.removed.push(p);
+    else if (a !== b) files.changed.push(p);
+  }
+  const acceptedBefore = new Set(before.findings.accepted.map((f) => f.id));
+  const acceptedAfter = new Set(after.findings.accepted.map((f) => f.id));
+  const staleIds = new Set(after.findings.stale.map((s) => s.id));
+  const unknownKey = (u: CapabilityGraph["unknowns"][number]) => `${u.subject} ${u.evidence}`;
+  const ub = new Set(before.unknowns.map(unknownKey)), ua = new Set(after.unknowns.map(unknownKey));
+  return {
+    application: after.application.name,
+    from: { digest: before.digest, ...(before.application.revision ? { revision: before.application.revision } : {}) },
+    to: { digest: after.digest, ...(after.application.revision ? { revision: after.application.revision } : {}) },
+    successor: after.previous === before.digest,
+    files,
+    nodes: keyed(before.nodes, after.nodes),
+    edges: { capability: keyed(layer(before, "capability"), layer(after, "capability")), "call-graph": keyed(layer(before, "call-graph"), layer(after, "call-graph")) },
+    findings: {
+      new: [...acceptedAfter].filter((id) => !acceptedBefore.has(id)).sort(),
+      carried: [...acceptedAfter].filter((id) => acceptedBefore.has(id)).sort(),
+      stale: after.findings.stale.filter((s) => acceptedBefore.has(s.id)),
+      dropped: [...acceptedBefore].filter((id) => !acceptedAfter.has(id) && !staleIds.has(id)).sort(),
+      contradictory: [...(after.findings.contradictory ?? [])].sort()
+    },
+    unknowns: { opened: [...ua].filter((k) => !ub.has(k)).sort(), closed: [...ub].filter((k) => !ua.has(k)).sort() }
+  };
+}
+
+const at = (e: GraphEvidence) => (e.location ? ` @ ${e.location.path}:${e.location.startLine}` : "");
+
+/** `explain` as text: capability relationships in full, call-graph evidence counted and sampled. */
+export function explainLines(x: Explanation): string[] {
+  const lines = [`${x.node.id}  [${x.node.status}]  ${x.node.label}`];
+  for (const [k, v] of Object.entries(x.node.attributes)) lines.push(`  ${k}: ${JSON.stringify(v)}`);
+  lines.push(`why it exists:`);
+  for (const e of x.evidence) lines.push(`  [${e.status}] ${e.statement}${at(e)}`);
+  for (const [title, list, arrow] of [["relationships", x.outgoing, "->"], ["referenced by", x.incoming, "<-"]] as const) {
+    const capability = list.filter((r) => (r.edge.layer ?? layerOf(r.edge.kind)) === "capability");
+    const calls = list.filter((r) => (r.edge.layer ?? layerOf(r.edge.kind)) === "call-graph");
+    if (capability.length) lines.push(`${title}:`);
+    for (const r of capability) {
+      lines.push(`  ${r.edge.kind} ${arrow} ${r.node.id}  [${r.edge.status}]${Object.keys(r.edge.attributes).length ? " " + JSON.stringify(r.edge.attributes) : ""}`);
+      for (const e of r.evidence.slice(0, 4)) lines.push(`      [${e.status}] ${e.statement}${at(e)}`);
+      if (r.evidence.length > 4) lines.push(`      ... ${r.evidence.length - 4} more`);
+    }
+    if (calls.length) {
+      const kinds = calls.reduce<Record<string, number>>((a, r) => ((a[r.edge.kind] = (a[r.edge.kind] ?? 0) + 1), a), {});
+      lines.push(`${title} (call graph: implementation evidence, not capability relationships): ${Object.entries(kinds).map(([k, n]) => `${n} ${k}`).join(", ")}`);
+      for (const r of calls.slice(0, 5)) lines.push(`  ${r.edge.kind} ${arrow} ${r.node.id}  [${r.edge.status}]`);
+      if (calls.length > 5) lines.push(`  ... ${calls.length - 5} more`);
+    }
+  }
+  if (x.unknowns.length) {
+    lines.push(`unknown:`);
+    for (const e of x.unknowns) lines.push(`  ${e.statement}`);
+  }
+  if (x.sharesImplementationWith.length) lines.push(`shares implementation with ${x.sharesImplementationWith.length} other operations (e.g. ${x.sharesImplementationWith.slice(0, 3).map((s) => `${s.operation} via ${s.functions.length} functions`).join("; ")})`);
+  return lines;
+}
+
+/** A diff as text: what a reader needs to know about what changed and what must be looked at again. */
+export function diffLines(d: GraphDiff): string[] {
+  const lines = [`${d.application}: ${d.from.revision?.slice(0, 12) ?? "?"} (${d.from.digest.slice(7, 19)}) -> ${d.to.revision?.slice(0, 12) ?? "?"} (${d.to.digest.slice(7, 19)})${d.successor ? "" : "  [not a direct successor]"}`];
+  const list = (label: string, items: string[], limit = 20) => {
+    if (!items.length) return;
+    lines.push(`${label} (${items.length}):`);
+    for (const i of items.slice(0, limit)) lines.push(`  ${i}`);
+    if (items.length > limit) lines.push(`  ... ${items.length - limit} more`);
+  };
+  list("cited files changed", d.files.changed);
+  list("cited files added", d.files.added);
+  list("cited files removed", d.files.removed);
+  list("nodes added", d.nodes.added);
+  list("nodes removed", d.nodes.removed);
+  list("node status changed", d.nodes.status.map((s) => `${s.id}: ${s.from} -> ${s.to}`));
+  for (const l of ["capability", "call-graph"] as const) {
+    list(`${l} edges added`, d.edges[l].added);
+    list(`${l} edges removed`, d.edges[l].removed);
+    list(`${l} edge status changed`, d.edges[l].status.map((s) => `${s.id}: ${s.from} -> ${s.to}`));
+  }
+  list("findings new", d.findings.new);
+  list("findings carried (citations re-checked and still hold)", d.findings.carried);
+  list("findings stale (need investigating again)", d.findings.stale.map((s) => `${s.id}: ${s.reasons.join("; ")}`));
+  list("findings dropped (rejected or withdrawn)", d.findings.dropped);
+  list("findings contradicted by deterministic evidence", d.findings.contradictory);
+  list("unknowns opened", d.unknowns.opened);
+  list("unknowns closed", d.unknowns.closed);
+  if (lines.length === 1) lines.push("no change");
+  return lines;
 }

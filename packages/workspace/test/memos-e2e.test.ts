@@ -129,6 +129,24 @@ describe.skipIf(!ENABLED)("Memos e0ce856, end to end through the workspace", () 
       p = await run("ready");
       expect(p.stage).toBe("ready-for-promotion");
 
+      // ---- the capability graph of the real application, stored in the workspace ----
+      // The committed findings (cited against e0ce856) are submitted as data; the graph re-checks every citation.
+      await ws.submitFindings(OPERATOR, id, readFileSync(join(APPWORKS, "extractions/memos-reactions/findings/e0ce856.json"), "utf8"));
+      const mapped = await run("map");
+      expect(mapped.stage).toBe("ready-for-promotion"); // mapping moves nothing
+      const graph = await ws.graph(OPERATOR, id);
+      expect(graph.body.application.revision).toBe(PINNED);
+      expect(graph.body.findings.accepted).toHaveLength(5);
+      expect(graph.body.findings.rejected).toEqual([]);
+      // The verified extraction's behaviors are tested relationships of the capability, against the real application.
+      const capability = graph.body.nodes.find((n) => n.kind === "capability" && n.label.startsWith("memos.reactions.list@"))!;
+      expect(capability).toBeDefined();
+      expect(graph.body.edges.filter((e) => (e.from === capability.id || e.to === capability.id) && e.status === "tested").length).toBeGreaterThan(0);
+      // Reachability stays implementation evidence: thousands of call-graph edges, kept apart from capability relationships.
+      const layers = graph.record.summary as { layers: { capability: number; "call-graph": number } };
+      expect(layers.layers["call-graph"]).toBeGreaterThan(1000);
+      expect(layers.layers.capability).toBeLessThan(layers.layers["call-graph"]);
+
       // ---- promotion: contract adoption ----
       const pinnedDigest = p.revision!.treeDigest;
       p = await run("propose-contract");

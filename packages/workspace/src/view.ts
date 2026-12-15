@@ -397,6 +397,9 @@ export function advise(v: ProjectView): ProjectView["next"] {
     else if (v.assessment.scanner === 2)
       add("assess", "Re-assess with scanner 1", `return to scanner 1 (Go and Protocol Buffers only), the scanner reviewed extractions were made against. ${consequence}`, { inputs: input("1") });
   }
+  // Mapping is offered at every stage from the assessment on, where there are operations to map. It reads the pinned checkout and moves nothing.
+  if (v.assessment && v.assessment.candidates > 0 && stageIndex(p.stage) >= stageIndex("assessment-completed"))
+    add("map", "Map capabilities", "build the capability graph of this revision from the assessment, the extraction and the findings submitted, re-checking the findings of the repository's previous graph against this revision. Reads the pinned checkout; executes nothing; does not change the stage");
   if (!["ready-for-promotion", "ready-for-review", "submitted-for-review"].includes(p.stage)) add("cancel", "Cancel project", "stop and keep the record", { inputs: [{ name: "reason", label: "Reason", required: false }] });
   const summary =
     p.stage === "ready-for-review"

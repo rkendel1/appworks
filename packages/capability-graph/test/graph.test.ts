@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import { beforeAll, describe, expect, it } from "vitest";
 import { assessRepository, type ApplicationAssessment } from "@appport/assessment";
 import type { CapabilityExtraction } from "@appport/extraction";
-import { buildGraph, explain, FINDINGS_FORMAT, GraphError, impact, type Finding, type FindingsDocument } from "../src/index.js";
+import { buildGraph, diffGraphs, diffLines, explain, FINDINGS_FORMAT, GraphError, impact, type Finding, type FindingsDocument } from "../src/index.js";
 
 const FIXTURE = fileURLToPath(new URL("../../assessment/test/fixtures/memos", import.meta.url));
 const EXTRACTION = fileURLToPath(new URL("../../../extractions/memos-reactions/revisions/2/extraction.json", import.meta.url));
@@ -132,6 +132,30 @@ describe("findings", () => {
     const edge = g.edges.find((e) => e.id === `writes:${GET_USER}->data:table:user`)!;
     expect(edge.status).toBe("contradictory");
     expect(g.evidence.find((e) => e.id === "finding:claims-write")!.statement).toMatch(/contradicted: .*no write/);
+    // The contradicted finding is kept and listed, not hidden.
+    expect(g.findings.accepted.map((f) => f.id)).toContain("claims-write");
+    expect(g.findings.contradictory).toEqual(["claims-write"]);
+  });
+
+  it("keeps the call graph and the capability graph apart", () => {
+    const g = buildGraph({ assessment, repo, findings: [findings(revision, [readsUserTable])] });
+    for (const e of g.edges) expect(e.layer, e.id).toBe(e.kind === "reaches" || e.kind === "depends-on" ? "call-graph" : "capability");
+    expect(g.edges.find((e) => e.id === `reads:${GET_USER}->data:table:user`)!.layer).toBe("capability");
+  });
+
+  it("records who produced each accepted finding, and keeps a finding a person rejected out of the graph", () => {
+    const g = buildGraph({ assessment, repo, findings: [findings(revision, [readsUserTable])] });
+    expect(g.findings.accepted[0]!.producer).toEqual({ kind: "agent", name: "test" });
+    const review = { finding: readsUserTable.id, verdict: "rejected" as const, by: "ada", at: "2026-12-01T00:00:00Z", note: "reads row_status only" };
+    const r = buildGraph({ assessment, repo, findings: [findings(revision, [readsUserTable])], reviews: [review] });
+    expect(r.findings.accepted).toEqual([]);
+    expect(r.findings.rejected).toEqual([{ id: readsUserTable.id, reasons: ["rejected in review by ada at 2026-12-01T00:00:00Z: reads row_status only"] }]);
+    expect(r.edges.find((e) => e.id === `reads:${GET_USER}->data:table:user`)).toBeUndefined();
+    expect(r.evidence.some((e) => e.id === `finding:${readsUserTable.id}`)).toBe(false);
+    expect(r.findings.reviews).toEqual([review]);
+    // The latest review holds: accepted again later, the finding is applied.
+    const again = buildGraph({ assessment, repo, findings: [findings(revision, [readsUserTable])], reviews: [review, { ...review, verdict: "accepted", at: "2026-12-02T00:00:00Z" }] });
+    expect(again.findings.accepted.map((f) => f.id)).toEqual([readsUserTable.id]);
   });
 
   it("records an agent's 'I don't know' as an unknown", () => {
@@ -159,5 +183,28 @@ describe("incremental re-analysis", () => {
     expect(after.findings.carried).toEqual([]);
     expect(after.findings.stale.map((s) => s.id)).toEqual(["get-user-reads-user-table"]);
     expect(impact(after, next).changed).toEqual([]);
+
+    // The diff explains what changed and what must be looked at again.
+    const d = diffGraphs(before, after);
+    expect(d.successor).toBe(true);
+    expect(d.files.changed).toEqual(["store/db/sqlite/user.go"]);
+    expect(d.findings.stale.map((s) => s.id)).toEqual(["get-user-reads-user-table"]);
+    expect(d.edges.capability.removed).toContain(`reads:${GET_USER}->data:table:user`);
+    expect(diffLines(d).join("\n")).toMatch(/findings stale \(need investigating again\) \(1\)/);
+  });
+
+  it("carries a finding, with its producer, when its citations still hold at the new revision", () => {
+    const { repo: next } = checkout();
+    const producer = { kind: "agent" as const, name: "investigator", model: "m" };
+    const before = buildGraph({ assessment: assessRepository(next), repo: next, findings: [{ ...findings(git(next, "rev-parse", "HEAD"), [readsUserTable]), producer }] });
+    writeFileSync(join(next, "README.extra"), "unrelated\n");
+    git(next, "add", "-A");
+    git(next, "commit", "-qm", "unrelated change");
+    const after = buildGraph({ assessment: assessRepository(next), repo: next, previous: before });
+    expect(after.findings.carried).toEqual([readsUserTable.id]);
+    expect(after.findings.accepted[0]!.producer).toEqual(producer);
+    const d = diffGraphs(before, after);
+    expect(d.findings.carried).toEqual([readsUserTable.id]);
+    expect(d.files.changed).toEqual([]);
   });
 });

@@ -18,7 +18,7 @@
 //    Its source has no code-execution or network primitive, and only its CLI writes a file. Adapters live in private
 //    packages under extractions/, are never shipped, and pin AppPort exactly.
 // 8. @appport/workspace (the project workspace and orchestrator; private, not published) depends at run time only on
-//    @appport/assessment, @appport/extraction, @appport/protocol, @appport/client (discovery), @appport/github (the
+//    @appport/assessment, @appport/extraction, @appport/capability-graph (the graph it stores), @appport/protocol, @appport/client (discovery), @appport/github (the
 //    stack's GitHub integration) and @feltdb/core (its only durable state), all published ones at exact versions; never
 //    on @appport/core, @appport/services or a second database or scheduler. @appport/sdk is a test-only dependency (a
 //    real application to discover). Processes run in two places only: git, against the isolated checkout
@@ -160,7 +160,7 @@ for (const lower of ["@appport/assessment", "@appport/recipe", "@appport/recipe-
 }
 const workspace = byName["@appport/workspace"];
 if (workspace) {
-  const allowed = new Set(["@appport/assessment", "@appport/extraction", "@appport/protocol", "@appport/client", "@appport/github", "@feltdb/core", "@appport/schema", "@anthropic-ai/sdk", "openai"]);
+  const allowed = new Set(["@appport/assessment", "@appport/extraction", "@appport/capability-graph", "@appport/protocol", "@appport/client", "@appport/github", "@feltdb/core", "@appport/schema", "@anthropic-ai/sdk", "openai"]);
   const providerSdks = { "@anthropic-ai/sdk": "/src/agent/providers/anthropic.ts", openai: "/src/agent/providers/openai.ts" };
   // The `recipe`, `package` and `studio` commands are delegated to other packages' CLIs by a lazy import; the workspace has no hard dependency on them.
   const delegates = ["@appport/recipe-runtime", "@appport/recipe-distribution", "@appport/recipe-studio"];

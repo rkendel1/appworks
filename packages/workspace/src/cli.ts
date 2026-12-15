@@ -33,6 +33,7 @@ import { fileURLToPath } from "node:url";
 import { parseEnv } from "node:util";
 import { main as extractionMain } from "@appport/extraction";
 import type { CliIO } from "@appport/assessment";
+import { diffLines, explain, explainLines, summarize } from "@appport/capability-graph";
 import { ACTIONS, perform } from "./actions.js";
 import { environmentCredentials, localAuthority } from "./authority.js";
 import { agentConfig, createAgent } from "./agent/config.js";
@@ -51,6 +52,9 @@ const USAGE = `usage:
   appworks project list [--json]
   appworks project show <id> [--json]
   appworks project <action> <id> [--<input> <value> ...]      actions: ${ACTIONS.join(" ")}
+  appworks project submit-findings <id> --file <findings.json>
+  appworks project review-finding <id> --finding <finding-id> --verdict accepted|rejected [--note <why>]
+  appworks project graph <id> [summary | explain <node-id> | findings | history | impact | diff [<from> [<to>]]] [--graph <artifact>] [--json]
   appworks agent run <id> [--end-to-end] [--agent <provider>] [--model <model>] [--task <text>] [--max-turns <n>] [--no-wait] [--json]
   appworks agent status <id> [--json]
   appworks agent stop <id> [--reason <text>]
@@ -334,6 +338,12 @@ export async function main(argv: string[], io: CliIO = { out: (t) => process.std
       else for (const p of projects) io.out(`${p.id}  ${p.repository}  ${p.ref}  ${p.sha ? p.sha.slice(0, 12) : "-"}  ${p.stage}  ${p.condition}${p.activeRun ? " (running)" : ""}`);
       return 0;
     }
+    if (sub === "graph") {
+      const [id, query = "summary", ...rest] = args;
+      if (!id) throw new UsageError("graph takes a project id");
+      for (const line of await graphQuery(ws, principal, id, query, rest, options)) io.out(line);
+      return 0;
+    }
     const [id, ...extra] = args;
     if (!id || extra.length) throw new UsageError(`${sub} takes exactly one project id`);
     if (sub === "show") {
@@ -343,7 +353,11 @@ export async function main(argv: string[], io: CliIO = { out: (t) => process.std
       return 0;
     }
     if (!ACTIONS.includes(sub)) throw new UsageError(`unknown project subcommand ${sub}`);
-    const input = Object.fromEntries(Object.entries(options).filter(([k]) => !["home", "extractions", "json"].includes(k)).map(([k, v]) => [k, String(v)]));
+    const input: Record<string, unknown> = Object.fromEntries(Object.entries(options).filter(([k]) => !["home", "extractions", "json", "file"].includes(k)).map(([k, v]) => [k, String(v)]));
+    if (sub === "submit-findings") {
+      if (typeof options["file"] !== "string") throw new UsageError("submit-findings needs --file <findings.json>");
+      input["findings"] = readFileSync(resolve(options["file"]), "utf8");
+    }
     const performed = await perform(ws, principal, id, sub, input);
     if (performed.kind === "done") {
       io.out(options.json ? JSON.stringify(performed.result, null, 2) : `${sub}: done`);
@@ -374,3 +388,47 @@ const invoked = process.argv[1]
     })()
   : false;
 if (invoked) void main(process.argv.slice(2)).then((code) => (process.exitCode = code));
+
+/** `appworks project graph`: questions the stored graph answers, through the workspace (which checks authority). */
+async function graphQuery(ws: Workspace, principal: Principal, id: string, query: string, rest: string[], options: Record<string, string | boolean>): Promise<string[]> {
+  const json = options["json"] === true;
+  const artifact = typeof options["graph"] === "string" ? options["graph"] : undefined;
+  const out = (value: unknown, text: () => string[]) => (json ? [JSON.stringify(value, null, 2)] : text());
+  if (query === "history") {
+    const history = await ws.graphHistory(principal, id);
+    return out(history, () => (history.length ? history.map((g) => `${g.id}  ${g.sha.slice(0, 12)}  ${g.createdAt}  ${g.digest}${g.current ? "  (current)" : ""}  findings ${JSON.stringify((g.summary as { findings?: unknown }).findings)}`) : [`no graph of this repository yet; run: appworks project map ${id}`]));
+  }
+  if (query === "impact") {
+    const i = await ws.graphImpact(principal, id, artifact);
+    return out(i, () => [`graph ${i.graph} against ${i.against.slice(0, 12)}:`, `  cited files changed: ${i.changed.length ? i.changed.join(", ") : "none"}`, ...(i.missing.length ? [`  cited files missing: ${i.missing.join(", ")}`] : []), `  operations to look at again: ${i.operations.length} (${i.unchangedOperations} unchanged)`, ...i.operations.slice(0, 20).map((o) => `    ${o}`), `  findings to re-check: ${i.findings.length ? i.findings.join(", ") : "none"}`]);
+  }
+  if (query === "diff") {
+    const d = await ws.graphDiff(principal, id, rest[0], rest[1] ?? artifact);
+    return out(d, () => diffLines(d));
+  }
+  const { record, body } = await ws.graph(principal, id, artifact);
+  if (query === "summary") {
+    const s = summarize(body);
+    return out(s, () => [`graph ${record.id} of ${s.application.name} at ${s.application.revision ?? "?"} (${body.digest})`, `  nodes: ${JSON.stringify(s.nodes)}`, `  edges: ${s.layers.capability} capability relationships, ${s.layers["call-graph"]} call-graph (implementation evidence)`, `  status: ${JSON.stringify(s.statuses)}`, `  unknowns: ${s.unknowns}`, `  findings: ${s.findings.accepted} accepted (${s.findings.carried} carried, ${s.findings.contradictory} contradicted), ${s.findings.rejected} rejected, ${s.findings.stale} stale, ${s.findings.reviewed} reviews`, ...(body.previous ? [`  previous: ${body.previous}`] : [])]);
+  }
+  if (query === "explain") {
+    if (!rest[0]) throw new UsageError("graph explain needs a node id");
+    let x: ReturnType<typeof explain>;
+    try {
+      x = explain(body, rest[0]);
+    } catch (error) {
+      throw new WorkspaceError("NOT_FOUND", (error as Error).message);
+    }
+    return out(x, () => explainLines(x));
+  }
+  if (query === "findings") {
+    const f = body.findings;
+    return out(f, () => [
+      ...f.accepted.map((a) => `accepted  ${a.id}  ${a.kind} ${a.subject}${a.kind === "relationship" ? ` ${a.relation} ${typeof a.object === "string" ? a.object : `${a.object.kind}:${a.object.key}`}` : ""}  [${a.producer.kind} ${a.producer.name}${f.carried.includes(a.id) ? ", carried" : ""}${f.contradictory.includes(a.id) ? ", CONTRADICTED" : ""}]`),
+      ...f.rejected.map((r) => `rejected  ${r.id}  ${r.reasons.join("; ")}`),
+      ...f.stale.map((r) => `stale     ${r.id}  ${r.reasons.join("; ")}`),
+      ...f.reviews.map((r) => `review    ${r.finding}  ${r.verdict} by ${r.by} at ${r.at}${r.note ? `: ${r.note}` : ""}`)
+    ]);
+  }
+  throw new UsageError(`unknown graph query ${query}; queries are summary, explain, findings, history, impact, diff`);
+}

@@ -1,5 +1,12 @@
 # Changelog: @appport/assessment
 
+## Unreleased
+
+Dependency refresh to the current AppPort stack. No change to the API or to behavior.
+
+- `@appport/protocol` 1.3.0 → 1.9.1, `@appport/schema` 1.1.3 → 1.2.4.
+- The committed Memos assessment and extraction (revision 2) reproduce byte-for-byte on these versions, so assessment digests are unchanged.
+
 ## 0.1.0
 
 First release. Static assessment of an existing repository: evidence-backed capability candidates, readiness and a recommended exposure candidate. It reads; it executes, builds and writes nothing in the target.

@@ -1,5 +1,12 @@
 # Changelog: @appport/recipe
 
+## Unreleased
+
+Dependency refresh to the current AppPort stack. No change to the API or to behavior.
+
+- `@appport/protocol` 1.9.1, `@appport/schema` 1.2.4, `@appport/integration` 1.2.10; development dependency `@appport/core` 1.15.1.
+- `pnpm release:check` passes on these versions.
+
 ## 0.1.1
 
 Dependency refresh. No change to the API or to behavior.

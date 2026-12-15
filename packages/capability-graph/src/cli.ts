@@ -4,6 +4,7 @@
  * appworks-graph summary <g.json>
  * appworks-graph explain <g.json> <node-id>
  * appworks-graph impact  <g.json> --repo <checkout>
+ * appworks-graph diff    <before.json> <after.json> [--json]
  *
  * Reads and writes only the files it is given. Executes nothing in the checkout.
  */
@@ -11,14 +12,15 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { realpathSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { buildGraph } from "./build.js";
-import type { CapabilityGraph, GraphEvidence } from "./model.js";
-import { explain, impact, summarize } from "./query.js";
+import type { CapabilityGraph } from "./model.js";
+import { diffGraphs, diffLines, explain, explainLines, impact, summarize } from "./query.js";
 
 const USAGE = `usage:
   appworks-graph build --assessment <file> --repo <checkout> [--extraction <file>]... [--findings <file>]... [--previous <graph>] --output <file> [--force]
   appworks-graph summary <graph>
   appworks-graph explain <graph> <node-id>
-  appworks-graph impact <graph> --repo <checkout>`;
+  appworks-graph impact <graph> --repo <checkout>
+  appworks-graph diff <before> <after> [--json]`;
 
 const json = (path: string) => JSON.parse(readFileSync(path, "utf8"));
 
@@ -28,14 +30,12 @@ function options(args: string[]) {
   const flags = new Set<string>();
   for (let i = 0; i < args.length; i++) {
     const a = args[i]!;
-    if (a === "--force") flags.add(a);
+    if (a === "--force" || a === "--json") flags.add(a);
     else if (a.startsWith("--")) (multi[a.slice(2)] ??= []).push(args[++i] ?? "");
     else positional.push(a);
   }
   return { one: (k: string) => multi[k]?.[0], many: (k: string) => multi[k] ?? [], positional, flags };
 }
-
-const where = (e: GraphEvidence) => (e.location ? ` @ ${e.location.path}:${e.location.startLine}` : "");
 
 export function main(argv: string[], out: (s: string) => void = (s) => process.stdout.write(s + "\n")): number {
   const [command, ...rest] = argv;
@@ -59,7 +59,8 @@ export function main(argv: string[], out: (s: string) => void = (s) => process.s
       out(`  edges: ${JSON.stringify(s.edges)}`);
       out(`  status of nodes and edges: ${JSON.stringify(s.statuses)}`);
       out(`  operations: ${s.operations.total} (${JSON.stringify(s.operations.byReadiness)}); capabilities: ${s.capabilities.length}; unknowns: ${s.unknowns}`);
-      out(`  findings: ${s.findings.accepted} accepted (${s.findings.carried} carried), ${s.findings.rejected} rejected, ${s.findings.stale} stale`);
+      out(`  edges by layer: ${s.layers.capability} capability, ${s.layers["call-graph"]} call graph (implementation evidence)`);
+      out(`  findings: ${s.findings.accepted} accepted (${s.findings.carried} carried, ${s.findings.contradictory} contradicted), ${s.findings.rejected} rejected, ${s.findings.stale} stale`);
       for (const r of [...graph.findings.rejected, ...graph.findings.stale]) out(`    not accepted ${r.id}: ${r.reasons.join("; ")}`);
       out(`  nothing was executed, verified or granted; digest: ${graph.digest}`);
       out(`  written: ${output}`);
@@ -75,25 +76,14 @@ export function main(argv: string[], out: (s: string) => void = (s) => process.s
     if (command === "explain") {
       const id = o.positional[1];
       if (!id) throw new Error(USAGE);
-      const x = explain(graph, id);
-      out(`${x.node.id}  [${x.node.status}]  ${x.node.label}`);
-      for (const [k, v] of Object.entries(x.node.attributes)) out(`  ${k}: ${JSON.stringify(v)}`);
-      out(`why it exists:`);
-      for (const e of x.evidence) out(`  [${e.status}] ${e.statement}${where(e)}`);
-      for (const [title, list] of [["relationships", x.outgoing], ["referenced by", x.incoming]] as const) {
-        if (!list.length) continue;
-        out(`${title}:`);
-        for (const r of list) {
-          out(`  ${r.edge.kind} ${title === "relationships" ? "->" : "<-"} ${r.node.id}  [${r.edge.status}]${Object.keys(r.edge.attributes).length ? " " + JSON.stringify(r.edge.attributes) : ""}`);
-          for (const e of r.evidence.slice(0, 4)) out(`      [${e.status}] ${e.statement}${where(e)}`);
-          if (r.evidence.length > 4) out(`      ... ${r.evidence.length - 4} more`);
-        }
-      }
-      if (x.unknowns.length) {
-        out(`unknown:`);
-        for (const e of x.unknowns) out(`  ${e.statement}`);
-      }
-      if (x.sharesImplementationWith.length) out(`shares implementation with ${x.sharesImplementationWith.length} other operations (e.g. ${x.sharesImplementationWith.slice(0, 3).map((s) => `${s.operation} via ${s.functions.length} functions`).join("; ")})`);
+      for (const line of explainLines(explain(graph, id))) out(line);
+      return 0;
+    }
+    if (command === "diff") {
+      const other = o.positional[1];
+      if (!other) throw new Error(USAGE);
+      const d = diffGraphs(graph, json(other) as CapabilityGraph);
+      out(o.flags.has("--json") ? JSON.stringify(d, null, 2) : diffLines(d).join("\n"));
       return 0;
     }
     if (command === "impact") {

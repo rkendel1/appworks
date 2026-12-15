@@ -21,6 +21,9 @@ import {
   type EdgeKind,
   type Finding,
   type FindingsDocument,
+  type FindingReview,
+  type Producer,
+  layerOf,
   type GraphEdge,
   type GraphEvidence,
   type GraphNode,
@@ -46,6 +49,8 @@ export interface BuildInput {
   repo: string;
   /** The graph this one supersedes: its accepted findings are re-validated here, never copied blindly. */
   previous?: CapabilityGraph;
+  /** People's judgements of findings: a rejected finding stays out of this graph, with the reviewer's reason. */
+  reviews?: FindingReview[];
   createdAt?: string;
 }
 
@@ -81,6 +86,8 @@ class Builder {
   readonly edges = new Map<string, GraphEdge>();
   readonly evidence = new Map<string, GraphEvidence>();
   readonly unknowns: CapabilityGraph["unknowns"] = [];
+  /** Findings the deterministic evidence, or another finding, contradicts. */
+  readonly contradicted = new Set<string>();
   private readonly assessmentEvidence: Map<string, Evidence>;
 
   constructor(readonly assessment: ApplicationAssessment) {
@@ -129,7 +136,7 @@ class Builder {
       Object.assign(existing.attributes, attributes);
       return existing;
     }
-    const edge: GraphEdge = { id, kind, from, to, status: status ?? this.statusOf(refs), evidence: [...new Set(refs)].sort(), attributes };
+    const edge: GraphEdge = { id, kind, layer: layerOf(kind), from, to, status: status ?? this.statusOf(refs), evidence: [...new Set(refs)].sort(), attributes };
     this.edges.set(id, edge);
     return edge;
   }
@@ -301,6 +308,7 @@ function applyFinding(b: Builder, repo: string, f: Finding, producer: FindingsDo
   }
   if (f.kind === "classification") {
     const prior = subject.attributes.classification as { value: string; evidence: string[] } | undefined;
+    if (prior && prior.value !== f.classification) for (const id of [f.id, ...prior.evidence.filter((e) => e.startsWith("finding:")).map((e) => e.slice(8))]) b.contradicted.add(id);
     subject.attributes.classification = prior && prior.value !== f.classification ? { value: "contradictory", candidates: [prior.value, f.classification], status: "contradictory", evidence: [...prior.evidence, ref] } : { value: f.classification, status: "agent", evidence: [...(prior?.evidence ?? []), ref] };
     return [];
   }
@@ -315,6 +323,7 @@ function applyFinding(b: Builder, repo: string, f: Finding, producer: FindingsDo
   }
   if (contradictions.length) {
     status = "contradictory";
+    b.contradicted.add(f.id);
     b.addEvidence({ ...b.evidence.get(ref)!, statement: `${b.evidence.get(ref)!.statement}; contradicted: ${contradictions.join("; ")}` });
   }
   b.edge(f.relation, subject.id, object.id, [ref], {}, status);
@@ -339,7 +348,15 @@ export function buildGraph(input: BuildInput): CapabilityGraph {
     sources.push({ kind: "extraction", format: x.format, digest: x.digest, name: `${x.identity.name}@${x.identity.revision}` });
   }
 
-  const accepted: Finding[] = [];
+  const accepted: Array<Finding & { producer: Producer }> = [];
+  const contradicted = b.contradicted;
+  const reviews = [...(input.reviews ?? [])].sort((x, y) => (x.finding + x.at < y.finding + y.at ? -1 : 1));
+  // The latest review of a finding is the one that holds.
+  const verdict = new Map(reviews.map((r) => [r.finding, r]));
+  const refusedInReview = (id: string) => {
+    const r = verdict.get(id);
+    return r?.verdict === "rejected" ? [`rejected in review by ${r.by} at ${r.at}${r.note ? `: ${r.note}` : ""}`] : undefined;
+  };
   const rejected: RejectedFinding[] = [];
   const carried: string[] = [];
   const stale: RejectedFinding[] = [];
@@ -357,23 +374,28 @@ export function buildGraph(input: BuildInput): CapabilityGraph {
         continue;
       }
       seen.add(f.id);
-      const reasons = applyFinding(b, repo, f, doc.producer);
+      const reasons = refusedInReview(f.id) ?? applyFinding(b, repo, f, doc.producer);
       if (reasons.length) rejected.push({ id: f.id, reasons });
-      else accepted.push(f);
+      else accepted.push({ ...f, producer: doc.producer });
     }
   }
   // A previous graph's findings are re-checked against this revision: those whose citations still hold are carried,
   // the rest are stale and need investigating again. Nothing is carried on the previous graph's word.
   if (input.previous) {
-    const producerOf = new Map(input.previous.sources.filter((s) => s.kind === "findings").map((s) => [s.digest, s.producer]));
-    const producer = [...producerOf.values()][0] ?? { kind: "agent" as const, name: "previous graph" };
-    for (const f of input.previous.findings.accepted) {
-      if (seen.has(f.id)) continue;
-      seen.add(f.id);
-      const reasons = applyFinding(b, repo, f, producer!);
+    for (const prior of input.previous.findings.accepted) {
+      if (seen.has(prior.id)) continue;
+      seen.add(prior.id);
+      // Graphs made before findings recorded their producer name the previous graph instead.
+      const { producer = { kind: "agent" as const, name: `graph ${input.previous.digest}` }, ...f } = prior as Finding & { producer?: Producer };
+      const refused = refusedInReview(f.id);
+      if (refused) {
+        rejected.push({ id: f.id, reasons: refused });
+        continue;
+      }
+      const reasons = applyFinding(b, repo, f as Finding, producer);
       if (reasons.length) stale.push({ id: f.id, reasons });
       else {
-        accepted.push(f);
+        accepted.push({ ...(f as Finding), producer });
         carried.push(f.id);
       }
     }
@@ -401,7 +423,7 @@ export function buildGraph(input: BuildInput): CapabilityGraph {
     edges: [...b.edges.values()].sort(byId),
     evidence: [...b.evidence.values()].sort(byId),
     unknowns: b.unknowns.sort((x, y) => (x.subject + x.evidence < y.subject + y.evidence ? -1 : 1)),
-    findings: { accepted: accepted.sort(byId), rejected: rejected.sort(byId), carried: carried.sort(), stale: stale.sort(byId) },
+    findings: { accepted: accepted.sort(byId), rejected: rejected.sort(byId), carried: carried.sort(), stale: stale.sort(byId), contradictory: [...contradicted].filter((id) => accepted.some((f) => f.id === id)).sort(), reviews },
     ...(input.previous ? { previous: input.previous.digest } : {}),
     scope: { grantsAuthority: false, verifiesBehavior: false, modifiesTarget: false }
   };

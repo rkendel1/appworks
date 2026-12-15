@@ -33,6 +33,7 @@ import { directoryDigest, installPackages, listExtractions, runExtraction, runPr
 import { mergeProposals, routeProposals, verifyProposals } from "./surface.js";
 import { proposeInstallation, type AppPortInstallation } from "./install.js";
 import { sha256, Store, type Collection, type Write } from "./store.js";
+import { buildGraph, diffGraphs, FINDINGS_FORMAT, GRAPH_FORMAT, GraphError, impact, summarize, type CapabilityGraph, type FindingReview, type FindingsDocument, type GraphDiff, type Impact } from "@appport/capability-graph";
 
 export interface WorkspaceOptions {
   /** The workspace home: FeltDB state, artifact bodies and isolated checkouts. */
@@ -1047,9 +1048,141 @@ export class Workspace {
       case "push":
       case "promote":
         return this.unsupportedAction(principal, id, step as ApprovalAction);
+      case "map":
+        return this.map(principal, id, { ...(s("previous") ? { previous: s("previous")! } : {}) }, resuming);
       default:
         return Promise.reject(new WorkspaceError("INVALID_INPUT", `unknown step ${step}`));
     }
+  }
+
+  // ---- the capability graph ------------------------------------------------------------------------------------
+  //
+  // The graph is a workspace asset: a content-addressed `capability-graph` artifact of one project (one application at
+  // one revision), built from that project's assessment, its extraction when there is one, the findings submitted to it
+  // and the latest earlier graph of the same repository, whose findings are re-checked against this revision rather
+  // than copied. Findings are `findings` artifacts; a person's judgement of one is a `finding-review` decision. Mapping
+  // reads the pinned checkout and executes nothing; it does not move the project through the workflow.
+
+  /** Every graph of this project's repository, across its projects (revisions), oldest first. */
+  async graphHistory(principal: Principal, id: string): Promise<Array<ArtifactRecord & { project: string; sha: string; current: boolean }>> {
+    await requireAllowed(this.authority, principal, "project.read", { project: id });
+    const p = await this.load(id);
+    return this.repositoryGraphs(p);
+  }
+
+  private async repositoryGraphs(p: Project): Promise<Array<ArtifactRecord & { project: string; sha: string; current: boolean }>> {
+    const same = (await this.store.list<Project>("Project")).filter((q) => q.repository.provider === p.repository.provider && q.repository.owner === p.repository.owner && q.repository.name === p.repository.name);
+    const graphs: Array<ArtifactRecord & { project: string; sha: string; current: boolean }> = [];
+    for (const q of same) {
+      const assessment = q.current.assessment ? await this.store.get<ArtifactRecord>("Artifact", q.current.assessment) : undefined;
+      for (const a of await this.store.list<ArtifactRecord>("Artifact", { projectId: q.id }))
+        if (a.kind === "capability-graph") {
+          const { __version: _v, ...record } = a as ArtifactRecord & { __version: number };
+          graphs.push({ ...record, project: q.id, sha: a.revision, current: Boolean(assessment && (a.summary as { assessment?: string }).assessment === assessment.digest) });
+        }
+    }
+    return graphs.sort((a, b) => (a.createdAt === b.createdAt ? (a.id < b.id ? -1 : 1) : a.createdAt < b.createdAt ? -1 : 1));
+  }
+
+  /** A graph by artifact id (any project of the repository), or this project's latest graph of its current assessment. */
+  async graph(principal: Principal, id: string, artifact?: string): Promise<{ record: ArtifactRecord; body: CapabilityGraph }> {
+    await requireAllowed(this.authority, principal, "project.read", { project: id });
+    const p = await this.load(id);
+    const graphs = await this.repositoryGraphs(p);
+    const record = artifact ? graphs.find((g) => g.id === artifact || g.digest === artifact) : graphs.filter((g) => g.project === id && g.current).at(-1);
+    if (!record) throw new WorkspaceError(artifact ? "NOT_FOUND" : "EVIDENCE_MISSING", artifact ? `no graph ${artifact} of ${p.repository.owner}/${p.repository.name}` : `project ${id} has no graph of its current assessment; run: appworks project map ${id}`);
+    const body = this.store.readArtifact<CapabilityGraph>(record);
+    if (body.format !== GRAPH_FORMAT || body.digest !== record.digest) throw new WorkspaceError("EVIDENCE_INVALID", `graph ${record.id} does not match its record`);
+    return { record, body };
+  }
+
+  /** What a change of the source means for a graph: which cited files changed and what must be investigated again. */
+  async graphImpact(principal: Principal, id: string, artifact?: string): Promise<Impact & { graph: string; against: string }> {
+    const p = await this.load(id);
+    const latest = artifact ? undefined : (await this.repositoryGraphs(p)).filter((g) => g.project !== id || g.revision !== p.revision?.sha).at(-1)?.id;
+    const g = await this.graph(principal, id, artifact ?? latest ?? undefined);
+    const checkout = this.assertRevision(p);
+    return { ...impact(g.body, checkout), graph: g.record.id, against: p.revision!.sha };
+  }
+
+  async graphDiff(principal: Principal, id: string, from?: string, to?: string): Promise<GraphDiff> {
+    const after = await this.graph(principal, id, to);
+    const before = from ? await this.graph(principal, id, from) : after.body.previous ? await this.graph(principal, id, after.body.previous) : undefined;
+    if (!before) throw new WorkspaceError("EVIDENCE_MISSING", `graph ${after.record.id} has no previous graph; name one to compare with`);
+    return diffGraphs(before.body, after.body);
+  }
+
+  /** Stores a findings document for this project's revision. Its citations are checked when the graph is built. */
+  async submitFindings(principal: Principal, id: string, document: unknown): Promise<ArtifactRecord> {
+    await requireAllowed(this.authority, principal, "project.advance", { project: id });
+    const p = await this.load(id);
+    let doc = document as FindingsDocument;
+    if (typeof document === "string") {
+      try {
+        doc = JSON.parse(document) as FindingsDocument;
+      } catch {
+        throw new WorkspaceError("INVALID_INPUT", "findings are a JSON appworks.capability-findings/1 document");
+      }
+    }
+    if (!doc || doc.format !== FINDINGS_FORMAT || !Array.isArray(doc.findings) || !doc.producer?.name || !["agent", "person"].includes(doc.producer.kind)) throw new WorkspaceError("INVALID_INPUT", `findings must be a ${FINDINGS_FORMAT} document with a producer and a findings list`);
+    if (!p.revision || doc.revision !== p.revision.sha) throw new WorkspaceError("REVISION_MISMATCH", `the findings cite ${doc.revision}; the project is pinned at ${p.revision?.sha ?? "no revision"}`);
+    const run = { id: `${id}.submit-findings` } as Run;
+    const { record, writes } = await this.existingOrWrite(p, "findings", doc, run, { digest: digestOf(doc), format: FINDINGS_FORMAT, summary: { producer: doc.producer, findings: doc.findings.length, by: principal.id } });
+    if (writes.length) await this.store.commit(writes);
+    return record;
+  }
+
+  /** A person's judgement of a finding of this project's current graph. The next `map` applies it. */
+  async reviewFinding(principal: Principal, id: string, input: { finding: string; verdict: string; note?: string }): Promise<Record<string, unknown>> {
+    await requireAllowed(this.authority, principal, "finding.review", { project: id });
+    if (input.verdict !== "accepted" && input.verdict !== "rejected") throw new WorkspaceError("INVALID_INPUT", "a review's verdict is accepted or rejected");
+    if (input.verdict === "rejected" && !input.note?.trim()) throw new WorkspaceError("INVALID_INPUT", "a rejection says why (--note)");
+    const g = await this.graph(principal, id);
+    const known = [...g.body.findings.accepted.map((f) => f.id), ...g.body.findings.rejected.map((f) => f.id), ...g.body.findings.stale.map((f) => f.id)];
+    if (!known.includes(input.finding)) throw new WorkspaceError("NOT_FOUND", `${input.finding} is not a finding of graph ${g.record.id}`);
+    const at = this.iso();
+    const decision = { id: `${id}.finding-review.${sha256(`${input.finding}|${at}`).slice(0, 12)}`, projectId: id, kind: "finding-review", name: input.finding, status: input.verdict, ...(input.note?.trim() ? { rationale: input.note.trim() } : {}), graph: g.body.digest, by: principal.id, at };
+    await this.store.commit([{ collection: "Decision", id: decision.id, value: decision as never, create: true }]);
+    return decision;
+  }
+
+  private async reviews(projectId: string): Promise<FindingReview[]> {
+    return (await this.store.list<{ kind: string; name: string; status: string; by: string; at: string; rationale?: string }>("Decision", { projectId }))
+      .filter((d) => d.kind === "finding-review")
+      .map((d) => ({ finding: d.name, verdict: d.status as FindingReview["verdict"], by: d.by, at: d.at, ...(d.rationale ? { note: d.rationale } : {}) }));
+  }
+
+  /** Builds this project's capability graph. Reads the pinned checkout; executes nothing; does not move the stage. */
+  map(principal: Principal, id: string, input: { previous?: string } = {}, resuming = false): Promise<Started> {
+    const from = STAGES.slice(STAGES.indexOf("assessment-completed"));
+    return this.begin(principal, id, "map", { stage: { from }, input, resuming }, async ({ project: p, run }) => {
+      const checkout = this.assertRevision(p);
+      const assessment = await this.body<ApplicationAssessment>(p.current.assessment, "assessment");
+      const partial: Reason[] = [];
+      const extractions: CapabilityExtraction[] = [];
+      if (p.current.extraction) {
+        const x = await this.body<CapabilityExtraction>(p.current.extraction, "extraction");
+        if (x.body.assessment.digest === assessment.body.digest && x.body.source.revision === p.revision!.sha) extractions.push(x.body);
+        else partial.push({ code: "EXTRACTION_NOT_MAPPED", message: `extraction ${x.record.id} was not made from the current assessment at this revision` });
+      }
+      const findings = (await this.store.list<ArtifactRecord>("Artifact", { projectId: id })).filter((a) => a.kind === "findings" && a.revision === p.revision!.sha).sort((a, b) => (a.createdAt < b.createdAt ? -1 : 1)).map((a) => this.store.readArtifact<FindingsDocument>(a));
+      const earlier = (await this.repositoryGraphs(p)).filter((g) => !input.previous || g.id === input.previous || g.digest === input.previous);
+      if (input.previous && !earlier.length) throw new WorkspaceError("NOT_FOUND", `no graph ${input.previous} of ${p.repository.owner}/${p.repository.name}`);
+      const previous = earlier.at(-1) ? this.store.readArtifact<CapabilityGraph>(earlier.at(-1)!) : undefined;
+      let graph: CapabilityGraph;
+      try {
+        graph = buildGraph({ assessment: assessment.body, repo: checkout, extractions, findings, reviews: await this.reviews(id), ...(previous ? { previous } : {}), createdAt: this.iso() });
+      } catch (error) {
+        if (error instanceof GraphError) throw new WorkspaceError(error.code, error.message);
+        throw error;
+      }
+      const s = summarize(graph);
+      if (graph.findings.stale.length) partial.push({ code: "FINDINGS_STALE", message: `${graph.findings.stale.length} finding(s) of the previous graph no longer hold at this revision and need investigating again: ${graph.findings.stale.map((f) => f.id).join(", ")}` });
+      if (graph.findings.contradictory.length) partial.push({ code: "FINDINGS_CONTRADICTED", message: `deterministic evidence contradicts ${graph.findings.contradictory.join(", ")}` });
+      const summary = { assessment: assessment.body.digest, previous: graph.previous ?? null, nodes: s.nodes, layers: s.layers, statuses: s.statuses, unknowns: s.unknowns, findings: s.findings };
+      const { record, writes } = await this.existingOrWrite(p, "capability-graph", graph, run, { digest: graph.digest, format: GRAPH_FORMAT, summary, partial: partial.map((r) => r.code) });
+      return { writes, evidence: [record.id], partial, note: `mapped ${s.operations.total} operations, ${s.layers.capability} capability and ${s.layers["call-graph"]} call-graph relationships; findings ${s.findings.accepted} accepted (${s.findings.carried} carried), ${s.findings.rejected} rejected, ${s.findings.stale} stale` };
+    });
   }
 
   // ---- contract adoption and promotion -------------------------------------------------------------------------

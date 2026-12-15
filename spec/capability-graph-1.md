@@ -59,10 +59,11 @@ is added to its evidence. Repetition by more agents is not corroboration.
   "sources": [ { "kind": "assessment"|"extraction"|"findings", "format", "digest", "name"?, "producer"? } ],
   "files": { "<path>": "sha256:<hex>" | "missing" },          every file any evidence cites, at the revision
   "nodes": [ { "id", "kind", "label", "status", "evidence": [ref], "attributes" } ],
-  "edges": [ { "id", "kind", "from", "to", "status", "evidence": [ref], "attributes" } ],
+  "edges": [ { "id", "kind", "layer", "from", "to", "status", "evidence": [ref], "attributes" } ],
   "evidence": [ { "id", "status", "kind", "statement", "location"?, "subject"?, "basis"?, "source" } ],
   "unknowns": [ { "subject": nodeId, "evidence": ref } ],
-  "findings": { "accepted": [Finding], "rejected": [{id, reasons}], "carried": [id], "stale": [{id, reasons}] },
+  "findings": { "accepted": [Finding & { producer }], "rejected": [{id, reasons}], "carried": [id], "stale": [{id, reasons}],
+                "contradictory": [id], "reviews": [FindingReview] },
   "previous"?: "sha256:…",                                     the graph this one supersedes
   "scope": { "grantsAuthority": false, "verifiesBehavior": false, "modifiesTarget": false },
   "digest": "sha256:…"                                          digestOf (RFC 8785, sha256) without digest and graph
@@ -78,6 +79,12 @@ the evidence it cites is embedded (with inferred evidence's basis, transitively)
 
 **Edge kinds:** `exposes`, `reaches` (static call graph, `depth`), `reads`, `writes`, `accesses`, `depends-on`, `guarded-by`,
 `covered-by`, `realized-as` (operation → capability), `conforms-to`, `adapted-by`, `published-as`.
+
+**Two layers, never merged.** Every edge has a `layer`. `reaches` and `depends-on` are `call-graph`: implementation evidence. A
+function being reachable from an operation, or a package being imported, does not make it a business capability or even a
+direct dependency of one. Every other edge is `capability`: what the operation exposes, reads, writes, is guarded by, is covered
+by, and realizes. Queries count call-graph edges separately and show them as evidence, not as relationships. On Memos at
+e0ce856 the call-graph layer has 7,767 edges and the capability layer 2,174.
 
 **An operation is not a capability.** Built from an assessment alone, a graph has operations and no capabilities. An extraction
 adds one `capability` with `realized-as`, `conforms-to`, `adapted-by`, `published-as` and `guarded-by` edges whose status comes
@@ -113,6 +120,15 @@ An accepted relationship has status `agent`. It becomes `contradictory` when it 
 cannot rule the finding out and it stays `agent`. A classification that disagrees with an earlier one is `contradictory`. An
 `unknown` finding is recorded as an unknown: "I don't know" is a first-class answer.
 
+Accepted findings keep their `producer`. Contradicted findings stay accepted (both sides are kept) and are listed in
+`findings.contradictory`, so a contradiction is never hidden by summarizing.
+
+**Reviews.** A person's judgement of a finding is a `FindingReview` `{ finding, verdict: "accepted"|"rejected", by, at, note? }`,
+passed to the build (the workspace keeps reviews as `finding-review` decisions). The latest review of a finding holds. A finding
+whose latest review is `rejected` is not applied; it is listed in `rejected` with "rejected in review by <who> at <when>: <note>".
+An accepted review does not raise a finding's status: a person's agreement is recorded, not promoted to an observation. The
+reviews the build applied are kept in `findings.reviews`.
+
 ## 6. Incremental re-analysis
 
 * **Impact.** `impact(graph, checkout)` re-digests only the files in `files` and reports those changed or missing, the nodes and
@@ -123,6 +139,21 @@ cannot rule the finding out and it stays `agent`. A classification that disagree
   new revision: those whose citations still hold are accepted again and listed in `carried`; the rest are `stale`, with the
   reason, for re-investigation. Nothing is carried on the previous graph's word. A capability is not carried either: its
   verification applied to the revision its extraction names, and a new revision needs a new extraction.
+* **Diff.** `diffGraphs(before, after)` (and `appworks-graph diff`) reports the cited files changed, added and removed; nodes and
+  edges added, removed and changed in status, per layer; findings new, carried, stale (with reasons), dropped (rejected or
+  withdrawn) and contradicted; and unknowns opened and closed. `successor` says whether `after.previous` is `before`.
+
+## 6a. In the workspace
+
+A graph is a `capability-graph` artifact of a project (one application at one pinned revision); findings are `findings`
+artifacts of the project; reviews are `finding-review` decisions (`project review-finding`, permission `finding.review`; a
+rejection needs a note). `project map` builds the graph from the project's current assessment, its extraction when it was made
+from that assessment at that revision, every findings artifact of the revision, its reviews, and the latest earlier graph of
+the same repository (any project) as `previous`. It reads the pinned checkout, executes nothing and does not change the stage;
+stale and contradicted findings are visible gaps of the project (`FINDINGS_STALE`, `FINDINGS_CONTRADICTED`). Graphs are
+never replaced: every build is kept, so the history of a repository's understanding is `project graph <id> history`.
+`project graph <id> impact`, run on a new revision's project before mapping, compares the repository's latest graph with that
+checkout and says what must be investigated again.
 
 ## 7. Limitations (scanner 1 / Go + protobuf as of this draft)
 
