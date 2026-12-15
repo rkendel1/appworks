@@ -60,7 +60,7 @@ app appworks_workspace {
   collection Artifact {
     id: text
     projectId: text
-    kind: enum(integration, integration-proposal, integration-install, discovery, assessment, inventory, plan, extraction, verification-log, adoption, promotion, patch, promotion-verification, promotion-log, capability-graph, findings)
+    kind: enum(integration, integration-proposal, integration-install, discovery, assessment, inventory, plan, extraction, verification-log, adoption, promotion, patch, promotion-verification, promotion-log, capability-graph, findings, investigation)
     fileDigest: text
     digest: text?
     format: text?

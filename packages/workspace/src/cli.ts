@@ -38,7 +38,8 @@ import { ACTIONS, perform } from "./actions.js";
 import { environmentCredentials, localAuthority } from "./authority.js";
 import { agentConfig, createAgent } from "./agent/config.js";
 import { agentService, agentView, performAgent, type AgentView } from "./agent/operations.js";
-import { describeAgent } from "./agent/runner.js";
+import { DEFAULT_LIMITS, describeAgent } from "./agent/runner.js";
+import type { AgentAdapter } from "./agent/contract.js";
 import { WorkspaceError, type Principal } from "./model.js";
 import { gitProvider, githubProvider } from "./repository.js";
 import { createWorkspaceServer, parseRepository, projectSummary } from "./server.js";
@@ -60,6 +61,7 @@ const USAGE = `usage:
   appworks agent stop <id> [--reason <text>]
   appworks agent resume <id> [--end-to-end] [--answer <text>] [--switch-agent --agent <provider> [--model <model>]] [--no-wait] [--json]
   appworks agent check [--agent <provider>] [--model <model>] [--json]
+  appworks agent investigate <id> --subject <node-id> [--question <text>] [--agent <provider>] [--model <model>] [--max-turns <n>] [--json]
   appworks serve [--port <port>] [--host 127.0.0.1]
   global: [--home <dir>] [--extractions <dir>] [--env-file <path>] (default ./.env.local when present; never printed)`;
 
@@ -110,6 +112,8 @@ export interface CliEnvironment {
   extractions?: string;
   env?: NodeJS.ProcessEnv;
   principal?: Principal;
+  /** Tests: the agent `agent investigate` uses, in place of the configured one. */
+  agent?: AgentAdapter;
   /** Tests: keep the server running and hand it back instead of waiting for a signal. */
   onServe?: (origin: string, close: () => Promise<void>) => void;
 }
@@ -259,7 +263,32 @@ export async function main(argv: string[], io: CliIO = { out: (t) => process.std
         io.out(options.json ? JSON.stringify(shown, null, 2) : `agent: ${describeAgent(made.agent.identity)}; key ${config.key ? `${config.key.variable} is set` : "not needed"}; limits ${config.limits.maxTurns} turns, ${config.limits.decisionTimeoutMs}ms per decision, ${config.limits.maxRetries} retries`);
         return 0;
       }
-      if (!sub || !["run", "status", "stop", "resume"].includes(sub)) throw new UsageError("agent needs run, status, stop, resume or check");
+      if (sub === "investigate") {
+        if (!id || extra.length || typeof options.subject !== "string") throw new UsageError("agent investigate takes one project id and --subject <node-id>");
+        const override = { ...(typeof options.agent === "string" ? { provider: options.agent } : {}), ...(typeof options.model === "string" ? { model: options.model } : {}) };
+        const config = environment.agent ? { limits: DEFAULT_LIMITS } : agentConfig(env, override);
+        const made = environment.agent ? { agent: environment.agent, secrets: [] as string[] } : createAgent(config as ReturnType<typeof agentConfig>, env);
+        const opened = await openWorkspace(options, environment);
+        ws = opened.ws;
+        const maxTurns = typeof options["max-turns"] === "string" ? Number(options["max-turns"]) : config.limits.maxTurns;
+        if (!Number.isInteger(maxTurns) || maxTurns <= 0) throw new UsageError("--max-turns is a positive integer");
+        const started = await ws.investigate(opened.principal, id, { subject: options.subject, ...(typeof options.question === "string" ? { question: options.question } : {}) }, { adapter: made.agent, secrets: made.secrets, limits: { maxTurns, decisionTimeoutMs: config.limits.decisionTimeoutMs, maxRetries: config.limits.maxRetries } });
+        io.err(`agent investigate: ${started.run} (${describeAgent(made.agent.identity)})`);
+        ran = true;
+        await started.done;
+        // The findings that held enter the graph only by mapping, where they are checked again.
+        await (await ws.dispatch(opened.principal, id, "map", {})).done;
+        const { body } = await ws.graph(opened.principal, id);
+        const investigation = (await ws.records<{ kind: string; run: string; summary: Record<string, unknown> }>(opened.principal, "Artifact", id)).find((a) => a.kind === "investigation" && a.run === started.run);
+        if (options.json) io.out(JSON.stringify({ investigation, graph: body.digest, findings: body.findings }, null, 2));
+        else {
+          const sm = investigation?.summary ?? {};
+          io.out(`investigation of ${options.subject}: ${JSON.stringify(sm.outcome)}; ${String(sm.turns)} turns; ${String(sm.findings)} finding(s) held, ${String(sm.refused)} proposal(s) refused; tokens ${JSON.stringify(sm.usage)}`);
+          for (const line of (await graphQuery(ws, opened.principal, id, "findings", [], options)).filter((l) => !l.startsWith("review"))) io.out(`  ${line}`);
+        }
+        return 0;
+      }
+      if (!sub || !["run", "status", "stop", "resume"].includes(sub)) throw new UsageError("agent needs run, status, stop, resume, investigate or check");
       if (!id || extra.length) throw new UsageError(`agent ${sub} takes exactly one project id`);
       const opened = await openWorkspace(options, environment);
       ws = opened.ws;

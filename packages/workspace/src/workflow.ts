@@ -33,6 +33,8 @@ import { directoryDigest, installPackages, listExtractions, runExtraction, runPr
 import { mergeProposals, routeProposals, verifyProposals } from "./surface.js";
 import { proposeInstallation, type AppPortInstallation } from "./install.js";
 import { sha256, Store, type Collection, type Write } from "./store.js";
+import { investigate, INVESTIGATION_FORMAT, type InvestigationLimits } from "./agent/investigator.js";
+import type { AgentAdapter } from "./agent/contract.js";
 import { buildGraph, diffGraphs, FINDINGS_FORMAT, GRAPH_FORMAT, GraphError, impact, summarize, type CapabilityGraph, type FindingReview, type FindingsDocument, type GraphDiff, type Impact } from "@appport/capability-graph";
 
 export interface WorkspaceOptions {
@@ -1048,6 +1050,8 @@ export class Workspace {
       case "push":
       case "promote":
         return this.unsupportedAction(principal, id, step as ApprovalAction);
+      case "investigate":
+        return Promise.reject(new WorkspaceError("INVALID_INPUT", "an investigation needs an agent; start it with: appworks agent investigate <project> --subject <node-id>"));
       case "map":
         return this.map(principal, id, { ...(s("previous") ? { previous: s("previous")! } : {}) }, resuming);
       default:
@@ -1150,6 +1154,33 @@ export class Workspace {
     return (await this.store.list<{ kind: string; name: string; status: string; by: string; at: string; rationale?: string }>("Decision", { projectId }))
       .filter((d) => d.kind === "finding-review")
       .map((d) => ({ finding: d.name, verdict: d.status as FindingReview["verdict"], by: d.by, at: d.at, ...(d.rationale ? { note: d.rationale } : {}) }));
+  }
+
+  /**
+   * An agent investigates one subject of the current graph in the pinned checkout, read-only. The investigation (every
+   * turn, every proposal and why it was refused) is kept as an `investigation` artifact; the findings that held are kept
+   * as a `findings` artifact, by the investigator as producer. They enter the graph only at the next `map`, re-checked.
+   */
+  investigate(principal: Principal, id: string, input: { subject: string; question?: string }, agent: { adapter: AgentAdapter; secrets: string[]; limits?: Partial<InvestigationLimits> }): Promise<Started> {
+    const from = STAGES.slice(STAGES.indexOf("assessment-completed"));
+    return this.begin(principal, id, "investigate", { stage: { from }, input: { subject: input.subject, ...(input.question ? { question: input.question } : {}), agent: agent.adapter.identity } }, async ({ project: p, run, signal }) => {
+      const checkout = this.assertRevision(p);
+      const g = await this.graph(principal, id);
+      if (!g.body.nodes.some((n) => n.id === input.subject)) throw new WorkspaceError("NOT_FOUND", `${input.subject} is not a node of graph ${g.record.id}`);
+      const result = await investigate({ adapter: agent.adapter, graph: g.body, checkout, subject: input.subject, ...(input.question ? { question: input.question } : {}), run: run.id, signal, secrets: agent.secrets, ...(agent.limits ? { limits: agent.limits } : {}) });
+      const accepted = result.findings.findings.length;
+      const refused = result.proposals.filter((x) => !x.accepted).length;
+      const transcript = await this.existingOrWrite(p, "investigation", result, run, { digest: digestOf(result), format: INVESTIGATION_FORMAT, summary: { subject: input.subject, graph: g.body.digest, agent: result.agent, outcome: result.outcome, turns: result.turns.length, findings: accepted, refused, usage: result.usage } });
+      const writes = [...transcript.writes];
+      const evidence = [transcript.record.id];
+      if (accepted) {
+        const findings = await this.existingOrWrite(p, "findings", result.findings, run, { digest: digestOf(result.findings), format: FINDINGS_FORMAT, summary: { producer: result.findings.producer, findings: accepted, investigation: transcript.record.id } });
+        writes.push(...findings.writes);
+        evidence.push(findings.record.id);
+      }
+      const partial: Reason[] = result.outcome.kind === "finished" ? [] : [{ code: `INVESTIGATION_${result.outcome.kind.toUpperCase()}`, message: result.outcome.reason }];
+      return { writes, evidence, partial, note: `investigated ${input.subject} in ${result.turns.length} turns (${result.outcome.kind}): ${accepted} finding(s) held, ${refused} proposal(s) refused; map to apply them` };
+    });
   }
 
   /** Builds this project's capability graph. Reads the pinned checkout; executes nothing; does not move the stage. */

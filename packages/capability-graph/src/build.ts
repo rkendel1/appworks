@@ -12,7 +12,9 @@ import { digestOf } from "@appport/protocol";
 import { gitIdentity, readRepositoryFile, type ApplicationAssessment, type Candidate, type Evidence } from "@appport/assessment";
 import type { CapabilityExtraction, VerificationRecord } from "@appport/extraction";
 import {
+  EDGE_KINDS,
   FINDINGS_FORMAT,
+  NODE_KINDS,
   GRAPH_FORMAT,
   TOOL_NAME,
   TOOL_VERSION,
@@ -280,16 +282,43 @@ export function checkCitation(repo: string, c: Citation): string | undefined {
   return undefined;
 }
 
-function applyFinding(b: Builder, repo: string, f: Finding, producer: FindingsDocument["producer"]): string[] {
+const CLASSIFICATIONS = ["business-capability", "transport-wrapper", "infrastructure", "internal"];
+
+/** Every reason a finding cannot be accepted, before it touches a graph: its shape, its citations, the nodes it names. */
+function findingProblems(hasNode: (id: string) => boolean, repo: string, f: Finding): string[] {
   const reasons: string[] = [];
-  if (!/^[a-z0-9][a-z0-9._-]*$/.test(f.id)) reasons.push("the finding id is not a lower-case token");
+  if (!f || typeof f !== "object") return ["a finding is an object"];
+  if (typeof f.id !== "string" || !/^[a-z0-9][a-z0-9._-]*$/.test(f.id)) reasons.push("the finding id is not a lower-case token");
+  if (!["relationship", "classification", "unknown"].includes(f.kind)) reasons.push("a finding's kind is relationship, classification or unknown");
+  if (typeof f.statement !== "string" || !f.statement.trim()) reasons.push("a finding states what it found");
   if (!Array.isArray(f.citations) || f.citations.length === 0) reasons.push("a finding cites at least one line of the pinned source");
-  for (const c of f.citations ?? []) {
-    const problem = checkCitation(repo, c);
+  for (const c of Array.isArray(f.citations) ? f.citations : []) {
+    const problem = c && typeof c.path === "string" && Number.isInteger(c.line) ? checkCitation(repo, c) : "a citation is { path, line, quote }";
     if (problem) reasons.push(problem);
   }
-  if (!b.nodes.has(f.subject)) reasons.push(`subject ${f.subject} is not a node of this graph`);
-  if (f.kind === "relationship" && typeof f.object === "string" && !b.nodes.has(f.object)) reasons.push(`object ${f.object} is not a node of this graph`);
+  if (typeof f.subject !== "string" || !hasNode(f.subject)) reasons.push(`subject ${String(f.subject)} is not a node of this graph`);
+  if (f.kind === "relationship") {
+    if (!(EDGE_KINDS as readonly string[]).includes(f.relation)) reasons.push(`${String(f.relation)} is not an edge kind (${EDGE_KINDS.join(", ")})`);
+    if (typeof f.object === "string") {
+      if (!hasNode(f.object)) reasons.push(`object ${f.object} is not a node of this graph`);
+    } else if (!f.object || !(NODE_KINDS as readonly string[]).includes(f.object.kind) || typeof f.object.key !== "string" || !f.object.key || typeof f.object.label !== "string") reasons.push("a new object is { kind, key, label } with a node kind");
+  }
+  if (f.kind === "classification" && !CLASSIFICATIONS.includes(f.classification)) reasons.push(`a classification is one of ${CLASSIFICATIONS.join(", ")}`);
+  if (f.kind === "unknown" && (typeof f.question !== "string" || !f.question.trim())) reasons.push("an unknown states the question that could not be answered");
+  return reasons;
+}
+
+/**
+ * Checks a finding against a built graph and its checkout, as the build will: for an investigator to learn at once
+ * whether what it proposes holds. Contradiction with deterministic evidence is decided by the build, not here.
+ */
+export function checkFinding(graph: CapabilityGraph, repo: string, f: Finding): string[] {
+  const ids = new Set(graph.nodes.map((n) => n.id));
+  return findingProblems((id) => ids.has(id), repo, f);
+}
+
+function applyFinding(b: Builder, repo: string, f: Finding, producer: FindingsDocument["producer"]): string[] {
+  const reasons = findingProblems((id) => b.nodes.has(id), repo, f);
   if (reasons.length) return reasons;
 
   const ref = b.addEvidence({

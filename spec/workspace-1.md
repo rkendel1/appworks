@@ -260,6 +260,24 @@ An **agent run** drives the workflow autonomously (`src/agent/`). The agent prop
 * **Secrets.** Configured keys are scrubbed, with credential-shaped text, from every request, turn and run record. No key is in
   persisted configuration, agent context, evidence or a report.
 
+### 8a. The investigator
+
+`appworks agent investigate <project> --subject <node-id> [--question <text>]` runs an investigation of one subject of the
+project's current capability graph (`src/agent/investigator.ts`, `appworks.investigation/1`). It uses the same
+`appworks.agent/1` contract and providers as the workflow agent, with its own actions, all read-only: `graph.node@1`,
+`graph.find@1`, `source.read@1` and `source.search@1` (inside the pinned checkout, no links followed), and
+`finding.propose@1`. Every proposal is checked at once by the graph's own rules (`checkFinding`: shape, node ids, and every
+citation quoting the line it names); a refused proposal comes back to the agent with its reasons. Asking a person is answered
+"no person is available; record an unknown". Bounds: turns (default 30), invalid decisions (3), retries of retryable provider
+failures (2), the size of each result and of the history carried in the stateless request.
+
+The investigation is a run of the project (it does not move the stage). Its transcript, every turn's decision and outcome,
+every proposal with why it was refused, and token usage, is an `investigation` artifact; the findings that held are a
+`findings` artifact whose producer is `appworks-investigator@1` with the model. The command then runs `map`, so the findings
+enter the graph re-checked; nothing an investigator says is trusted on its word. An investigation that ends exhausted,
+failed or cancelled leaves `INVESTIGATION_*` as a visible gap. It executes nothing: running tests to observe behavior is
+runtime evidence, a separate approved step.
+
 ## 9. Interfaces
 
 * **Web workspace:** server-delivered pages on loopback only, rendered with the vendored stack-ui 0.5.0 static release (unmodified, checked
