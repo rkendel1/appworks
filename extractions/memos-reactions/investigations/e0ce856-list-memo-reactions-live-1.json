@@ -1,0 +1,1003 @@
+{
+  "format": "appworks.investigation/1",
+  "application": {
+    "name": "memos",
+    "repository": "https://github.com/rkendel1/memos",
+    "revision": "e0ce8569589b2eccafd13e262ea3e320251858f2"
+  },
+  "graph": "sha256:2cd34d49960ffe5b4eaab94355b9213d6c0f3ebcdfdbe4395e20334f12a87df9",
+  "subject": "operation:memos.api.MemoService.ListMemoReactions",
+  "question": "Investigate this subject from its entry point to its side effects. Which data does it read and write (name the tables or stores)? What authorization guards it, and where is that decided? Which tests exercise it? Is it a business capability, a transport wrapper, infrastructure or internal? Record every relationship you can cite in the source, and record what you cannot determine as an unknown.",
+  "agent": {
+    "provider": "anthropic",
+    "implementation": "appworks-anthropic@1",
+    "model": "claude-sonnet-5-5"
+  },
+  "investigator": "appworks-investigator@1",
+  "limits": {
+    "maxTurns": 30,
+    "decisionTimeoutMs": 120000,
+    "maxRetries": 2,
+    "maxInvalid": 3,
+    "maxResultChars": 12000,
+    "keepResults": 6
+  },
+  "turns": [
+    {
+      "turn": 1,
+      "decision": {
+        "kind": "action",
+        "action": "source.search@1",
+        "arguments": {
+          "text": "ListMemoReactions(",
+          "under": "server/api"
+        },
+        "rationale": "Find the implementation of ListMemoReactions"
+      },
+      "outcome": {
+        "status": "succeeded",
+        "summary": "11 lines in 5 files contain the text"
+      },
+      "usage": {
+        "inputTokens": 6408,
+        "outputTokens": 109
+      }
+    },
+    {
+      "turn": 2,
+      "decision": {
+        "kind": "action",
+        "action": "source.read@1",
+        "arguments": {
+          "path": "server/api/reaction_service.go",
+          "from": 1,
+          "to": 80
+        },
+        "rationale": "Read the implementation to cite reads and authorization"
+      },
+      "outcome": {
+        "status": "succeeded",
+        "summary": "server/api/reaction_service.go lines 1-80 of 186"
+      },
+      "usage": {
+        "inputTokens": 7416,
+        "outputTokens": 112
+      }
+    },
+    {
+      "turn": 3,
+      "decision": {
+        "kind": "action",
+        "action": "source.read@1",
+        "arguments": {
+          "path": "server/api/memo_access.go",
+          "from": 1,
+          "to": 120
+        },
+        "rationale": "Read memo access decision logic (guard)"
+      },
+      "outcome": {
+        "status": "succeeded",
+        "summary": "server/api/memo_access.go lines 1-120 of 211"
+      },
+      "usage": {
+        "inputTokens": 9250,
+        "outputTokens": 176
+      }
+    },
+    {
+      "turn": 4,
+      "decision": {
+        "kind": "action",
+        "action": "source.read@1",
+        "arguments": {
+          "path": "store/db/sqlite/reaction.go",
+          "from": 60,
+          "to": 110
+        },
+        "rationale": "Confirm table name read by ListReactions"
+      },
+      "outcome": {
+        "status": "succeeded",
+        "summary": "store/db/sqlite/reaction.go lines 60-110 of 188"
+      },
+      "usage": {
+        "inputTokens": 12008,
+        "outputTokens": 230
+      }
+    },
+    {
+      "turn": 5,
+      "decision": {
+        "kind": "action",
+        "action": "finding.propose@1",
+        "arguments": {
+          "finding": {
+            "id": "reads.reaction.table",
+            "kind": "relationship",
+            "subject": "operation:memos.api.MemoService.ListMemoReactions",
+            "statement": "ListMemoReactions reads the reaction table via Store.ListReactions (SELECT ... FROM reaction WHERE memo_id = ?).",
+            "relation": "reads",
+            "object": {
+              "kind": "data",
+              "key": "table:reaction",
+              "label": "reaction"
+            },
+            "citations": [
+              {
+                "path": "store/db/sqlite/reaction.go",
+                "line": 87,
+                "quote": "FROM reaction"
+              },
+              {
+                "path": "server/api/reaction_service.go",
+                "line": 36,
+                "quote": "s.Store.ListReactions(ctx, &store.FindReaction{"
+              }
+            ]
+          }
+        },
+        "rationale": "Cite the reaction table read, from the lines I read."
+      },
+      "outcome": {
+        "status": "succeeded",
+        "summary": "finding reads.reaction.table holds against the source and the graph and is recorded"
+      },
+      "usage": {
+        "inputTokens": 13117,
+        "outputTokens": 421
+      }
+    },
+    {
+      "turn": 6,
+      "decision": {
+        "kind": "action",
+        "action": "finding.propose@1",
+        "arguments": {
+          "finding": {
+            "id": "guarded-by.memo-read-access",
+            "kind": "relationship",
+            "subject": "operation:memos.api.MemoService.ListMemoReactions",
+            "statement": "ListMemoReactions calls checkMemoReadAccess on the parent memo before listing reactions; the decision is made by access.CheckMemoReadContext and mapped to NotFound/Unauthenticated/PermissionDenied in memoAccessDecisionError.",
+            "relation": "guarded-by",
+            "object": {
+              "kind": "authority",
+              "key": "resource:memo-read-access",
+              "label": "memo read access (visibility/anonymous policy/space membership)"
+            },
+            "citations": [
+              {
+                "path": "server/api/reaction_service.go",
+                "line": 32,
+                "quote": "if err := s.checkMemoReadAccess(ctx, memo); err != nil {"
+              },
+              {
+                "path": "server/api/memo_access.go",
+                "line": 48,
+                "quote": "return memoAccessDecisionError(access.CheckMemoReadContext(readContext))"
+              }
+            ]
+          }
+        },
+        "rationale": "Record the authorization guard decided by checkMemoReadAccess, which I read."
+      },
+      "outcome": {
+        "status": "succeeded",
+        "summary": "finding guarded-by.memo-read-access holds against the source and the graph and is recorded"
+      },
+      "usage": {
+        "inputTokens": 13592,
+        "outputTokens": 736
+      }
+    },
+    {
+      "turn": 7,
+      "decision": {
+        "kind": "action",
+        "action": "finding.propose@1",
+        "arguments": {
+          "finding": {
+            "id": "classification.list-memo-reactions",
+            "kind": "classification",
+            "subject": "operation:memos.api.MemoService.ListMemoReactions",
+            "statement": "ListMemoReactions is a business capability. APIService.ListMemoReactions resolves the memo, enforces memo read access, reads reactions from the store and converts them. The Connect handler only delegates to it.",
+            "classification": "business-capability",
+            "citations": [
+              {
+                "path": "server/api/reaction_service.go",
+                "line": 18,
+                "quote": "func (s *APIService) ListMemoReactions(ctx context.Context, request *apipb.ListMemoReactionsRequest) (*apipb.ListMemoReactionsResponse, error) {"
+              },
+              {
+                "path": "server/api/reaction_service.go",
+                "line": 32,
+                "quote": "if err := s.checkMemoReadAccess(ctx, memo); err != nil {"
+              }
+            ]
+          }
+        },
+        "rationale": "Classify the subject using the implementation I read: it does real work (memo lookup, access check, reaction listing), so it is a business capability."
+      },
+      "outcome": {
+        "status": "succeeded",
+        "summary": "finding classification.list-memo-reactions holds against the source and the graph and is recorded"
+      },
+      "usage": {
+        "inputTokens": 14172,
+        "outputTokens": 654
+      }
+    },
+    {
+      "turn": 8,
+      "decision": {
+        "kind": "action",
+        "action": "source.read@1",
+        "arguments": {
+          "path": "server/api/acl_config.go",
+          "from": 20,
+          "to": 60
+        },
+        "rationale": "Read the public-method policy line the graph cites as a guard, before citing it."
+      },
+      "outcome": {
+        "status": "succeeded",
+        "summary": "server/api/acl_config.go lines 20-60 of 87"
+      },
+      "usage": {
+        "inputTokens": 13860,
+        "outputTokens": 250
+      }
+    },
+    {
+      "turn": 9,
+      "decision": {
+        "kind": "action",
+        "action": "finding.propose@1",
+        "arguments": {
+          "finding": {
+            "id": "guarded-by.public-method-policy",
+            "kind": "relationship",
+            "subject": "operation:memos.api.MemoService.ListMemoReactions",
+            "statement": "ListMemoReactions is listed in PublicMethods, so no authentication is required at the interceptor. The comment says visibility filtering is done in the service layer, which is checkMemoReadAccess.",
+            "relation": "guarded-by",
+            "object": "authority:policy:server/api/acl_config.go:36",
+            "citations": [
+              {
+                "path": "server/api/acl_config.go",
+                "line": 36,
+                "quote": "\"/memos.api.MemoService/ListMemoReactions\""
+              },
+              {
+                "path": "server/api/acl_config.go",
+                "line": 31,
+                "quote": "visibility filtering done in service layer"
+              }
+            ]
+          }
+        },
+        "rationale": "Record the authentication policy: the method is in PublicMethods, so no login is required at the interceptor. Access is decided later in the service layer. I read these lines in turn 8."
+      },
+      "outcome": {
+        "status": "succeeded",
+        "summary": "finding guarded-by.public-method-policy holds against the source and the graph and is recorded"
+      },
+      "usage": {
+        "inputTokens": 13311,
+        "outputTokens": 596
+      }
+    },
+    {
+      "turn": 10,
+      "decision": {
+        "kind": "action",
+        "action": "source.search@1",
+        "arguments": {
+          "text": "ListMemoReactions(",
+          "under": "server/api/test"
+        },
+        "rationale": "Locate test citations for covered-by relationships"
+      },
+      "outcome": {
+        "status": "succeeded",
+        "summary": "8 lines in 3 files contain the text"
+      },
+      "usage": {
+        "inputTokens": 11235,
+        "outputTokens": 213
+      }
+    },
+    {
+      "turn": 11,
+      "decision": {
+        "kind": "action",
+        "action": "finding.propose@1",
+        "arguments": {
+          "finding": {
+            "id": "covered-by.assigned-memo-reactions",
+            "kind": "relationship",
+            "subject": "operation:memos.api.MemoService.ListMemoReactions",
+            "statement": "TestAssignedMemoReactionsFollowMemoReadAccess calls ListMemoReactions as a member, anonymously, as an outsider and as the owner. This checks that reaction listing follows memo read access.",
+            "relation": "covered-by",
+            "object": "test:server/api/test/reaction_service_test.go#TestAssignedMemoReactionsFollowMemoReadAccess",
+            "citations": [
+              {
+                "path": "server/api/test/reaction_service_test.go",
+                "line": 221,
+                "quote": "ts.Service.ListMemoReactions(outsiderCtx, &apipb.ListMemoReactionsRequest{Parent: memo.Name})"
+              },
+              {
+                "path": "server/api/test/reaction_service_test.go",
+                "line": 214,
+                "quote": "ts.Service.ListMemoReactions(memberCtx, &apipb.ListMemoReactionsRequest{Parent: memo.Name})"
+              }
+            ]
+          }
+        },
+        "rationale": "Record test coverage from the call lines I found in the search. Lines 214, 218 and 221 are for member, anonymous and outsider access."
+      },
+      "outcome": {
+        "status": "succeeded",
+        "summary": "finding covered-by.assigned-memo-reactions holds against the source and the graph and is recorded"
+      },
+      "usage": {
+        "inputTokens": 11065,
+        "outputTokens": 650
+      }
+    },
+    {
+      "turn": 12,
+      "decision": null,
+      "outcome": {
+        "status": "invalid",
+        "summary": "arguments are an object",
+        "code": "ARGUMENTS_INVALID"
+      },
+      "usage": {
+        "inputTokens": 11684,
+        "outputTokens": 364
+      }
+    },
+    {
+      "turn": 13,
+      "decision": {
+        "kind": "action",
+        "action": "source.read@1",
+        "arguments": {
+          "path": "server/api/reaction_service.go",
+          "from": 15,
+          "to": 80
+        },
+        "rationale": "Re-read the implementation to cite the memo read and creator lookups before proposing further findings."
+      },
+      "outcome": {
+        "status": "succeeded",
+        "summary": "server/api/reaction_service.go lines 15-80 of 186"
+      },
+      "usage": {
+        "inputTokens": 11752,
+        "outputTokens": 222
+      }
+    },
+    {
+      "turn": 14,
+      "decision": {
+        "kind": "action",
+        "action": "source.search@1",
+        "arguments": {
+          "text": "func (s *APIService) convertReactionsFromStoreWithCreators",
+          "under": "server/api"
+        },
+        "rationale": "Find the creator lookup and instance-setting reads to cite further reads relationships."
+      },
+      "outcome": {
+        "status": "succeeded",
+        "summary": "1 lines in 1 files contain the text"
+      },
+      "usage": {
+        "inputTokens": 13367,
+        "outputTokens": 235
+      }
+    },
+    {
+      "turn": 15,
+      "decision": {
+        "kind": "action",
+        "action": "source.read@1",
+        "arguments": {
+          "path": "server/api/memo_service_converter.go",
+          "from": 177,
+          "to": 250
+        },
+        "rationale": "Read the converter to cite the user (creator) lookups before proposing reads findings."
+      },
+      "outcome": {
+        "status": "succeeded",
+        "summary": "server/api/memo_service_converter.go lines 177-250 of 432"
+      },
+      "usage": {
+        "inputTokens": 12709,
+        "outputTokens": 174
+      }
+    },
+    {
+      "turn": 16,
+      "decision": {
+        "kind": "action",
+        "action": "source.read@1",
+        "arguments": {
+          "path": "store/db/sqlite/memo.go",
+          "from": 215,
+          "to": 260
+        },
+        "rationale": "Confirm the memo table name before citing a memo read."
+      },
+      "outcome": {
+        "status": "succeeded",
+        "summary": "store/db/sqlite/memo.go lines 215-260 of 327"
+      },
+      "usage": {
+        "inputTokens": 14608,
+        "outputTokens": 259
+      }
+    },
+    {
+      "turn": 17,
+      "decision": {
+        "kind": "action",
+        "action": "finding.propose@1",
+        "arguments": {
+          "finding": {
+            "id": "reads.memo.table",
+            "kind": "relationship",
+            "subject": "operation:memos.api.MemoService.ListMemoReactions",
+            "statement": "ListMemoReactions loads the parent memo with Store.GetMemo, which runs a SELECT on the memo table. The result feeds the access check and the reaction lookup.",
+            "relation": "reads",
+            "object": {
+              "kind": "data",
+              "key": "table:memo",
+              "label": "memo"
+            },
+            "citations": [
+              {
+                "path": "server/api/reaction_service.go",
+                "line": 24,
+                "quote": "s.Store.GetMemo(ctx, &store.FindMemo{UID: &memoUID})"
+              },
+              {
+                "path": "store/db/sqlite/memo.go",
+                "line": 222,
+                "quote": "FROM `memo`"
+              }
+            ]
+          }
+        },
+        "rationale": "Record the memo table read, using the lines I read at turns 13 and 16."
+      },
+      "outcome": {
+        "status": "succeeded",
+        "summary": "finding reads.memo.table holds against the source and the graph and is recorded"
+      },
+      "usage": {
+        "inputTokens": 15190,
+        "outputTokens": 498
+      }
+    },
+    {
+      "turn": 18,
+      "decision": {
+        "kind": "action",
+        "action": "source.search@1",
+        "arguments": {
+          "text": "listUsersByIDWithExisting(",
+          "under": "server/api"
+        },
+        "rationale": "Find listUsersByIDWithExisting to cite the user table read before proposing it."
+      },
+      "outcome": {
+        "status": "succeeded",
+        "summary": "3 lines in 2 files contain the text"
+      },
+      "usage": {
+        "inputTokens": 15672,
+        "outputTokens": 227
+      }
+    },
+    {
+      "turn": 19,
+      "decision": {
+        "kind": "action",
+        "action": "source.read@1",
+        "arguments": {
+          "path": "server/api/memo_service_converter.go",
+          "from": 138,
+          "to": 176
+        },
+        "rationale": "Read listUsersByIDWithExisting to cite the user read before proposing it."
+      },
+      "outcome": {
+        "status": "succeeded",
+        "summary": "server/api/memo_service_converter.go lines 138-176 of 432"
+      },
+      "usage": {
+        "inputTokens": 16064,
+        "outputTokens": 125
+      }
+    },
+    {
+      "turn": 20,
+      "decision": {
+        "kind": "action",
+        "action": "source.search@1",
+        "arguments": {
+          "text": "func (s *APIService) listUsersByID(",
+          "under": "server/api"
+        },
+        "rationale": "Find listUsersByID implementation to cite the user table read."
+      },
+      "outcome": {
+        "status": "succeeded",
+        "summary": "1 lines in 1 files contain the text"
+      },
+      "usage": {
+        "inputTokens": 15495,
+        "outputTokens": 147
+      }
+    },
+    {
+      "turn": 21,
+      "decision": {
+        "kind": "action",
+        "action": "source.read@1",
+        "arguments": {
+          "path": "server/api/user_service_stats.go",
+          "from": 14,
+          "to": 40
+        },
+        "rationale": "Read listUsersByID to cite the user table read."
+      },
+      "outcome": {
+        "status": "succeeded",
+        "summary": "server/api/user_service_stats.go lines 14-40 of 322"
+      },
+      "usage": {
+        "inputTokens": 15615,
+        "outputTokens": 114
+      }
+    },
+    {
+      "turn": 22,
+      "decision": {
+        "kind": "action",
+        "action": "source.read@1",
+        "arguments": {
+          "path": "store/db/sqlite/user.go",
+          "from": 195,
+          "to": 225
+        },
+        "rationale": "Read the ListUsers SELECT to cite the user table name before proposing the read."
+      },
+      "outcome": {
+        "status": "succeeded",
+        "summary": "store/db/sqlite/user.go lines 195-225 of 277"
+      },
+      "usage": {
+        "inputTokens": 14577,
+        "outputTokens": 237
+      }
+    },
+    {
+      "turn": 23,
+      "decision": {
+        "kind": "action",
+        "action": "finding.propose@1",
+        "arguments": {
+          "finding": {
+            "id": "reads.user.table",
+            "kind": "relationship",
+            "subject": "operation:memos.api.MemoService.ListMemoReactions",
+            "statement": "ListMemoReactions looks up reaction creators through listUsersByIDWithExisting, then listUsersByID, then Store.ListUsers. That runs a SELECT on the user table.",
+            "relation": "reads",
+            "object": {
+              "kind": "data",
+              "key": "table:user",
+              "label": "user"
+            },
+            "citations": [
+              {
+                "path": "server/api/user_service_stats.go",
+                "line": 31,
+                "quote": "s.Store.ListUsers(ctx, &store.FindUser{IDList: uniqueUserIDs})"
+              },
+              {
+                "path": "store/db/sqlite/user.go",
+                "line": 223,
+                "quote": "FROM user"
+              },
+              {
+                "path": "server/api/reaction_service.go",
+                "line": 171,
+                "quote": "s.listUsersByIDWithExisting(ctx, []int32{reaction.CreatorID}, nil)"
+              }
+            ]
+          }
+        },
+        "rationale": "Record the user table read, using lines I read in turns 21 and 22."
+      },
+      "outcome": {
+        "status": "succeeded",
+        "summary": "finding reads.user.table holds against the source and the graph and is recorded"
+      },
+      "usage": {
+        "inputTokens": 14466,
+        "outputTokens": 600
+      }
+    },
+    {
+      "turn": 24,
+      "decision": {
+        "kind": "action",
+        "action": "source.search@1",
+        "arguments": {
+          "text": "GetInstance",
+          "under": "server/api/memo_access.go"
+        },
+        "rationale": "Find where the reaction/memo path reads instance settings, to cite the instance_setting read the graph reports."
+      },
+      "outcome": {
+        "status": "succeeded",
+        "summary": "0 lines in 0 files contain the text"
+      },
+      "usage": {
+        "inputTokens": 15024,
+        "outputTokens": 310
+      }
+    },
+    {
+      "turn": 25,
+      "decision": {
+        "kind": "action",
+        "action": "source.search@1",
+        "arguments": {
+          "text": "InstanceSetting",
+          "under": "server/api/memo_access.go"
+        },
+        "rationale": "Locate the instance setting read used on the memo access path so I can cite it or record it as unknown."
+      },
+      "outcome": {
+        "status": "succeeded",
+        "summary": "0 lines in 0 files contain the text"
+      },
+      "usage": {
+        "inputTokens": 14981,
+        "outputTokens": 292
+      }
+    },
+    {
+      "turn": 26,
+      "decision": {
+        "kind": "action",
+        "action": "source.search@1",
+        "arguments": {
+          "text": "InstanceMemoRelatedSetting(",
+          "under": "server/api"
+        },
+        "rationale": "Find where instance settings are read on the path, to cite or record unknown."
+      },
+      "outcome": {
+        "status": "succeeded",
+        "summary": "1 lines in 1 files contain the text"
+      },
+      "usage": {
+        "inputTokens": 14464,
+        "outputTokens": 297
+      }
+    },
+    {
+      "turn": 27,
+      "decision": {
+        "kind": "action",
+        "action": "finding.propose@1",
+        "arguments": {
+          "finding": {
+            "id": "unknown.instance-setting-read",
+            "kind": "unknown",
+            "subject": "operation:memos.api.MemoService.ListMemoReactions",
+            "statement": "The graph reports a SELECT on instance_setting (DB.ListInstanceSettings) reachable from ListMemoReactions, but I could not trace it in the handler path. memo_access.go has no reference to InstanceSetting. The only source hit for the memo related setting getter is in instance_service.go. It may be reached through an unresolved call in the access check or the memo converter.",
+            "question": "Which call on the ListMemoReactions path (checkMemoReadAccess, access.CheckMemoReadContext or the reaction converters) reads instance settings via Store.GetInstanceMemoRelatedSetting or ListInstanceSettings, and is the read actually executed?",
+            "citations": [
+              {
+                "path": "server/api/reaction_service.go",
+                "line": 32,
+                "quote": "if err := s.checkMemoReadAccess(ctx, memo); err != nil {"
+              },
+              {
+                "path": "server/api/instance_service.go",
+                "line": 121,
+                "quote": "setting, err = s.Store.GetInstanceMemoRelatedSetting(ctx)"
+              }
+            ]
+          }
+        },
+        "rationale": "Record the unresolved instance_setting read the graph reports, since I could not trace it in the source."
+      },
+      "outcome": {
+        "status": "succeeded",
+        "summary": "finding unknown.instance-setting-read holds against the source and the graph and is recorded"
+      },
+      "usage": {
+        "inputTokens": 14608,
+        "outputTokens": 834
+      }
+    },
+    {
+      "turn": 28,
+      "decision": {
+        "kind": "finish",
+        "outcome": "done",
+        "rationale": "Recorded findings for ListMemoReactions: it reads the reaction, memo and user tables. It is guarded by the PublicMethods policy (no login needed at the interceptor) and by checkMemoReadAccess in the service layer. It is covered by TestAssignedMemoReactionsFollowMemoReadAccess. It is classified as a business capability. The one thing I could not trace is the instance_setting read the graph reports, so I recorded it as an unknown. The source shows no writes. The other covering tests the graph lists (memo_move_test.go, memo_service_test.go, and two more in reaction_service_test.go) are not recorded as findings."
+      },
+      "outcome": {
+        "status": "succeeded",
+        "summary": "finished: done"
+      },
+      "usage": {
+        "inputTokens": 14721,
+        "outputTokens": 347
+      }
+    }
+  ],
+  "outcome": {
+    "kind": "finished",
+    "reason": "done: Recorded findings for ListMemoReactions: it reads the reaction, memo and user tables. It is guarded by the PublicMethods policy (no login needed at the interceptor) and by checkMemoReadAccess in the service layer. It is covered by TestAssignedMemoReactionsFollowMemoReadAccess. It is classified as a business capability. The one thing I could not trace is the instance_setting read the graph reports, so I recorded it as an unknown. The source shows no writes. The other covering tests the graph lists (memo_move_test.go, memo_service_test.go, and two more in reaction_service_test.go) are not recorded as findings."
+  },
+  "proposals": [
+    {
+      "turn": 5,
+      "id": "reads.reaction.table",
+      "accepted": true,
+      "reasons": []
+    },
+    {
+      "turn": 6,
+      "id": "guarded-by.memo-read-access",
+      "accepted": true,
+      "reasons": []
+    },
+    {
+      "turn": 7,
+      "id": "classification.list-memo-reactions",
+      "accepted": true,
+      "reasons": []
+    },
+    {
+      "turn": 9,
+      "id": "guarded-by.public-method-policy",
+      "accepted": true,
+      "reasons": []
+    },
+    {
+      "turn": 11,
+      "id": "covered-by.assigned-memo-reactions",
+      "accepted": true,
+      "reasons": []
+    },
+    {
+      "turn": 17,
+      "id": "reads.memo.table",
+      "accepted": true,
+      "reasons": []
+    },
+    {
+      "turn": 23,
+      "id": "reads.user.table",
+      "accepted": true,
+      "reasons": []
+    },
+    {
+      "turn": 27,
+      "id": "unknown.instance-setting-read",
+      "accepted": true,
+      "reasons": []
+    }
+  ],
+  "findings": {
+    "format": "appworks.capability-findings/1",
+    "revision": "e0ce8569589b2eccafd13e262ea3e320251858f2",
+    "producer": {
+      "kind": "agent",
+      "name": "appworks-investigator@1",
+      "model": "claude-sonnet-5-5"
+    },
+    "findings": [
+      {
+        "id": "classification.list-memo-reactions",
+        "kind": "classification",
+        "subject": "operation:memos.api.MemoService.ListMemoReactions",
+        "statement": "ListMemoReactions is a business capability. APIService.ListMemoReactions resolves the memo, enforces memo read access, reads reactions from the store and converts them. The Connect handler only delegates to it.",
+        "classification": "business-capability",
+        "citations": [
+          {
+            "path": "server/api/reaction_service.go",
+            "line": 18,
+            "quote": "func (s *APIService) ListMemoReactions(ctx context.Context, request *apipb.ListMemoReactionsRequest) (*apipb.ListMemoReactionsResponse, error) {"
+          },
+          {
+            "path": "server/api/reaction_service.go",
+            "line": 32,
+            "quote": "if err := s.checkMemoReadAccess(ctx, memo); err != nil {"
+          }
+        ]
+      },
+      {
+        "id": "covered-by.assigned-memo-reactions",
+        "kind": "relationship",
+        "subject": "operation:memos.api.MemoService.ListMemoReactions",
+        "statement": "TestAssignedMemoReactionsFollowMemoReadAccess calls ListMemoReactions as a member, anonymously, as an outsider and as the owner. This checks that reaction listing follows memo read access.",
+        "relation": "covered-by",
+        "object": "test:server/api/test/reaction_service_test.go#TestAssignedMemoReactionsFollowMemoReadAccess",
+        "citations": [
+          {
+            "path": "server/api/test/reaction_service_test.go",
+            "line": 221,
+            "quote": "ts.Service.ListMemoReactions(outsiderCtx, &apipb.ListMemoReactionsRequest{Parent: memo.Name})"
+          },
+          {
+            "path": "server/api/test/reaction_service_test.go",
+            "line": 214,
+            "quote": "ts.Service.ListMemoReactions(memberCtx, &apipb.ListMemoReactionsRequest{Parent: memo.Name})"
+          }
+        ]
+      },
+      {
+        "id": "guarded-by.memo-read-access",
+        "kind": "relationship",
+        "subject": "operation:memos.api.MemoService.ListMemoReactions",
+        "statement": "ListMemoReactions calls checkMemoReadAccess on the parent memo before listing reactions; the decision is made by access.CheckMemoReadContext and mapped to NotFound/Unauthenticated/PermissionDenied in memoAccessDecisionError.",
+        "relation": "guarded-by",
+        "object": {
+          "kind": "authority",
+          "key": "resource:memo-read-access",
+          "label": "memo read access (visibility/anonymous policy/space membership)"
+        },
+        "citations": [
+          {
+            "path": "server/api/reaction_service.go",
+            "line": 32,
+            "quote": "if err := s.checkMemoReadAccess(ctx, memo); err != nil {"
+          },
+          {
+            "path": "server/api/memo_access.go",
+            "line": 48,
+            "quote": "return memoAccessDecisionError(access.CheckMemoReadContext(readContext))"
+          }
+        ]
+      },
+      {
+        "id": "guarded-by.public-method-policy",
+        "kind": "relationship",
+        "subject": "operation:memos.api.MemoService.ListMemoReactions",
+        "statement": "ListMemoReactions is listed in PublicMethods, so no authentication is required at the interceptor. The comment says visibility filtering is done in the service layer, which is checkMemoReadAccess.",
+        "relation": "guarded-by",
+        "object": "authority:policy:server/api/acl_config.go:36",
+        "citations": [
+          {
+            "path": "server/api/acl_config.go",
+            "line": 36,
+            "quote": "\"/memos.api.MemoService/ListMemoReactions\""
+          },
+          {
+            "path": "server/api/acl_config.go",
+            "line": 31,
+            "quote": "visibility filtering done in service layer"
+          }
+        ]
+      },
+      {
+        "id": "reads.memo.table",
+        "kind": "relationship",
+        "subject": "operation:memos.api.MemoService.ListMemoReactions",
+        "statement": "ListMemoReactions loads the parent memo with Store.GetMemo, which runs a SELECT on the memo table. The result feeds the access check and the reaction lookup.",
+        "relation": "reads",
+        "object": {
+          "kind": "data",
+          "key": "table:memo",
+          "label": "memo"
+        },
+        "citations": [
+          {
+            "path": "server/api/reaction_service.go",
+            "line": 24,
+            "quote": "s.Store.GetMemo(ctx, &store.FindMemo{UID: &memoUID})"
+          },
+          {
+            "path": "store/db/sqlite/memo.go",
+            "line": 222,
+            "quote": "FROM `memo`"
+          }
+        ]
+      },
+      {
+        "id": "reads.reaction.table",
+        "kind": "relationship",
+        "subject": "operation:memos.api.MemoService.ListMemoReactions",
+        "statement": "ListMemoReactions reads the reaction table via Store.ListReactions (SELECT ... FROM reaction WHERE memo_id = ?).",
+        "relation": "reads",
+        "object": {
+          "kind": "data",
+          "key": "table:reaction",
+          "label": "reaction"
+        },
+        "citations": [
+          {
+            "path": "store/db/sqlite/reaction.go",
+            "line": 87,
+            "quote": "FROM reaction"
+          },
+          {
+            "path": "server/api/reaction_service.go",
+            "line": 36,
+            "quote": "s.Store.ListReactions(ctx, &store.FindReaction{"
+          }
+        ]
+      },
+      {
+        "id": "reads.user.table",
+        "kind": "relationship",
+        "subject": "operation:memos.api.MemoService.ListMemoReactions",
+        "statement": "ListMemoReactions looks up reaction creators through listUsersByIDWithExisting, then listUsersByID, then Store.ListUsers. That runs a SELECT on the user table.",
+        "relation": "reads",
+        "object": {
+          "kind": "data",
+          "key": "table:user",
+          "label": "user"
+        },
+        "citations": [
+          {
+            "path": "server/api/user_service_stats.go",
+            "line": 31,
+            "quote": "s.Store.ListUsers(ctx, &store.FindUser{IDList: uniqueUserIDs})"
+          },
+          {
+            "path": "store/db/sqlite/user.go",
+            "line": 223,
+            "quote": "FROM user"
+          },
+          {
+            "path": "server/api/reaction_service.go",
+            "line": 171,
+            "quote": "s.listUsersByIDWithExisting(ctx, []int32{reaction.CreatorID}, nil)"
+          }
+        ]
+      },
+      {
+        "id": "unknown.instance-setting-read",
+        "kind": "unknown",
+        "subject": "operation:memos.api.MemoService.ListMemoReactions",
+        "statement": "The graph reports a SELECT on instance_setting (DB.ListInstanceSettings) reachable from ListMemoReactions, but I could not trace it in the handler path. memo_access.go has no reference to InstanceSetting. The only source hit for the memo related setting getter is in instance_service.go. It may be reached through an unresolved call in the access check or the memo converter.",
+        "question": "Which call on the ListMemoReactions path (checkMemoReadAccess, access.CheckMemoReadContext or the reaction converters) reads instance settings via Store.GetInstanceMemoRelatedSetting or ListInstanceSettings, and is the read actually executed?",
+        "citations": [
+          {
+            "path": "server/api/reaction_service.go",
+            "line": 32,
+            "quote": "if err := s.checkMemoReadAccess(ctx, memo); err != nil {"
+          },
+          {
+            "path": "server/api/instance_service.go",
+            "line": 121,
+            "quote": "setting, err = s.Store.GetInstanceMemoRelatedSetting(ctx)"
+          }
+        ]
+      }
+    ]
+  },
+  "usage": {
+    "inputTokens": 370431,
+    "outputTokens": 9429
+  },
+  "scope": {
+    "reads": "pinned-checkout-and-graph",
+    "writes": "none",
+    "executes": "nothing",
+    "network": "the agent's provider only"
+  }
+}
