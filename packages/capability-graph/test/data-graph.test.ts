@@ -342,6 +342,24 @@ describe("the data model in the capability graph", () => {
   });
 });
 
+describe("data identities", () => {
+  it("keep foreign keys, ORM relations, tables and their edges when a declaration only moves", () => {
+    const before = build().graph;
+    // The same schema with two lines added above everything: every declaration moves, none changes.
+    const after = build({ ...FILES, "packages/db/schema.ts": `// moved\n// down\n${SCHEMA}` }).graph;
+    const ids = (g: CapabilityGraph, kinds: string[]) => g.evidence.filter((e) => kinds.includes(e.kind)).map((e) => e.id).sort();
+    expect(ids(before, ["data.foreign-key", "data.orm-relation", "data.table-declared"]).length).toBeGreaterThan(0);
+    expect(ids(after, ["data.foreign-key", "data.orm-relation", "data.table-declared"])).toEqual(ids(before, ["data.foreign-key", "data.orm-relation", "data.table-declared"]));
+    const data = (g: CapabilityGraph) => g.edges.filter((e) => e.layer === "data").map((e) => ({ id: e.id, evidence: [...e.evidence].sort(), fks: ((e.attributes.foreignKeys as Array<{ id: string }>) ?? []).map((c) => c.id) }));
+    expect(data(after)).toEqual(data(before));
+    expect(data(before).flatMap((e) => e.fks)).toContain("fk:highlights(bookmarkId)->bookmarks(id)");
+    // The location is what moved.
+    const fk = (g: CapabilityGraph) => g.evidence.find((e) => e.kind === "data.foreign-key" && e.subject === "highlights->bookmarks" && e.location?.path === "packages/db/schema.ts")!;
+    expect(fk(after).id).toBe(fk(before).id);
+    expect(fk(after).location!.startLine).toBe(fk(before).location!.startLine + 2);
+  });
+});
+
 describe("cascade prediction across enforcement", () => {
   // A hand-made graph: a parent whose children cascade (enforced by the database), are set null (not enforced), and are
   // restricted (unknown enforcement), and a grandchild reached through a not-enforced cascade.

@@ -46,6 +46,8 @@ export interface ForeignKeyDeclaration {
 
 /** One foreign key (a column list referencing another), however many schemas declare it. */
 export interface ForeignKeyConstraint {
+  /** Stable identity: `fk:<table>(<columns>)-><table>(<columns>)`; it does not change when a declaration moves. */
+  id: string;
   columns: string[];
   refColumns: string[];
   /** The action when every declaration agrees, else `differs` (see `declarations`). */
@@ -207,12 +209,21 @@ export function addDataModel(b: DataBuilder, model: DataModel): void {
     return e;
   };
   const unknownEnforcement = new Map<string, string[]>();
+  // Identities are keyed by what is declared, not where, so moving a declaration keeps them; a second declaration of the
+  // same thing in the same schema (none in Memos, HedgeDoc or Karakeep) gets its location added instead of replacing the first.
+  const used = new Set<string>();
+  const identity = (prefix: string, what: string, where: { path: string; line: number }) => {
+    let id = `${prefix}:${short(what)}`;
+    if (used.has(id)) id = `${prefix}:${short(`${what}\0${where.path}\0${where.line}`)}`;
+    used.add(id);
+    return id;
+  };
   for (const r of model.references) {
     const s = schemas.get(r.schema);
     const onDelete = norm(r.onDelete);
     const onUpdate = norm(r.onUpdate);
     const fk = b.addEvidence({
-      id: `data-fk:${short(`${r.schema}\0${r.from.table}\0${r.from.columns.join(",")}\0${r.to.table}\0${r.to.columns.join(",")}\0${r.declaredAt.path}\0${r.declaredAt.line}`)}`,
+      id: identity("data-fk", `${r.schema}\0${r.declaredBy}\0${r.from.table}\0${r.from.columns.join(",")}\0${r.to.table}\0${r.to.columns.join(",")}`, r.declaredAt),
       status: "observed",
       kind: "data.foreign-key",
       statement: `${r.from.table}(${r.from.columns.join(", ")}) references ${r.to.table}(${r.to.columns.join(", ")}) ON DELETE ${onDelete.toUpperCase()} ON UPDATE ${onUpdate.toUpperCase()}, declared by ${r.declaredBy} in ${r.schema}`,
@@ -230,7 +241,7 @@ export function addDataModel(b: DataBuilder, model: DataModel): void {
     }
     if (r.enforced === "unknown") unknownEnforcement.set(from, [...(unknownEnforcement.get(from) ?? []), `${r.from.table}(${r.from.columns.join(", ")}) -> ${r.to.table} in ${r.schema}: ${r.enforcement.basis}`]);
     const key = `${r.from.columns.join(",")}\0${r.to.columns.join(",")}`;
-    const c = e.fks.get(key) ?? { columns: r.from.columns, refColumns: r.to.columns, onDelete, onUpdate, declaredBy: [], enforced: r.enforced, declarations: [] };
+    const c = e.fks.get(key) ?? { id: `fk:${r.from.table}(${r.from.columns.join(",")})->${r.to.table}(${r.to.columns.join(",")})`, columns: r.from.columns, refColumns: r.to.columns, onDelete, onUpdate, declaredBy: [], enforced: r.enforced, declarations: [] };
     c.declarations.push({ schema: r.schema, dialect: s?.dialect ?? "unknown", declaredBy: r.declaredBy, onDelete, onUpdate, written: { ...(r.onDelete ? { onDelete: r.onDelete } : {}), ...(r.onUpdate ? { onUpdate: r.onUpdate } : {}) }, enforced: r.enforced, enforcementBasis: r.enforcement.basis, enforcementSites: r.enforcement.sites, applied: r.applied, declaredAt: r.declaredAt });
     e.fks.set(key, c);
   }
@@ -243,7 +254,7 @@ export function addDataModel(b: DataBuilder, model: DataModel): void {
     if (o.kind !== "one" || !o.fields?.length) continue;
     const refsTo = o.references ?? [];
     const inverse = model.references.some((r) => r.schema === o.schema && r.from.table === o.to && r.to.table === o.from && same(r.from.columns, refsTo) && same(r.to.columns, o.fields!)) && !model.references.some((r) => r.schema === o.schema && r.from.table === o.from && r.to.table === o.to && same(r.from.columns, o.fields!));
-    const ref = b.addEvidence({ id: `data-orm:${short(`${o.schema}\0${o.from}\0${o.name}\0${o.declaredAt.path}\0${o.declaredAt.line}`)}`, status: "observed", kind: "data.orm-relation", statement: `${o.from}.${o.name}: an ORM relation (${o.fields.join(", ")}) -> ${o.to}(${refsTo.join(", ")})${inverse ? `, the inverse of ${o.to}'s foreign key to ${o.from}` : ""}; the ORM's, not a database constraint`, location: at(o.declaredAt), subject: `${o.from}->${o.to}`, source: SRC });
+    const ref = b.addEvidence({ id: identity("data-orm", `${o.schema}\0${o.from}\0${o.name}`, o.declaredAt), status: "observed", kind: "data.orm-relation", statement: `${o.from}.${o.name}: an ORM relation (${o.fields.join(", ")}) -> ${o.to}(${refsTo.join(", ")})${inverse ? `, the inverse of ${o.to}'s foreign key to ${o.from}` : ""}; the ORM's, not a database constraint`, location: at(o.declaredAt), subject: `${o.from}->${o.to}`, source: SRC });
     const [fromTable, toTable] = inverse ? [o.to, o.from] : [o.from, o.to];
     const from = b.node("data", `table:${fromTable}`, fromTable, [ref]).id;
     const to = b.node("data", `table:${toTable}`, toTable, [ref]).id;
