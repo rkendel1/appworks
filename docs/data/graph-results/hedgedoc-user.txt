@@ -1,0 +1,98 @@
+data:table:user  [observed]  code names: TableUser  (graph sha256:77ebcca439dd1e1e2cdd53e435aa40a1a7bd0752e517f7515f68113b77ad31ac)
+schema backend/src/database/migrations (unknown, knex) at backend/src/database/migrations/20250312211152_initial.js:51; applied: unknown
+  fields: id increments not null pk, username string, display_name string not null, photo_url string, email string, author_style integer not null, guest_uuid uuid, created_at timestamp
+  primary key (id); unique (guest_uuid) (username); 2 other index(es)
+references (0):
+referenced by (10):
+  <- api_token(user_id) ON DELETE cascade; unknown: the engine is chosen at run time; enforcement is not read for it
+  <- authorship_info(author_id) ON DELETE cascade; unknown: the engine is chosen at run time; enforcement is not read for it
+  <- group_user(user_id) ON DELETE cascade; unknown: the engine is chosen at run time; enforcement is not read for it
+  <- identity(user_id) ON DELETE cascade; unknown: the engine is chosen at run time; enforcement is not read for it
+  <- media_upload(user_id) ON DELETE no action; unknown: the engine is chosen at run time; enforcement is not read for it
+  <- note(owner_id) ON DELETE cascade; unknown: the engine is chosen at run time; enforcement is not read for it
+  <- note_user_permission(user_id) ON DELETE cascade; unknown: the engine is chosen at run time; enforcement is not read for it
+  <- session(user_id) ON DELETE cascade; unknown: the engine is chosen at run time; enforcement is not read for it
+  <- user_pinned_note(user_id) ON DELETE cascade; unknown: the engine is chosen at run time; enforcement is not read for it
+  <- visited_notes(user_id) ON DELETE cascade; unknown: the engine is chosen at run time; enforcement is not read for it
+operations reading (49):
+  operation:http.delete-notes-notealias [inferred] via backend/src/users/users.service.ts:UsersService.isRegisteredUser (depth 3) read at backend/src/users/users.service.ts:220
+  operation:http.delete-notes-notealias-metadata-permissions-groups-groupname [inferred] via backend/src/users/users.service.ts:UsersService.isRegisteredUser (depth 3) read at backend/src/users/users.service.ts:220
+  operation:http.delete-notes-notealias-metadata-permissions-groups-groupname.2 [inferred] via backend/src/users/users.service.ts:UsersService.isRegisteredUser (depth 3) read at backend/src/users/users.service.ts:220
+  operation:http.delete-notes-notealias-metadata-permissions-users-username [inferred] via backend/src/users/users.service.ts:UsersService.getUserIdByUsername (depth 1) read at backend/src/users/users.service.ts:236; via backend/src/users/users.service.ts:UsersService.isRegisteredUser (depth 3) read at backend/src/users/users.service.ts:220
+  operation:http.delete-notes-notealias-metadata-permissions-users-username.2 [inferred] via backend/src/users/users.service.ts:UsersService.getUserIdByUsername (depth 1) read at backend/src/users/users.service.ts:236; via backend/src/users/users.service.ts:UsersService.isRegisteredUser (depth 3) read at backend/src/users/users.service.ts:220
+  operation:http.delete-notes-notealias-revisions [inferred] via backend/src/users/users.service.ts:UsersService.isRegisteredUser (depth 3) read at backend/src/users/users.service.ts:220
+  operation:http.delete-notes-notealias.2 [inferred] via backend/src/users/users.service.ts:UsersService.isRegisteredUser (depth 3) read at backend/src/users/users.service.ts:220
+  operation:http.get-alias-alias [inferred] via backend/src/users/users.service.ts:UsersService.isRegisteredUser (depth 3) read at backend/src/users/users.service.ts:220
+  operation:http.get-explore-visited [inferred] via backend/src/users/users.service.ts:UsersService.isRegisteredUser (depth 6) read at backend/src/users/users.service.ts:220
+  operation:http.get-me [inferred] via backend/src/users/users.service.ts:UsersService.getUserById (depth 1) read at backend/src/users/users.service.ts:304
+  operation:http.get-me.2 [inferred] via backend/src/users/users.service.ts:UsersService.getUserById (depth 1) read at backend/src/users/users.service.ts:304
+  operation:http.get-media-uuid [inferred] via backend/src/users/users.service.ts:UsersService.isRegisteredUser (depth 4) read at backend/src/users/users.service.ts:220
+  operation:http.get-media-uuid.2 [inferred] via backend/src/users/users.service.ts:UsersService.isRegisteredUser (depth 4) read at backend/src/users/users.service.ts:220
+  operation:http.get-notes-notealias [inferred] via backend/src/users/users.service.ts:UsersService.isRegisteredUser (depth 3) read at backend/src/users/users.service.ts:220
+  operation:http.get-notes-notealias-content [inferred] via backend/src/users/users.service.ts:UsersService.isRegisteredUser (depth 3) read at backend/src/users/users.service.ts:220
+  operation:http.get-notes-notealias-media [inferred] via backend/src/users/users.service.ts:UsersService.isRegisteredUser (depth 3) read at backend/src/users/users.service.ts:220
+  operation:http.get-notes-notealias-media.2 [inferred] via backend/src/users/users.service.ts:UsersService.isRegisteredUser (depth 3) read at backend/src/users/users.service.ts:220
+  operation:http.get-notes-notealias-metadata [inferred] via backend/src/users/users.service.ts:UsersService.isRegisteredUser (depth 3) read at backend/src/users/users.service.ts:220
+  operation:http.get-notes-notealias-metadata-permissions [inferred] via backend/src/users/users.service.ts:UsersService.isRegisteredUser (depth 3) read at backend/src/users/users.service.ts:220
+  operation:http.get-notes-notealias-metadata-permissions.2 [inferred] via backend/src/users/users.service.ts:UsersService.isRegisteredUser (depth 3) read at backend/src/users/users.service.ts:220
+  operation:http.get-notes-notealias-metadata.2 [inferred] via backend/src/users/users.service.ts:UsersService.isRegisteredUser (depth 3) read at backend/src/users/users.service.ts:220
+  operation:http.get-notes-notealias-revisions [inferred] via backend/src/users/users.service.ts:UsersService.isRegisteredUser (depth 3) read at backend/src/users/users.service.ts:220
+  operation:http.get-notes-notealias-revisions-revisionuuid [inferred] via backend/src/users/users.service.ts:UsersService.isRegisteredUser (depth 3) read at backend/src/users/users.service.ts:220
+  operation:http.get-notes-notealias-revisions-revisionuuid.2 [inferred] via backend/src/users/users.service.ts:UsersService.isRegisteredUser (depth 3) read at backend/src/users/users.service.ts:220
+  operation:http.get-notes-notealias-revisions.2 [inferred] via backend/src/users/users.service.ts:UsersService.isRegisteredUser (depth 3) read at backend/src/users/users.service.ts:220
+  operation:http.get-notes-notealias.2 [inferred] via backend/src/users/users.service.ts:UsersService.isRegisteredUser (depth 3) read at backend/src/users/users.service.ts:220
+  operation:http.get-users-profile-username [inferred] via backend/src/users/users.service.ts:UsersService.getUserDtoByUsername (depth 1) read at backend/src/users/users.service.ts:281
+  operation:http.get-uuid [inferred] via backend/src/users/users.service.ts:UsersService.isRegisteredUser (depth 4) read at backend/src/users/users.service.ts:220
+  operation:http.post-auth-guest-login [inferred] via backend/src/users/users.service.ts:UsersService.getUserIdByGuestUuid (depth 1) read at backend/src/users/users.service.ts:259
+  operation:http.post-auth-local [inferred] via backend/src/users/users.service.ts:UsersService.isUsernameTaken (depth 4) read at backend/src/users/users.service.ts:204
+  operation:http.post-media [inferred] via backend/src/users/users.service.ts:UsersService.isRegisteredUser (depth 3) read at backend/src/users/users.service.ts:220
+  operation:http.post-media.2 [inferred] via backend/src/users/users.service.ts:UsersService.isRegisteredUser (depth 3) read at backend/src/users/users.service.ts:220
+  operation:http.post-notes [inferred] via backend/src/users/users.service.ts:UsersService.isRegisteredUser (depth 3) read at backend/src/users/users.service.ts:220
+  operation:http.post-notes-newnotealias [inferred] via backend/src/users/users.service.ts:UsersService.isRegisteredUser (depth 3) read at backend/src/users/users.service.ts:220
+  operation:http.post-notes-newnotealias.2 [inferred] via backend/src/users/users.service.ts:UsersService.isRegisteredUser (depth 3) read at backend/src/users/users.service.ts:220
+  operation:http.post-notes.2 [inferred] via backend/src/users/users.service.ts:UsersService.isRegisteredUser (depth 3) read at backend/src/users/users.service.ts:220
+  operation:http.post-users-check [inferred] via backend/src/users/users.service.ts:UsersService.isUsernameTaken (depth 1) read at backend/src/users/users.service.ts:204
+  operation:http.put-auth-local [inferred] via backend/src/users/users.service.ts:UsersService.getUserById (depth 1) read at backend/src/users/users.service.ts:304
+  operation:http.put-auth-pending-user [inferred] via backend/src/users/users.service.ts:UsersService.isUsernameTaken (depth 4) read at backend/src/users/users.service.ts:204
+  operation:http.put-media-uuid-notes-notealias [inferred] via backend/src/users/users.service.ts:UsersService.isRegisteredUser (depth 3) read at backend/src/users/users.service.ts:220
+  operation:http.put-notes-notealias [inferred] via backend/src/users/users.service.ts:UsersService.isRegisteredUser (depth 3) read at backend/src/users/users.service.ts:220
+  operation:http.put-notes-notealias-metadata-permissions-groups-groupname [inferred] via backend/src/users/users.service.ts:UsersService.isRegisteredUser (depth 3) read at backend/src/users/users.service.ts:220
+  operation:http.put-notes-notealias-metadata-permissions-groups-groupname.2 [inferred] via backend/src/users/users.service.ts:UsersService.isRegisteredUser (depth 3) read at backend/src/users/users.service.ts:220
+  operation:http.put-notes-notealias-metadata-permissions-owner [inferred] via backend/src/users/users.service.ts:UsersService.getUserIdByUsername (depth 1) read at backend/src/users/users.service.ts:236; via backend/src/users/users.service.ts:UsersService.isRegisteredUser (depth 3) read at backend/src/users/users.service.ts:220
+  operation:http.put-notes-notealias-metadata-permissions-owner.2 [inferred] via backend/src/users/users.service.ts:UsersService.getUserIdByUsername (depth 1) read at backend/src/users/users.service.ts:236; via backend/src/users/users.service.ts:UsersService.isRegisteredUser (depth 3) read at backend/src/users/users.service.ts:220
+  operation:http.put-notes-notealias-metadata-permissions-users-username [inferred] via backend/src/users/users.service.ts:UsersService.getUserIdByUsername (depth 1) read at backend/src/users/users.service.ts:236; via backend/src/users/users.service.ts:UsersService.isRegisteredUser (depth 2) read at backend/src/users/users.service.ts:220
+  operation:http.put-notes-notealias-metadata-permissions-users-username.2 [inferred] via backend/src/users/users.service.ts:UsersService.getUserIdByUsername (depth 1) read at backend/src/users/users.service.ts:236; via backend/src/users/users.service.ts:UsersService.isRegisteredUser (depth 2) read at backend/src/users/users.service.ts:220
+  operation:http.put-notes-notealias-metadata-permissions-visibility [inferred] via backend/src/users/users.service.ts:UsersService.isRegisteredUser (depth 3) read at backend/src/users/users.service.ts:220
+  operation:http.put-notes-notealias-metadata-permissions-visibility.2 [inferred] via backend/src/users/users.service.ts:UsersService.isRegisteredUser (depth 3) read at backend/src/users/users.service.ts:220
+operations writing (6):
+  operation:http.delete-me [inferred] delete: via backend/src/users/users.service.ts:UsersService.deleteUser (depth 1) delete at backend/src/users/users.service.ts:139
+  operation:http.get-auth-oidc-oidcidentifier-callback [inferred] update: via backend/src/users/users.service.ts:UsersService.updateUser (depth 1) update at backend/src/users/users.service.ts:185
+  operation:http.post-auth-ldap-ldapidentifier-login [inferred] update: via backend/src/users/users.service.ts:UsersService.updateUser (depth 1) update at backend/src/users/users.service.ts:185
+  operation:http.post-auth-local [inferred] insert: via backend/src/users/users.service.ts:UsersService.createUser (depth 3) insert at backend/src/users/users.service.ts:69
+  operation:http.put-auth-pending-user [inferred] insert: via backend/src/users/users.service.ts:UsersService.createUser (depth 3) insert at backend/src/users/users.service.ts:69
+  operation:http.put-me-profile [inferred] update: via backend/src/users/users.service.ts:UsersService.updateUser (depth 1) update at backend/src/users/users.service.ts:185
+deleting one row of this table: STATIC PREDICTION from declared foreign keys, not observed behaviour (a run confirms or contradicts it):
+  api_token rows whose (user_id) reference it would be deleted (ON DELETE CASCADE)  [unknown: the engine is chosen at run time; enforcement is not read for it]
+  authorship_info rows whose (author_id) reference it would be deleted (ON DELETE CASCADE)  [unknown: the engine is chosen at run time; enforcement is not read for it]
+  group_user rows whose (user_id) reference it would be deleted (ON DELETE CASCADE)  [unknown: the engine is chosen at run time; enforcement is not read for it]
+  identity rows whose (user_id) reference it would be deleted (ON DELETE CASCADE)  [unknown: the engine is chosen at run time; enforcement is not read for it]
+  media_upload rows whose (user_id) reference it would make the delete fail at the end of the statement (ON DELETE NO ACTION, the default)  [unknown: the engine is chosen at run time; enforcement is not read for it]
+  note rows whose (owner_id) reference it would be deleted (ON DELETE CASCADE)  [unknown: the engine is chosen at run time; enforcement is not read for it]
+    then alias rows whose (note_id) reference it would be deleted (ON DELETE CASCADE)  [unknown: the engine is chosen at run time; enforcement is not read for it]
+    then media_upload_note rows whose (note_id) reference it would be deleted (ON DELETE CASCADE)  [unknown: the engine is chosen at run time; enforcement is not read for it]
+    then note_group_permission rows whose (note_id) reference it would be deleted (ON DELETE CASCADE)  [unknown: the engine is chosen at run time; enforcement is not read for it]
+    then note_user_permission rows whose (note_id) reference it would be deleted (ON DELETE CASCADE)  [unknown: the engine is chosen at run time; enforcement is not read for it]
+    then revision rows whose (note_id) reference it would be deleted (ON DELETE CASCADE)  [unknown: the engine is chosen at run time; enforcement is not read for it]
+      then authorship_info rows whose (revision_id) reference it would be deleted (ON DELETE CASCADE)  [unknown: the engine is chosen at run time; enforcement is not read for it]
+      then revision_tag rows whose (revision_id) reference it would be deleted (ON DELETE CASCADE)  [unknown: the engine is chosen at run time; enforcement is not read for it]
+    then user_pinned_note rows whose (note_id) reference it would be deleted (ON DELETE CASCADE)  [unknown: the engine is chosen at run time; enforcement is not read for it]
+    then visited_notes rows whose (note_id) reference it would be deleted (ON DELETE CASCADE)  [unknown: the engine is chosen at run time; enforcement is not read for it]
+  note_user_permission rows whose (user_id) reference it would be deleted (ON DELETE CASCADE)  [unknown: the engine is chosen at run time; enforcement is not read for it]
+  session rows whose (user_id) reference it would be deleted (ON DELETE CASCADE)  [unknown: the engine is chosen at run time; enforcement is not read for it]
+  user_pinned_note rows whose (user_id) reference it would be deleted (ON DELETE CASCADE)  [unknown: the engine is chosen at run time; enforcement is not read for it]
+  visited_notes rows whose (user_id) reference it would be deleted (ON DELETE CASCADE)  [unknown: the engine is chosen at run time; enforcement is not read for it]
+operations that can delete rows of this table:
+  operation:http.delete-me [inferred] deletes directly: via backend/src/users/users.service.ts:UsersService.deleteUser (depth 1) delete at backend/src/users/users.service.ts:139
+unknown:
+  whether the database holds user as declared is unknown: backend/src/database/migrations: code-defined migrations are never run
+structure only: no ownership is derived from foreign keys or column names

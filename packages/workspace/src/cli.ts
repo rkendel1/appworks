@@ -34,7 +34,7 @@ import { fileURLToPath } from "node:url";
 import { parseEnv } from "node:util";
 import { main as extractionMain } from "@appport/extraction";
 import type { CliIO } from "@appport/assessment";
-import { diffLines, explain, explainLines, summarize, traceLines } from "@appport/capability-graph";
+import { dataOverview, dataOverviewLines, dataTable, dataTableLines, diffLines, explain, explainLines, summarize, traceLines } from "@appport/capability-graph";
 import { ACTIONS, perform } from "./actions.js";
 import { environmentCredentials, localAuthority } from "./authority.js";
 import { agentConfig, createAgent } from "./agent/config.js";
@@ -58,7 +58,7 @@ const USAGE = `usage:
   appworks project <action> <id> [--<input> <value> ...]      actions: ${ACTIONS.join(" ")}
   appworks project submit-findings <id> --file <findings.json>
   appworks project review-finding <id> --finding <finding-id> --verdict accepted|rejected [--note <why>]
-  appworks project graph <id> [summary | explain <node-id> | trace <operation-id> | findings | history | impact | diff [<from> [<to>]]] [--graph <artifact>] [--json]
+  appworks project graph <id> [summary | explain <node-id> | trace <operation-id> | data [<table>] | findings | history | impact | diff [<from> [<to>]]] [--graph <artifact>] [--json]
   appworks project plan-observation <id> --operation <operation-id> [--tests <Name,...>] [--probe <repo path>=<file>,...] [--timeout <seconds>]
   appworks project approve <id> --action run-tests --subject <plan digest>;  appworks project observe <id>;  appworks project map <id>
   appworks agent run <id> [--end-to-end] [--agent <provider>] [--model <model>] [--task <text>] [--max-turns <n>] [--no-wait] [--json]
@@ -474,7 +474,7 @@ async function graphQuery(ws: Workspace, principal: Principal, id: string, query
   const { record, body } = await ws.graph(principal, id, artifact);
   if (query === "summary") {
     const s = summarize(body);
-    return out(s, () => [`graph ${record.id} of ${s.application.name} at ${s.application.revision ?? "?"} (${body.digest})`, `  nodes: ${JSON.stringify(s.nodes)}`, `  edges: ${s.layers.capability} capability relationships, ${s.layers["call-graph"]} call-graph (implementation evidence)`, `  status: ${JSON.stringify(s.statuses)}`, `  unknowns: ${s.unknowns}`, `  findings: ${s.findings.accepted} accepted (${s.findings.carried} carried, ${s.findings.contradictory} contradicted), ${s.findings.rejected} rejected, ${s.findings.stale} stale, ${s.findings.reviewed} reviews`, ...(body.previous ? [`  previous: ${body.previous}`] : [])]);
+    return out(s, () => [`graph ${record.id} of ${s.application.name} at ${s.application.revision ?? "?"} (${body.digest})`, `  nodes: ${JSON.stringify(s.nodes)}`, `  edges: ${s.layers.capability} capability relationships, ${s.layers["call-graph"]} call-graph (implementation evidence), ${s.layers.data ?? 0} data (schema structure)`, `  status: ${JSON.stringify(s.statuses)}`, `  unknowns: ${s.unknowns}`, `  findings: ${s.findings.accepted} accepted (${s.findings.carried} carried, ${s.findings.contradictory} contradicted), ${s.findings.rejected} rejected, ${s.findings.stale} stale, ${s.findings.reviewed} reviews`, ...(body.previous ? [`  previous: ${body.previous}`] : [])]);
   }
   if (query === "explain") {
     if (!rest[0]) throw new UsageError("graph explain needs a node id");
@@ -490,6 +490,20 @@ async function graphQuery(ws: Workspace, principal: Principal, id: string, query
     if (!rest[0]) throw new UsageError("graph trace needs an operation id");
     return out({ graph: body.digest, operation: rest[0] }, () => traceLines(body, rest[0]!));
   }
+  if (query === "data") {
+    // The data model as the graph holds it; with a table, its references, readers and writers, and a static cascade prediction.
+    if (!rest[0]) {
+      const o = dataOverview(body);
+      return out(o, () => dataOverviewLines(o));
+    }
+    let r: ReturnType<typeof dataTable>;
+    try {
+      r = dataTable(body, rest[0]);
+    } catch (error) {
+      throw new WorkspaceError("NOT_FOUND", (error as Error).message);
+    }
+    return out(r, () => dataTableLines(r));
+  }
   if (query === "findings") {
     const f = body.findings;
     return out(f, () => [
@@ -500,5 +514,5 @@ async function graphQuery(ws: Workspace, principal: Principal, id: string, query
       ...f.reviews.map((r) => `review    ${r.finding}  ${r.verdict} by ${r.by} at ${r.at}${r.note ? `: ${r.note}` : ""}`)
     ]);
   }
-  throw new UsageError(`unknown graph query ${query}; queries are summary, explain, trace, findings, history, impact, diff`);
+  throw new UsageError(`unknown graph query ${query}; queries are summary, explain, trace, data, findings, history, impact, diff`);
 }

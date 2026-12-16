@@ -1,0 +1,136 @@
+data:table:user  [observed]  code names: users  (graph sha256:5a2a2eb930d543f71ff349d2520779043305c110ba427e22723f2b83707f9689)
+schema drizzle:packages/db/drizzle.config.ts (sqlite, drizzle) at packages/db/schema.ts:44; applied: matches
+  fields: id text not null pk, name text not null, email text not null, emailVerified integer, image text, role text, createdAt integer, updatedAt integer, bookmarkQuota integer, storageQuota integer, browserCrawlingEnabled integer, manualTierName text, bookmarkClickAction text not null, archiveDisplayBehaviour text not null, timezone text, backupsEnabled integer not null, backupsFrequency text not null, backupsRetentionDays integer not null, readerFontSize integer, readerLineHeight real, readerFontFamily text, autoTaggingEnabled integer, autoSummarizationEnabled integer, tagStyle text, curatedTagIds text, inferredTagLang text
+  primary key (id); unique (email); 0 other index(es)
+schema packages/db/drizzle (sqlite, sql) at packages/db/drizzle/0000_luxuriant_johnny_blaze.sql:72; applied: matches
+  fields: id text not null pk, name text not null, email text not null, emailVerified integer, image text, role text, bookmarkQuota integer, storageQuota integer, browserCrawlingEnabled integer, bookmarkClickAction text not null, archiveDisplayBehaviour text not null, timezone text, backupsEnabled integer not null, backupsFrequency text not null, backupsRetentionDays integer not null, readerFontSize integer, readerLineHeight real, readerFontFamily text, autoTaggingEnabled integer, autoSummarizationEnabled integer, inferredTagLang text, tagStyle text, curatedTagIds text, manualTierName text, createdAt integer, updatedAt integer
+  primary key (id); unique -; 1 other index(es)
+stored in data:system:sqlite (drizzle:packages/db/drizzle.config.ts, packages/db/drizzle)
+references (0):
+referenced by (24):
+  <- account(userId) ON DELETE cascade; database: enforced by the database
+  <- apiKey(userId) ON DELETE cascade; database: enforced by the database
+  <- assets(userId) ON DELETE cascade; database: enforced by the database
+  <- backups(userId) ON DELETE cascade; database: enforced by the database
+  <- bookmarkLists(userId) ON DELETE cascade; database: enforced by the database
+  <- bookmarkTags(userId) ON DELETE cascade; database: enforced by the database
+  <- bookmarks(userId) ON DELETE cascade; database: enforced by the database
+  <- chatSessions(userId) ON DELETE cascade; database: enforced by the database
+  <- customPrompts(userId) ON DELETE cascade; database: enforced by the database
+  <- highlights(userId) ON DELETE cascade; database: enforced by the database
+  <- importSessions(userId) ON DELETE cascade; database: enforced by the database
+  <- inAppSubscriptions(userId) ON DELETE cascade; database: enforced by the database
+  <- invites(invitedBy) ON DELETE cascade; database: enforced by the database
+  <- listCollaborators(addedBy) ON DELETE set null; database: enforced by the database
+  <- listCollaborators(userId) ON DELETE cascade; database: enforced by the database
+  <- listInvitations(invitedBy) ON DELETE set null; database: enforced by the database
+  <- listInvitations(userId) ON DELETE cascade; database: enforced by the database
+  <- rssFeeds(userId) ON DELETE cascade; database: enforced by the database
+  <- ruleEngineActions(userId) ON DELETE cascade; database: enforced by the database
+  <- ruleEngineRules(userId) ON DELETE cascade; database: enforced by the database
+  <- session(userId) ON DELETE cascade; database: enforced by the database
+  <- subscriptions(userId) ON DELETE cascade; database: enforced by the database
+  <- userReadingProgress(userId) ON DELETE cascade; database: enforced by the database
+  <- webhooks(userId) ON DELETE cascade; database: enforced by the database
+operations reading (32):
+  operation:trpc.admin.createUser [inferred] via packages/trpc/models/users.ts:User.createRaw (depth 1) read at packages/trpc/models/users.ts:98
+  operation:trpc.admin.forceStripeSync [inferred] via packages/trpc/routers/subscriptions.ts:syncStripeDataToDatabase (depth 1) read at packages/trpc/routers/subscriptions.ts:155; via packages/trpc/lib/subscriptionEntitlements.ts:applyUserTierQuotas (depth 2) read at packages/trpc/lib/subscriptionEntitlements.ts:70
+  operation:trpc.admin.getUser [inferred] directly in the handler read at packages/trpc/routers/admin.ts:520
+  operation:trpc.admin.purgeBookmarksOverQuota [inferred] directly in the handler read at packages/trpc/routers/admin.ts:648
+  operation:trpc.admin.resetPassword [inferred] directly in the handler read at packages/trpc/routers/admin.ts:617
+  operation:trpc.admin.stats [inferred] directly in the handler read at packages/trpc/routers/admin.ts:78
+  operation:trpc.admin.userStats [inferred] directly in the handler read at packages/trpc/routers/admin.ts:486
+  operation:trpc.apiKeys.exchange [inferred] via packages/trpc/auth.ts:validatePassword (depth 1) read at packages/trpc/auth.ts:264
+  operation:trpc.bookmarks.createBookmark [inferred] via packages/shared-server/src/services/quotaService.ts:QuotaService.canCreateBookmarkInTransaction (depth 1) read at packages/shared-server/src/services/quotaService.ts:53
+  operation:trpc.bookmarks.summarizeBookmark [inferred] directly in the handler read at packages/trpc/routers/bookmarks.ts:1663
+  operation:trpc.invites.accept [inferred] directly in the handler read at packages/trpc/routers/invites.ts:179; via packages/trpc/models/users.ts:User.createRaw (depth 1) read at packages/trpc/models/users.ts:98
+  operation:trpc.invites.create [inferred] directly in the handler read at packages/trpc/routers/invites.ts:28
+  operation:trpc.publicBookmarks.getPublicBookmarksInList [inferred] via packages/trpc/lib/impersonate.ts:buildImpersonatingAuthedContext (depth 2) read at packages/trpc/lib/impersonate.ts:12
+  operation:trpc.subscriptions.createCheckoutSession [inferred] directly in the handler read at packages/trpc/routers/subscriptions.ts:461
+  operation:trpc.subscriptions.getQuotaUsage [inferred] directly in the handler read at packages/trpc/routers/subscriptions.ts:595
+  operation:trpc.subscriptions.getSubscriptionStatus [inferred] directly in the handler read at packages/trpc/routers/subscriptions.ts:329
+  operation:trpc.subscriptions.handleRevenueCatWebhook [inferred] directly in the handler read at packages/trpc/routers/subscriptions.ts:797; via packages/trpc/lib/subscriptionEntitlements.ts:applyUserTierQuotas (depth 3) read at packages/trpc/lib/subscriptionEntitlements.ts:70
+  operation:trpc.subscriptions.handleWebhook [inferred] via packages/trpc/routers/subscriptions.ts:syncStripeDataToDatabase (depth 2) read at packages/trpc/routers/subscriptions.ts:155; via packages/trpc/lib/subscriptionEntitlements.ts:applyUserTierQuotas (depth 3) read at packages/trpc/lib/subscriptionEntitlements.ts:70
+  operation:trpc.subscriptions.syncWithRevenueCat [inferred] via packages/trpc/lib/subscriptionEntitlements.ts:applyUserTierQuotas (depth 3) read at packages/trpc/lib/subscriptionEntitlements.ts:70
+  operation:trpc.subscriptions.syncWithStripe [inferred] via packages/trpc/routers/subscriptions.ts:syncStripeDataToDatabase (depth 1) read at packages/trpc/routers/subscriptions.ts:155; via packages/trpc/lib/subscriptionEntitlements.ts:applyUserTierQuotas (depth 2) read at packages/trpc/lib/subscriptionEntitlements.ts:70
+  operation:trpc.subscriptions.updateSubscriptionTier [inferred] directly in the handler read at packages/trpc/routers/subscriptions.ts:652; via packages/trpc/lib/subscriptionEntitlements.ts:applyUserTierQuotas (depth 1) read at packages/trpc/lib/subscriptionEntitlements.ts:70
+  operation:trpc.users.bookmarkCounts [inferred] via packages/trpc/models/users.ts:User.fromId_DANGEROUS (depth 2) read at packages/trpc/models/users.ts:58
+  operation:trpc.users.deleteAccount [inferred] via packages/trpc/models/users.ts:User.fromId_DANGEROUS (depth 2) read at packages/trpc/models/users.ts:58
+  operation:trpc.users.hasWrapped [inferred] via packages/trpc/models/users.ts:User.fromId_DANGEROUS (depth 2) read at packages/trpc/models/users.ts:58
+  operation:trpc.users.list [inferred] via packages/trpc/models/users.ts:User.getAll (depth 1) read at packages/trpc/models/users.ts:153
+  operation:trpc.users.settings [inferred] via packages/trpc/models/users.ts:User.fromId_DANGEROUS (depth 2) read at packages/trpc/models/users.ts:58
+  operation:trpc.users.stats [inferred] via packages/trpc/models/users.ts:User.fromId_DANGEROUS (depth 2) read at packages/trpc/models/users.ts:58
+  operation:trpc.users.updateAvatar [inferred] via packages/trpc/models/users.ts:User.fromId_DANGEROUS (depth 2) read at packages/trpc/models/users.ts:58
+  operation:trpc.users.updateProfile [inferred] via packages/trpc/models/users.ts:User.fromId_DANGEROUS (depth 2) read at packages/trpc/models/users.ts:58
+  operation:trpc.users.updateSettings [inferred] via packages/trpc/models/users.ts:User.fromId_DANGEROUS (depth 2) read at packages/trpc/models/users.ts:58
+  operation:trpc.users.whoami [inferred] via packages/trpc/models/users.ts:User.fromId_DANGEROUS (depth 2) read at packages/trpc/models/users.ts:58
+  operation:trpc.users.wrapped [inferred] via packages/trpc/models/users.ts:User.fromId_DANGEROUS (depth 2) read at packages/trpc/models/users.ts:58
+operations writing (10):
+  operation:trpc.admin.createUser [inferred] insert: via packages/trpc/models/users.ts:User.createRaw (depth 1) insert at packages/trpc/models/users.ts:105
+  operation:trpc.admin.forceStripeSync [inferred] update: via packages/trpc/lib/subscriptionEntitlements.ts:applyUserTierQuotas (depth 2) update at packages/trpc/lib/subscriptionEntitlements.ts:56; via packages/trpc/lib/subscriptionEntitlements.ts:applyUserTierQuotas (depth 2) update at packages/trpc/lib/subscriptionEntitlements.ts:78
+  operation:trpc.admin.updateUser [inferred] update: directly in the handler update at packages/trpc/routers/admin.ts:596
+  operation:trpc.invites.accept [inferred] insert: via packages/trpc/models/users.ts:User.createRaw (depth 1) insert at packages/trpc/models/users.ts:105
+  operation:trpc.subscriptions.handleRevenueCatWebhook [inferred] update: via packages/trpc/lib/subscriptionEntitlements.ts:applyUserTierQuotas (depth 3) update at packages/trpc/lib/subscriptionEntitlements.ts:56; via packages/trpc/lib/subscriptionEntitlements.ts:applyUserTierQuotas (depth 3) update at packages/trpc/lib/subscriptionEntitlements.ts:78
+  operation:trpc.subscriptions.handleWebhook [inferred] update: via packages/trpc/lib/subscriptionEntitlements.ts:applyUserTierQuotas (depth 3) update at packages/trpc/lib/subscriptionEntitlements.ts:56; via packages/trpc/lib/subscriptionEntitlements.ts:applyUserTierQuotas (depth 3) update at packages/trpc/lib/subscriptionEntitlements.ts:78
+  operation:trpc.subscriptions.syncWithRevenueCat [inferred] update: via packages/trpc/lib/subscriptionEntitlements.ts:applyUserTierQuotas (depth 3) update at packages/trpc/lib/subscriptionEntitlements.ts:56; via packages/trpc/lib/subscriptionEntitlements.ts:applyUserTierQuotas (depth 3) update at packages/trpc/lib/subscriptionEntitlements.ts:78
+  operation:trpc.subscriptions.syncWithStripe [inferred] update: via packages/trpc/lib/subscriptionEntitlements.ts:applyUserTierQuotas (depth 2) update at packages/trpc/lib/subscriptionEntitlements.ts:56; via packages/trpc/lib/subscriptionEntitlements.ts:applyUserTierQuotas (depth 2) update at packages/trpc/lib/subscriptionEntitlements.ts:78
+  operation:trpc.subscriptions.updateSubscriptionTier [inferred] update: directly in the handler update at packages/trpc/routers/subscriptions.ts:700; directly in the handler update at packages/trpc/routers/subscriptions.ts:724; via packages/trpc/lib/subscriptionEntitlements.ts:applyUserTierQuotas (depth 1) update at packages/trpc/lib/subscriptionEntitlements.ts:56; via packages/trpc/lib/subscriptionEntitlements.ts:applyUserTierQuotas (depth 1) update at packages/trpc/lib/subscriptionEntitlements.ts:78
+  operation:trpc.users.delete [inferred] delete: via packages/trpc/models/users.ts:User.deleteInternal (depth 2) delete at packages/trpc/models/users.ts:188
+deleting one row of this table: STATIC PREDICTION from declared foreign keys, not observed behaviour (a run confirms or contradicts it):
+  account rows whose (userId) reference it would be deleted (ON DELETE CASCADE)  [database: enforced by the database]
+  apiKey rows whose (userId) reference it would be deleted (ON DELETE CASCADE)  [database: enforced by the database]
+  assets rows whose (userId) reference it would be deleted (ON DELETE CASCADE)  [database: enforced by the database]
+    then backups rows whose (assetId) reference it would be deleted (ON DELETE CASCADE)  [database: enforced by the database]
+  backups rows whose (userId) reference it would be deleted (ON DELETE CASCADE)  [database: enforced by the database]
+  bookmarkLists rows whose (userId) reference it would be deleted (ON DELETE CASCADE)  [database: enforced by the database]
+    then bookmarkLists rows whose (parentId) reference it would have the referencing column(s) set to NULL (ON DELETE SET NULL)  [database: enforced by the database]
+    then bookmarksInLists rows whose (listId) reference it would be deleted (ON DELETE CASCADE)  [database: enforced by the database]
+    then importSessions rows whose (rootListId) reference it would have the referencing column(s) set to NULL (ON DELETE SET NULL)  [database: enforced by the database]
+    then listCollaborators rows whose (listId) reference it would be deleted (ON DELETE CASCADE)  [database: enforced by the database]
+      then bookmarksInLists rows whose (listMembershipId) reference it would be deleted (ON DELETE CASCADE)  [database: enforced by the database]
+    then listInvitations rows whose (listId) reference it would be deleted (ON DELETE CASCADE)  [database: enforced by the database]
+    then ruleEngineActions rows whose (userId, listId) reference it would be deleted (ON DELETE CASCADE)  [database: enforced by the database]
+  bookmarkTags rows whose (userId) reference it would be deleted (ON DELETE CASCADE)  [database: enforced by the database]
+    then ruleEngineActions rows whose (userId, tagId) reference it would be deleted (ON DELETE CASCADE)  [database: enforced by the database]
+    then ruleEngineRules rows whose (userId, tagId) reference it would be deleted (ON DELETE CASCADE)  [database: enforced by the database]
+      then ruleEngineActions rows whose (ruleId) reference it would be deleted (ON DELETE CASCADE)  [database: enforced by the database]
+    then tagsOnBookmarks rows whose (tagId) reference it would be deleted (ON DELETE CASCADE)  [database: enforced by the database]
+  bookmarks rows whose (userId) reference it would be deleted (ON DELETE CASCADE)  [database: enforced by the database]
+    then assets rows whose (bookmarkId) reference it would be deleted (ON DELETE CASCADE)  [database: enforced by the database]
+      then backups rows whose (assetId) reference it would be deleted (ON DELETE CASCADE)  [database: enforced by the database]
+    then bookmarkAssets rows whose (id) reference it would be deleted (ON DELETE CASCADE)  [database: enforced by the database]
+    then bookmarkLinks rows whose (id) reference it would be deleted (ON DELETE CASCADE)  [database: enforced by the database]
+    then bookmarkTexts rows whose (id) reference it would be deleted (ON DELETE CASCADE)  [database: enforced by the database]
+    then bookmarksInLists rows whose (bookmarkId) reference it would be deleted (ON DELETE CASCADE)  [database: enforced by the database]
+    then highlights rows whose (bookmarkId) reference it would be deleted (ON DELETE CASCADE)  [database: enforced by the database]
+    then importSessionBookmarks rows whose (bookmarkId) reference it would be deleted (ON DELETE CASCADE)  [database: enforced by the database]
+    then importStagingBookmarks rows whose (resultBookmarkId) reference it would have the referencing column(s) set to NULL (ON DELETE SET NULL)  [database: enforced by the database]
+    then rssFeedImports rows whose (bookmarkId) reference it would have the referencing column(s) set to NULL (ON DELETE SET NULL)  [database: enforced by the database]
+    then tagsOnBookmarks rows whose (bookmarkId) reference it would be deleted (ON DELETE CASCADE)  [database: enforced by the database]
+    then userReadingProgress rows whose (bookmarkId) reference it would be deleted (ON DELETE CASCADE)  [database: enforced by the database]
+  chatSessions rows whose (userId) reference it would be deleted (ON DELETE CASCADE)  [database: enforced by the database]
+    then chatMessages rows whose (chatId) reference it would be deleted (ON DELETE CASCADE)  [database: enforced by the database]
+  customPrompts rows whose (userId) reference it would be deleted (ON DELETE CASCADE)  [database: enforced by the database]
+  highlights rows whose (userId) reference it would be deleted (ON DELETE CASCADE)  [database: enforced by the database]
+  importSessions rows whose (userId) reference it would be deleted (ON DELETE CASCADE)  [database: enforced by the database]
+    then importSessionBookmarks rows whose (importSessionId) reference it would be deleted (ON DELETE CASCADE)  [database: enforced by the database]
+    then importStagingBookmarks rows whose (importSessionId) reference it would be deleted (ON DELETE CASCADE)  [database: enforced by the database]
+  inAppSubscriptions rows whose (userId) reference it would be deleted (ON DELETE CASCADE)  [database: enforced by the database]
+  invites rows whose (invitedBy) reference it would be deleted (ON DELETE CASCADE)  [database: enforced by the database]
+  listCollaborators rows whose (addedBy) reference it would have the referencing column(s) set to NULL (ON DELETE SET NULL)  [database: enforced by the database]
+  listCollaborators rows whose (userId) reference it would be deleted (ON DELETE CASCADE)  [database: enforced by the database]
+    then bookmarksInLists rows whose (listMembershipId) reference it would be deleted (ON DELETE CASCADE)  [database: enforced by the database]
+  listInvitations rows whose (invitedBy) reference it would have the referencing column(s) set to NULL (ON DELETE SET NULL)  [database: enforced by the database]
+  listInvitations rows whose (userId) reference it would be deleted (ON DELETE CASCADE)  [database: enforced by the database]
+  rssFeeds rows whose (userId) reference it would be deleted (ON DELETE CASCADE)  [database: enforced by the database]
+    then rssFeedImports rows whose (rssFeedId) reference it would be deleted (ON DELETE CASCADE)  [database: enforced by the database]
+  ruleEngineActions rows whose (userId) reference it would be deleted (ON DELETE CASCADE)  [database: enforced by the database]
+  ruleEngineRules rows whose (userId) reference it would be deleted (ON DELETE CASCADE)  [database: enforced by the database]
+    then ruleEngineActions rows whose (ruleId) reference it would be deleted (ON DELETE CASCADE)  [database: enforced by the database]
+  session rows whose (userId) reference it would be deleted (ON DELETE CASCADE)  [database: enforced by the database]
+  subscriptions rows whose (userId) reference it would be deleted (ON DELETE CASCADE)  [database: enforced by the database]
+  userReadingProgress rows whose (userId) reference it would be deleted (ON DELETE CASCADE)  [database: enforced by the database]
+  webhooks rows whose (userId) reference it would be deleted (ON DELETE CASCADE)  [database: enforced by the database]
+operations that can delete rows of this table:
+  operation:trpc.users.delete [inferred] deletes directly: via packages/trpc/models/users.ts:User.deleteInternal (depth 2) delete at packages/trpc/models/users.ts:188
+structure only: no ownership is derived from foreign keys or column names
