@@ -225,6 +225,14 @@ is refused. The corrected citation `memo_service_converter.go:186` (`convertReac
   `runtime.assertion-failed`. Only what a test asserts is evidence of behaviour; coverage is not. Runs of AppWorks probes
   (`origin: "probe"`, test files AppWorks wrote and the approval covered) are recorded as `runtime.probe-run.*`. They
   never become `covered-by` or test nodes.
+- **Probes and state.** A probe is a new test file, its full text and digest in the plan, written into the observation
+  clone only. TypeScript probes are jest or vitest files whose literal tests request or call the handler. Go probes
+  (`go-probes.ts`) are new `_test.go` files in a directory that already holds Go files. Each takes that package's clause
+  (or `p_test`), calls the handler's method by name, and runs each `func TestX(t *testing.T)` with the same `go test`
+  argv as the application's tests. Nothing else about Go testing is added. A probe prints what it observes as
+  `APPWORKS-STATE {"label", "change"}` lines, which become the run's `stateChanges`. For Go they are read from the
+  `Output` of `go test -json` events. A Go run that ran no test carries go's reason as its note: modules or imports did
+  not resolve (`[setup failed]`), or the package did not compile (`[build failed]`). Neither counts as a test failure.
 
 ## 5b. Runtime evidence (`appworks.runtime-evidence/1`)
 

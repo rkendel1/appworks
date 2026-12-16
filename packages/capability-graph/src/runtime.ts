@@ -259,6 +259,47 @@ export function goTestVerdict(jsonLines: string, test: string): "pass" | "fail" 
   return verdict;
 }
 
+/** The text a `go test -json` run printed, decoded from its events' `Output` fields (plain lines are kept as they are). */
+export function goTestOutput(jsonLines: string): string {
+  let out = "";
+  for (const line of jsonLines.split("\n")) {
+    if (!line.startsWith("{")) {
+      if (line) out += `${line}\n`;
+      continue;
+    }
+    try {
+      const e = JSON.parse(line) as { Output?: unknown };
+      if (typeof e.Output === "string") out += e.Output;
+    } catch {
+      out += `${line}\n`;
+    }
+  }
+  return out;
+}
+
+/**
+ * Why a `go test -json` run ran no test, when go says so: `setup` (the package's modules or imports could not be resolved,
+ * `[setup failed]`), `build` (it did not compile: a `build-fail` event, `FailedBuild`, or `[build failed]`). Undefined when
+ * go reports neither: a test that failed, timed out, or was not found is told by the verdict.
+ */
+export function goTestFailure(jsonLines: string): "setup" | "build" | undefined {
+  let failure: "setup" | "build" | undefined;
+  for (const line of jsonLines.split("\n")) {
+    let e: { Action?: unknown; Output?: unknown; FailedBuild?: unknown } | undefined;
+    if (line.startsWith("{")) {
+      try {
+        e = JSON.parse(line) as typeof e;
+      } catch {
+        e = undefined;
+      }
+    }
+    const text = typeof e?.Output === "string" ? e.Output : e ? "" : line;
+    if (/\[setup failed\]/.test(text)) return "setup";
+    if (e?.Action === "build-fail" || (typeof e?.FailedBuild === "string" && e.FailedBuild) || /\[build failed\]/.test(text)) failure = "build";
+  }
+  return failure;
+}
+
 /** The outcome of one run from the process's end and the test's own verdict. Exit 0 with no verdict is not a pass. */
 export function outcomeOf(exitCode: number | null, timedOut: boolean, verdict: "pass" | "fail" | "skip" | "none"): TestOutcome {
   if (timedOut) return "timed-out";

@@ -202,4 +202,77 @@ describe.skipIf(!hasGo)("observing an operation's tests under approval", () => {
       await ws.close();
     }
   }, 300_000);
+
+  it("writes an approved Go probe into the clone, keeps the state it prints, and records a probe that does not compile as such", async () => {
+    const { mirror } = notesRepository(COMPILABLE);
+    const home = tempDir("ws-observe-probe-home-");
+    const ws = await openWorkspace({ home });
+    try {
+      const id = await advanceTo(ws, mirror, "assess");
+      await step(ws, OPERATOR, id, "map");
+      const path = "server/appworks_probe_test.go";
+      const text = `package server
+
+import (
+	"context"
+	"fmt"
+	"testing"
+
+	pb "example.com/notes/gen/notes"
+	"example.com/notes/store"
+)
+
+func TestAppWorksProbeReadsNote(t *testing.T) {
+	s := &Service{Store: store.New()}
+	if _, err := s.GetNote(context.Background(), &pb.GetNoteRequest{Name: "notes/a"}); err != nil {
+		t.Fatal(err)
+	}
+	fmt.Println(\`APPWORKS-STATE {"label":"read","change":{}}\`)
+	fmt.Println("APPWORKS-STATE not json")
+}
+`;
+      // Refused at plan time: not a _test.go file, another package, a probe that does not call the handler.
+      await expect(step(ws, OPERATOR, id, "plan-observation", { operation: GET_NOTE, probes: JSON.stringify([{ path: "server/appworks_probe.go", text }]) })).rejects.toMatchObject({ code: "UNSUPPORTED" });
+      await expect(step(ws, OPERATOR, id, "plan-observation", { operation: GET_NOTE, probes: JSON.stringify([{ path, text: text.replace("package server", "package store") }]) })).rejects.toMatchObject({ code: "UNSUPPORTED" });
+      await expect(step(ws, OPERATOR, id, "plan-observation", { operation: GET_NOTE, probes: JSON.stringify([{ path, text: text.replace("s.GetNote(", "s.DeleteNote(") }]) })).rejects.toMatchObject({ code: "NOT_FOUND" });
+
+      const run = async (probe: string) => {
+        await step(ws, OPERATOR, id, "plan-observation", { operation: GET_NOTE, tests: "TestGetNote", probes: JSON.stringify([{ path, text: probe }]) });
+        const planRecord = (await ws.records<ArtifactRecord>(OPERATOR, "Artifact", id)).filter((a) => a.kind === "observation-plan").at(-1)!;
+        const plan = JSON.parse(execFileSync("cat", [`${home}/${planRecord.path}`], { encoding: "utf8" })) as ObservationPlan;
+        const subject = await ws.approvalSubject(OPERATOR, id, "run-tests");
+        expect(subject.subject).toBe(plan.digest);
+        await ws.approve(OPERATOR, id, { action: "run-tests", subject: subject.subject });
+        await step(ws, OPERATOR, id, "observe").catch(() => undefined);
+        const record = (await ws.records<ArtifactRecord>(OPERATOR, "Artifact", id)).filter((a) => a.kind === "runtime-evidence").at(-1)!;
+        return { plan, evidence: JSON.parse(execFileSync("cat", [`${home}/${record.path}`], { encoding: "utf8" })) as RuntimeEvidence };
+      };
+
+      const first = await run(text);
+      // The plan carries the probe's full text and digest, and runs it with the same go test argv as the application's tests.
+      expect(first.plan.probes).toEqual([expect.objectContaining({ path, text })]);
+      const probeTest = first.plan.tests.find((t) => t.origin === "probe")!;
+      expect(probeTest).toMatchObject({ node: `probe:${path}#TestAppWorksProbeReadsNote`, argv: ["go", "test", "./server", "-run", "^TestAppWorksProbeReadsNote$", "-count=1", "-json", "-covermode=set", "-coverpkg=./...", "-coverprofile={coverprofile}"] });
+      const probeRun = first.evidence.runs.find((r) => r.origin === "probe")!;
+      expect(probeRun).toMatchObject({ outcome: "passed", verdict: "pass" });
+      // The state line is read from go's JSON events; the malformed one is skipped.
+      expect(probeRun.stateChanges).toEqual([{ label: "read", change: {} }]);
+      expect(first.evidence.runs.find((r) => r.name === "TestGetNote")).toMatchObject({ outcome: "passed" });
+      expect(first.evidence.runs.find((r) => r.name === "TestGetNote")!.stateChanges).toBeUndefined();
+      // A probe is never coverage of the operation: mapping keeps it out of covered-by.
+      await step(ws, OPERATOR, id, "map");
+      const g = (await ws.graph(OPERATOR, id)).body;
+      expect(g.edges.some((e) => e.kind === "covered-by" && e.to.startsWith("probe:"))).toBe(false);
+
+      // A probe that does not compile breaks its whole package: every run of it says so, and none is a test failure.
+      const second = await run(text.replace("t.Fatal(err)", "t.Fatal(undefinedThing)"));
+      expect(second.plan.digest).not.toBe(first.plan.digest);
+      for (const r of second.evidence.runs) {
+        expect(r).toMatchObject({ outcome: "incomplete", verdict: "none" });
+        expect(r.note).toMatch(/did not compile \(\[build failed\]\)/);
+      }
+    } finally {
+      await ws.close();
+    }
+  }, 300_000);
 });
