@@ -2,7 +2,7 @@
   "scores": [
     {
       "format": "appworks.investigation-evaluation/1",
-      "run": "extractions/karakeep-highlights/evaluation/27bf814-highlights-delete-blind-1.json",
+      "run": "docs/m2/karakeep/evaluation/27bf814-highlights-delete-blind-1.json",
       "subject": "operation:trpc.highlights.delete",
       "graph": "sha256:325cb55ab330fc707b3aa645117237388faba1fe427ec4d5cd42020e6ff216de",
       "revision": "27bf814dad41e572550b4d0deb9aaaab37f6d0d6",

@@ -1,4 +1,4 @@
-run extractions/karakeep-highlights/evaluation/27bf814-highlights-delete-blind-1.json: finished in 22 turns; tokens in 332463 out 6693
+run docs/m2/karakeep/evaluation/27bf814-highlights-delete-blind-1.json: finished in 22 turns; tokens in 332463 out 6693
   graph sha256:325cb55ab330… revision 27bf814dad41 agent anthropic/claude-sonnet-5-5 instructions sha256:f2b9084f8db5…
   required facts 6/7; manual rediscovered 8/9; abstentions 1
   findings kept: 8 accepted, 0 uncertain, 0 refused by today's checks

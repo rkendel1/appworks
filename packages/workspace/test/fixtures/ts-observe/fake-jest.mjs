@@ -7,7 +7,9 @@
  * - `fail`: an assertion fails; the handler ran.
  * - `elsewhere`: passes, but only the controller's first line (an import) executed, not the handler.
  * - `threshold`: passes, then jest exits 1 (a coverage threshold).
- * - `load-error`: the suite fails to load: a failed test result with no assertion results and a message, exit 1.
+ * - `load-error`: the suite fails to load: a failed test result with no assertion results and a message, exit 1, and no
+ *   coverage (as vitest without `reportOnFailure`). Its setup error is printed first, followed by 9 KB of warnings, so the
+ *   error survives only in the output's head.
  * - `no-match`: `-t` matched nothing: every test of the file pending, exit 0.
  * - `empty`: a result with no test at all, exit 0.
  * - `hang`: never exits.
@@ -48,6 +50,8 @@ export function run(control) {
     process.exit(134);
   }
 
+  if (behavior === "load-error") console.error(`SETUP ERROR: migrations folder not found\n${"warning: tsconfig could not be parsed\n".repeat(250)}`);
+
   // Istanbul coverage-final.json: one statement per non-empty line of the controller.
   const controller = resolve("src", "notes.controller.ts");
   const lines = readFileSync(controller, "utf8").split("\n");
@@ -60,7 +64,7 @@ export function run(control) {
     s[id] = behavior === "load-error" || behavior === "no-match" || behavior === "empty" ? 0 : behavior === "elsewhere" ? (i === 0 ? 1 : 0) : 1;
   });
   mkdirSync(coverage, { recursive: true });
-  writeFileSync(join(coverage, "coverage-final.json"), JSON.stringify({ [controller]: { path: controller, statementMap, fnMap: {}, branchMap: {}, s, f: {}, b: {} } }));
+  if (behavior !== "load-error") writeFileSync(join(coverage, "coverage-final.json"), JSON.stringify({ [controller]: { path: controller, statementMap, fnMap: {}, branchMap: {}, s, f: {}, b: {} } }));
 
   const assertion = (name, status) => ({ ancestorTitles: [suite], fullName: name, title: name.slice(suite.length + 1), status, failureMessages: status === "failed" ? ["Error: expect(received).toBe(expected)\n\nExpected: 200\nReceived: 404"] : [] });
   const specPath = resolve(spec);

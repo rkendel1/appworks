@@ -65,7 +65,7 @@ export function lockedVitest(lock: string, pkg: string, hoisted: boolean): { ver
 export function testArgv(x: { runner: TestRunner; bin: string; rel: string; pattern: string; e2e?: boolean; provider?: "istanbul" | "v8" }): string[] {
   if (x.runner === "jest")
     return ["node", "--experimental-vm-modules", x.bin, ...(x.e2e ? ["--config", "jest-e2e.json"] : []), "--runTestsByPath", x.rel, "-t", x.pattern, "--ci", "--runInBand", "--coverage", "--coverageReporters=json", "--coverageDirectory={coverdir}", "--json", "--outputFile={result}"];
-  return ["node", x.bin, "run", x.rel, "-t", x.pattern, "--coverage.enabled", `--coverage.provider=${x.provider ?? "istanbul"}`, "--coverage.reporter=json", "--coverage.reportsDirectory={coverdir}", "--coverage.allowExternal", "--reporter=json", "--outputFile={result}"];
+  return ["node", x.bin, "run", x.rel, "-t", x.pattern, "--coverage.enabled", `--coverage.provider=${x.provider ?? "istanbul"}`, "--coverage.reporter=json", "--coverage.reportsDirectory={coverdir}", "--coverage.allowExternal", "--coverage.reportOnFailure", "--reporter=json", "--outputFile={result}"];
 }
 
 /** The runner's entry point, relative to the package directory: in the package's node_modules, or the root's (hoisted). */

@@ -88,7 +88,7 @@ describe("how a TypeScript observation runs a package's tests", () => {
     expect(runnerBin("vitest", "packages/trpc", false)).toBe("node_modules/vitest/vitest.mjs");
     expect(testArgv({ runner: "vitest", bin: runnerBin("vitest", "packages/trpc", true), rel: "routers/highlights.test.ts", pattern, provider: "v8" })).toEqual([
       "node", "../../node_modules/vitest/vitest.mjs", "run", "routers/highlights.test.ts", "-t", pattern,
-      "--coverage.enabled", "--coverage.provider=v8", "--coverage.reporter=json", "--coverage.reportsDirectory={coverdir}", "--coverage.allowExternal",
+      "--coverage.enabled", "--coverage.provider=v8", "--coverage.reporter=json", "--coverage.reportsDirectory={coverdir}", "--coverage.allowExternal", "--coverage.reportOnFailure",
       "--reporter=json", "--outputFile={result}"
     ]);
     expect(testArgv({ runner: "vitest", bin: "b", rel: "r", pattern: "p" })).toContain("--coverage.provider=istanbul");

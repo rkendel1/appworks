@@ -57,9 +57,31 @@ What this shows, and what it does not:
 
 ## Runtime evidence
 
-Plan `sha256:31c9cc944e1b…` (pending approval; it supersedes `b4d15133…`, whose probe wrongly expected foreign keys off) runs Karakeep's own "delete highlight" test plus an AppWorks probe
-(`docs/m2/karakeep/probes/appworks-probe.highlights-delete.test.ts`). The probe snapshots every table of the app's own
-in-memory database before and after each call, for these cases:
+**Run 1: approved, executed, and incomplete** (`../evidence/runtime-evidence-1-incomplete.json`; plan `sha256:31c9cc94…`,
+approval consumed).
+- Every step of the preparation succeeded: the offline install, adding the coverage provider, and building the
+  dependencies.
+- vitest started for each of the 7 tests, wrote its JSON report and exited 1. No coverage was written, and no verdict was
+  read.
+- **AppWorks could not say why.** Two faults in AppWorks itself, not in Karakeep:
+  - vitest writes no coverage when a test fails unless `coverage.reportOnFailure` is set, and AppWorks reported the
+    missing coverage instead of the runner's own reason;
+  - the evidence kept only the last 4 KB of output, which held tsconfig-parsing warnings, so the error printed before
+    them was lost.
+- The same vitest 4.1.12 and coverage provider, run with the same arguments on a small project of my own, exit 0 and write
+  coverage. So the harness works, and the Karakeep tests failed or errored for a reason this run did not record.
+- **Nothing is claimed from run 1.**
+
+Fixed (with an end-to-end test of a suite that fails to load, writes no coverage, and prints its error before 9 KB of
+warnings):
+- the vitest plan sets `--coverage.reportOnFailure`;
+- a run's note gives the runner's reason before the missing coverage;
+- long output keeps its first 4 KB (`outputHead`) as well as its last.
+
+**Run 2:** plan `sha256:38d46ca1…`, the same tests and probe with the fixed runner. Not yet approved.
+
+The probe (`../probes/appworks-probe.highlights-delete.test.ts`) snapshots every table of the app's own in-memory
+database before and after each call, for these cases:
 
 - the owner deletes;
 - another user deletes;
