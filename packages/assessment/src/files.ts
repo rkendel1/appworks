@@ -10,7 +10,7 @@
  *   filesystem traversal order.
  */
 import { createHash } from "node:crypto";
-import { closeSync, constants, fstatSync, lstatSync, openSync, readFileSync, readSync, readdirSync, realpathSync } from "node:fs";
+import { closeSync, constants, fstatSync, lstatSync, openSync, readFileSync, readlinkSync, readSync, readdirSync, realpathSync } from "node:fs";
 import { join, relative, resolve, sep } from "node:path";
 
 /** Directories never descended into: dependencies, vendored code, build output and VCS metadata. */
@@ -189,54 +189,46 @@ export function readRepositoryFile(root: string, path: string): string {
 }
 
 /**
- * The blob id git's index holds for each path, read from `.git/index` as a file (versions 2 and 3; nothing is executed).
- * `undefined` when there is no index this reader can read (no `.git` directory, version 4, a malformed file).
+ * The exact source tree under `root`: every file, as `<mode> sha256:<hex>` (mode `100644`, `100755`, or `120000` for a
+ * symbolic link, whose target is hashed), by repository-relative path. Only `.git` is left out: ignored files, generated
+ * files, vendored code and anything untracked are part of what a run executes with, so they are part of the tree. The
+ * digest is over the sorted entries. Reads only. `exclude` names further top-level-or-nested directory names to skip
+ * (for a tree taken after preparation, where installed dependencies are not source).
  */
-export function gitIndexBlobs(root: string): Map<string, { blob: string; size: number }> | undefined {
-  let buf: Buffer;
-  try {
-    const path = join(root, ".git", "index");
-    if (lstatSync(join(root, ".git")).isSymbolicLink() || lstatSync(path).isSymbolicLink()) return undefined;
-    buf = readFileSync(path);
-  } catch {
-    return undefined;
-  }
-  if (buf.length < 12 || buf.toString("latin1", 0, 4) !== "DIRC") return undefined;
-  const version = buf.readUInt32BE(4);
-  if (version !== 2 && version !== 3) return undefined;
-  const count = buf.readUInt32BE(8);
-  // A sha256 repository's ids are 32 bytes: read the object format from the config.
-  let config = "";
-  try {
-    config = readFileSync(join(root, ".git", "config"), "utf8");
-  } catch {
-    /* sha1 */
-  }
-  const idBytes = /objectformat\s*=\s*sha256/i.test(config) ? 32 : 20;
-  const out = new Map<string, { blob: string; size: number }>();
-  let at = 12;
-  for (let n = 0; n < count; n++) {
-    if (at + 40 + idBytes + 2 > buf.length) return undefined;
-    const size = buf.readUInt32BE(at + 36);
-    const blob = buf.toString("hex", at + 40, at + 40 + idBytes);
-    const flags = buf.readUInt16BE(at + 40 + idBytes);
-    let name = at + 40 + idBytes + 2;
-    if (version === 3 && flags & 0x4000) name += 2;
-    const end = buf.indexOf(0, name);
-    if (end < 0) return undefined;
-    const path = buf.toString("utf8", name, end);
-    // Entries are padded with 1 to 8 NULs to a multiple of 8 bytes.
-    const length = end - at;
-    at += length + (8 - (length % 8));
-    if ((flags >> 12) & 3) continue; // a merge stage: not a plain entry
-    out.set(path, { blob, size });
-  }
-  return out;
+export interface SourceTree {
+  files: Record<string, string>;
+  digest: string;
 }
 
-/** The id git gives a blob of `content` (sha1, or sha256 for a sha256 repository's 64-character ids). */
-export function gitBlobId(content: Buffer, sha256Ids = false): string {
-  return createHash(sha256Ids ? "sha256" : "sha1").update(`blob ${content.length}\0`).update(content).digest("hex");
+export function sourceTree(root: string, options: { exclude?: readonly string[] } = {}): SourceTree {
+  const skip = new Set([".git", ...(options.exclude ?? [])]);
+  const files: Record<string, string> = {};
+  const visit = (dir: string) => {
+    for (const name of readdirSync(dir).sort()) {
+      if (skip.has(name)) continue;
+      const absolute = join(dir, name);
+      const path = toPosix(relative(root, absolute));
+      const stat = lstatSync(absolute);
+      if (stat.isSymbolicLink()) files[path] = `120000 sha256:${createHash("sha256").update(readlinkSync(absolute)).digest("hex")}`;
+      else if (stat.isDirectory()) visit(absolute);
+      else if (stat.isFile()) files[path] = `${stat.mode & 0o111 ? "100755" : "100644"} sha256:${createHash("sha256").update(readFileSync(absolute)).digest("hex")}`;
+      else files[path] = "other";
+    }
+  };
+  visit(root);
+  const sorted = Object.fromEntries(Object.entries(files).sort(([x], [y]) => (x < y ? -1 : x > y ? 1 : 0)));
+  const hash = createHash("sha256");
+  for (const [path, entry] of Object.entries(sorted)) hash.update(`${path}\0${entry}\n`);
+  return { files: sorted, digest: `sha256:${hash.digest("hex")}` };
+}
+
+/** How `now` differs from `then`: files added, removed and changed (content or mode), each sorted. */
+export function compareSourceTrees(then: Record<string, string>, now: Record<string, string>): { added: string[]; removed: string[]; changed: string[] } {
+  return {
+    added: Object.keys(now).filter((p) => !(p in then)).sort(),
+    removed: Object.keys(then).filter((p) => !(p in now)).sort(),
+    changed: Object.keys(now).filter((p) => p in then && then[p] !== now[p]).sort()
+  };
 }
 
 /** The repository's identity from `.git` files, if present. Never runs git; credentials in remote URLs are removed. */

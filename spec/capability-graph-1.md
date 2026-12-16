@@ -497,14 +497,21 @@ of that shape (cheerio's `$el.children("h3").first()`) is read as one; a whole-c
   filter with its conditions in sorted order (`and(a, b)` = `and(b, a)`), value sources, set columns, joins and transaction.
   `changed`, `added`, `removed`, and, called out, `principalLost` / `principalGained` (an update or delete losing or
   gaining an unconditional principal filter) and `nowEveryRow` (an update or delete whose filter became none).
-* **Runtime evidence does not outlive its source.** Evidence is joined only at its revision, from the assessment its plan
-  was made from (`RUNTIME_REVISION`, `RUNTIME_ASSESSMENT`), and with the files it speaks for unchanged in the checkout
-  (`RUNTIME_SOURCE_CHANGED`): the handler's file or package and every file a run executed. The runner records them as
-  `sources` (each file's sha256 in the clone that ran, probes aside); evidence recorded before has none, and each file is
-  then compared with the blob git's index holds for it, read as a file (an edit not staged is found, a staged one not
-  committed is not; an unreadable index refuses the evidence). Needed because a working-tree edit keeps the revision and,
-  when the assessment does not cite the edited code, the assessment digest too (seen with Karakeep and HedgeDoc; §4 of
-  `docs/data/operation-effects.md`). In the workspace the pinned checkout's tree digest already refuses any edit.
+* **Runtime evidence binds to the exact source tree it executed.** Evidence is joined only at its revision, from the
+  assessment its plan was made from (`RUNTIME_REVISION`, `RUNTIME_ASSESSMENT`), and only to a checkout whose source tree is
+  the tree its runs executed. The runner records `tree`: every file of the clone (`.git` aside; ignored, generated and
+  untracked files included; nothing size-capped) as `<mode> sha256:<hex>` (a symbolic link by its target), with a digest
+  over the sorted entries, taken after the clone is checked out and before any probe is written or preparation step runs.
+  The builder takes the checkout's tree the same way (`sourceTree`, read-only) and refuses any difference with
+  `RUNTIME_SOURCE_CHANGED`, naming the files changed (content or mode), added and removed: a staged, unstaged, untracked,
+  ignored-but-present or deleted file is a different tree, whatever the runs executed. Evidence without `tree` (recorded
+  before it existed), or whose entries do not give its digest, is refused with `RUNTIME_PROVENANCE_INSUFFICIENT`: observe
+  again. No weaker check (revision, assessment digest, git's index) stands in for it. The runner also records `generated`:
+  the files preparation and the runs added, changed or removed in the clone (`node_modules` and probes aside), for review;
+  they are execution inputs no checkout holds, and the evidence says so rather than binding to them. Needed because a
+  working-tree edit keeps the revision and, when the assessment does not cite the edited code, the assessment digest too
+  (seen with Karakeep and HedgeDoc; §4 of `docs/data/operation-effects.md`). In the workspace the pinned checkout's tree
+  digest also refuses any edit; mapping reports refused evidence as `RUNTIME_NOT_MAPPED`.
 * **Data contract.** `dataContract(graph)` (`appworks-graph contract`, `project graph <id> contract`,
   `appworks.data-contract/1`): a projection of one graph with its own digest, no state of its own: resources (schemas,
   drift), relationships (ON DELETE, declared and enforced), per operation what it reads, creates, changes and deletes with

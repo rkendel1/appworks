@@ -4,7 +4,7 @@
  * when the static call graph cannot tell.
  */
 import { beforeAll, describe, expect, it } from "vitest";
-import { assessRepository, type ApplicationAssessment } from "@appport/assessment";
+import { assessRepository, sourceTree, type ApplicationAssessment } from "@appport/assessment";
 import { buildGraph, declaredInputs, FINDINGS_FORMAT, locateCallSites, RUNTIME_EVIDENCE_FORMAT, sealRuntime, type CallSites, type CapabilityGraph, type Finding, type FindingsDocument } from "../src/index.js";
 import { FILES, lineOf, notesApp } from "./notes-app.js";
 
@@ -227,7 +227,7 @@ describe("adversarial claims: declared inputs, declarations and runtime contradi
     const handler = g0.nodes.find((n) => n.id.endsWith("APIService.GetNote") && n.kind === "function")!;
     const range = handler.attributes.range as { startLine: number; endLine: number };
     const runtime = (outcome: "passed" | "failed", executed: Record<string, Array<[number, number]>>) =>
-      sealRuntime({ format: RUNTIME_EVIDENCE_FORMAT, plan: "sha256:plan", approval: "a", application: { repository: "r", revision: app.revision }, graph: g0.digest, assessment: assessment.digest, operation: GET, handler: handler.id, runner: { toolchain: "go", platform: "p" }, runs: [{ node: TEST, name: "TestGetNote", argv: ["go"], startedAt: "t", durationMs: 1, exitCode: outcome === "passed" ? 0 : 1, signal: null, outcome, verdict: outcome === "passed" ? "pass" : "fail", coverage: { mode: "set", profileDigest: "sha256:p", blocks: 4, executedBlocks: 1, executed }, outputTail: "", outputDigest: "sha256:o" }], scope: { provesSemantics: false, provesAuthorization: false, provesProductionBehavior: false } });
+      sealRuntime({ format: RUNTIME_EVIDENCE_FORMAT, plan: "sha256:plan", approval: "a", application: { repository: "r", revision: app.revision }, graph: g0.digest, assessment: assessment.digest, operation: GET, handler: handler.id, runner: { toolchain: "go", platform: "p" }, tree: sourceTree(app.repo), runs: [{ node: TEST, name: "TestGetNote", argv: ["go"], startedAt: "t", durationMs: 1, exitCode: outcome === "passed" ? 0 : 1, signal: null, outcome, verdict: outcome === "passed" ? "pass" : "fail", coverage: { mode: "set", profileDigest: "sha256:p", blocks: 4, executedBlocks: 1, executed }, outputTail: "", outputDigest: "sha256:o" }], scope: { provesSemantics: false, provesAuthorization: false, provesProductionBehavior: false } });
     const withRun = (rt: ReturnType<typeof runtime>) => buildGraph({ assessment, repo: app.repo, callSites, runtime: [rt], findings: [doc(app.revision, [covered])] });
     const failed = withRun(runtime("failed", { "server/api/service.go": [[range.startLine, range.startLine]] }));
     expect(verdict(failed, "covered")).toBe("rejected");

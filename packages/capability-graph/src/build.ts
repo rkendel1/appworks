@@ -11,9 +11,9 @@ import { createHash } from "node:crypto";
 import { claimProblems, resolveCitation, type GraphView } from "./paths.js";
 import { addDataModel } from "./data.js";
 import { traceScope, traceValue, type TraceScope } from "./filters.js";
-import { executedFunctions, intact, runtimeSourceChanges, RUNTIME_EVIDENCE_FORMAT, type RuntimeEvidence } from "./runtime.js";
+import { executedFunctions, intact, runtimeProvenance, runtimeProvenanceProblem, RUNTIME_EVIDENCE_FORMAT, type RuntimeEvidence } from "./runtime.js";
 import { digestOf } from "@appport/protocol";
-import { assessRepositoryWithCallSites, gitIdentity, readRepositoryFile, DATA_MODEL_FORMAT, type ApplicationAssessment, type Candidate, type DataModel, type DeclaredFunction, type Evidence, type ResolvedCallSite, type TsProgram, type UnresolvedCallSite, type QueryShape, type FilterCondition, drizzleFilter, tokenize, goSqlStatements } from "@appport/assessment";
+import { assessRepositoryWithCallSites, gitIdentity, sourceTree, type SourceTree, readRepositoryFile, DATA_MODEL_FORMAT, type ApplicationAssessment, type Candidate, type DataModel, type DeclaredFunction, type Evidence, type ResolvedCallSite, type TsProgram, type UnresolvedCallSite, type QueryShape, type FilterCondition, drizzleFilter, tokenize, goSqlStatements } from "@appport/assessment";
 import type { CapabilityExtraction, VerificationRecord } from "@appport/extraction";
 import {
   EDGE_KINDS,
@@ -931,12 +931,14 @@ export function buildGraph(input: BuildInput): CapabilityGraph {
       const seen = latest.get(run.node);
       if (!seen || run.startedAt > seen.startedAt || (run.startedAt === seen.startedAt && rt.digest > seen.runtime)) latest.set(run.node, { startedAt: run.startedAt, runtime: rt.digest });
     }
+  let checkoutTree: SourceTree | undefined;
   for (const rt of [...(input.runtime ?? [])].sort((x, y) => (x.digest < y.digest ? -1 : 1))) {
     if (rt.format !== RUNTIME_EVIDENCE_FORMAT || !intact(rt)) throw new GraphError("RUNTIME_INVALID", `runtime evidence ${rt.digest} is not an intact ${RUNTIME_EVIDENCE_FORMAT}`);
     if (rt.application.revision !== assessment.target.revision) throw new GraphError("RUNTIME_REVISION", `runtime evidence ${rt.digest} ran at ${rt.application.revision}, the assessment is of ${assessment.target.revision}`);
     if (rt.assessment !== assessment.digest) throw new GraphError("RUNTIME_ASSESSMENT", `runtime evidence ${rt.digest} was planned from assessment ${rt.assessment}, not ${assessment.digest}`);
-    const changed = runtimeSourceChanges(input.repo, rt);
-    if (changed.length) throw new GraphError("RUNTIME_SOURCE_CHANGED", `runtime evidence ${rt.digest} ran ${rt.application.revision}; the checkout changes files its runs executed: ${changed.slice(0, 5).join(", ")}${changed.length > 5 ? ` and ${changed.length - 5} more` : ""}`);
+    const provenance = runtimeProvenance((checkoutTree ??= sourceTree(input.repo)), rt);
+    if (provenance.status === "insufficient") throw new GraphError("RUNTIME_PROVENANCE_INSUFFICIENT", `runtime evidence ${rt.digest}: ${provenance.reason}`);
+    if (provenance.status === "changed") throw new GraphError("RUNTIME_SOURCE_CHANGED", `runtime evidence ${rt.digest} ran ${rt.application.revision}; ${runtimeProvenanceProblem(provenance)}`);
     addRuntime(b, rt, latest);
     sources.push({ kind: "runtime", format: rt.format, digest: rt.digest, name: `${rt.operation} (${rt.runs.length} test run(s))` });
   }
