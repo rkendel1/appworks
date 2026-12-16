@@ -182,4 +182,15 @@ func TestFixture(t *testing.T) {
 	if !detached {
 		t.Errorf("DetachItem: the update after a conditional field's nil check is missing")
 	}
+
+	// An interface only database/sql's handles implement: no implementation in the module, classed as data.
+	classed := ""
+	for _, u := range doc.Unresolved.Sites {
+		if strings.HasSuffix(u.Callee, "execer.ExecContext") {
+			classed = u.Dispatch + "/" + u.Class
+		}
+	}
+	if classed != "unresolved/data" {
+		t.Errorf("execer.ExecContext: %q", classed)
+	}
 }

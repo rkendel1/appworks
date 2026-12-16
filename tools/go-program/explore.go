@@ -259,6 +259,9 @@ func (x *explorer) call(site ssa.CallInstruction, fn *ssa.Function, c ctx, path 
 	}
 	if kind == "external" || kind == "unresolved" {
 		edge.Class = classOf(callee, kind)
+		if kind == "unresolved" && cc.IsInvoke() {
+			edge.Class = a.invokeClass(cc, callee)
+		}
 		a.unresolved[at+"|"+callee] = edge
 	}
 	k := edge.From + "|" + at + "|" + callee
@@ -1013,6 +1016,31 @@ func (a *analysis) constText(v ssa.Value) string {
 
 // classOf: what an external or unresolved call may do, by the package it belongs to. A call not on these lists is
 // "unknown": it is not assumed to have no effect.
+// invokeClass: an interface call with no implementation in the module. When database/sql's handles implement the
+// interface (a module's executor interface over *sql.DB and *sql.Tx), it is a data call; otherwise the interface's own
+// package decides, as for an external call (net.Conn is network, io.Writer stays unknown: a file or a socket).
+func (a *analysis) invokeClass(cc *ssa.CallCommon, callee string) string {
+	iface, ok := cc.Value.Type().Underlying().(*types.Interface)
+	if !ok {
+		return "unknown"
+	}
+	if p := a.prog.ImportedPackage("database/sql"); p != nil {
+		for _, name := range []string{"DB", "Tx", "Conn", "Stmt", "Row", "Rows"} {
+			if t := p.Pkg.Scope().Lookup(name); t != nil && types.Implements(types.NewPointer(t.Type()), iface) {
+				return "data"
+			}
+		}
+	}
+	name := callee
+	if n, ok := types.Unalias(cc.Value.Type()).(*types.Named); ok && n.Obj().Pkg() != nil {
+		name = n.Obj().Pkg().Path() + "." + cc.Method.Name() // classed by the interface's package: net.Conn's calls are net's
+	}
+	if c := classOf(name, "external"); c != "none-known" {
+		return c
+	}
+	return "unknown" // a pure-looking package's interface can still be implemented by anything
+}
+
 func classOf(callee, dispatch string) string {
 	if dispatch == "unresolved" {
 		return "unknown"
@@ -1030,7 +1058,7 @@ func classOf(callee, dispatch string) string {
 		return "data"
 	case strings.Contains(pkg, "jwt"), strings.Contains(pkg, "oauth2"), strings.Contains(pkg, "bcrypt"), strings.Contains(pkg, "/auth"), strings.Contains(pkg, "webauthn"), strings.Contains(pkg, "oidc"):
 		return "authorization"
-	case pkg == "net/http" && (strings.Contains(callee, "Client") || regexp.MustCompile(`net/http\.(Get|Post|PostForm|Head)$`).MatchString(callee)), pkg == "net", pkg == "net/smtp", strings.Contains(pkg, "aws-sdk"), strings.HasPrefix(pkg, "github.com/aws"), strings.Contains(callee, "grpc.ClientConn"), strings.Contains(pkg, "openai"), strings.Contains(pkg, "anthropic"):
+	case pkg == "net/http" && (strings.Contains(callee, "Client") || regexp.MustCompile(`net/http\.(Get|Post|PostForm|Head)$`).MatchString(callee)), pkg == "net", pkg == "net/smtp", pkg == "crypto/tls" && strings.Contains(callee, "Dial"), strings.Contains(pkg, "aws-sdk"), strings.HasPrefix(pkg, "github.com/aws"), strings.Contains(callee, "grpc.ClientConn"), strings.Contains(pkg, "openai"), strings.Contains(pkg, "anthropic"):
 		return "network"
 	case pkg == "os" && fsCall.MatchString(n), pkg == "io/ioutil", pkg == "os" && strings.Contains(callee, "os.File"), strings.HasPrefix(pkg, "io/fs"), pkg == "path/filepath" && strings.Contains(callee, "Walk"):
 		return "filesystem"

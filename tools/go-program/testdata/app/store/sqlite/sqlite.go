@@ -128,6 +128,19 @@ func (d *DB) Detach(ctx context.Context, id int32) error {
 		return store.ErrDenied
 	}
 	_, err = d.db.ExecContext(ctx, "UPDATE item SET detached = 1 WHERE id = ?", id)
+	if err != nil {
+		return err
+	}
+	return touch(ctx, d.db, id)
+}
+
+// execer is implemented only by database/sql's handles: a call through it has no implementation in the module.
+type execer interface {
+	ExecContext(ctx context.Context, query string, args ...any) (sql.Result, error)
+}
+
+func touch(ctx context.Context, e execer, id int32) error {
+	_, err := e.ExecContext(ctx, "UPDATE item SET touched = 1 WHERE id = ?", id)
 	return err
 }
 
