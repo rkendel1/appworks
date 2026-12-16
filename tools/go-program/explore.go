@@ -489,9 +489,9 @@ func (a *analysis) executor(recv ssa.Value, c ctx) *Executor {
 	switch t := types.TypeString(recv.Type(), nil); {
 	case strings.HasSuffix(t, "database/sql.DB"):
 		return &Executor{Kind: "database", Detail: "the database handle: each statement commits on its own"}
-	case strings.HasSuffix(t, "database/sql.Conn"):
-		return &Executor{Kind: "connection"}
 	}
+	// A *sql.Conn is traced to where it was obtained, like any other receiver: a transaction written in SQL on it
+	// (BEGIN ... COMMIT) covers the statements run on it directly, not only those run through a helper.
 	for _, t := range a.concreteTypes(recv, c, 0) {
 		if strings.HasSuffix(t, "database/sql.Tx") {
 			break

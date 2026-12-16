@@ -131,6 +131,14 @@ func TestFixture(t *testing.T) {
 		}
 	}
 
+	// A transaction written in SQL on a dedicated connection: a statement on the connection in the function that began
+	// it is in the transaction, as is one a helper runs through an interface.
+	for _, at := range []string{"store/sqlite/conn.go:22", "store/sqlite/sqlite.go:143"} {
+		if e := effect("Service.ArchiveItem", at); e.Executor == nil || e.Executor.Kind != "transaction" || len(e.Executor.Begin) == 0 {
+			t.Errorf("archive %s executor: %+v", at, e.Executor)
+		}
+	}
+
 	// A TLS dial is a network effect, like a net or net/http call.
 	if p := effect("Service.Probe", "api/probe.go:10"); p.Kind != "network" {
 		t.Errorf("tls dial: %+v", p)

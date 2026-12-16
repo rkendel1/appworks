@@ -36,6 +36,7 @@ type Driver interface {
 	PurgeOwned(ctx context.Context, ownerID int32) error
 	RemoveItems(ctx context.Context, r *RemoveItems) error
 	Detach(ctx context.Context, id int32) error
+	Archive(ctx context.Context, id int32) error
 }
 
 type Store struct {
@@ -88,3 +89,5 @@ func (s *Store) RemoveItems(ctx context.Context, r *RemoveItems) error {
 func (s *Store) Detach(ctx context.Context, id int32) error {
 	return s.driver.Detach(ctx, id)
 }
+
+func (s *Store) Archive(ctx context.Context, id int32) error { return s.driver.Archive(ctx, id) }
