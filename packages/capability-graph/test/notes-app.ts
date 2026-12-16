@@ -199,7 +199,11 @@ func seed(t *testing.T, query string) {}
 `
 };
 
-const git = (cwd: string, ...args: string[]) => execFileSync("git", ["-c", "user.email=t@example.invalid", "-c", "user.name=test", "-c", "commit.gpgsign=false", ...args], { cwd, encoding: "utf8" }).trim();
+// Fixed commit dates: the same files give the same revision whenever they are committed. With the clock's, two builds of
+// the same fixture on either side of a second boundary got different revisions, and so different graph digests (the
+// intermittent data-graph determinism failure).
+const DATE = "2026-01-01T00:00:00Z";
+const git = (cwd: string, ...args: string[]) => execFileSync("git", ["-c", "user.email=t@example.invalid", "-c", "user.name=test", "-c", "commit.gpgsign=false", ...args], { cwd, encoding: "utf8", env: { ...process.env, GIT_AUTHOR_DATE: DATE, GIT_COMMITTER_DATE: DATE } }).trim();
 
 export function notesApp(files: Record<string, string> = FILES): { repo: string; revision: string; commit(changes: Record<string, string>, message: string): string } {
   const repo = mkdtempSync(join(tmpdir(), "graph-notes-"));

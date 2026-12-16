@@ -208,14 +208,16 @@ const ref = (from: string, to: string) => `references:data:table:${from}->data:t
 describe("the data model in the capability graph", () => {
   const { graph, dataModel, app } = build();
 
-  it("records the data model as a source with its digest, and cites its files", () => {
+  it("records the data model as a source with its digest, and cites its files", async () => {
     expect(graph.format).toBe("appworks.capability-graph/3");
     expect(graph.sources).toContainEqual({ kind: "data-model", format: "appworks.data-model/1", digest: dataModel.digest, name: "appworks-data-model@1" });
     for (const f of ["packages/db/schema.ts", "packages/db/drizzle/0000_init.sql", "packages/db/drizzle/0001_title.sql", "packages/db/sqlite.ts"]) expect(graph.files[f], f).toMatch(/^sha256:/);
     // A migration no table's declaration cites still shapes the applied schema: it is digested too.
     expect(graph.evidence.some((e) => e.location?.path === "packages/db/drizzle/0002_scratch.sql")).toBe(false);
     expect(graph.files["packages/db/drizzle/0002_scratch.sql"]).toMatch(/^sha256:/);
-    // Deterministic: the same checkout gives the same graph.
+    // Deterministic: the same files give the same graph, also a second later (the fixture's commit dates are fixed; with
+    // the clock's, a build across a second boundary got another revision and failed here intermittently).
+    await new Promise((resolve) => setTimeout(resolve, 1100));
     expect(build().graph.digest).toBe(graph.digest);
   });
 
