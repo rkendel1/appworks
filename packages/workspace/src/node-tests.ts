@@ -62,12 +62,13 @@ export function lockedVitest(lock: string, pkg: string, hoisted: boolean): { ver
 /**
  * The argv that runs one test alone, in the package's directory, with Istanbul-format coverage (`coverage-final.json` in
  * `{coverdir}`) and the runner's JSON result in `{result}`. `pattern` matches the test's full name. jest's argv is the one
- * observation has always used.
+ * observation has always used. vitest gets the default reporter too: with only the JSON reporter it prints nothing a test
+ * logs, and probes report the state they observe by logging it.
  */
 export function testArgv(x: { runner: TestRunner; bin: string; rel: string; pattern: string; e2e?: boolean; provider?: "istanbul" | "v8" }): string[] {
   if (x.runner === "jest")
     return ["node", "--experimental-vm-modules", x.bin, ...(x.e2e ? ["--config", "jest-e2e.json"] : []), "--runTestsByPath", x.rel, "-t", x.pattern, "--ci", "--runInBand", "--coverage", "--coverageReporters=json", "--coverageDirectory={coverdir}", "--json", "--outputFile={result}"];
-  return ["node", x.bin, "run", x.rel, "-t", x.pattern, "--coverage.enabled", `--coverage.provider=${x.provider ?? "v8"}`, "--coverage.reporter=json", "--coverage.reportsDirectory={coverdir}", "--coverage.allowExternal", "--coverage.reportOnFailure", "--reporter=json", "--outputFile={result}"];
+  return ["node", x.bin, "run", x.rel, "-t", x.pattern, "--coverage.enabled", `--coverage.provider=${x.provider ?? "v8"}`, "--coverage.reporter=json", "--coverage.reportsDirectory={coverdir}", "--coverage.allowExternal", "--coverage.reportOnFailure", "--reporter=json", "--reporter=default", "--outputFile.json={result}"];
 }
 
 /** The runner's entry point, relative to the package directory: in the package's node_modules, or the root's (hoisted). */

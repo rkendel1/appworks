@@ -91,7 +91,7 @@ describe("how a TypeScript observation runs a package's tests", () => {
     expect(testArgv({ runner: "vitest", bin: runnerBin("vitest", "packages/trpc", true), rel: "routers/highlights.test.ts", pattern, provider: "v8" })).toEqual([
       "node", "../../node_modules/vitest/vitest.mjs", "run", "routers/highlights.test.ts", "-t", pattern,
       "--coverage.enabled", "--coverage.provider=v8", "--coverage.reporter=json", "--coverage.reportsDirectory={coverdir}", "--coverage.allowExternal", "--coverage.reportOnFailure",
-      "--reporter=json", "--outputFile={result}"
+      "--reporter=json", "--reporter=default", "--outputFile.json={result}"
     ]);
     expect(testArgv({ runner: "vitest", bin: "b", rel: "r", pattern: "p" })).toContain("--coverage.provider=v8");
     // jest: exactly the argv observation used before vitest existed here (HedgeDoc's approved plans).

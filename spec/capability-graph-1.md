@@ -318,7 +318,9 @@ const's name across the program only when that name is unique.
 
 Runtime evidence for a vitest package (§5b): the plan runs `node <vitest.mjs> run <file> -t <pattern> --coverage.enabled
 --coverage.provider=v8|istanbul --coverage.reporter=json --coverage.reportsDirectory={coverdir} --coverage.allowExternal
---coverage.reportOnFailure --reporter=json --outputFile={result}` in the package's directory (vitest from the package's node_modules, or the root's with
+--coverage.reportOnFailure --reporter=json --reporter=default --outputFile.json={result}` in the package's directory (the default reporter is there because with the
+JSON reporter alone vitest prints nothing a test logs, and a probe's `APPWORKS-STATE` lines are logged: Karakeep's first cascade
+run passed with no state recorded for that reason) (vitest from the package's node_modules, or the root's with
 the hoisted linker). The pattern accepts vitest's ` > ` and older space-joined full names. The coverage provider is the one the
 lockfile lets the package resolve, v8 preferred (istanbul rewrites each module before it runs, and that rewrite breaks
 `vi.hoisted` in a helper module: every Karakeep suite failed to parse under it); when it holds none (Karakeep at 27bf814 holds neither), the plan adds a
