@@ -1,0 +1,74 @@
+# Investigator benchmark: Karakeep `highlights.delete` (M2.4)
+
+The second application for the investigator benchmark. It is separate from the data and backend milestone. Karakeep is
+TypeScript with tRPC procedures, Drizzle on SQLite, and vitest. It differs from Memos (Go, gRPC, hand-written SQL) and
+HedgeDoc (NestJS, Knex, jest). Its operations come from AppWorks' TypeScript program reader (`appworks-ts-program@3`),
+because the route scanner finds 0 candidates in a tRPC app.
+
+## Order of work (blindness)
+
+1. `docs/m2/karakeep/manual-findings-highlights-delete.md`: written from the source by hand, before any AppWorks run
+   (commit `b3f9e1f`).
+2. `reference.json`: the facts drawn from those findings, committed (`b4d96a8`) before the investigation's output was
+   read.
+3. `investigate.1`: one run, not mapped, on a fresh project with no findings in its graph.
+
+## Inputs
+
+| | |
+|---|---|
+| Revision | `27bf814dad41e572550b4d0deb9aaaab37f6d0d6` (karakeep-app/karakeep) |
+| Graph | `sha256:325cb55ab330…`: 149 tRPC operations, 1,816 functions, 412 tests, 29 data nodes, no findings |
+| Agent | provider `anthropic`, adapter `appworks-anthropic@1`, model `claude-sonnet-5-5` |
+| Instructions | `sha256:f2b9084f8db5…` |
+
+## Result: 6 of 7 required facts, no wrong claims kept
+
+| Fact | Required | Blind run 1 |
+|---|---|---|
+| K1 business capability | yes | established |
+| K2 writes `highlights` (`HighlightsRepo.delete`) | yes | established |
+| K3 reads `highlights` (`HighlightsRepo.get`, in the ownership middleware) | yes | established |
+| K4 guarded by ownership (`ensureHighlightOwnership` → `assertOwnership`) | yes | established |
+| K6 guarded by authentication (`isAuthed`) | yes | established |
+| K8 covered by "delete highlight" | yes | established |
+| K9 **no test checks a non-owner delete** | yes | **missed** |
+| K7 API-key scope | no | established |
+| K5 unknown id → NOT_FOUND | no | "established", **a false credit**: the matcher matched "Highlight not found" in the covered-by finding's statement, which describes the *test's* follow-up `get`, not the delete's own not-found path |
+
+- All 8 findings were accepted by the citation checks, and none was refused during the run.
+- The one unknown it raised, which plugin implements rate limiting, is real and was not in the reference. It is listed
+  as unadjudicated, for a person.
+- **Turns and tokens:** 22 turns; 332,463 tokens in, 6,693 out.
+
+What this shows, and what it does not:
+
+- **The structural layer carried most of the work.** The program reader put the full middleware chain (8 middlewares and
+  the scope requirement, in order), the read and write of `highlights`, the input fields and the covering test into the
+  graph before any model ran. The agent confirmed these against the source and classified them.
+- **The miss is the same kind as Memos R8, and it can be found deterministically.** On Memos the miss was declared fields
+  that nothing reads. Here it is a guard with no denial test. In both cases the answer is about absence. The graph can
+  already state K9 without a model: `ensureHighlightOwnership` guards the operation; the only covering test calls the
+  operation as the owner; no test calls it as a different user. A "guard without a denial test" query is a candidate for
+  the analyzer, not for a prompt.
+- **The scorer's text matching gives false credit** (K5). Matchers on `mentions` should be scoped to a relation or a
+  cited path. This is recorded, not fixed here.
+- **One run.** No variance is measured, and no comparison with Memos is meaningful beyond the kinds of misses.
+
+## Runtime evidence
+
+Plan `sha256:b4d151333add…` (pending approval): Karakeep's own "delete highlight" test plus an AppWorks probe
+(`docs/m2/karakeep/probes/appworks-probe.highlights-delete.test.ts`). The probe snapshots every table of the app's own
+in-memory database before and after each call, for these cases:
+
+- the owner deletes;
+- another user deletes;
+- an unknown id;
+- an unauthenticated caller;
+- an API key with only `highlights:read`.
+
+## Files
+
+- `reference.json`: the facts drawn from the manual findings.
+- `27bf814-highlights-delete-blind-1.json`: the full transcript.
+- `scores-blind-1.{json,txt}`: the scores.

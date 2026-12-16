@@ -1,0 +1,49 @@
+operation:trpc.highlights.delete  [observed]  trpc.highlights.delete
+  description: "tRPC mutation highlights.delete"
+  entryPoints: [{"kind":"trpc","subject":"highlights.delete"}]
+  origin: "program"
+  readiness: "not-assessed"
+  effect: "unknown"
+  proposedCapability: null
+  unresolvedCalls: 2
+  unresolvedCallSitesLocated: true
+  reachabilityComplete: false
+  procedure: {"id":"highlights.delete","type":"mutation","router":"packages/trpc/routers/highlights.ts:highlightsAppRouter","base":"t.procedure","input":[{"schema":"z.object({highlightId:z.string()})","path":"packages/trpc/routers/highlights.ts","line":127,"fields":["highlightId"]}],"inputReads":[],"ctx":[{"member":"user","setBy":"packages/trpc/index.ts:authedProcedure.isAuthed"},{"member":"actor","setBy":"packages/trpc/routers/highlights.ts:highlightsProcedure.use#1"},{"member":"highlightsService","class":"HighlightsService","setBy":"packages/trpc/routers/highlights.ts:highlightsProcedure.use#1"},{"member":"highlight","setBy":"packages/trpc/routers/highlights.ts:ensureHighlightOwnership"}]}
+why it exists:
+  [observed] highlights.delete is a tRPC mutation procedure, declared in highlightsAppRouter and mounted at highlights.delete; its handler is packages/trpc/routers/highlights.ts:highlightsAppRouter.delete @ packages/trpc/routers/highlights.ts:126
+relationships:
+  covered-by -> test:packages/trpc/routers/highlights.test.ts#Highlight Routes > delete highlight  [inferred]
+      [inferred] Highlight Routes > delete highlight calls the tRPC procedure highlights.delete @ packages/trpc/routers/highlights.test.ts:65
+  guarded-by -> authority:middleware:packages/trpc/index.ts:authedProcedure.isAuthed  [observed] {"scope":"method","order":5}
+      [observed] the middleware authedProcedure.isAuthed runs before packages/trpc/routers/highlights.ts:highlightsAppRouter.delete @ packages/trpc/index.ts:153
+  guarded-by -> authority:middleware:packages/trpc/index.ts:createScopedAuthedProcedure.use#1  [observed] {"scope":"method","order":6}
+      [observed] the middleware createScopedAuthedProcedure.use#1 runs before packages/trpc/routers/highlights.ts:highlightsAppRouter.delete @ packages/trpc/index.ts:191
+  guarded-by -> authority:middleware:packages/trpc/index.ts:procedure.rejectMutationsInReadOnlyModes  [observed] {"scope":"method","order":1}
+      [observed] the middleware procedure.rejectMutationsInReadOnlyModes runs before packages/trpc/routers/highlights.ts:highlightsAppRouter.delete @ packages/trpc/index.ts:102
+  guarded-by -> authority:middleware:packages/trpc/index.ts:procedure.use#2  [observed] {"scope":"method","order":2}
+      [observed] the middleware procedure.use#2 runs before packages/trpc/routers/highlights.ts:highlightsAppRouter.delete @ packages/trpc/index.ts:115
+  guarded-by -> authority:middleware:packages/trpc/lib/rateLimit.ts:createRateLimitMiddleware.rateLimitMiddleware  [observed] {"scope":"method","order":4}
+      [observed] the middleware createRateLimitMiddleware(…) runs before packages/trpc/routers/highlights.ts:highlightsAppRouter.delete @ packages/trpc/index.ts:146
+  guarded-by -> authority:middleware:packages/trpc/lib/tracing.ts:createTracingMiddleware.tracingMiddleware  [observed] {"scope":"method","order":3}
+      [observed] the middleware createTracingMiddleware() runs before packages/trpc/routers/highlights.ts:highlightsAppRouter.delete @ packages/trpc/index.ts:133
+  guarded-by -> authority:middleware:packages/trpc/routers/highlights.ts:ensureHighlightOwnership  [observed] {"scope":"method","order":8}
+      [observed] the middleware ensureHighlightOwnership runs before packages/trpc/routers/highlights.ts:highlightsAppRouter.delete @ packages/trpc/routers/highlights.ts:129
+  guarded-by -> authority:middleware:packages/trpc/routers/highlights.ts:highlightsProcedure.use#1  [observed] {"scope":"method","order":7}
+      [observed] the middleware highlightsProcedure.use#1 runs before packages/trpc/routers/highlights.ts:highlightsAppRouter.delete @ packages/trpc/routers/highlights.ts:20
+  guarded-by -> authority:requirement:createScopedAuthedProcedure("highlights")  [observed] {"scope":"method"}
+      [observed] packages/trpc/routers/highlights.ts:highlightsAppRouter.delete's procedure is built by createScopedAuthedProcedure("highlights") @ packages/trpc/routers/highlights.ts:20
+  reads -> data:table:highlights  [inferred]
+      [inferred] packages/trpc/models/highlights.repo.ts:HighlightsRepo.get queries highlights (highlights) with findFirst: read @ packages/trpc/models/highlights.repo.ts:35
+  writes -> data:table:highlights  [inferred]
+      [inferred] packages/trpc/models/highlights.repo.ts:HighlightsRepo.delete queries highlights (highlights) with delete.where.returning: write @ packages/trpc/models/highlights.repo.ts:172
+relationships (call graph: implementation evidence, not capability relationships): 27 reaches
+  reaches -> function:packages/shared-server/src/tracing.ts:withSpan  [inferred]
+  reaches -> function:packages/shared/plugins.ts:PluginManager.getClient  [inferred]
+  reaches -> function:packages/shared/plugins.ts:PluginManager.providersFor  [inferred]
+  reaches -> function:packages/shared/ratelimiting.ts:getRateLimitClient  [inferred]
+  reaches -> function:packages/shared/ratelimiting.ts:getRateLimitIdentity  [inferred]
+  ... 22 more
+referenced by:
+  exposes <- application:@karakeep/root  [observed]
+      [observed] highlights.delete is a tRPC mutation procedure, declared in highlightsAppRouter and mounted at highlights.delete; its handler is packages/trpc/routers/highlights.ts:highlightsAppRouter.delete @ packages/trpc/routers/highlights.ts:126
+shares implementation with 148 other operations (e.g. operation:trpc.admin.adminRecrawlBookmark via 14 functions; operation:trpc.admin.adminRegenerateBookmarkEmbedding via 14 functions; operation:trpc.admin.adminReindexBookmark via 14 functions)

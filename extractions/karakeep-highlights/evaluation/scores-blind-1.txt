@@ -1,0 +1,15 @@
+run extractions/karakeep-highlights/evaluation/27bf814-highlights-delete-blind-1.json: finished in 22 turns; tokens in 332463 out 6693
+  graph sha256:325cb55ab330… revision 27bf814dad41 agent anthropic/claude-sonnet-5-5 instructions sha256:f2b9084f8db5…
+  required facts 6/7; manual rediscovered 8/9; abstentions 1
+  findings kept: 8 accepted, 0 uncertain, 0 refused by today's checks
+  wrong kept []; wrong refused []; unadjudicated ["highlights-delete-unknown-ratelimit-plugin"]
+  refusals {"off-path":0,"citation":0,"irrelevant-citation":0,"structural":0}; citation relations {"transitive":1,"dispatch":5,"outside-function":1,"test":1,"handler":1}; invalid turns 0 (recovered 0)
+  required K1.business-capability: established (highlights-delete-classification)
+  required K2.writes-highlights: established (highlights-delete-writes-highlights)
+  required K3.reads-highlights: established (highlights-delete-reads-highlights)
+  required K4.guarded-by-ownership: established (highlights-delete-guarded-by-ownership)
+  required K6.guarded-by-authentication: established (highlights-delete-guarded-by-isauthed, highlights-delete-guarded-by-apikey-scope)
+  required K8.covered-by-test: established (highlights-delete-covered-by-test)
+  required K9.non-owner-delete-untested: missed
+  optional K7.api-key-scope: established (highlights-delete-guarded-by-apikey-scope)
+  optional K5.unknown-id-not-found: established (highlights-delete-covered-by-test)

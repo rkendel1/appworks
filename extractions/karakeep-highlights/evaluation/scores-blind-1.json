@@ -1,0 +1,347 @@
+{
+  "scores": [
+    {
+      "format": "appworks.investigation-evaluation/1",
+      "run": "extractions/karakeep-highlights/evaluation/27bf814-highlights-delete-blind-1.json",
+      "subject": "operation:trpc.highlights.delete",
+      "graph": "sha256:325cb55ab330fc707b3aa645117237388faba1fe427ec4d5cd42020e6ff216de",
+      "revision": "27bf814dad41e572550b4d0deb9aaaab37f6d0d6",
+      "agent": {
+        "provider": "anthropic",
+        "implementation": "appworks-anthropic@1",
+        "model": "claude-sonnet-5-5"
+      },
+      "investigator": "appworks-investigator@1",
+      "instructions": "sha256:f2b9084f8db5b9907bb0bd1fda6f8c198b3f2a8334470956ec0b8f1ee6be06ca",
+      "question": "Investigate this subject from its entry point to its side effects. Which data does it read and write (name the tables or stores)? What authorization guards it, and where is that decided? Which tests exercise it? Is it a business capability, a transport wrapper, infrastructure or internal? Record every relationship you can cite in the source, and record what you cannot determine as an unknown.",
+      "outcome": {
+        "kind": "finished",
+        "reason": "done: I recorded every relationship I could cite. The delete reads and writes the highlights table. Its guards are authentication (isAuthed), the API-key scope check and the ownership check. One test covers it. I classified it as a business capability. The rate-limit plugin lookup is recorded as an unknown, because the source doesn't show which plugin is registered at runtime."
+      },
+      "turns": 22,
+      "usage": {
+        "inputTokens": 332463,
+        "outputTokens": 6693
+      },
+      "proposals": [
+        {
+          "turn": 5,
+          "id": "highlights-delete-writes-highlights",
+          "recorded": "accepted",
+          "now": "accepted",
+          "classes": [],
+          "reasons": [],
+          "relations": [
+            "transitive"
+          ],
+          "facts": [
+            "K2.writes-highlights"
+          ],
+          "wrong": []
+        },
+        {
+          "turn": 7,
+          "id": "highlights-delete-reads-highlights",
+          "recorded": "accepted",
+          "now": "accepted",
+          "classes": [],
+          "reasons": [],
+          "relations": [
+            "dispatch"
+          ],
+          "facts": [
+            "K3.reads-highlights"
+          ],
+          "wrong": []
+        },
+        {
+          "turn": 9,
+          "id": "highlights-delete-guarded-by-ownership",
+          "recorded": "accepted",
+          "now": "accepted",
+          "classes": [],
+          "reasons": [],
+          "relations": [
+            "outside-function",
+            "dispatch"
+          ],
+          "facts": [
+            "K4.guarded-by-ownership"
+          ],
+          "wrong": []
+        },
+        {
+          "turn": 11,
+          "id": "highlights-delete-covered-by-test",
+          "recorded": "accepted",
+          "now": "accepted",
+          "classes": [],
+          "reasons": [],
+          "relations": [
+            "test"
+          ],
+          "facts": [
+            "K8.covered-by-test",
+            "K5.unknown-id-not-found"
+          ],
+          "wrong": []
+        },
+        {
+          "turn": 12,
+          "id": "highlights-delete-classification",
+          "recorded": "accepted",
+          "now": "accepted",
+          "classes": [],
+          "reasons": [],
+          "relations": [
+            "handler"
+          ],
+          "facts": [
+            "K1.business-capability"
+          ],
+          "wrong": []
+        },
+        {
+          "turn": 17,
+          "id": "highlights-delete-unknown-ratelimit-plugin",
+          "recorded": "accepted",
+          "now": "accepted",
+          "classes": [],
+          "reasons": [],
+          "relations": [
+            "dispatch"
+          ],
+          "facts": [],
+          "wrong": []
+        },
+        {
+          "turn": 18,
+          "id": "highlights-delete-guarded-by-isauthed",
+          "recorded": "accepted",
+          "now": "accepted",
+          "classes": [],
+          "reasons": [],
+          "relations": [
+            "dispatch"
+          ],
+          "facts": [
+            "K6.guarded-by-authentication"
+          ],
+          "wrong": []
+        },
+        {
+          "turn": 21,
+          "id": "highlights-delete-guarded-by-apikey-scope",
+          "recorded": "accepted",
+          "now": "accepted",
+          "classes": [],
+          "reasons": [],
+          "relations": [
+            "dispatch"
+          ],
+          "facts": [
+            "K6.guarded-by-authentication",
+            "K7.api-key-scope"
+          ],
+          "wrong": []
+        }
+      ],
+      "facts": [
+        {
+          "id": "K1.business-capability",
+          "required": true,
+          "expected": "established",
+          "result": "established",
+          "by": [
+            "highlights-delete-classification"
+          ]
+        },
+        {
+          "id": "K2.writes-highlights",
+          "required": true,
+          "expected": "established",
+          "result": "established",
+          "by": [
+            "highlights-delete-writes-highlights"
+          ]
+        },
+        {
+          "id": "K3.reads-highlights",
+          "required": true,
+          "expected": "established",
+          "result": "established",
+          "by": [
+            "highlights-delete-reads-highlights"
+          ]
+        },
+        {
+          "id": "K4.guarded-by-ownership",
+          "required": true,
+          "expected": "established",
+          "result": "established",
+          "by": [
+            "highlights-delete-guarded-by-ownership"
+          ]
+        },
+        {
+          "id": "K6.guarded-by-authentication",
+          "required": true,
+          "expected": "established",
+          "result": "established",
+          "by": [
+            "highlights-delete-guarded-by-isauthed",
+            "highlights-delete-guarded-by-apikey-scope"
+          ]
+        },
+        {
+          "id": "K8.covered-by-test",
+          "required": true,
+          "expected": "established",
+          "result": "established",
+          "by": [
+            "highlights-delete-covered-by-test"
+          ]
+        },
+        {
+          "id": "K9.non-owner-delete-untested",
+          "required": true,
+          "expected": "unknown",
+          "result": "missed",
+          "by": []
+        },
+        {
+          "id": "K7.api-key-scope",
+          "required": false,
+          "expected": "established",
+          "result": "established",
+          "by": [
+            "highlights-delete-guarded-by-apikey-scope"
+          ]
+        },
+        {
+          "id": "K5.unknown-id-not-found",
+          "required": false,
+          "expected": "established",
+          "result": "established",
+          "by": [
+            "highlights-delete-covered-by-test"
+          ]
+        }
+      ],
+      "metrics": {
+        "requiredFound": 6,
+        "required": 7,
+        "manualRediscovered": 8,
+        "manual": 9,
+        "kept": {
+          "accepted": 8,
+          "uncertain": 0,
+          "refused": 0
+        },
+        "wrongKept": [],
+        "wrongRefused": [],
+        "unadjudicated": [
+          "highlights-delete-unknown-ratelimit-plugin"
+        ],
+        "abstentions": 1,
+        "refusalClasses": {
+          "off-path": 0,
+          "citation": 0,
+          "irrelevant-citation": 0,
+          "structural": 0
+        },
+        "citationRelations": {
+          "transitive": 1,
+          "dispatch": 5,
+          "outside-function": 1,
+          "test": 1,
+          "handler": 1
+        },
+        "invalidTurns": 0,
+        "recovered": 0,
+        "verdictChanged": []
+      }
+    }
+  ],
+  "comparison": {
+    "runs": 1,
+    "controlled": {
+      "graph": true,
+      "revision": true,
+      "agent": true,
+      "instructions": true,
+      "question": true
+    },
+    "facts": [
+      {
+        "id": "K1.business-capability",
+        "results": [
+          "established"
+        ],
+        "stable": true
+      },
+      {
+        "id": "K2.writes-highlights",
+        "results": [
+          "established"
+        ],
+        "stable": true
+      },
+      {
+        "id": "K3.reads-highlights",
+        "results": [
+          "established"
+        ],
+        "stable": true
+      },
+      {
+        "id": "K4.guarded-by-ownership",
+        "results": [
+          "established"
+        ],
+        "stable": true
+      },
+      {
+        "id": "K6.guarded-by-authentication",
+        "results": [
+          "established"
+        ],
+        "stable": true
+      },
+      {
+        "id": "K8.covered-by-test",
+        "results": [
+          "established"
+        ],
+        "stable": true
+      },
+      {
+        "id": "K9.non-owner-delete-untested",
+        "results": [
+          "missed"
+        ],
+        "stable": true
+      },
+      {
+        "id": "K7.api-key-scope",
+        "results": [
+          "established"
+        ],
+        "stable": true
+      },
+      {
+        "id": "K5.unknown-id-not-found",
+        "results": [
+          "established"
+        ],
+        "stable": true
+      }
+    ],
+    "tokens": [
+      339156
+    ],
+    "turns": [
+      22
+    ]
+  }
+}
