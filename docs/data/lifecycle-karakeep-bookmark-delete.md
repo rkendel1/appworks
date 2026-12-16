@@ -80,6 +80,13 @@ The fixture populated no rows in these tables, so their predicted behaviour was 
 
 Covering them needs fixtures for assets, imports and RSS feeds. Each needs a separate plan and approval.
 
+## The graph's answer to the same question
+
+`project graph <id> data bookmarks` (saved output: [`graph-results/karakeep-bookmarks.txt`](graph-results/karakeep-bookmarks.txt)):
+- **Cascade prediction:** it lists the same cascade as the prediction above: 9 tables, then `backups` through `assets`, plus 2 set null. Each step is labelled a static prediction, enforced by the database.
+- **Against the observation:** for the 5 tables this fixture populated, it agrees with what was observed.
+- **Missing deleter (false negative):** it does not list `trpc.bookmarks.deleteBookmark` as a deleter of `bookmarks`. The call goes through `Bookmark.fromId(...)` and then `.delete()` on an untyped local, which the program analysis does not resolve. So the graph can predict what deleting a bookmark does, but cannot yet say that this operation deletes one.
+
 ## Status by kind of fact
 
 | Fact | Kind |
