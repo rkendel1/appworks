@@ -13,6 +13,7 @@
  * metadata cache missing in the run's fresh HOME (the install requires the listed --cache-dir), jest in the root's
  * node_modules under `nodeLinker: hoisted`, and a node other than the one `.nvmrc` pins.
  */
+import { createHash } from "node:crypto";
 import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { delimiter, join } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -361,6 +362,29 @@ describe("observing a TypeScript route's jest tests under approval", () => {
       const g = (await ws.graph(OPERATOR, id)).body;
       expect(coveredBy(g, "reads a note").status).toBe("inferred");
       expect(g.sources.some((s) => s.kind === "runtime" && s.digest === evidence.digest)).toBe(true);
+    } finally {
+      await ws.close();
+    }
+  }, 30_000);
+
+  it("writes an approved probe into the clone, runs it as AppWorks' own, and keeps the state changes it prints", async () => {
+    const tools = toolchain("cjs");
+    const { ws, home, id } = await mapped(application(), tools);
+    try {
+      const path = "backend/test/appworks-probe.notes.e2e-spec.ts";
+      const text = `describe('Notes', () => {\n  it('probe reads a note and changes nothing', async () => {\n    await agent.get('/notes/1').expect(200);\n    console.log('APPWORKS-STATE {"label":"read","change":{}}');\n    console.log('APPWORKS-STATE {"label":"after","change":{"notes":{"removed":1,"added":0}}}');\n    console.log('APPWORKS-STATE not json');\n  });\n});\n`;
+      const planned = await plan(ws, home, id, { tests: "Notes > reads a note", probes: JSON.stringify([{ path, text }]) });
+      expect(planned.probes).toEqual([expect.objectContaining({ path, text, digest: `sha256:${createHash("sha256").update(text).digest("hex")}` })]);
+      const probeRun = planned.tests.find((t) => t.origin === "probe")!;
+      expect(probeRun.node).toBe(`probe:${path}#Notes > probe reads a note and changes nothing`);
+      const { evidence } = await observeApproved(ws, home, id, planned);
+      const r = evidence.runs.find((x) => x.origin === "probe")!;
+      expect(r).toMatchObject({ outcome: "passed", verdict: "pass" });
+      expect(r.stateChanges).toEqual([{ label: "read", change: {} }, { label: "after", change: { notes: { removed: 1, added: 0 } } }]);
+      // The application's own test prints nothing of the kind and carries no state changes.
+      expect(evidence.runs.find((x) => x.origin !== "probe")!.stateChanges).toBeUndefined();
+      // The probe ran from the clone at exactly the approved text.
+      expect(tools.log().some((e) => e.tool === "jest" && e.argv.includes("test/appworks-probe.notes.e2e-spec.ts"))).toBe(true);
     } finally {
       await ws.close();
     }
