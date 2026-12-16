@@ -15,7 +15,14 @@
  * injection by token (`@Inject('x')`) are unresolved.
  *
  * Tables: a module-level string constant (or a string) passed to a call whose result is then queried
- * (`.select`, `.where`, `.insert`, `.delete`, ...) is a table the function reads or writes, at that line.
+ * (`.select`, `.where`, `.insert`, `.delete`, ...) is a table the function reads or writes, at that line; and a Drizzle
+ * table const (`sqliteTable("name", …)`) passed to `.insert/.update/.delete/.from` or a join, or named in
+ * `.query.<t>.findFirst|findMany`.
+ *
+ * tRPC: procedures of `router({…})` consts at their key path from the root router, each with its handler (an inline
+ * handler is a function of its own, `<router>.<key>`), the middleware chain from the base procedure (each middleware a
+ * call from the handler, made by tRPC, and a guard), the `.input` schema, and what middlewares put on the context, through
+ * which `ctx.member.m()` resolves. vitest tests (`test<Ctx>(…)`) call procedures through caller objects and their aliases.
  */
 import { createHash } from "node:crypto";
 import { tokenize, type Token } from "./js.js";
@@ -23,7 +30,7 @@ import { readRepositoryFile, walkRepository } from "./files.js";
 import type { DeclaredFunction, ResolvedCallSite, UnresolvedCallSite } from "./analyze.js";
 
 export const TS_PROGRAM_FORMAT = "appworks.ts-program/1" as const;
-export const TS_PROGRAM_ANALYZER = "appworks-ts-program@2" as const;
+export const TS_PROGRAM_ANALYZER = "appworks-ts-program@3" as const;
 
 export interface TsTableAccess {
   /** The function whose body holds the query. */
@@ -78,6 +85,35 @@ export interface TsTest {
   expects: Array<{ line: number; text: string; status?: number }>;
 }
 
+/**
+ * A tRPC procedure: `key: <procedure>.input(…).use(…).query|mutation(handler)` in a `router({…})`, at the key path from
+ * the root router (`highlights.delete` for `appRouter = router({ highlights: highlightsAppRouter })`).
+ */
+export interface TsProcedure {
+  /** The key path from the root router. With more than one root router, prefixed with the root's name. */
+  id: string;
+  type: "query" | "mutation" | "subscription";
+  /** The procedure's key in its router literal. */
+  path: string;
+  line: number;
+  /** The router const that declares it: `<path>:<name>`. */
+  router: string;
+  /** The handler function (an inline handler is a function named `<router>.<key>`). */
+  handler?: string;
+  /** The procedure the chain starts from, as written (`t.procedure`). */
+  base: string;
+  /** Program functions the chain was built through, with their arguments (`createScopedAuthedProcedure("highlights")`). */
+  requirements: Array<{ text: string; path: string; line: number }>;
+  /** Every `.use(…)` from the base to the handler, in the order tRPC runs them. `target`: the middleware function. */
+  middleware: Array<{ name: string; path: string; line: number; target?: string; factory?: string }>;
+  /** `.input(schema)`: the schema as written; `fields` when it is a `z.object({…})` literal of the program. */
+  input: Array<{ schema: string; path: string; line: number; fields?: string[] }>;
+  /** The input fields the handler reads (`input.x`). */
+  inputReads: string[];
+  /** What the middlewares put on the context: a service (`member: new Class(…)`) or a value (a loaded record). */
+  ctx: Array<{ member: string; class?: string; setBy: string }>;
+}
+
 export interface TsProgram {
   format: typeof TS_PROGRAM_FORMAT;
   analyzer: typeof TS_PROGRAM_ANALYZER;
@@ -90,6 +126,8 @@ export interface TsProgram {
   tableNames: Record<string, string>;
   guards: TsGuard[];
   routes: TsRoute[];
+  /** tRPC procedures of the program's root routers (see TsProcedure). */
+  procedures: TsProcedure[];
   tests: TsTest[];
   limitations: string[];
   digest: string;
@@ -114,6 +152,10 @@ interface Fn {
   decorators: Deco[];
   /** Parameters and locals declared with a type: name -> type. */
   locals: Map<string, string>;
+  /** Token ranges of inline functions read as functions of their own: their calls are theirs, not this function's. */
+  skip?: Array<[number, number]>;
+  /** For an inline function: the token range of the whole function expression. */
+  span?: [number, number];
 }
 
 interface Cls {
@@ -135,6 +177,12 @@ interface File {
   classes: Map<string, Cls>;
   functions: Map<string, Fn>;
   consts: Map<string, string>;
+  /** Module-level `const x = <expression>`: the expression's token range (end exclusive). */
+  exprs: Map<string, { start: number; end: number }>;
+  /** Drizzle tables: `const x = sqliteTable("name", …)` (or pgTable, mysqlTable): const name -> table name. */
+  drizzle: Map<string, string>;
+  /** Functions written inline in expressions (tRPC handlers and middlewares), named by where they are. */
+  inline: Fn[];
   test: boolean;
   /** Source lines, kept for test files only (their assertions are quoted). */
   lines?: string[];
@@ -174,6 +222,8 @@ function skipAngles(tokens: Token[], i: number): number {
   return tokens.length;
 }
 
+const STATEMENT = new Set(["export", "const", "let", "var", "function", "class", "interface", "import", "type", "enum", "async", "abstract", "declare"]);
+const DRIZZLE_TABLE = /^(sqliteTable|pgTable|mysqlTable)$/;
 const MODIFIERS = new Set(["public", "private", "protected", "readonly", "static", "abstract", "override", "async", "declare", "accessor", "get", "set", "export", "default"]);
 const KEYWORDS = new Set(["if", "for", "while", "switch", "catch", "return", "function", "typeof", "await", "new", "super", "import", "void", "delete", "in", "of", "instanceof", "yield", "throw", "case", "do", "else"]);
 const QUERY = /^(select|first|pluck|where\w*|orWhere\w*|andWhere\w*|whereIn|join|leftJoin|rightJoin|innerJoin|count\w*|sum|max|min|avg|orderBy|groupBy|having|limit|offset|distinct|columns|insert|update|delete|del|upsert|merge|onConflict|ignore|increment|decrement|truncate|returning|forUpdate|then)$/;
@@ -224,7 +274,7 @@ function typedNames(tokens: Token[], from: number, to: number, into: Map<string,
 /** Reads one file's declarations. */
 function readFile(path: string, text: string): File {
   const tokens = tokenize(text);
-  const file: File = { path, tokens, imports: new Map(), classes: new Map(), functions: new Map(), consts: new Map(), test: /\.(spec|test|e2e-spec)\.[cm]?ts$/.test(path) || /(^|\/)(test|tests|__tests__|__mocks__)\//.test(path) };
+  const file: File = { path, tokens, imports: new Map(), classes: new Map(), functions: new Map(), consts: new Map(), exprs: new Map(), drizzle: new Map(), inline: [], test: /\.(spec|test|e2e-spec)\.[cm]?ts$/.test(path) || /(^|\/)(test|tests|__tests__|__mocks__)\//.test(path) };
   if (file.test) file.lines = text.split("\n");
   let pending: Deco[] = [];
   // Declarations are read at the top level; any other block is skipped whole (at the end of the loop).
@@ -297,6 +347,8 @@ function readFile(path: string, text: string): File {
       if (isP(tokens[j], "=")) {
         const v = tokens[j + 1];
         if (v?.kind === "str" && (isP(tokens[j + 2], ";") || tokens[j + 2]?.line !== v.line)) file.consts.set(name, v.value);
+        file.exprs.set(name, { start: j + 1, end: statementEnd(tokens, j + 1) });
+        if (isId(v) && DRIZZLE_TABLE.test(v!.value) && isP(tokens[j + 2], "(") && tokens[j + 3]?.kind === "str") file.drizzle.set(name, tokens[j + 3]!.value);
         // const f = (async) (...) => { ... } / function (...) { ... }
         let k = j + 1;
         if (isId(tokens[k], "async")) k++;
@@ -324,6 +376,23 @@ function readFile(path: string, text: string): File {
     }
   }
   return file;
+}
+
+/** The end (exclusive) of a statement starting at `from`: its `;`, or the next declaration at depth 0 on a new line. */
+function statementEnd(tokens: Token[], from: number): number {
+  for (let k = from; k < tokens.length; k++) {
+    const t = tokens[k]!;
+    if (t.kind === "p" && OPEN[t.value]) {
+      const e = close(tokens, k);
+      if (e < 0) return tokens.length;
+      k = e;
+      continue;
+    }
+    if (isP(t, ";") || (t.kind === "p" && (t.value === ")" || t.value === "]" || t.value === "}"))) return k;
+    const prev = tokens[k - 1]!;
+    if (k > from && t.line > prev.line && t.kind === "id" && STATEMENT.has(t.value) && !(prev.kind === "p" && /^(\.|\?\.|=|\(|,|=>|\?|:|\|\||&&|\?\?|\+|-|\*|\/)$/.test(prev.value))) return k;
+  }
+  return tokens.length;
 }
 
 /** The line a declaration starts on, counting the `export`/`async` before it. */
@@ -510,8 +579,145 @@ function nestedSpans(tokens: Token[], open: number, end: number): Array<[number,
   return spans;
 }
 
+// ---- expression shapes (tRPC chains, inline functions, object literals) ------------------------------------------
+
+interface Step {
+  name: string;
+  at: number;
+  line: number;
+  /** The call's parentheses: `(` and `)` token indices. */
+  args?: [number, number];
+}
+
+/** A member chain `a.b<T>(…)[0].c(…)` filling exactly `[s, e)`; undefined for any other expression. */
+function parseChain(t: Token[], s: number, e: number): Step[] | undefined {
+  const steps: Step[] = [];
+  let k = s;
+  while (k < e) {
+    if (steps.length) {
+      if (!(isP(t[k], ".") || isP(t[k], "?."))) return undefined;
+      k++;
+    }
+    if (!isId(t[k]) || k >= e) return undefined;
+    const step: Step = { name: t[k]!.value, at: k, line: t[k]!.line };
+    k++;
+    if (isP(t[k], "<")) {
+      const after = skipAngles(t, k);
+      if (isP(t[after], "(")) k = after;
+    }
+    if (isP(t[k], "(") && k < e) {
+      const c = close(t, k);
+      if (c < 0 || c >= e) return undefined;
+      step.args = [k, c];
+      k = c + 1;
+    }
+    while (k < e && (isP(t[k], "[") || isP(t[k], "!"))) k = isP(t[k], "!") ? k + 1 : close(t, k) + 1;
+    steps.push(step);
+  }
+  return steps.length ? steps : undefined;
+}
+
+interface InlineShape {
+  start: number;
+  params: [number, number];
+  /** The body's `{`, or the `=>` of an expression body. */
+  body: number;
+  /** The body's `}`, or the end (exclusive) of an expression body. */
+  end: number;
+  named?: string;
+}
+
+/** A function expression or arrow function filling exactly `[s, e)`. */
+function inlineFunction(t: Token[], s: number, e: number): InlineShape | undefined {
+  let k = s;
+  if (isId(t[k], "async")) k++;
+  if (isId(t[k], "function")) {
+    k++;
+    if (isP(t[k], "*")) k++;
+    const named = isId(t[k]) ? t[k]!.value : undefined;
+    if (named) k++;
+    if (isP(t[k], "<")) k = skipAngles(t, k);
+    if (!isP(t[k], "(")) return undefined;
+    const pc = close(t, k);
+    const b = bodyAfter(t, pc + 1);
+    if (b < 0) return undefined;
+    const c = close(t, b);
+    if (c !== e - 1) return undefined;
+    return { start: s, params: [k, pc], body: b, end: c, ...(named ? { named } : {}) };
+  }
+  if (isP(t[k], "<")) k = skipAngles(t, k);
+  let params: [number, number];
+  if (isP(t[k], "(")) {
+    const pc = close(t, k);
+    if (pc < 0) return undefined;
+    params = [k, pc];
+    k = pc + 1;
+  } else if (isId(t[k]) && isP(t[k + 1], "=>")) {
+    params = [k, k];
+    k++;
+  } else return undefined;
+  if (isP(t[k], ":"))
+    while (k < e && !isP(t[k], "=>")) {
+      if (isP(t[k], "<")) {
+        k = skipAngles(t, k);
+        continue;
+      }
+      if (t[k]!.kind === "p" && OPEN[t[k]!.value]) k = close(t, k);
+      k++;
+    }
+  if (!isP(t[k], "=>") || k >= e - 1) return undefined;
+  if (isP(t[k + 1], "{") && close(t, k + 1) === e - 1) return { start: s, params, body: k + 1, end: e - 1 };
+  return { start: s, params, body: k, end: e };
+}
+
+/** The keys of an object literal at `open` (`key: v`, `"key": v`, shorthand `key`), each with its value's range; spreads are skipped. */
+function objectEntries(t: Token[], open: number): Array<{ key: string; line: number; s: number; e: number }> {
+  const end = close(t, open);
+  const out: Array<{ key: string; line: number; s: number; e: number }> = [];
+  for (let k = open + 1; k < end; k++) {
+    const from = k;
+    let stop = k;
+    for (; stop < end && !isP(t[stop], ","); stop++) if (t[stop]!.kind === "p" && OPEN[t[stop]!.value]) stop = close(t, stop);
+    const key = t[from]!;
+    if ((key.kind === "id" || key.kind === "str") && isP(t[from + 1], ":")) out.push({ key: key.value, line: key.line, s: from + 2, e: stop });
+    else if (key.kind === "id" && stop === from + 1) out.push({ key: key.value, line: key.line, s: from, e: from + 1 });
+    else if (key.kind === "id" && isP(t[from + 1], "(")) {
+      /* a method: not a procedure or a mount */
+    }
+    k = stop;
+  }
+  return out;
+}
+
+/** The expression of a function's first `return` at the body's own level: `[start, end)`. */
+function returnExpr(t: Token[], fn: { open: number; close: number }): [number, number] | undefined {
+  if (!isP(t[fn.open], "{")) return [fn.open + 1, fn.close];
+  for (let k = fn.open + 1; k < fn.close; k++) {
+    if (t[k]!.kind === "p" && OPEN[t[k]!.value]) {
+      k = close(t, k);
+      continue;
+    }
+    if (isId(t[k], "return")) return [k + 1, statementEnd(t, k + 1)];
+  }
+  return undefined;
+}
+
+/** Source text of `[s, e)` on one line, for labels. */
+function render(t: Token[], s: number, e: number, max = 120): string {
+  let out = "";
+  for (let k = s; k < e; k++) {
+    const x = t[k]!;
+    const text = x.kind === "str" ? JSON.stringify(x.value) : x.kind === "tpl" ? `\`${x.value}\`` : x.value;
+    if (out && /[\w$]$/.test(out) && /^[\w$"]/.test(text)) out += " ";
+    out += text;
+    if (out.length > max) return `${out.slice(0, max)}…`;
+  }
+  return out;
+}
+
 function resolveModule(from: string, module: string, files: Map<string, File>, packages: Map<string, string>): string | undefined {
   let base: string | undefined;
+  let alternate: string | undefined;
   if (module.startsWith(".")) {
     const parts = from.split("/").slice(0, -1);
     for (const seg of module.split("/")) {
@@ -525,8 +731,11 @@ function resolveModule(from: string, module: string, files: Map<string, File>, p
     if (!pkg) return undefined;
     const dir = packages.get(pkg)!;
     base = `${dir ? `${dir}/` : ""}${module === pkg ? "src/index" : `src/${module.slice(pkg.length + 1)}`}`;
+    // A package without src/ (its sources at its root, as in Karakeep's workspace packages).
+    alternate = `${dir ? `${dir}/` : ""}${module === pkg ? "index" : module.slice(pkg.length + 1)}`;
   }
   for (const c of [`${base}.ts`, `${base}/index.ts`, base.replace(/\.js$/, ".ts")]) if (files.has(c)) return c;
+  if (alternate) for (const c of [`${alternate}.ts`, `${alternate}/index.ts`, alternate.replace(/\.js$/, ".ts")]) if (files.has(c)) return c;
   return undefined;
 }
 
@@ -639,6 +848,261 @@ export function analyzeTypeScript(root: string, options: { include?: (path: stri
     return impl.length ? { via: "interface", symbols: [...new Set(impl.map((f) => f.symbol))] } : undefined;
   };
 
+  // ---- tRPC: routers, procedures, middleware chains, what middlewares put on the context ---------------------------
+  /** A declaration followed through imports and re-exports: `pick` says what to take from the file that has `name`. */
+  const follow = <T>(path: string, name: string, pick: (f: File, name: string) => T | undefined, seen = new Set<string>()): T | undefined => {
+    if (seen.has(path)) return undefined;
+    seen.add(path);
+    const f = files.get(path);
+    if (!f) return undefined;
+    const found = pick(f, name);
+    if (found !== undefined) return found;
+    if (f.classes.has(name) || f.functions.has(name) || f.exprs.has(name)) return undefined;
+    const imp = f.imports.get(name);
+    if (imp) {
+      const target = resolveModule(path, imp.module, files, packages);
+      return target ? follow(target, imp.name, pick, seen) : undefined;
+    }
+    for (const r of reexports.get(path) ?? []) {
+      const hit = follow(r, name, pick, seen);
+      if (hit !== undefined) return hit;
+    }
+    return undefined;
+  };
+  const exprOf = (file: File, name: string) => follow(file.path, name, (f, n) => (f.exprs.has(n) ? { file: f, name: n, ...f.exprs.get(n)! } : undefined));
+  const drizzleByName = new Map<string, Set<string>>();
+  for (const f of files.values()) for (const [n, table] of f.drizzle) drizzleByName.set(n, new Set([...(drizzleByName.get(n) ?? []), table]));
+  /** The Drizzle table a name stands for in a file: a table const of the program, imported or declared there. */
+  const drizzleTable = (file: File, name: string) => follow(file.path, name, (f, n) => f.drizzle.get(n));
+  const fileOf = (fn: Fn) => files.get(fn.path)!;
+
+  const inlineAt = new Map<string, Fn>();
+  const namesIn = new Map<string, Set<string>>();
+  /** An inline function as a function of its own, named by where it is (`highlightsAppRouter.delete`). */
+  const synth = (file: File, shape: InlineShape, name: string): Fn => {
+    const key = `${file.path}#${shape.start}`;
+    const had = inlineAt.get(key);
+    if (had) return had;
+    const t = file.tokens;
+    const names = namesIn.get(file.path) ?? new Set([...file.functions.keys()]);
+    namesIn.set(file.path, names);
+    const unique = names.has(name) ? `${name}@L${t[shape.start]!.line}` : name;
+    names.add(unique);
+    const block = isP(t[shape.body], "{");
+    const fn: Fn = { symbol: `${file.path}:${unique}`, name: unique, path: file.path, startLine: t[shape.start]!.line, endLine: t[block ? shape.end : shape.end - 1]!.line, open: shape.body, close: shape.end, decorators: [], locals: new Map(), span: [shape.start, block ? shape.end : shape.end - 1] };
+    typedNames(t, shape.params[0], shape.body, fn.locals);
+    typedNames(t, shape.body, shape.end, fn.locals);
+    file.inline.push(fn);
+    inlineAt.set(key, fn);
+    return fn;
+  };
+  const trimComma = (t: Token[], s: number, e: number) => (e > s && isP(t[e - 1], ",") ? e - 1 : e);
+
+  type Middleware = { name: string; fn?: Fn; factory?: string };
+  /**
+   * The middleware an expression passed to `.use(…)` is: an inline function; a function of the program; a const holding
+   * `….create(fn)` / `t.middleware(fn)`; or a call of a program function (a factory) whose `return` is one of these.
+   */
+  const middlewareOf = (file: File, s: number, e0: number, owner: string, n: number, hint?: string, depth = 0): Middleware => {
+    const t = file.tokens;
+    const e = trimComma(t, s, e0);
+    const label = render(t, s, e, 80);
+    if (depth > 8) return { name: label };
+    const shape = inlineFunction(t, s, e);
+    if (shape) {
+      const fn = synth(file, shape, hint ?? (shape.named ? `${owner}.${shape.named}` : n ? `${owner}.use#${n}` : `${owner}.returned`));
+      return { name: hint ?? fn.name.replace(/@L\d+$/, ""), fn };
+    }
+    if (e - s === 1 && isId(t[s])) {
+      const name = t[s]!.value;
+      const d = lookup(file, name);
+      if (d?.fn) return { name, fn: d.fn };
+      const x = exprOf(file, name);
+      if (x) return { ...middlewareOf(x.file, x.start, x.end, x.name, 1, x.name, depth + 1), name };
+      return { name };
+    }
+    const steps = parseChain(t, s, e);
+    const last = steps?.at(-1);
+    if (steps && last?.args) {
+      const [a, c] = last.args;
+      if (last.name === "create" || last.name === "middleware") {
+        const inner = inlineFunction(t, a + 1, trimComma(t, a + 1, c));
+        if (inner) {
+          const fn = synth(file, inner, hint ?? (n ? `${owner}.use#${n}` : `${owner}.returned`));
+          return { name: hint ?? fn.name.replace(/@L\d+$/, ""), fn };
+        }
+      }
+      if (steps.length === 1) {
+        const d = lookup(file, last.name)?.fn;
+        if (d) {
+          const name = `${last.name}(${a + 1 < c ? "…" : ""})`;
+          const r = returnExpr(fileOf(d).tokens, d);
+          const inner = r ? middlewareOf(fileOf(d), r[0], r[1], d.name, 0, undefined, depth + 1) : undefined;
+          return { name, fn: inner?.fn ?? d, factory: d.symbol };
+        }
+      }
+    }
+    return { name: label };
+  };
+
+  type Chain = { base: string; requirements: TsProcedure["requirements"]; middleware: Array<Middleware & { path: string; line: number }>; input: TsProcedure["input"] };
+  const CHAIN_METHODS = new Set(["use", "input", "output", "meta", "query", "mutation", "subscription", "concat", "unstable_concat"]);
+  const zodFields = (file: File, s: number, e: number, depth = 0): string[] | undefined => {
+    const t = file.tokens;
+    if (e - s === 1 && isId(t[s]) && depth < 4) {
+      const x = exprOf(file, t[s]!.value);
+      return x ? zodFields(x.file, x.start, x.end, depth + 1) : undefined;
+    }
+    const steps = parseChain(t, s, e);
+    const obj = steps?.[1];
+    if (!steps || steps[0]!.name !== "z" || obj?.name !== "object" || !obj.args || !isP(t[obj.args[0] + 1], "{")) return undefined;
+    if (steps.slice(2).some((x) => !["strict", "passthrough", "strip", "readonly", "describe"].includes(x.name))) return undefined;
+    return objectEntries(t, obj.args[0] + 1).map((x) => x.key);
+  };
+  const chainCache = new Map<string, Chain>();
+  /** A procedure's chain `[s, e)`, the terminal `.query(…)`/`.mutation(…)` excluded, followed back to its base. */
+  const chainOf = (file: File, s: number, e: number, owner: string, depth = 0): Chain => {
+    const key = `${file.path}#${s}#${e}`;
+    const cached = chainCache.get(key);
+    if (cached) return cached;
+    const t = file.tokens;
+    const out: Chain = { base: render(t, s, e, 80), requirements: [], middleware: [], input: [] };
+    chainCache.set(key, out);
+    const steps = parseChain(t, s, e);
+    if (!steps || depth > 12) return out;
+    let i = 0;
+    const first = steps[0]!;
+    if (!first.args && (steps.length === 1 || CHAIN_METHODS.has(steps[1]!.name))) {
+      const x = exprOf(file, first.name);
+      if (x) Object.assign(out, structuredCopy(chainOf(x.file, x.start, x.end, x.name, depth + 1)));
+      else out.base = first.name;
+      i = 1;
+    } else if (!first.args) {
+      while (i < steps.length && !CHAIN_METHODS.has(steps[i]!.name) && !steps[i]!.args) i++;
+      out.base = steps.slice(0, i).map((x) => x.name).join(".");
+    } else {
+      const d = lookup(file, first.name)?.fn;
+      const r = d ? returnExpr(fileOf(d).tokens, d) : undefined;
+      if (d && r) Object.assign(out, structuredCopy(chainOf(fileOf(d), r[0], r[1], d.name, depth + 1)));
+      else out.base = render(t, first.at, first.args[1] + 1, 80);
+      out.requirements.push({ text: render(t, first.at, first.args[1] + 1, 120), path: file.path, line: first.line });
+      i = 1;
+    }
+    let uses = 0;
+    for (const step of steps.slice(i)) {
+      if (!step.args) continue;
+      const [a, c] = step.args;
+      if (step.name === "use") out.middleware.push({ ...middlewareOf(file, a + 1, c, owner, ++uses), path: file.path, line: step.line });
+      else if (step.name === "input") {
+        const e2 = trimComma(t, a + 1, c);
+        const fields = zodFields(file, a + 1, e2);
+        out.input.push({ schema: render(t, a + 1, e2, 120), path: file.path, line: step.line, ...(fields ? { fields } : {}) });
+      }
+    }
+    return out;
+  };
+  const structuredCopy = (c: Chain): Chain => ({ base: c.base, requirements: [...c.requirements], middleware: [...c.middleware], input: [...c.input] });
+
+  // Routers: `const x = router({ … })` (or `t.router`, `createTRPCRouter`), keyed `<path>:<name>`.
+  type Router = { file: File; name: string; line: number; entries: Array<{ key: string; line: number; s: number; e: number }> };
+  const routers = new Map<string, Router>();
+  for (const file of files.values()) {
+    if (file.test) continue;
+    for (const [name, x] of file.exprs) {
+      const steps = parseChain(file.tokens, x.start, x.end);
+      const last = steps?.at(-1);
+      if (!steps || steps.length > 2 || !last?.args || !/^(router|createTRPCRouter|createRouter)$/.test(last.name) || !isP(file.tokens[last.args[0] + 1], "{")) continue;
+      if (close(file.tokens, last.args[0] + 1) !== trimComma(file.tokens, last.args[0] + 1, last.args[1]) - 1) continue;
+      routers.set(`${file.path}:${name}`, { file, name, line: file.tokens[x.start]!.line, entries: objectEntries(file.tokens, last.args[0] + 1) });
+    }
+  }
+  const mountOf = (r: Router, entry: Router["entries"][number]) => {
+    if (entry.e - entry.s !== 1 || !isId(r.file.tokens[entry.s])) return undefined;
+    const x = exprOf(r.file, r.file.tokens[entry.s]!.value);
+    return x ? routers.get(`${x.file.path}:${x.name}`) : undefined;
+  };
+  const mounted = new Set<Router>();
+  for (const r of routers.values()) for (const entry of r.entries) {
+    const child = mountOf(r, entry);
+    if (child && child !== r) mounted.add(child);
+  }
+  const roots = [...routers.values()].filter((r) => !mounted.has(r));
+  const procedures: TsProcedure[] = [];
+  const handlerChains: Array<{ proc: TsProcedure; chain: Chain; handler?: Fn }> = [];
+  const visit = (r: Router, prefix: string[], seen: Set<Router>) => {
+    if (seen.has(r)) return;
+    const inner = new Set([...seen, r]);
+    const t = r.file.tokens;
+    for (const entry of r.entries) {
+      const child = mountOf(r, entry);
+      if (child) {
+        visit(child, [...prefix, entry.key], inner);
+        continue;
+      }
+      const steps = parseChain(t, entry.s, entry.e);
+      const last = steps?.at(-1);
+      if (!steps || steps.length < 2 || !last?.args || !/^(query|mutation|subscription)$/.test(last.name)) continue;
+      const owner = `${r.name}.${entry.key}`;
+      const [a, c] = last.args;
+      const e = trimComma(t, a + 1, c);
+      const shape = inlineFunction(t, a + 1, e);
+      const handler = shape ? synth(r.file, shape, owner) : e - a === 2 && isId(t[a + 1]) ? lookup(r.file, t[a + 1]!.value)?.fn : undefined;
+      const chain = chainOf(r.file, entry.s, last.at - 1, owner);
+      const reads = new Set<string>();
+      if (handler) {
+        const ht = fileOf(handler).tokens;
+        for (let k = handler.open; k < handler.close; k++) if (isId(ht[k], "input") && (isP(ht[k + 1], ".") || isP(ht[k + 1], "?.")) && isId(ht[k + 2]) && !isP(ht[k - 1], ".")) reads.add(ht[k + 2]!.value);
+      }
+      const proc: TsProcedure = { id: [...prefix, entry.key].join("."), type: last.name as TsProcedure["type"], path: r.file.path, line: entry.line, router: `${r.file.path}:${r.name}`, ...(handler ? { handler: handler.symbol } : {}), base: chain.base, requirements: chain.requirements, middleware: chain.middleware.map((m) => ({ name: m.name, path: m.path, line: m.line, ...(m.fn ? { target: m.fn.symbol } : {}), ...(m.factory ? { factory: m.factory } : {}) })), input: chain.input, inputReads: [...reads].sort(), ctx: [] };
+      procedures.push(proc);
+      handlerChains.push({ proc, chain, ...(handler ? { handler } : {}) });
+    }
+  };
+  for (const r of roots.sort((a, b) => (a.file.path + a.name < b.file.path + b.name ? -1 : 1))) visit(r, roots.filter((x) => x.entries.length).length > 1 ? [r.name] : [], new Set());
+  // What each middleware puts on the context (`opts.next({ ctx: { member: new Class(…), record } })`), and so the class a
+  // `ctx.member.method()` call reaches in the middlewares after it and in the handler.
+  const ctxSets = (fn: Fn): Array<{ member: string; cls?: Cls }> => {
+    const t = fileOf(fn).tokens;
+    const out: Array<{ member: string; cls?: Cls }> = [];
+    for (let k = fn.open; k < fn.close; k++) {
+      if (!(isId(t[k], "next") && isP(t[k + 1], "(") && isP(t[k + 2], "{"))) continue;
+      const ctx = objectEntries(t, k + 2).find((x) => x.key === "ctx");
+      if (!ctx || !isP(t[ctx.s], "{")) continue;
+      for (const m of objectEntries(t, ctx.s)) {
+        const cls = isId(t[m.s], "new") && isId(t[m.s + 1]) ? classOf(fileOf(fn), t[m.s + 1]!.value) : undefined;
+        out.push({ member: m.key, ...(cls ? { cls } : {}) });
+      }
+    }
+    return out;
+  };
+  const middlewares = new Set<Fn>(handlerChains.flatMap((h) => h.chain.middleware.flatMap((m) => (m.fn ? [m.fn] : []))));
+  const ctxOf = new Map<Fn, Map<string, Cls>>();
+  const addCtx = (fn: Fn, members: Map<string, Cls>) => {
+    const m = ctxOf.get(fn) ?? new Map<string, Cls>();
+    for (const [k, v] of members) if (!m.has(k)) m.set(k, v);
+    ctxOf.set(fn, m);
+  };
+  for (const { proc, chain, handler } of handlerChains) {
+    const current = new Map<string, Cls>();
+    for (const mw of chain.middleware) {
+      if (!mw.fn) continue;
+      addCtx(mw.fn, current);
+      for (const set of ctxSets(mw.fn)) {
+        if (set.cls) current.set(set.member, set.cls);
+        else current.delete(set.member);
+        if (!proc.ctx.some((x) => x.member === set.member && x.setBy === mw.fn!.symbol)) proc.ctx.push({ member: set.member, ...(set.cls ? { class: set.cls.name } : {}), setBy: mw.fn.symbol });
+      }
+    }
+    if (handler) addCtx(handler, current);
+  }
+  // Inline functions inside another function are their own: the enclosing function's scans skip them.
+  for (const f of files.values()) {
+    if (!f.inline.length) continue;
+    const enclosing = [...[...f.classes.values()].flatMap((c) => [...c.methods.values()].filter((m): m is Fn => !!m)), ...f.functions.values(), ...f.inline];
+    for (const fn of enclosing)
+      for (const child of f.inline) if (child !== fn && fn.open < child.span![0] && child.span![1] <= fn.close) (fn.skip ??= []).push(child.span!);
+  }
+
   const functions: TsProgram["functions"] = [];
   const resolved: TsProgram["resolved"] = [];
   const unresolved: UnresolvedCallSite[] = [];
@@ -648,6 +1112,7 @@ export function analyzeTypeScript(root: string, options: { include?: (path: stri
   for (const f of files.values()) {
     for (const c of f.classes.values()) for (const fn of c.methods.values()) if (fn) all.push(fn);
     for (const fn of f.functions.values()) all.push(fn);
+    all.push(...f.inline);
   }
   for (const fn of all) {
     const file = files.get(fn.path)!;
@@ -660,9 +1125,12 @@ export function analyzeTypeScript(root: string, options: { include?: (path: stri
     const cls = fn.cls ? file.classes.get(fn.cls) : undefined;
     const spans = nestedSpans(t, fn.open, fn.close);
     const nested = (k: number) => spans.some(([a, b]) => a < k && k < b);
+    const own = (k: number) => !fn.skip?.some(([a, b]) => a <= k && k <= b);
+    const ctx = ctxOf.get(fn);
     const seen = new Set<string>();
     for (let k = fn.open + 1; k < fn.close; k++) {
-      if (!isP(t[k], "(") || !isId(t[k - 1]) || KEYWORDS.has(t[k - 1]!.value) || isId(t[k - 2], "function") || isId(t[k - 2], "new")) continue;
+      // A keyword is a call only as a member name (`this.service.delete(…)`).
+      if (!isP(t[k], "(") || !isId(t[k - 1]) || (KEYWORDS.has(t[k - 1]!.value) && !isP(t[k - 2], ".") && !isP(t[k - 2], "?.")) || isId(t[k - 2], "function") || isId(t[k - 2], "new") || !own(k)) continue;
       const parts = [t[k - 1]!.value];
       let j = k - 1;
       while ((isP(t[j - 1], ".") || isP(t[j - 1], "?.")) && isId(t[j - 2])) {
@@ -673,8 +1141,16 @@ export function analyzeTypeScript(root: string, options: { include?: (path: stri
       const callee = parts.join(".");
       const name = parts.at(-1)!;
       const line = t[k]!.line;
+      // A keyword method on a call's result (`knex(T).where(…).delete()`) is a query builder's, as before.
+      if (KEYWORDS.has(name) && complex) continue;
+      // A Drizzle query (`db.delete(table)`): the table access is read below; it is no call into the program.
+      if (/^(insert|update|delete|from)$/.test(name) && isId(t[k + 1]) && (isP(t[k + 2], ")") || isP(t[k + 2], ",")) && drizzleByName.size && drizzleTable(file, t[k + 1]!.value) !== undefined) continue;
       let hit: { via: "direct" | "interface"; symbols: string[] } | undefined;
-      if (!complex && parts[0] === "this" && cls) {
+      // tRPC: `ctx.member.m()` (or `opts.ctx.member.m()`) where a middleware before this function set `member: new Class(…)`.
+      const ci = parts[0] === "ctx" ? 0 : parts[1] === "ctx" ? 1 : -1;
+      const service = ctx && !complex && ci >= 0 && parts.length === ci + 3 ? ctx.get(parts[ci + 1]!) : undefined;
+      if (service) hit = targets(service, name);
+      else if (!complex && parts[0] === "this" && cls) {
         if (parts.length === 2) hit = targets(cls, name);
         else if (parts.length === 3) {
           let type: string | undefined;
@@ -701,7 +1177,8 @@ export function analyzeTypeScript(root: string, options: { include?: (path: stri
         if (seen.has(key)) continue;
         seen.add(key);
         resolved.push({ path: fn.path, line, caller: fn.symbol, callee, targets: hit.symbols, via: hit.via, nested: nested(k) });
-      } else if (functionNames.has(name)) {
+      } else if (functionNames.has(name) && !(name === "next" && parts.length === 2 && middlewares.has(fn))) {
+        // (`opts.next()` in a tRPC middleware is tRPC's continuation to the next middleware or the handler.)
         const key = `u${line}\0${callee}`;
         if (seen.has(key)) continue;
         seen.add(key);
@@ -710,7 +1187,7 @@ export function analyzeTypeScript(root: string, options: { include?: (path: stri
     }
     // Tables: a string constant (or string) passed to a call whose result is queried.
     for (let k = fn.open + 1; k < fn.close; k++) {
-      if (!isP(t[k], "(") || !isId(t[k - 1])) continue;
+      if (!isP(t[k], "(") || !isId(t[k - 1]) || !own(k)) continue;
       const end = close(t, k);
       if (end !== k + 2) continue;
       const arg = t[k + 1]!;
@@ -737,6 +1214,47 @@ export function analyzeTypeScript(root: string, options: { include?: (path: stri
       const operation = methods.some((m) => WRITES.test(m)) ? "write" : methods.some((m) => READS.test(m) || /^where|^orWhere|^andWhere|^join/.test(m)) ? "read" : "unknown";
       tables.push({ symbol: fn.symbol, path: fn.path, line: arg.line, table, name: named, operation, methods });
       tableNames[named] = table;
+    }
+    // Drizzle: `.insert(t)`, `.update(t)`, `.delete(t)` write; `.from(t)`, a join on `t`, `.query.t.findFirst|findMany()`
+    // read; `t` a table const of the program (`sqliteTable("name", …)`), on any receiver (`db`, `ctx.db`, `tx`, `this.db`).
+    if (drizzleByName.size) {
+      const chainAfter = (from: number) => {
+        const out: string[] = [];
+        for (let m = from; m < fn.close; m++) {
+          if ((isP(t[m], ".") || isP(t[m], "?.")) && isId(t[m + 1]) && isP(t[m + 2], "(")) {
+            out.push(t[m + 1]!.value);
+            m = close(t, m + 2);
+            continue;
+          }
+          break;
+        }
+        return out;
+      };
+      for (let k = fn.open + 1; k < fn.close; k++) {
+        if (!(isP(t[k], ".") || isP(t[k], "?.")) || !isId(t[k + 1]) || !own(k)) continue;
+        const m = t[k + 1]!.value;
+        let name: string | undefined;
+        let table: string | undefined;
+        let methods: string[] = [];
+        let operation: TsTableAccess["operation"] = "read";
+        if (/^(insert|update|delete|from|join|innerJoin|leftJoin|rightJoin|fullJoin|crossJoin)$/.test(m) && isP(t[k + 2], "(") && isId(t[k + 3]) && (isP(t[k + 4], ")") || (isP(t[k + 4], ",") && /join$/i.test(m)))) {
+          name = t[k + 3]!.value;
+          table = drizzleTable(file, name);
+          methods = [m, ...chainAfter(close(t, k + 2) + 1)];
+          operation = /^(insert|update|delete)$/.test(m) ? "write" : "read";
+        } else if (m === "query" && isP(t[k + 2], ".") && isId(t[k + 3]) && isP(t[k + 4], ".") && /^(findFirst|findMany)$/.test(t[k + 5]?.value ?? "") && isP(t[k + 6], "(")) {
+          // The relational query API names the table by its key in the schema: the const's name.
+          name = t[k + 3]!.value;
+          const named = drizzleByName.get(name);
+          table = drizzleTable(file, name) ?? (named?.size === 1 ? [...named][0] : undefined);
+          methods = [t[k + 5]!.value];
+        }
+        if (!table || !name) continue;
+        const line = t[k + 1]!.line;
+        if (tables.some((x) => x.symbol === fn.symbol && x.line === line && x.table === table && x.operation === operation)) continue;
+        tables.push({ symbol: fn.symbol, path: fn.path, line, table, name, operation, methods });
+        tableNames[name] = table;
+      }
     }
   }
 
@@ -856,27 +1374,82 @@ export function analyzeTypeScript(root: string, options: { include?: (path: stri
     }
   }
 
-  // Tests: it()/test() blocks; the handlers they call (through a variable typed as the controller) and the routes they request.
+  // tRPC middlewares run before the handler: each is a call from the handler (dispatch: tRPC makes it), and a guard.
+  for (const p of procedures) {
+    if (!p.handler) continue;
+    for (const r of p.requirements) guards.push({ symbol: p.handler, path: r.path, line: r.line, scope: "method", decorator: "trpc.procedure", argument: r.text });
+    for (const m of p.middleware) {
+      guards.push({ symbol: p.handler, path: m.path, line: m.line, scope: "method", decorator: "trpc.use", argument: m.name, ...(m.target ? { target: m.target } : {}) });
+      if (m.target && !resolved.some((x) => x.caller === p.handler && x.line === m.line && x.path === m.path && x.targets[0] === m.target))
+        resolved.push({ path: m.path, line: m.line, caller: p.handler, callee: `.use(${m.name})`, targets: [m.target], via: "interface", nested: false });
+    }
+  }
+
+  // Tests: it()/test() blocks (vitest's `test<Context>(…)` too); the handlers they call (through a variable typed as the
+  // controller, or a tRPC caller: `caller.router.procedure(…)`, directly or through a local alias), and the routes they request.
   const tests: TsTest[] = [];
+  const procedureByPath = new Map<string, string[]>();
+  for (const p of procedures) if (p.handler) {
+    const key = roots.filter((x) => x.entries.length).length > 1 ? p.id.split(".").slice(1).join(".") : p.id;
+    procedureByPath.set(key, [...new Set([...(procedureByPath.get(key) ?? []), p.handler])]);
+  }
+  /** `const x = a.b[0].c;` in `[from, to)`: x -> the member path, indices dropped. */
+  const aliasesIn = (t: Token[], from: number, to: number) => {
+    const out = new Map<string, string[]>();
+    for (let k = from; k < to; k++) {
+      if (!(isId(t[k], "const") || isId(t[k], "let")) || !isId(t[k + 1]) || !isP(t[k + 2], "=")) continue;
+      const steps = parseChain(t, k + 3, statementEnd(t, k + 3));
+      if (steps && !steps.some((x) => x.args)) out.set(t[k + 1]!.value, steps.map((x) => x.name));
+    }
+    return out;
+  };
+  /** The member path a call at `(` (index k) is made on, aliases expanded: `api.delete(` -> apiCallers.highlights.delete. */
+  const callPath = (t: Token[], k: number, aliases: Map<string, string[]>): string[] => {
+    const parts: string[] = [];
+    let j = k - 1;
+    while (isId(t[j])) {
+      parts.unshift(t[j]!.value);
+      if (!(isP(t[j - 1], ".") || isP(t[j - 1], "?."))) break;
+      // Before the dot: the previous member, after any `!` and index (`apiCallers[0].highlights`).
+      let p = j - 2;
+      if (isP(t[p], "!")) p--;
+      while (isP(t[p], "]")) {
+        let depth = 0;
+        for (; p >= 0; p--) {
+          if (isP(t[p], "]")) depth++;
+          else if (isP(t[p], "[") && --depth === 0) break;
+        }
+        p--;
+      }
+      j = p;
+    }
+    for (let n = 0; n < 5 && aliases.has(parts[0]!); n++) parts.splice(0, 1, ...aliases.get(parts[0]!)!);
+    return parts;
+  };
   const routeRegex = routes.map((r) => ({ r, re: new RegExp(`^${r.path.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\/:[^/]+/g, "/[^/]+")}/?$`) }));
   for (const file of files.values()) {
     if (!file.test) continue;
     const t = file.tokens;
     const types = new Map<string, string>();
     typedNames(t, 0, t.length, types);
+    const fileAliases = procedureByPath.size ? aliasesIn(t, 0, t.length) : new Map<string, string[]>();
     const walkBlock = (from: number, to: number, names: string[], literal = true) => {
       for (let i = from; i < to; i++) {
-        if (!(isId(t[i]) && ["describe", "it", "test"].includes(t[i]!.value) && isP(t[i + 1], "(")) || isP(t[i - 1], ".")) continue;
-        const end = close(t, i + 1);
+        if (!(isId(t[i]) && ["describe", "it", "test"].includes(t[i]!.value)) || isP(t[i - 1], ".")) continue;
+        // vitest: `test<Context>("name", …)`.
+        const o = isP(t[i + 1], "<") ? skipAngles(t, i + 1) : i + 1;
+        if (!isP(t[o], "(")) continue;
+        const end = close(t, o);
         if (end < 0) continue;
-        const label = t[i + 2]?.kind === "str" || t[i + 2]?.kind === "tpl" ? t[i + 2]!.value : isId(t[i + 2]) ? t[i + 2]!.value : "?";
-        const isLiteral = literal && (t[i + 2]?.kind === "str" || t[i + 2]?.kind === "tpl");
-        if (t[i]!.value === "describe") walkBlock(i + 2, end, [...names, label], isLiteral);
+        const label = t[o + 1]?.kind === "str" || t[o + 1]?.kind === "tpl" ? t[o + 1]!.value : isId(t[o + 1]) ? t[o + 1]!.value : "?";
+        const isLiteral = literal && (t[o + 1]?.kind === "str" || t[o + 1]?.kind === "tpl");
+        if (t[i]!.value === "describe") walkBlock(o + 1, end, [...names, label], isLiteral);
         else {
           const calls: TsTest["calls"] = [];
           const requests: TsTest["requests"] = [];
           const expects: TsTest["expects"] = [];
-          for (let k = i + 2; k < end; k++) {
+          const aliases = procedureByPath.size ? new Map([...fileAliases, ...aliasesIn(t, o + 1, end)]) : fileAliases;
+          for (let k = o + 1; k < end; k++) {
             if (isId(t[k], "expect") && isP(t[k + 1], "(")) {
               const line = t[k]!.line;
               const status = isP(t[k - 1], ".") && t[k + 2]?.kind === "num" && isP(t[k + 3], ")") ? Number(t[k + 2]!.value) : undefined;
@@ -891,6 +1464,17 @@ export function analyzeTypeScript(root: string, options: { include?: (path: stri
               const cls = c ? classOf(file, c) : undefined;
               const target = cls ? method(cls, name)?.fn : undefined;
               if (target && routes.some((r) => r.symbol === target.symbol)) calls.push({ symbol: target.symbol, line: t[k]!.line });
+            }
+            if (procedureByPath.size && isP(t[k - 2], ".")) {
+              // A tRPC caller: the longest key path the call's member path ends with, on a caller-like root.
+              const path = callPath(t, k, aliases);
+              if (path.length >= 3 && /caller|api|trpc|client/i.test(path[0]!))
+                for (let n = 1; n <= path.length - 2; n++) {
+                  const handlers = procedureByPath.get(path.slice(n).join("."));
+                  if (!handlers) continue;
+                  for (const h of handlers) if (!calls.some((c) => c.symbol === h && c.line === t[k]!.line)) calls.push({ symbol: h, line: t[k]!.line });
+                  break;
+                }
             }
             if (["get", "post", "put", "patch", "delete"].includes(name) && (isP(t[k - 2], ".") || isP(t[k - 2], "?."))) {
               const a = t[k + 1];
@@ -917,9 +1501,11 @@ export function analyzeTypeScript(root: string, options: { include?: (path: stri
     "Guards and interceptors are read from @UseGuards/@UseInterceptors on the controller and the method, and from APP_GUARD providers; APP_INTERCEPTOR, middleware, pipes and param decorators (createParamDecorator) are not traced.",
     "A table is a string constant or string passed to a call that is then queried with a Knex-style method chain; raw SQL, query builders built across statements, and ORMs are not read.",
     "Route prefixes are read from RouterModule.register for modules that declare the controller directly; other mounting (setGlobalPrefix, versioning) is not read.",
-    "Tests are it()/test() blocks: a test covers an operation when it calls the handler through a variable typed as the controller, or requests the route's path (string or template whose expressions are module constants).",
+    "Tests are it()/test() blocks (with or without vitest's type argument): a test covers an operation when it calls the handler through a variable typed as the controller, requests the route's path (string or template whose expressions are module constants), or calls a tRPC procedure by its key path on a caller (a member path whose root is named like a caller or api, through `const` aliases).",
+    "tRPC: procedures are `key: <chain>.query|mutation|subscription(handler)` entries of `router({…})` consts, mounted by key from the root routers (routers no other router mounts); `mergeRouters`, routers built in functions and procedures held in other consts are not read. A middleware is an inline function, a program function, a const holding `….create(fn)`/`t.middleware(fn)`, or a factory call whose `return` is one; what a middleware does (authenticate, rate-limit, trace) is not judged: each is recorded as a guard. `ctx.member.m()` resolves only through `member: new Class(…)` set by an earlier middleware of the same procedure.",
+    "Drizzle: a table is a `sqliteTable`/`pgTable`/`mysqlTable` const of the program passed as the only argument of `.insert/.update/.delete/.from` (or first of a join), or the key in `.query.<key>.findFirst|findMany`; raw `sql` templates, `db.run`, aliased tables and tables passed through variables are not read.",
   ];
-  const body = { format: TS_PROGRAM_FORMAT, analyzer: TS_PROGRAM_ANALYZER, files: { analyzed: files.size, skipped }, functions, resolved, unresolved, tables, tableNames, guards, routes, tests, limitations };
+  const body = { format: TS_PROGRAM_FORMAT, analyzer: TS_PROGRAM_ANALYZER, files: { analyzed: files.size, skipped }, functions, resolved, unresolved, tables, tableNames, guards, routes, procedures, tests, limitations };
   const sorted = JSON.stringify(body);
   return { ...body, digest: `sha256:${createHash("sha256").update(sorted).digest("hex")}` };
 }

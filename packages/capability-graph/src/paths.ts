@@ -85,7 +85,7 @@ export function operationPath(g: GraphView, operation: string, fn: string, repo?
   if (start && fn === start) return { relation: "handler", paths: 1 };
   // A call graph exists for the operation's language: Go (the assessment), or TypeScript read by the program analysis.
   const handlerPath = start ? (ix.node.get(start)?.attributes.path as string | undefined) : undefined;
-  const analyzed = /\.go$/.test(handlerPath ?? "") || ix.node.get(operation)?.attributes.route !== undefined;
+  const analyzed = /\.go$/.test(handlerPath ?? "") || ix.node.get(operation)?.attributes.route !== undefined || ix.node.get(operation)?.attributes.procedure !== undefined;
   if (!start || !ix.calls.size || !analyzed) return { relation: "no-call-graph", note: `the graph has no resolved call graph for ${operation}${handlerPath && !analyzed ? ` (its handler, in ${handlerPath}, is in a language this graph has no call analysis for)` : ""}` };
   // Breadth-first over calls, keeping every parent at the shortest depth: the shortest paths, all of them (capped).
   const depth = new Map<string, number>([[start, 0]]);
@@ -245,6 +245,9 @@ function callsOperation(g: GraphView, operation: string, opName: string, line: s
   const ix = indexOf(g);
   const handler = ix.handler.get(operation);
   if (handler && new RegExp(`\\b${simpleName(handler)}\\s*\\(`).test(line)) return true;
+  // A tRPC procedure: the call of its last key on a caller (`api.delete(`, `caller.highlights.delete(`).
+  const procedure = ix.node.get(operation)?.attributes.procedure as { id: string } | undefined;
+  if (procedure) return new RegExp(`\\.${procedure.id.split(".").pop()!.replace(/[$]/g, "\\$")}\\s*\\(`).test(line);
   const route = ix.node.get(operation)?.attributes.route as { method: string; path: string } | undefined;
   if (!route) return false;
   const literal = route.path.split("/").filter((x) => x && !x.startsWith(":")).pop();
