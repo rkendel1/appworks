@@ -93,7 +93,47 @@ plan `sha256:38d46ca1…`).
   `@vitest/coverage-v8` at vitest's version when the lockfile has none.
 - **Nothing is claimed from run 2** beyond the cause of the failure.
 
-**Run 3:** plan `sha256:6dfd0ba9…`, the same 7 tests with the v8 provider. Not yet approved.
+**Run 3: approved, all 7 passed** (`../evidence/runtime-evidence-3-passed.json`, `sha256:2a70fdea…`; plan
+`sha256:6dfd0ba9…`; trace `../trace-highlights-delete-after-run3.txt`).
+
+| Case | Outcome | Handler ran | Reached functions run | State change asserted (all tables, before vs after) |
+|---|---|---|---|---|
+| owner deletes | passed | yes | 18 of 27 | exactly `highlights: 1 removed, 0 added`; nothing else |
+| another user deletes | passed | no | 15 | FORBIDDEN "User is not allowed to access resource"; **no table changed** |
+| unknown id | passed | no | 13 | NOT_FOUND "Highlight not found"; no table changed |
+| unauthenticated | passed | no | 10 | UNAUTHORIZED; no table changed |
+| API key with only `highlights:read` | passed | no | 14 | FORBIDDEN "missing required scope: highlights:readwrite"; no table changed |
+| foreign keys on the test connection | passed | yes | 18 | `PRAGMA foreign_keys` = 1 after the delete |
+| Karakeep's "delete highlight" | passed | yes | 18 | (Karakeep's assertion: a later `get` is not found) |
+
+What this establishes, and what it does not:
+
+- **K9 is now observed, not just untested.** With Karakeep's real router, middleware and in-memory SQLite (the app's
+  99 migrations), a non-owner's delete is refused and leaves every table unchanged. The owner's delete removes one row
+  and touches nothing else, so no cascade or side table is involved at this revision.
+- **The refusals happen before the handler.** Coverage shows the handler did not run in any of the four refusals,
+  which matches the middleware order the program reader put in the graph (ownership middleware at position 8, before
+  the handler).
+- **Settles a question from the inventory:** Karakeep's test database enforces foreign keys although
+  `getInMemoryDB` never sets the pragma. better-sqlite3 13.0.3's compile-time default applies.
+- **Graph noise:** for each refusal the graph adds an unknown, "passed without executing the handler". For a denial
+  probe that is the expected result, not a gap. A denial probe should be judged by its asserted state, not by whether
+  the handler ran. Recorded here, not fixed.
+- **Not shown:**
+  - production behaviour: these are tests, with Karakeep's queue mocks, on an in-memory database;
+  - authorization correctness beyond these five cases;
+  - concurrency (K11).
+- **History is kept.** The graph lists the two incomplete runs next to run 3, with their reasons.
+
+## Cost of getting here
+
+Three approvals, and two runs that recorded no behaviour. Each failed run exposed a fault in AppWorks' runner, not in
+Karakeep:
+
+1. the missing coverage hid the runner's own reason, and the output kept only its tail;
+2. the istanbul provider breaks `vi.hoisted`.
+
+Both are fixed, with tests.
 
 The probe (`../probes/appworks-probe.highlights-delete.test.ts`) snapshots every table of the app's own in-memory
 database before and after each call, for these cases:
