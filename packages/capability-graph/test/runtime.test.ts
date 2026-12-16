@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { assessRepository, type ApplicationAssessment } from "@appport/assessment";
-import { buildGraph, goTestVerdict, jestVerdict, parseIstanbulCoverage, locateCallSites, outcomeOf, parseGoCoverProfile, RUNTIME_EVIDENCE_FORMAT, sealRuntime, traceLines, type CallSites, type RuntimeEvidence, type TestRun } from "../src/index.js";
+import { buildGraph, goTestVerdict, jestSuiteError, jestVerdict, parseIstanbulCoverage, locateCallSites, outcomeOf, parseGoCoverProfile, RUNTIME_EVIDENCE_FORMAT, sealRuntime, traceLines, type CallSites, type RuntimeEvidence, type TestRun } from "../src/index.js";
 import { notesApp } from "./notes-app.js";
 
 const GET = "operation:notes.api.NoteService.GetNote";
@@ -104,8 +104,12 @@ describe("jest runtime evidence", () => {
     expect(jestVerdict(result(["pending", "pending"]))).toBe("skip");
     // -t matched nothing: no test ran.
     expect(jestVerdict(result([]))).toBe("none");
-    // The suite failed to load: no assertion ran, and that is a failure.
-    expect(jestVerdict(result([], "failed"))).toBe("fail");
+    // The suite failed to load: no test ran, so no test failed. The run is incomplete, and jestSuiteError says why.
+    expect(jestVerdict(result([], "failed"))).toBe("none");
+    expect(outcomeOf(1, false, jestVerdict(result([], "failed")))).toBe("incomplete");
+    const loadFailure = JSON.stringify({ testResults: [{ status: "failed", message: "  \u001b[1m● Test suite failed to run\u001b[22m\n\n    Must use import to load ES Module: x.js\n", assertionResults: [] }] });
+    expect(jestSuiteError(loadFailure)).toBe("the test suite failed to load, so no test ran: ● Test suite failed to run Must use import to load ES Module: x.js");
+    expect(jestSuiteError(result(["passed", "failed"]))).toBeUndefined();
     expect(jestVerdict("not json")).toBe("none");
     expect(outcomeOf(0, false, jestVerdict(result([])))).toBe("not-run");
   });

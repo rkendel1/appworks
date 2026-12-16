@@ -12,7 +12,7 @@ import { spawn, type ChildProcessByStdio } from "node:child_process";
 import type { Readable } from "node:stream";
 import { createHash } from "node:crypto";
 import { existsSync, lstatSync, mkdirSync, readFileSync, readdirSync } from "node:fs";
-import { join, relative, resolve } from "node:path";
+import { delimiter, join, relative, resolve } from "node:path";
 import { WorkspaceError } from "./model.js";
 
 export interface ExtractionEntry {
@@ -216,6 +216,41 @@ export async function pnpmTool(cwd: string, configured = process.env.APPWORKS_PN
   const configuredCache = cacheDir.exitCode === 0 ? cacheDir.output.trim().split("\n").pop()! : "";
   const cache = configuredCache && configuredCache !== "undefined" ? configuredCache : join(process.env.XDG_CACHE_HOME || join(env.HOME, ".cache"), "pnpm");
   return { argv, store: store.output.trim().split("\n").pop()!, cache, version: version.output.trim() };
+}
+
+/**
+ * The node a TypeScript observation runs, chosen by the repository's own pin (`.nvmrc` or `.node-version`, in the package
+ * directory or the root): the first candidate of the same major version, at or above the pin. Candidates: the node
+ * executables in `APPWORKS_NODE` (separated like PATH), then the node running AppWorks. Without a pin, the latter.
+ * Undefined `node` means no candidate satisfies the pin; the plan must not run on a node the repository does not ask for.
+ */
+export async function nodeTool(root: string, pkg: string, configured = process.env.APPWORKS_NODE): Promise<{ pin?: string; pinFile?: string; node?: { path: string; version: string }; candidates: Array<{ path: string; version: string }> }> {
+  let pin: string | undefined;
+  let pinFile: string | undefined;
+  for (const dir of pkg ? [pkg, ""] : [""]) {
+    for (const f of [".nvmrc", ".node-version"]) {
+      const file = join(root, dir, f);
+      if (!pin && existsSync(file)) {
+        pin = readFileSync(file, "utf8").trim().replace(/^v/, "");
+        pinFile = dir ? `${dir}/${f}` : f;
+      }
+    }
+  }
+  const paths = [...(configured ? configured.split(delimiter).filter(Boolean) : []), process.execPath];
+  const candidates: Array<{ path: string; version: string }> = [];
+  for (const path of [...new Set(paths)]) {
+    const r = await collect(spawn(path, ["--version"], { cwd: root, env: { PATH: process.env.PATH ?? "" }, stdio: ["ignore", "pipe", "pipe"] }), { timeoutMs: 60_000 }, "node --version").catch(() => undefined);
+    if (r?.exitCode === 0) candidates.push({ path, version: r.output.trim().replace(/^v/, "") });
+  }
+  const parts = (v: string) => v.split(".").map((x) => Number.parseInt(x, 10) || 0);
+  const satisfies = (v: string, want: string) => {
+    const [a, b] = [parts(v), parts(want)];
+    if (a[0] !== b[0]) return false;
+    for (let i = 1; i < 3; i++) if ((a[i] ?? 0) !== (b[i] ?? 0)) return (a[i] ?? 0) > (b[i] ?? 0);
+    return true;
+  };
+  const node = pin && /^\d/.test(pin) ? candidates.find((c) => satisfies(c.version, pin!)) : candidates.find((c) => c.path === process.execPath);
+  return { ...(pin ? { pin } : {}), ...(pinFile ? { pinFile } : {}), ...(node ? { node } : {}), candidates };
 }
 
 export interface ObservedRun {

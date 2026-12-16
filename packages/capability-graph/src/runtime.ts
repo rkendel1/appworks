@@ -182,11 +182,27 @@ export function jestVerdict(resultJson: string): "pass" | "fail" | "skip" | "non
   } catch {
     return "none";
   }
+  // Only a failed assertion is a failed test. A suite that failed to load ran no test: "none", and jestSuiteError says why.
   const all = (r.testResults ?? []).flatMap((t) => t.assertionResults ?? []);
-  if (all.some((a) => a.status === "failed") || (r.testResults ?? []).some((t) => t.status === "failed" && !(t.assertionResults ?? []).length)) return "fail";
+  if (all.some((a) => a.status === "failed")) return "fail";
   if (all.some((a) => a.status === "passed")) return "pass";
   if (all.length) return "skip";
   return "none";
+}
+
+/** Why jest could not run a suite (it failed to load, so no test ran), from its `--json` result; undefined otherwise. */
+export function jestSuiteError(resultJson: string): string | undefined {
+  let r: { testResults?: Array<{ status?: string; message?: string; assertionResults?: unknown[] }> };
+  try {
+    r = JSON.parse(resultJson);
+  } catch {
+    return undefined;
+  }
+  const failed = (r.testResults ?? []).find((t) => t.status === "failed" && !(t.assertionResults ?? []).length);
+  if (!failed) return undefined;
+  // eslint-disable-next-line no-control-regex
+  const message = (failed.message ?? "").replace(/\u001b\[[0-9;]*m/g, "").split("\n").map((l) => l.trim()).filter(Boolean).slice(0, 3).join(" ");
+  return `the test suite failed to load, so no test ran${message ? `: ${message.slice(0, 400)}` : ""}`;
 }
 
 /** The verdict `go test -json` gives one top-level test (subtests do not decide it). */

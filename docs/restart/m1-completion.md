@@ -46,8 +46,16 @@ owner check the analyzer does not see.
      `backend/node_modules`: HedgeDoc uses `nodeLinker: hoisted` (`runtime-evidence-2-jest-path.json`). Fix: under a
      hoisted linker, the plan runs jest from the workspace root's `node_modules`.
 
-  The current plan is `sha256:84d8aff0…` (`observation-plan.json`). It needs a new approval, because an approval is bound
-  to one exact plan. The TypeScript plan builder has no unit test: both defects were found only by real runs.
+  3. Plan `sha256:84d8aff0…`: all 5 runs started, and each suite failed to load (`Must use import to load ES Module:
+     base32-encode`). The plan ran Node 22, while HedgeDoc's `.nvmrc` pins 24.20.0 (`runtime-evidence-3-node-version.json`).
+     That run recorded the tests as `failed`, which was wrong: no test ran. Two fixes. A suite that fails to load is now
+     `incomplete`, with jest's reason in the note (`jestSuiteError`); only a failed assertion is `failed`. And the plan
+     now runs the node the repository pins (`nodeTool`: same major, at or above the pin, from `APPWORKS_NODE` or the node
+     running AppWorks). With no such node, the plan is refused rather than run on another version.
+
+  The current plan is `sha256:8e8262aa…` (`observation-plan.json`, Node 24.22.3). It needs a new approval, because an
+  approval is bound to one exact plan. These defects were found by real runs. Node selection and the suite-load verdict
+  now have unit tests; the plan builder as a whole still has none.
 - The evaluation reference is not confirmed by a person.
 - One investigation run on HedgeDoc; reliability there is not measured.
 - The FeltKit port (task: after M1, agreed): AppWorks uses `@feltdb/core` 0.27.0 directly, the version `@feltdb/feltkit`
