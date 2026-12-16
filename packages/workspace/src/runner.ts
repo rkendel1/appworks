@@ -12,8 +12,9 @@ import { spawn, type ChildProcessByStdio } from "node:child_process";
 import type { Readable } from "node:stream";
 import { createHash } from "node:crypto";
 import { existsSync, lstatSync, mkdirSync, readFileSync, readdirSync } from "node:fs";
-import { delimiter, join, relative, resolve } from "node:path";
+import { delimiter, join, parse, relative, resolve } from "node:path";
 import { WorkspaceError } from "./model.js";
+import { packageManagerPin } from "./node-tests.js";
 
 export interface ExtractionEntry {
   /** Directory name under the extractions root, e.g. `memos-reactions`. */
@@ -205,17 +206,21 @@ export async function goCaches(cwd: string): Promise<{ GOMODCACHE: string; GOCAC
  * as an argv prefix, its package store and its registry-metadata cache: the plan names all three, so the install reads only
  * that store, and `--offline` can resolve from that cache although the run's HOME is a fresh, empty directory.
  */
-export async function pnpmTool(cwd: string, configured = process.env.APPWORKS_PNPM): Promise<{ argv: string[]; store: string; cache: string; version: string }> {
-  const argv = configured ? (/\.c?js$/.test(configured) ? [process.execPath, configured] : [configured]) : ["pnpm"];
+export async function pnpmTool(cwd: string, configured = process.env.APPWORKS_PNPM): Promise<{ argv: string[]; store: string; cache: string; version: string; pin?: string; pinNote?: string }> {
+  const tool = configured ? (/\.c?js$/.test(configured) ? [process.execPath, configured] : [configured]) : ["pnpm"];
   const env = { PATH: process.env.PATH ?? "", HOME: process.env.HOME ?? cwd };
-  const version = await collect(spawn(argv[0]!, [...argv.slice(1), "--version"], { cwd, env, stdio: ["ignore", "pipe", "pipe"] }), { timeoutMs: 60_000 }, "pnpm --version");
+  // The pnpm's own version: asked outside the repository, where a `packageManager` pin would make pnpm switch versions.
+  const version = await collect(spawn(tool[0]!, [...tool.slice(1), "--version"], { cwd: parse(cwd).root, env, stdio: ["ignore", "pipe", "pipe"] }), { timeoutMs: 60_000 }, "pnpm --version");
+  if (version.exitCode !== 0) throw new WorkspaceError("RUNNER_FAILED", `pnpm is not usable: ${version.output.slice(-500)}`);
+  const pin = packageManagerPin(cwd, version.output.trim());
+  const argv = [...tool, ...pin.flags];
   const store = await collect(spawn(argv[0]!, [...argv.slice(1), "store", "path"], { cwd, env, stdio: ["ignore", "pipe", "pipe"] }), { timeoutMs: 60_000 }, "pnpm store path");
   const cacheDir = await collect(spawn(argv[0]!, [...argv.slice(1), "config", "get", "cache-dir"], { cwd, env, stdio: ["ignore", "pipe", "pipe"] }), { timeoutMs: 60_000 }, "pnpm config get cache-dir");
   if (version.exitCode !== 0 || store.exitCode !== 0) throw new WorkspaceError("RUNNER_FAILED", `pnpm is not usable: ${(version.output + store.output).slice(-500)}`);
   // pnpm's default when unset: $XDG_CACHE_HOME/pnpm, else ~/.cache/pnpm.
   const configuredCache = cacheDir.exitCode === 0 ? cacheDir.output.trim().split("\n").pop()! : "";
   const cache = configuredCache && configuredCache !== "undefined" ? configuredCache : join(process.env.XDG_CACHE_HOME || join(env.HOME, ".cache"), "pnpm");
-  return { argv, store: store.output.trim().split("\n").pop()!, cache, version: version.output.trim() };
+  return { argv, store: store.output.trim().split("\n").pop()!, cache, version: version.output.trim(), ...(pin.pin ? { pin: pin.pin } : {}), ...(pin.note ? { pinNote: pin.note } : {}) };
 }
 
 /**

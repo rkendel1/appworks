@@ -29,6 +29,7 @@ import { adoptionProblems, proposeAdoption, type ContractAdoption } from "./adop
 import { buildPromotion, patchDigest, promotionProblems, readPromotionPlan, worktreeFileDigests, writePromotionFiles, type Promotion } from "./promotion.js";
 import { reconcile, type ExtractionBinding, type InventoryRecord, type MatchDecision } from "./reconcile.js";
 import { acquireCheckout, commitInfo, commitWorktree, createPromotionWorktree, worktreePatch, worktreeState, type RepositoryProvider } from "./repository.js";
+import { dependsOnTrpc, lockedVitest, namePattern, runnerBin, testArgv, testRunnerOf } from "./node-tests.js";
 import { directoryDigest, goCaches, installPackages, nodeTool, pnpmTool, listExtractions, runExtraction, runObservation, runPromotionVerification, startIntegration, type ExtractionEntry, type RunnerResult } from "./runner.js";
 import { mergeProposals, routeProposals, verifyProposals } from "./surface.js";
 import { proposeInstallation, type AppPortInstallation } from "./install.js";
@@ -1225,7 +1226,6 @@ export class Workspace {
         if (dir === "." || dir === "/" || !dir) return "";
       }
     };
-    const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     const selectable = x.covering.filter((n) => n.attributes.literalName === true);
     if (!selectable.length) throw new WorkspaceError("NOT_FOUND", `no test linked to ${x.op} has a literal name a runner could select it by`);
     const tool = await pnpmTool(checkout);
@@ -1250,23 +1250,24 @@ export class Workspace {
         for (const t of found) probeNodes.push({ id: `probe:${t.path}#${t.name}`, kind: "test", label: t.name, status: "inferred", evidence: [], attributes: { path: t.path, parts: t.name.split(" > "), literalName: true, origin: "probe", ...(t.expects.length ? { assertions: t.expects } : {}) } } as unknown as GraphNode);
       }
     }
-    const packages = new Set<string>();
+    const packages = new Set([...selectable, ...probeNodes].map((n) => packageOf(n.attributes.path as string)));
+    if (packages.size !== 1) throw new WorkspaceError("UNSUPPORTED", `the tests are in ${packages.size} packages; plan them one package at a time with --tests`);
+    const pkg = [...packages][0]!;
+    // jest, or vitest as the package is set up. vitest's coverage comes from a provider the lockfile must hold; without
+    // one, the plan adds @vitest/coverage-istanbul at the locked vitest's version, offline, as a step of its own.
+    const runner = testRunnerOf(checkout, pkg);
+    const locked = runner === "vitest" ? lockedVitest(readFileSync(join(checkout, "pnpm-lock.yaml"), "utf8"), pkg, hoisted) : {};
+    if (runner === "vitest" && !locked.version) throw new WorkspaceError("UNSUPPORTED", `${pkg || "the root package"} runs vitest, but pnpm-lock.yaml pins no vitest for it`);
     const tests: PlannedTest[] = [...selectable, ...probeNodes]
       .map((n) => {
         const path = n.attributes.path as string;
-        const pkg = packageOf(path);
-        packages.add(pkg);
         const rel = pkg ? path.slice(pkg.length + 1) : path;
-        const e2e = /\.e2e-spec\.[cm]?ts$/.test(path) && existsSync(join(checkout, pkg, "jest-e2e.json"));
-        // jest's full name joins describe and it names with spaces; a template's ${…} matches anything.
-        const pattern = `^${(n.attributes.parts as string[]).map((part) => part.split(/\$\{[^}]*\}/).map(escape).join(".*")).join(" ")}$`;
-        const jest = hoisted && pkg ? `${pkg.split("/").map(() => "..").join("/")}/node_modules/jest/bin/jest.js` : "node_modules/jest/bin/jest.js";
+        const e2e = runner === "jest" && /\.e2e-spec\.[cm]?ts$/.test(path) && existsSync(join(checkout, pkg, "jest-e2e.json"));
+        const pattern = namePattern(runner, n.attributes.parts as string[]);
         const expects = n.attributes.assertions as PlannedTest["expects"] | undefined;
-        return { node: n.id, name: n.label, path, package: pkg, argv: ["node", "--experimental-vm-modules", jest, ...(e2e ? ["--config", "jest-e2e.json"] : []), "--runTestsByPath", rel, "-t", pattern, "--ci", "--runInBand", "--coverage", "--coverageReporters=json", "--coverageDirectory={coverdir}", "--json", "--outputFile={result}"], ...(n.attributes.origin === "probe" ? { origin: "probe" as const } : {}), ...(expects?.length ? { expects } : {}) };
+        return { node: n.id, name: n.label, path, package: pkg, argv: testArgv({ runner, bin: runnerBin(runner, pkg, hoisted), rel, pattern, e2e, ...(locked.provider ? { provider: locked.provider } : {}) }), ...(n.attributes.origin === "probe" ? { origin: "probe" as const } : {}), ...(expects?.length ? { expects } : {}) };
       })
       .sort((a, b) => (a.node < b.node ? -1 : 1));
-    if (packages.size !== 1) throw new WorkspaceError("UNSUPPORTED", `the tests are in ${packages.size} packages; plan them one package at a time with --tests`);
-    const pkg = [...packages][0]!;
     const name = (JSON.parse(readFileSync(join(checkout, pkg, "package.json"), "utf8")) as { name?: string }).name;
     if (!name) throw new WorkspaceError("UNSUPPORTED", `${pkg}/package.json has no name to select it by`);
     const nodes = await nodeTool(checkout, pkg);
@@ -1283,6 +1284,7 @@ export class Workspace {
       language: "typescript",
       prepare: [
         { name: "install", argv: [...pnpm, "install", "--offline", "--frozen-lockfile", "--ignore-scripts", "--store-dir", tool.store, "--cache-dir", tool.cache, "--filter", `${name}...`] },
+        ...(runner === "vitest" && !locked.provider ? [{ name: "add-coverage-provider", argv: [...pnpm, "--filter", name, "add", "--save-dev", `@vitest/coverage-istanbul@${locked.version}`, "--offline", "--ignore-scripts", "--store-dir", tool.store, "--cache-dir", tool.cache] }] : []),
         { name: "build-dependencies", argv: [...pnpm, "--filter", `${name}^...`, "run", "--if-present", "build"] }
       ],
       tests,
@@ -1293,6 +1295,8 @@ export class Workspace {
         "no inherited environment variable: only those listed, so no host credential reaches the tests",
         "HOME and TMPDIR are an empty directory of this run",
         `dependencies only from the listed pnpm store and its registry-metadata cache (--offline), as the lockfile pins them; no install scripts run (--ignore-scripts); the build steps run the repository's own build scripts (pnpm ${tool.version}); node ${node.version}${nodes.pin ? `, as ${nodes.pinFile} pins ${nodes.pin}` : ""}`,
+        ...(tool.pinNote ? [tool.pinNote] : []),
+        ...(runner === "vitest" ? [locked.provider ? `vitest ${locked.version} with the ${locked.provider} coverage provider the lockfile holds` : `the lockfile holds no vitest coverage provider: add-coverage-provider adds @vitest/coverage-istanbul@${locked.version} (vitest's own version) to ${name} in this clone only, from the same store, offline and without scripts; the run's dependencies are otherwise the lockfile's`] : []),
         "not a sandbox: the commands run as the workspace's user and AppWorks does not isolate their network"
       ],
       limits: { timeoutSeconds: x.timeoutSeconds && x.timeoutSeconds > 0 ? x.timeoutSeconds : 900, outputBytes: 256 * 1024 },
@@ -1317,11 +1321,11 @@ export class Workspace {
       const handler = g.body.edges.find((e) => e.kind === "reaches" && e.from === op.id && e.attributes.role === "handler");
       const handlerPath = handler ? (g.body.nodes.find((n) => n.id === handler.to)?.attributes.path as string | undefined) : undefined;
       if (!handler || !handlerPath) throw new WorkspaceError("EVIDENCE_MISSING", `${op.id} has no linked handler: there is nothing a test could be seen to exercise`);
-      const typescript = /\.[cm]?ts$/.test(handlerPath) && op.attributes.route !== undefined;
-      if (!handlerPath.endsWith(".go") && !typescript) throw new WorkspaceError("UNSUPPORTED", `runtime observation runs Go tests, and jest tests of TypeScript routes the program analysis read; ${op.id}'s handler is ${handlerPath}`);
+      const typescript = /\.[cm]?ts$/.test(handlerPath) && (op.attributes.route !== undefined || op.attributes.procedure !== undefined);
+      if (!handlerPath.endsWith(".go") && !typescript) throw new WorkspaceError("UNSUPPORTED", `runtime observation runs Go tests, and jest or vitest tests of TypeScript routes and tRPC procedures the program analysis read; ${op.id}'s handler is ${handlerPath}`);
       const covering = g.body.edges.filter((e) => e.kind === "covered-by" && e.from === op.id).map((e) => g.body.nodes.find((n) => n.id === e.to)!).filter((n) => n && (!input.tests?.length || input.tests.includes(n.id.split("#").at(-1)!)));
       if (!covering.length) throw new WorkspaceError("NOT_FOUND", `no test the graph links to ${op.id}${input.tests?.length ? ` is named ${input.tests.join(", ")}` : ""}`);
-      if (input.probes?.length && !typescript) throw new WorkspaceError("UNSUPPORTED", "probes are jest test files: they apply to TypeScript operations only");
+      if (input.probes?.length && !typescript) throw new WorkspaceError("UNSUPPORTED", "probes are jest or vitest test files: they apply to TypeScript operations only");
       if (typescript) {
         const plan = await this.typescriptPlan(this.assertRevision(p), { p, g: g.body, assessment: assessment.body.digest, op: op.id, handler: handler.to, covering, timeoutSeconds: input.timeoutSeconds, probes: input.probes ?? [] });
         const { record, writes } = await this.existingOrWrite(p, "observation-plan", plan, run, { digest: plan.digest, format: OBSERVATION_PLAN_FORMAT, summary: { operation: op.id, tests: plan.tests.map((t) => t.name), graph: g.body.digest } });
@@ -1397,7 +1401,9 @@ export class Workspace {
           if (!r) return { node: t.node, name: t.name, argv: t.argv, startedAt: this.iso(), durationMs: 0, exitCode: null, signal: null, outcome: "not-run", verdict: "none", outputTail: "", outputDigest: sha(""), note: observed.prepared.some((x) => x.exitCode !== 0) ? `preparation step ${observed.prepared.find((x) => x.exitCode !== 0)!.name} failed` : "the run was stopped before this test" };
           const verdict = typescript ? jestVerdict(r.result ?? "") : goTestVerdict(r.output, t.name);
           const coverage = r.profile && typescript ? parseIstanbulCoverage(r.profile, clone, sha(r.profile)) : r.profile && module ? parseGoCoverProfile(r.profile, module, sha(r.profile)) : undefined;
-          const note = r.timedOut ? `timed out after ${plan.limits.timeoutSeconds}s` : !r.profile ? "no coverage was written" : !typescript && !module ? "go.mod names no module: coverage could not be mapped" : typescript && verdict === "none" ? (jestSuiteError(r.result ?? "") ?? "jest ran no test by this name") : undefined;
+          // vitest's JSON reporter writes jest's result shape: the same verdict, assertions and suite error.
+          const runnerName = t.argv.some((a) => /vitest/.test(a)) ? "vitest" : "jest";
+          const note = r.timedOut ? `timed out after ${plan.limits.timeoutSeconds}s` : !r.profile ? "no coverage was written" : !typescript && !module ? "go.mod names no module: coverage could not be mapped" : typescript && verdict === "none" ? (jestSuiteError(r.result ?? "") ?? `${runnerName} ran no test by this name`) : undefined;
           const assertions = typescript ? jestAssertions(r.result ?? "") : [];
           return { node: t.node, name: t.name, argv: t.argv, startedAt: r.startedAt, durationMs: r.durationMs, exitCode: r.exitCode, signal: r.signal, outcome: outcomeOf(r.exitCode, r.timedOut, verdict), verdict, ...(coverage ? { coverage } : {}), outputTail: r.output.slice(-4096), outputDigest: sha(r.output), ...(note ? { note } : {}), ...(t.origin ? { origin: t.origin } : {}), ...(t.expects?.length ? { expects: t.expects } : {}), ...(assertions.length ? { assertions } : {}) };
         });
@@ -1440,7 +1446,9 @@ export class Workspace {
         const located = locateCallSites(assessment.body, checkout);
         if (located.reason) partial.push({ code: "CALL_SITES_NOT_LOCATED", message: `${located.reason}; a citation no resolved path reaches stays uncertain wherever calls are unresolved` });
         // Handlers in TypeScript: the program analysis gives their operations a call graph, tables, guards and tests.
-        const typescript = assessment.body.candidates.some((c) => /\.[cm]?ts$/.test(c.implementation?.location.path ?? ""));
+        // A tRPC application's procedures are no candidates of the assessment: the program finds them, and adds them to the
+        // graph as operations of its own (origin "program"). It is read when the repository depends on @trpc/server.
+        const typescript = assessment.body.candidates.some((c) => /\.[cm]?ts$/.test(c.implementation?.location.path ?? "")) || dependsOnTrpc(checkout);
         const program = typescript ? analyzeTypeScript(checkout) : undefined;
         if (program?.files.skipped.length) partial.push({ code: "PROGRAM_FILES_SKIPPED", message: `${program.files.skipped.length} TypeScript file(s) could not be read: ${program.files.skipped.slice(0, 5).map((f) => f.path).join(", ")}` });
         graph = buildGraph({ assessment: assessment.body, repo: checkout, extractions, findings, runtime, reviews: await this.reviews(id), ...(located.callSites ? { callSites: located.callSites } : {}), ...(program ? { program } : {}), ...(previous ? { previous } : {}), createdAt: this.iso() });
