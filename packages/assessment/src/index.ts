@@ -4,6 +4,7 @@ export { DEFAULT_EXCLUDED_DIRECTORIES, DEFAULT_MAX_FILE_BYTES, RepositoryError, 
 export { proposeCapabilityName, messageSchema } from "./proposal.js";
 export { compareSourceTrees, gitIdentity, isInside, sourceTree, type SourceTree, readRepositoryFile, repositoryRoot } from "./files.js";
 export { main as assessmentCli, type CliIO } from "./cli.js";
+export { GO_PROGRAM_FORMAT, goProgramSourceChanges, readGoProgram, type GoAsyncSite, type GoEffect, type GoEntry, type GoGuard, type GoOrigin, type GoProgram } from "./go-program.js";
 export { analyzeTypeScript, TS_PROGRAM_FORMAT, TS_PROGRAM_ANALYZER, type TsProgram, type TsTableAccess, type TsGuard, type TsRoute, type TsTest } from "./ts-program.js";
 export { analyzeDataModel, DATA_MODEL_FORMAT, DATA_MODEL_ANALYZER, type DataModel, type DataModelOptions, type DataModelEntity, type DataModelField, type DataModelReference, type DataModelOrmRelation, type DataModelConnection, type DataModelSchema, type DataModelSource } from "./data-model.js";
 export { drizzleFilter, type QueryShape, type QueryFilter, type FilterCondition, type FilterValue, type QueryJoin } from "./query-filter.js";

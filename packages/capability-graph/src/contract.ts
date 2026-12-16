@@ -19,6 +19,32 @@ export interface ContractEffect {
   filter: string;
   principal: string;
   transaction?: string;
+  /** From the Go analysis (inferred): how the statement executes on each call string (transaction, database handle, …). */
+  executor?: string;
+  /** From the Go analysis: the comparisons that guard the statement (`path:line operand kinds`); not authorization. */
+  guards?: string[];
+  /** From the Go analysis: started asynchronously (goroutine or a queue's consumer), not part of the request. */
+  async?: string[];
+  /** false: the Go analysis does not reach the statement on the operation's call strings. */
+  reached?: boolean;
+}
+
+export interface ContractBehavior {
+  /** The handler the Go analysis started from, and its digest. */
+  entry: string;
+  program: string;
+  /** Effect sites by kind. */
+  effects: Record<string, number>;
+  /** Network and filesystem effects: what leaves the database. */
+  external: Array<{ kind: string; at: string; async?: string[] }>;
+  /** Work that runs outside the request: goroutines started, values sent to queues and what consumes them. */
+  asynchronous: Array<{ kind: string; at: string; via?: string[]; description?: string }>;
+  /** Nil comparisons decided on the way (their other branch not followed), calls not followed for a limit. */
+  decidedBranches: number;
+  notFollowed: number;
+  /** External calls the analysis classed as possibly having an effect, by class. */
+  externalCallsWithEffectClass: Record<string, number>;
+  status: "inferred";
 }
 
 export interface DataContract {
@@ -39,6 +65,8 @@ export interface DataContract {
     guards: number;
     /** Runtime evidence joined to the graph for this operation (`dynamic` coverage), else none: the effects are static. */
     observed: boolean;
+    /** From the Go analysis of the operation's handler, when the graph has one. */
+    behavior?: ContractBehavior;
     notEstablished: string[];
   }>;
   lifecycle: Array<{
@@ -67,8 +95,30 @@ const effectOf = (a: Access): ContractEffect => ({
   at: `${a.path}:${a.line} (${a.function.split(":").pop()})`,
   filter: filterText(a.filter, a.effect),
   principal: a.effect === "insert" ? "n/a (insert)" : ownershipOf(a).kind,
-  ...(a.transaction ? { transaction: a.transaction.kind } : {})
+  ...(a.transaction ? { transaction: a.transaction.kind } : {}),
+  ...(a.go?.executors ? { executor: [...new Set(a.go.executors.map((x) => x.kind))].sort().join(" | ") } : {}),
+  ...(a.go?.guards ? { guards: a.go.guards.filter((g) => g.comparisons.length).map((g) => `${g.at} ${g.comparisons.join("; ")}${g.onEveryCallString ? "" : " (some call strings)"}`) } : {}),
+  ...(a.go?.async ? { async: a.go.async.map((x) => `${x.via} at ${x.at}`) } : {}),
+  ...(a.go?.reached === false ? { reached: false } : {})
 });
+
+function behaviorOf(b: Record<string, unknown> | undefined): ContractBehavior | undefined {
+  if (!b) return undefined;
+  const effects = (b.effects as Array<{ kind: string; at: string; async?: string[]; description?: string; target?: string }>) ?? [];
+  const count: Record<string, number> = {};
+  for (const e of effects) count[e.kind] = (count[e.kind] ?? 0) + 1;
+  return {
+    entry: String(b.entry),
+    program: String(b.program),
+    effects: count,
+    external: effects.filter((e) => e.kind === "network" || e.kind === "filesystem").map((e) => ({ kind: e.kind, at: e.at, ...(e.async ? { async: e.async } : {}) })),
+    asynchronous: effects.filter((e) => e.kind === "goroutine" || e.kind === "channel-send" || (e.async && e.kind !== "sql")).map((e) => ({ kind: e.kind, at: e.at, ...(e.async ? { via: e.async } : {}), ...(e.description ? { description: e.description } : {}) })),
+    decidedBranches: ((b.decided as unknown[]) ?? []).length,
+    notFollowed: ((b.notFollowed as unknown[]) ?? []).length,
+    externalCallsWithEffectClass: (b.externalCallsWithEffectClass as Record<string, number>) ?? {},
+    status: "inferred"
+  };
+}
 
 const flatten = (steps: CascadeStep[], into: Array<{ table: string; action: string; enforcement: string }> = []) => {
   for (const c of steps) {
@@ -110,6 +160,8 @@ export function dataContract(graph: CapabilityGraph): DataContract {
       const mine = all.filter((a) => a.operation === op.id);
       const o = ownership.get(op.id);
       const unresolved = Number(op.attributes.unresolvedCalls ?? 0);
+      const behavior = behaviorOf(op.attributes.behavior as Record<string, unknown> | undefined);
+      const unreached = mine.filter((a) => a.go?.reached === false).length;
       const notRead = mine.filter((a) => a.filter && a.filter.status !== "none" && (a.filter.status === "not-read" || a.filter.unresolved.length)).length;
       return {
         operation: op.id,
@@ -120,7 +172,13 @@ export function dataContract(graph: CapabilityGraph): DataContract {
         principal: o?.verdict ?? "no update or delete",
         guards: o?.guards.length ?? graph.edges.filter((e) => e.kind === "guarded-by" && e.from === op.id).length,
         observed: graph.edges.some((e) => e.kind === "covered-by" && e.from === op.id && e.attributes.exercised === true),
-        notEstablished: [...(unresolved ? [`${unresolved} unresolved call(s)`] : []), ...(notRead ? [`${notRead} filter(s) not fully read`] : [])]
+        ...(behavior ? { behavior } : {}),
+        notEstablished: [
+          ...(unresolved ? [`${unresolved} unresolved call(s)`] : []),
+          ...(notRead ? [`${notRead} filter(s) not fully read`] : []),
+          ...(behavior?.notFollowed ? [`${behavior.notFollowed} function(s) not followed by the Go analysis (limits)`] : []),
+          ...(unreached ? [`${unreached} statement(s) the Go analysis does not reach on this operation`] : [])
+        ]
       };
     })
     .sort((a, b) => (a.operation < b.operation ? -1 : 1));
@@ -148,7 +206,16 @@ export function dataContract(graph: CapabilityGraph): DataContract {
 }
 
 export function dataContractLines(c: DataContract): string[] {
-  const eff = (label: string, list: ContractEffect[]) => list.map((e) => `    ${label} ${e.table} [${e.principal}${e.transaction ? `, tx ${e.transaction}` : ""}] ${e.filter}  @ ${e.at}`);
+  const eff = (label: string, list: ContractEffect[]) =>
+    list.flatMap((e) => [
+      `    ${label} ${e.table} [${e.principal}${e.transaction ? `, tx ${e.transaction}` : ""}${e.executor ? `, executes on ${e.executor}` : ""}${e.reached === false ? ", NOT REACHED by the Go analysis" : ""}${e.async ? `, async ${e.async.join(", ")}` : ""}] ${e.filter}  @ ${e.at}`,
+      ...(e.guards ?? []).map((g) => `      guard ${g}`)
+    ]);
+  const beh = (b: ContractBehavior) => [
+    `    behavior (Go analysis, inferred): ${Object.entries(b.effects).map(([k, n]) => `${n} ${k}`).join(", ")}; ${b.decidedBranches} decided branch(es); ${b.notFollowed} not followed`,
+    ...b.external.map((x) => `      external ${x.kind} @ ${x.at}${x.async ? ` (async: ${x.async.join(", ")})` : ""}`),
+    ...b.asynchronous.map((x) => `      async ${x.kind} @ ${x.at}${x.via ? ` via ${x.via.join(", ")}` : ""}`)
+  ];
   return [
     `data contract of ${c.application.name} at ${c.application.revision ?? "?"} (${c.digest}), from graph ${c.graph}`,
     `resources (${c.resources.length}):`,
@@ -158,7 +225,7 @@ export function dataContractLines(c: DataContract): string[] {
     `operations (${c.operations.length}):`,
     ...c.operations
       .filter((o) => o.creates.length || o.changes.length || o.deletes.length)
-      .flatMap((o) => [`  ${o.operation}: ${o.principal}; ${o.guards} guard site(s)${o.observed ? "; runtime evidence" : ""}${o.notEstablished.length ? `; not established: ${o.notEstablished.join(", ")}` : ""}`, ...eff("creates", o.creates), ...eff("changes", o.changes), ...eff("deletes", o.deletes)]),
+      .flatMap((o) => [`  ${o.operation}: ${o.principal}; ${o.guards} guard site(s)${o.observed ? "; runtime evidence" : ""}${o.notEstablished.length ? `; not established: ${o.notEstablished.join(", ")}` : ""}`, ...eff("creates", o.creates), ...eff("changes", o.changes), ...eff("deletes", o.deletes), ...(o.behavior ? beh(o.behavior) : [])]),
     `  (${c.operations.filter((o) => !(o.creates.length || o.changes.length || o.deletes.length)).length} operations only read or touch no table)`,
     `lifecycle (${c.lifecycle.length}):`,
     ...c.lifecycle.flatMap((l) => [

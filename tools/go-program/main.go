@@ -83,7 +83,7 @@ func main() {
 			}
 		}
 	}
-	doc := Document{Format: format, Analyzer: analyzer, Module: module, LoadErrors: loadErrors, Limits: limits(*maxDepth)}
+	doc := Document{Format: format, Analyzer: analyzer, Module: module, Sources: sourceFiles(root, pkgs), LoadErrors: loadErrors, Limits: limits(*maxDepth)}
 	byID := map[string]*ssa.Function{}
 	for _, f := range a.sorted() {
 		if _, dup := byID[a.id(f)]; !dup {
@@ -115,6 +115,35 @@ func main() {
 	}
 }
 
+// sourceFiles: every file the analysis read (the module's Go files under the build configuration used, go.mod, go.sum),
+// by path from the module root, with its sha256. A consumer checks them against the checkout it joins this output to.
+func sourceFiles(root string, pkgs []*packages.Package) map[string]string {
+	out := map[string]string{}
+	add := func(abs string) {
+		rel, err := filepath.Rel(root, abs)
+		if err != nil || strings.HasPrefix(rel, "..") {
+			return
+		}
+		b, err := os.ReadFile(abs)
+		if err != nil {
+			return
+		}
+		sum := sha256.Sum256(b)
+		out[filepath.ToSlash(rel)] = "sha256:" + hex.EncodeToString(sum[:])
+	}
+	packages.Visit(pkgs, nil, func(p *packages.Package) {
+		for _, f := range p.GoFiles {
+			add(f)
+		}
+	})
+	for _, f := range []string{"go.mod", "go.sum"} {
+		if _, err := os.Stat(filepath.Join(root, f)); err == nil {
+			add(filepath.Join(root, f))
+		}
+	}
+	return out
+}
+
 func must(err error) {
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)
@@ -129,25 +158,29 @@ func limits(depth int) []string {
 		"a value returned as nil or zero together with a non-nil error is not counted among what a call returns: the code read checks the error first (not verified per call)",
 		"a struct field's value is taken from the stores to that field of the same allocation, and from stores to that field (same struct type) in functions on the path, which are reported as conditional",
 		"external packages are read by their types only: their results are classified by a fixed list (generated, pure, data, network, filesystem) or reported unresolved",
-		"slices and maps are not tracked element by element: a value read from one is unresolved unless the slice was built in place",
+		"slices are followed through literals, append (including append loops) and re-slicing, with every element of a slice standing for any of them (conditional); maps are not tracked: a value read from one is unresolved",
+		"a function-value call runs the closures bound to it on the call string when they resolve; otherwise every closure VTA finds is a candidate",
+		"a branch on x == nil or x != nil is decided on a call string only when every value x can be there is an address, a made value or a nil constant, every store to a loaded field is in the literal that made the object, and no store through a pointer elsewhere sets that field to anything else; the other branch is then not followed there and the decision is listed under pruned. Stores the memory model does not see (reflection, decoders, unsafe) could make a decision wrong",
 		"the principal is the value of a context key that the module also sets with context.WithValue and whose name names a user, principal, subject, actor or claims; this is a reading of the code, not of the authentication scheme",
 	}
 }
 
 // Document is the output.
 type Document struct {
-	Format     string        `json:"format"`
-	Analyzer   string        `json:"analyzer"`
-	Module     string        `json:"module"`
-	Entries    []*Entry      `json:"entries"`
-	Missing    []string      `json:"missing,omitempty"`
-	Principals []Principal   `json:"principals"`
-	Async      []AsyncSite   `json:"async"`
-	Unresolved UnresolvedSum `json:"unresolved"`
-	LoadErrors []string      `json:"loadErrors,omitempty"`
-	Exhausted  int           `json:"budgetExhausted"`
-	Limits     []string      `json:"limits"`
-	Digest     string        `json:"digest,omitempty"`
+	Format   string `json:"format"`
+	Analyzer string `json:"analyzer"`
+	Module   string `json:"module"`
+	// Sources: the files read, path -> sha256 (see sourceFiles).
+	Sources    map[string]string `json:"sources"`
+	Entries    []*Entry          `json:"entries"`
+	Missing    []string          `json:"missing,omitempty"`
+	Principals []Principal       `json:"principals"`
+	Async      []AsyncSite       `json:"async"`
+	Unresolved UnresolvedSum     `json:"unresolved"`
+	LoadErrors []string          `json:"loadErrors,omitempty"`
+	Exhausted  int               `json:"budgetExhausted"`
+	Limits     []string          `json:"limits"`
+	Digest     string            `json:"digest,omitempty"`
 }
 
 type Entry struct {

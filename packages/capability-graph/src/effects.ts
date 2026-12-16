@@ -11,6 +11,7 @@ export interface Source {
   expression: string;
   rule?: string;
   setBy?: string;
+  conditional?: boolean;
   through: string[];
 }
 export interface Condition {
@@ -40,6 +41,22 @@ export interface Access {
   sets?: { columns: string[]; unresolved?: string };
   transaction?: { kind: string; line?: number; name?: string };
   statement?: string;
+  /** What the Go analysis says of this statement on the operation (inferred): see build.ts goAccess. */
+  go?: GoAccess;
+}
+
+export interface GoAccess {
+  /** false: the Go analysis has no call of the statement on the operation's call strings. */
+  reached?: false;
+  note?: string;
+  at?: string;
+  callStrings?: number;
+  paths?: string[];
+  executors?: Array<{ kind: string; begin?: string[]; commit?: string[]; rollback?: string[]; deferredRollback?: boolean; detail?: string }>;
+  async?: Array<{ via: string; at: string }>;
+  guards?: Array<{ at: string; function: string; text: string; exits: string; reachedWhen: string; onEveryCallString: boolean; comparisons: string[] }>;
+  spread?: Source[];
+  status: string;
 }
 
 const table = (id: string) => id.replace(/^data:table:/, "");
@@ -64,7 +81,8 @@ export function accesses(graph: CapabilityGraph): Access[] {
         ...(v.joins ? { joins: v.joins as Access["joins"] } : {}),
         ...(v.sets ? { sets: v.sets as Access["sets"] } : {}),
         ...(v.transaction ? { transaction: v.transaction as Access["transaction"] } : {}),
-        ...(v.statement ? { statement: String(v.statement) } : {})
+        ...(v.statement ? { statement: String(v.statement) } : {}),
+        ...(v.go ? { go: v.go as Access["go"] } : {})
       });
   }
   return out.sort((a, b) => (a.operation < b.operation ? -1 : a.operation > b.operation ? 1 : a.table < b.table ? -1 : a.table > b.table ? 1 : a.path < b.path ? -1 : a.path > b.path ? 1 : a.line - b.line));
@@ -93,7 +111,7 @@ export function principalLink(c: Condition): "full" | "partial" | "none" | "unkn
   const ls = leaves(v.sources ?? []);
   if (!ls.length) return "unknown";
   const p = ls.filter((s) => s.kind === "principal");
-  if (p.length === ls.length && !p.some((s) => s.viaCall)) return "full";
+  if (p.length === ls.length && !p.some((s) => s.viaCall || s.conditional)) return "full";
   if (p.length) return "partial";
   return ls.some((s) => s.kind === "unresolved") ? "unknown" : "none";
 }

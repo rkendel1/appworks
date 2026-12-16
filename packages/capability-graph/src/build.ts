@@ -10,10 +10,10 @@
 import { createHash } from "node:crypto";
 import { claimProblems, resolveCitation, type GraphView } from "./paths.js";
 import { addDataModel } from "./data.js";
-import { traceScope, traceValue, type TraceScope } from "./filters.js";
+import { traceScope, traceValue, type FilterSource, type TraceScope } from "./filters.js";
 import { executedFunctions, intact, runtimeProvenance, runtimeProvenanceProblem, RUNTIME_EVIDENCE_FORMAT, type RuntimeEvidence } from "./runtime.js";
 import { digestOf } from "@appport/protocol";
-import { assessRepositoryWithCallSites, gitIdentity, sourceTree, type SourceTree, readRepositoryFile, DATA_MODEL_FORMAT, type ApplicationAssessment, type Candidate, type DataModel, type DeclaredFunction, type Evidence, type ResolvedCallSite, type TsProgram, type UnresolvedCallSite, type QueryShape, type FilterCondition, drizzleFilter, tokenize, goSqlStatements } from "@appport/assessment";
+import { assessRepositoryWithCallSites, gitIdentity, sourceTree, type SourceTree, readRepositoryFile, DATA_MODEL_FORMAT, type ApplicationAssessment, type Candidate, type DataModel, type DeclaredFunction, type Evidence, type ResolvedCallSite, type TsProgram, type UnresolvedCallSite, type QueryShape, type FilterCondition, drizzleFilter, tokenize, goSqlStatements, GO_PROGRAM_FORMAT, goProgramSourceChanges, type GoEffect, type GoEntry, type GoOrigin, type GoProgram } from "@appport/assessment";
 import type { CapabilityExtraction, VerificationRecord } from "@appport/extraction";
 import {
   EDGE_KINDS,
@@ -86,6 +86,13 @@ export interface BuildInput {
    * structure, foreign keys with their enforcement, ORM relations, and the engines the schemas and connections show.
    */
   dataModel?: DataModel;
+  /**
+   * The Go behavior analysis at this revision (`tools/go-program`, `appworks.go-program/1`), of a module whose root is the
+   * checkout's root. Joined to the operations whose handler is one of its entries: the values of a Go statement's
+   * placeholders where its arguments are positional, the call paths, executors, guards and asynchronous context of each
+   * statement, and the operation's other effects. Every file it read must be unchanged in the checkout.
+   */
+  goProgram?: GoProgram;
   createdAt?: string;
 }
 
@@ -416,12 +423,15 @@ const short = (text: string) => createHash("sha256").update(text).digest("hex").
  * handler, the effect, the filter as written. Values are not followed across Go calls: a placeholder's source is its
  * argument expression, kept as unresolved. Statements whose table is a hole stay only on the per-file data-access edge.
  */
-function addGoStatements(b: Builder, repo: string, assessment: ApplicationAssessment): void {
+function addGoStatements(b: Builder, repo: string, assessment: ApplicationAssessment, program?: GoProgram): void {
   const read = new Map<string, ReturnType<typeof goSqlStatements>>();
   const accessOf = new Map<string, Array<Record<string, unknown>>>();
+  const entries = new Map((program?.entries ?? []).map((e) => [e.function, e]));
   for (const c of assessment.candidates) {
     const op = `operation:${c.id.replace(/^cand-/, "")}`;
     if (!b.nodes.has(op)) continue;
+    const entry = c.implementation ? entries.get(`function:${c.implementation.symbol}`) : undefined;
+    if (entry && program) addGoBehavior(b, op, entry, program);
     const depthOf = new Map<string, number>(c.dependencies.reachableFunctions.map((f) => [f.symbol, f.depth]));
     if (c.implementation) depthOf.set(c.implementation.symbol, 0);
     for (const p of c.sideEffects.persistence) {
@@ -450,11 +460,21 @@ function addGoStatements(b: Builder, repo: string, assessment: ApplicationAssess
         const ref = b.addEvidence({ id: `table:${short(`${path}\0${found.line}\0${table}`)}`, status: "inferred", kind: "go.table-access", statement: `${found.function} ${st.kind === "select" ? "reads" : st.kind === "insert" ? "inserts into" : st.kind === "update" ? "updates" : "deletes from"} ${table}: ${st.text.replace(/\s+/g, " ").slice(0, 300)}`, location: { path, startLine: found.line, endLine: found.endLine }, subject: table, source: "go-sql", basis: [b.cite(id)] });
         b.node("data", `table:${table}`, table, [ref], {});
         const edge = b.edge(st.kind === "select" ? "reads" : "writes", op, `data:table:${table}`, [ref], {});
-        const goCond = (cnd: FilterCondition) => ({ ...cnd, ...(cnd.value ? { value: { ...cnd.value, ...(cnd.value.kind === "placeholder" || cnd.value.kind === "expression" ? { sources: [{ kind: "unresolved", expression: cnd.value.argument ?? cnd.value.expression, through: [`${found.function}: ${cnd.value.argument ?? cnd.value.expression}`, cnd.value.kind === "placeholder" && !cnd.value.argument ? "the call passes its arguments as a spread" : "Go values are not traced across calls"] }] } : {}) } } : {}) });
+        const calls = entry ? goCallsOf(entry, path, `function:${symbol}`, found.line, found.endLine) : [];
+        // Positional only when every call string's statement is this one literal: then placeholder i is argument i.
+        const positional = calls.length > 0 && calls.every((f) => f.args?.length && f.statement?.length === 1 && f.statement[0]!.kind === "constant");
+        const untraced = (cnd: FilterCondition) => [{ kind: "unresolved" as const, expression: cnd.value!.argument ?? cnd.value!.expression, through: [`${found.function}: ${cnd.value!.argument ?? cnd.value!.expression}`, entry ? (calls.length ? "the statement's arguments are a set built at run time (a spread): which one binds this placeholder is not established" : "the Go analysis has no call for this statement on the operation's paths") : cnd.value!.kind === "placeholder" && !cnd.value!.argument ? "the call passes its arguments as a spread" : "Go values are not traced across calls"] }];
+        const traced = (cnd: FilterCondition): FilterSource[] => {
+          const i = cnd.value?.kind === "placeholder" ? cnd.value.index : undefined;
+          if (!positional || !i) return untraced(cnd);
+          const out = goSources(calls.flatMap((f) => f.args?.[i - 1] ?? []));
+          return out.length ? out : untraced(cnd);
+        };
+        const goCond = (cnd: FilterCondition) => ({ ...cnd, ...(cnd.value ? { value: { ...cnd.value, ...(cnd.value.kind === "placeholder" || cnd.value.kind === "expression" ? { sources: cnd.value.kind === "placeholder" ? traced(cnd) : untraced(cnd) } : {}) } } : {}) });
         const f = st.filter;
         const filter = st.kind === "insert" ? undefined : f.status === "read" ? { status: "read", all: f.all.map(goCond), ...(f.any ? { any: f.any.map((or) => or.map((alt) => alt.map(goCond))) } : {}), unresolved: f.unresolved } : f;
         const list = accessOf.get(edge.id) ?? [];
-        if (!list.some((x) => x.path === path && x.line === found.line)) list.push({ function: symbol, depth: depthOf.get(symbol) ?? null, effect, path, line: found.line, statement: st.text, ...(st.method ? { method: st.method } : {}), ...(filter ? { filter } : {}), ...(st.joins ? { joins: st.joins } : {}), ...(st.sets ? { sets: st.sets } : {}), ...(st.notes ? { notes: st.notes } : {}), ...(st.transaction ? { transaction: st.transaction } : {}) });
+        if (!list.some((x) => x.path === path && x.line === found.line)) list.push({ function: symbol, depth: depthOf.get(symbol) ?? null, effect, path, line: found.line, statement: st.text, ...(st.method ? { method: st.method } : {}), ...(filter ? { filter } : {}), ...(st.joins ? { joins: st.joins } : {}), ...(st.sets ? { sets: st.sets } : {}), ...(st.notes ? { notes: st.notes } : {}), ...(st.transaction ? { transaction: st.transaction } : {}), ...(calls.length ? { go: goAccess(calls, positional) } : entry ? { go: { reached: false, note: "the Go analysis has no call of this statement on the operation's call strings: a branch decided on the way (behavior.decided), a limit (behavior.notFollowed), or an unresolved call may account for it", status: "inferred" } } : {}) });
         accessOf.set(edge.id, list);
       }
     }
@@ -465,6 +485,113 @@ function addGoStatements(b: Builder, repo: string, assessment: ApplicationAssess
     edge.attributes.effects = [...new Set(via.map((v) => v.effect as string))].sort();
     edge.attributes.via = via;
   }
+}
+
+/** The analyzer's calls of a statement: in its file and function, the first call at or after the literal's line. */
+function goCallsOf(entry: GoEntry, path: string, fn: string, line: number, endLine: number): GoEffect[] {
+  const lineOf = (at: string) => Number(at.slice(at.lastIndexOf(":") + 1));
+  const here = (entry.effects ?? []).filter((f) => f.kind === "sql" && f.function === fn && f.at.startsWith(`${path}:`) && lineOf(f.at) >= line && lineOf(f.at) <= endLine + 20);
+  if (!here.length) return [];
+  const first = Math.min(...here.map((f) => lineOf(f.at)));
+  return here.filter((f) => lineOf(f.at) === first);
+}
+
+/** A Go origin as a filter source: principal, input, literal, generated, database (with the key it was read by), or unresolved. */
+function goSources(origins: GoOrigin[]): FilterSource[] {
+  const one = (o: GoOrigin): FilterSource => {
+    const base = { expression: o.detail, through: o.through ?? [], ...(o.conditional ? { conditional: true } : {}), ...(o.at ? { at: o.at } : {}) };
+    switch (o.kind) {
+      case "principal":
+        return { ...base, kind: "principal", rule: "a context key read with ctx.Value and set with context.WithValue in the module, named for a user (go-program)" };
+      case "input":
+        return { ...base, kind: "input", rule: "a field of the entry's request parameter (go-program)" };
+      case "constant":
+        return { ...base, kind: "literal" };
+      case "generated":
+        return { ...base, kind: "generated" };
+      case "database":
+        return { ...base, kind: "database", ...(o.key?.length ? { from: goSources(o.key) } : {}) };
+      default:
+        return { ...base, kind: "unresolved", expression: `${o.kind}: ${o.detail}` };
+    }
+  };
+  const seen = new Set<string>();
+  return origins.map(one).filter((x) => {
+    const k = JSON.stringify([x.kind, x.expression, x.conditional ?? false]);
+    return seen.has(k) ? false : (seen.add(k), true);
+  });
+}
+
+const goPath = (f: GoEffect) => (f.path ?? []).map((p) => `${p.function.replace(/^function:/, "")}${p.candidates ? ` (one of ${p.candidates}, ${p.dispatch})` : ""}${p.async ? " [async]" : ""}`).join(" > ");
+const goExecutor = (f: GoEffect) => (f.executor ? { kind: f.executor.kind, ...(f.executor.begin ? { begin: f.executor.begin } : {}), ...(f.executor.commit ? { commit: f.executor.commit } : {}), ...(f.executor.rollback ? { rollback: f.executor.rollback } : {}), ...(f.executor.deferredRollback ? { deferredRollback: true } : {}), ...(f.executor.detail ? { detail: f.executor.detail } : {}) } : { kind: "unknown" });
+
+/**
+ * What the Go analysis says about one statement on this operation: each call string's path, executor and asynchronous
+ * context, the guards on every call string (an if whose other outcome returns before the statement), and the arguments'
+ * sources when they are a set rather than positional. Inferred: read from the source, not run.
+ */
+function goAccess(calls: GoEffect[], positional: boolean): Record<string, unknown> {
+  const uniq = <T>(xs: T[]) => [...new Map(xs.map((x) => [JSON.stringify(x), x])).values()];
+  const guardKeys = calls.map((f) => new Set((f.guards ?? []).map((g) => g.at)));
+  const guards = uniq(calls.flatMap((f) => f.guards ?? [])).filter((g, i, all) => all.findIndex((x) => x.at === g.at) === i).map((g) => ({
+    at: g.at,
+    function: g.function.replace(/^function:/, ""),
+    text: g.text,
+    exits: g.other ?? "returns",
+    reachedWhen: g.taken ? "the condition holds" : "the condition does not hold",
+    onEveryCallString: guardKeys.every((k) => k.has(g.at)),
+    comparisons: (g.clauses ?? []).filter((c) => c.kind === "comparison" && c.operands?.length === 2).map((c) => c.operands!.map((o) => [...new Set((o ?? []).map((x) => x.kind))].sort().join("|")).join(" vs "))
+  })).sort((x, y) => (x.at < y.at ? -1 : x.at > y.at ? 1 : 0));
+  return {
+    at: calls[0]!.at,
+    callStrings: calls.length,
+    paths: uniq(calls.map(goPath)).sort(),
+    executors: uniq(calls.map(goExecutor)),
+    ...(calls.some((f) => f.async) ? { async: uniq(calls.filter((f) => f.async).map((f) => f.async!)) } : {}),
+    guards,
+    ...(!positional && calls.some((f) => f.spread?.length) ? { spread: goSources(calls.flatMap((f) => f.spread ?? [])) } : {}),
+    status: "inferred"
+  };
+}
+
+/**
+ * The operation's behavior from the Go analysis of its handler: every effect it can reach (statements, network,
+ * filesystem, goroutines, channel sends) with how it is reached, the branches decided on the way, and what the analysis
+ * did not follow. One evidence record cites the analysis; every item is inferred from the source, none observed.
+ */
+function addGoBehavior(b: Builder, op: string, entry: GoEntry, program: GoProgram): void {
+  const ref = b.addEvidence({ id: `go-behavior:${short(`${program.digest}\0${entry.function}`)}`, status: "inferred", kind: "go.behavior", statement: `${entry.function.replace(/^function:/, "")}: ${(entry.effects ?? []).length} effect site(s) on its call strings, read by ${program.analyzer}`, location: { path: entry.at.slice(0, entry.at.lastIndexOf(":")), startLine: Number(entry.at.slice(entry.at.lastIndexOf(":") + 1)), endLine: Number(entry.at.slice(entry.at.lastIndexOf(":") + 1)) }, subject: entry.function, source: "go-program" });
+  const byAt = new Map<string, GoEffect[]>();
+  for (const f of entry.effects ?? []) byAt.set(`${f.kind}|${f.at}`, [...(byAt.get(`${f.kind}|${f.at}`) ?? []), f]);
+  const effects = [...byAt.values()].map((fs) => {
+    const f = fs[0]!;
+    const text = (f.statement ?? []).filter((x) => x.kind === "constant").map((x) => x.detail).join(" … ").replace(/\s+/g, " ").trim();
+    return {
+      kind: f.kind,
+      at: f.at,
+      function: f.function.replace(/^function:/, ""),
+      method: f.method,
+      ...(text ? { statement: text.slice(0, 200) } : {}),
+      ...(f.target ? { target: f.target } : {}),
+      callStrings: fs.length,
+      ambiguousDispatch: fs.some((x) => (x.path ?? []).some((p) => (p.candidates ?? 0) > 1)),
+      ...(fs.some((x) => x.async) ? { async: [...new Set(fs.filter((x) => x.async).map((x) => `${x.async!.via} at ${x.async!.at}`))].sort() } : {}),
+      ...(f.kind === "sql" ? { executors: [...new Set(fs.map((x) => x.executor?.kind ?? "unknown"))].sort() } : {}),
+      ...(f.description ? { description: f.description } : {})
+    };
+  });
+  const unresolved: Record<string, number> = {};
+  for (const c of entry.calls ?? []) if (c.dispatch === "unresolved" || (c.dispatch === "external" && c.class && c.class !== "none-known" && c.class !== "logging")) unresolved[c.class ?? "unknown"] = (unresolved[c.class ?? "unknown"] ?? 0) + 1;
+  b.nodes.get(op)!.attributes.behavior = {
+    entry: entry.function.replace(/^function:/, ""),
+    program: program.digest,
+    status: "inferred",
+    effects,
+    decided: (entry.pruned ?? []).map((p) => ({ at: p.at, function: p.function.replace(/^function:/, ""), condition: p.condition.trim(), always: p.always })),
+    notFollowed: entry.truncated ?? [],
+    externalCallsWithEffectClass: unresolved,
+    evidence: ref
+  };
 }
 
 /**
@@ -907,7 +1034,12 @@ export function buildGraph(input: BuildInput): CapabilityGraph {
   if (input.callSites && input.callSites.assessment !== assessment.digest)
     throw new GraphError("CALL_SITES_MISMATCH", `the call sites were located for assessment ${input.callSites.assessment}, not ${assessment.digest}`);
   addCallGraph(b, repo, input.callSites);
-  addGoStatements(b, repo, assessment);
+  if (input.goProgram) {
+    if (input.goProgram.format !== GO_PROGRAM_FORMAT) throw new GraphError("GO_PROGRAM_FORMAT", `a Go program must be ${GO_PROGRAM_FORMAT}`);
+    const changed = goProgramSourceChanges(input.goProgram, repo);
+    if (changed.length) throw new GraphError("GO_PROGRAM_SOURCE_CHANGED", `the Go program was read from other sources than the checkout: ${changed.slice(0, 5).join(", ")}${changed.length > 5 ? ` and ${changed.length - 5} more` : ""}`);
+  }
+  addGoStatements(b, repo, assessment, input.goProgram);
   if (input.program) addProgram(b, input.program);
   if (input.dataModel) {
     if (input.dataModel.format !== DATA_MODEL_FORMAT) throw new GraphError("DATA_MODEL_FORMAT", `a data model must be ${DATA_MODEL_FORMAT}`);
@@ -916,6 +1048,7 @@ export function buildGraph(input: BuildInput): CapabilityGraph {
 
   const sources: CapabilityGraph["sources"] = [{ kind: "assessment", format: assessment.format, digest: assessment.digest }];
   if (input.program) sources.push({ kind: "program", format: input.program.format, digest: input.program.digest, name: input.program.analyzer });
+  if (input.goProgram) sources.push({ kind: "program", format: input.goProgram.format, digest: input.goProgram.digest, name: input.goProgram.analyzer });
   if (input.dataModel) sources.push({ kind: "data-model", format: input.dataModel.format, digest: input.dataModel.digest, name: input.dataModel.analyzer });
   for (const x of [...(input.extractions ?? [])].sort((p, q) => (p.identity.name < q.identity.name ? -1 : 1))) {
     if (x.source.revision !== assessment.target.revision) throw new GraphError("EXTRACTION_REVISION", `extraction ${x.identity.name} is of ${x.source.revision}, the assessment of ${assessment.target.revision}`);

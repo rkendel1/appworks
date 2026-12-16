@@ -497,6 +497,22 @@ of that shape (cheerio's `$el.children("h3").first()`) is read as one; a whole-c
   filter with its conditions in sorted order (`and(a, b)` = `and(b, a)`), value sources, set columns, joins and transaction.
   `changed`, `added`, `removed`, and, called out, `principalLost` / `principalGained` (an update or delete losing or
   gaining an unconditional principal filter) and `nowEveryRow` (an update or delete whose filter became none).
+* **Go behavior analysis (`appworks.go-program/1`, `tools/go-program`) is joined, inferred, to the operations whose
+  handler is one of its entries.** It lists every file it read (`sources`: path → sha256 from the module root, which
+  must be the checkout's root); any difference from the checkout is refused with `GO_PROGRAM_SOURCE_CHANGED`. For each
+  Go statement the assessment places on an operation, the analysis' calls of it (same file and function, the first
+  call at or after the literal) give: the values of its placeholders when every call string passes the one literal with
+  positional arguments (new source kinds `generated`, and `database` with `from`: the values the row was read by; a
+  source found among several is `conditional`, and a conditional principal is a `partial` link); otherwise the spread's
+  sources beside the conditions, never assigned to a column. The `via` entry's `go` keeps the call paths (interface
+  dispatch with its candidate count), executors (transaction with begin/commit/rollback, database handle, connection),
+  asynchronous context and guards (an if whose other outcome returns before the statement, with its comparisons' operand
+  kinds; a comparison is not authorization). A statement the analysis has no call for on the operation is
+  `go.reached: false`, not removed. The operation node's `behavior` lists every effect site the analysis found
+  (statements, network, filesystem, goroutines, channel sends), the nil comparisons it decided on the way and what it did
+  not follow. `dataContract` projects these as optional fields (`executor`, `guards`, `async`, `reached`, `behavior`);
+  without a Go analysis the contract is unchanged. Everything from the analysis is inferred from the source, never
+  observed.
 * **Runtime evidence binds to the exact source tree it executed.** Evidence is joined only at its revision, from the
   assessment its plan was made from (`RUNTIME_REVISION`, `RUNTIME_ASSESSMENT`), and only to a checkout whose source tree is
   the tree its runs executed. The runner records `tree`: every file of the clone (`.git` aside; ignored, generated and

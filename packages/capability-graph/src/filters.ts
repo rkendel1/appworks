@@ -13,6 +13,9 @@
  *   `ensureHighlightOwnership`), or a parameter another decorator fills. What it holds is the middleware's business.
  * - `literal`, `column`, `subquery`: as the filter states them.
  * - `derived`: a call's result over traced arguments (`actorUserId(ctx.actor)`); the call's meaning is not read.
+ * - `generated`, `database` (Go analysis only): a value the application generates (a uuid, the clock), or one read
+ *   from the database by the operation (`from`: the values the row was read by). Neither is the principal, whatever key
+ *   the row was read by.
  * - `unresolved`: anything else (a local, a parameter with no caller in this operation, a destructured argument). Never
  *   guessed.
  *
@@ -21,15 +24,19 @@
 import type { TsProgram } from "@appport/assessment";
 
 export interface FilterSource {
-  kind: "principal" | "input" | "context" | "literal" | "column" | "subquery" | "derived" | "unresolved";
+  kind: "principal" | "input" | "context" | "literal" | "column" | "subquery" | "derived" | "generated" | "database" | "unresolved";
   /** The value at the point it was named (`ctx.user.id`, `input.highlightId`, `ctx.highlight.id`). */
   expression: string;
   /** For `principal`, `input` and `context`: the naming rule or decorator that matched. */
   rule?: string;
   /** For `context` (and `principal` from `ctx.user`): the middleware that sets the member, if known. */
   setBy?: string;
-  /** For `derived`: the sources of the call's arguments. */
+  /** For `derived`: the sources of the call's arguments. For `database`: the values the row was read by. */
   from?: FilterSource[];
+  /** One of several values found for it: on some paths the value is another source. */
+  conditional?: boolean;
+  /** Where the value was named, for sources read from a Go analysis (`path:line`). */
+  at?: string;
   /** The steps, from the query outwards: `HighlightsRepo.delete: id`, `HighlightsService.delete: highlight.id`, … */
   through: string[];
 }
