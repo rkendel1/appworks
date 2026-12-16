@@ -1,0 +1,30 @@
+diff --git a/packages/trpc/models/highlights.repo.ts b/packages/trpc/models/highlights.repo.ts
+index 3098ff97..89023dee 100644
+--- a/packages/trpc/models/highlights.repo.ts
++++ b/packages/trpc/models/highlights.repo.ts
+@@ -167,10 +167,10 @@ export class HighlightsRepo {
+     };
+   }
+ 
+-  async delete(id: string): Promise<Highlight | null> {
++  async delete(id: string, userId: string): Promise<Highlight | null> {
+     const result = await this.db
+       .delete(highlights)
+-      .where(eq(highlights.id, id))
++      .where(and(eq(highlights.id, id), eq(highlights.userId, userId)))
+       .returning();
+ 
+     return result[0] ?? null;
+diff --git a/packages/trpc/models/highlights.service.ts b/packages/trpc/models/highlights.service.ts
+index b04bdbca..5e394c73 100644
+--- a/packages/trpc/models/highlights.service.ts
++++ b/packages/trpc/models/highlights.service.ts
+@@ -81,7 +81,7 @@ export class HighlightsService {
+   }
+ 
+   async delete(highlight: Authorized<Highlight>): Promise<Highlight> {
+-    const deleted = await this.repo.delete(highlight.id);
++    const deleted = await this.repo.delete(highlight.id, highlight.userId);
+     if (!deleted) {
+       throw new TRPCError({ code: "NOT_FOUND" });
+     }

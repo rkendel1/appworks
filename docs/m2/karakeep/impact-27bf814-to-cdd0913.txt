@@ -1,0 +1,11 @@
+graph prj_81747aa72c924edc.capability-graph.2f301172af87f8b0 against cdd0913921ef:
+  cited files changed: packages/trpc/models/highlights.repo.ts, packages/trpc/models/highlights.service.ts
+  operations to look at again: 7 (142 unchanged)
+    operation:trpc.highlights.create
+    operation:trpc.highlights.delete
+    operation:trpc.highlights.get
+    operation:trpc.highlights.getAll
+    operation:trpc.highlights.getForBookmark
+    operation:trpc.highlights.search
+    operation:trpc.highlights.update
+  findings to re-check: highlights-delete-guarded-by-ownership, highlights-delete-reads-highlights, highlights-delete-writes-highlights
