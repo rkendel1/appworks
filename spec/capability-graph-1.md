@@ -232,6 +232,39 @@ On Memos at e0ce856 (`extractions/memos-reactions/observations/`), the five test
 the handler. 45 of 56 statically reached functions ran in at least one; the 11 that never ran include the mysql and postgres
 implementations reached by interface dispatch (the tests use sqlite): the static call graph's over-approximation, made visible.
 
+## 5c. TypeScript programs (`appworks.ts-program/1`, `analyzeTypeScript`)
+
+Scanner 2 reads HTTP routes in JavaScript and TypeScript, with nothing behind the handler. When an assessment's handlers are
+TypeScript, `map` also reads the checkout's TypeScript program (`@appport/assessment` `analyzeTypeScript`, deterministic and
+token-based: no type checker, no build, nothing executed) and the graph records its digest as a `program` source. The program
+gives:
+
+| Fact | How it is read | In the graph |
+|---|---|---|
+| functions | classes' methods (from their first decorator to the closing brace), functions, `const f = () => {}` | `function` nodes with ranges (`ts.function`, observed) |
+| calls | `this.m()`; `this.f.m()` by `f`'s declared type (field or constructor parameter); `X.m()` by class; `f()` by file or import (re-exports followed); an interface or abstract method dispatches to every implementing or extending class; a call inside an arrow function or function expression is nested | `calls` edges with sites (`direct`/`interface`, `nested`), inferred |
+| framework calls | `@UseGuards(G)` and `@UseInterceptors(I)` on the controller or the method, and `APP_GUARD` providers, as calls from the handler to `G.canActivate` / `I.intercept` at the decorator line | `calls` with `interface` dispatch |
+| reachability | breadth-first search over the resolved calls from the handler | `reaches` with depth; `unresolvedCalls`, `unresolvedCallSitesLocated`, `reachabilityComplete` on the operation |
+| unresolved calls | a call it cannot resolve **whose name is the name of a program function**: any other name cannot run program code except through a function passed to it, which §5a's function-value check covers | `unresolvedCallSites` on functions |
+| tables | a module-level string constant (or a string) passed to a call whose result is queried with a Knex-style chain; read or write from the chain's methods | `reads`/`writes` to `data:table:<name>`, inferred; the data node's `names` lists the constants (`TableAlias`) |
+| routes | `RouterModule.register` prefixes for modules declaring the controller, `@Controller` and the method decorator | `route` on the operation |
+| guards and requirements | the decorators above, and method decorators whose names speak of permissions, roles or scopes (`@RequirePermission(...)`) | `guarded-by` to `authority:guard:<G>` / `authority:requirement:<D>(<arg>)`, observed as declared |
+| tests | `it`/`test` blocks under `describe`: a test that calls the handler through a variable typed as the controller, or requests the route's path (string or template whose expressions are module constants) with the route's method | `test` nodes and `covered-by`, inferred |
+
+§5a applies unchanged: the path engine needs function ranges, `calls` with sites, the handler, and the unresolved counts.
+Two rules take TypeScript into account: a line names a table if it names the table **or one of its constants**, and a test
+line exercises an HTTP operation if it names the operation or its handler, or requests the route (its method and last
+literal segment). An operation has a call graph only if its handler is Go or the program read its route; any other
+operation's citations are `no-call-graph`, never `unreached`.
+
+Runtime evidence (§5b) for TypeScript: the plan installs the locked dependencies offline from a named pnpm store without
+install scripts, builds the workspace packages the tests' package depends on (the repository's own build scripts, listed in
+the plan), then runs each test alone with jest (`-t` its full name; only literally named tests can be selected), with
+Istanbul statement coverage and jest's `--json` result as the verdict.
+
+On HedgeDoc 2 at 389206f (`docs/restart/evidence/hedgedoc/`): 919 files, 1,216 functions, 85 routes, 15 tables, 364 tests linked to
+operations.
+
 ## 6. Incremental re-analysis
 
 * **Impact.** `impact(graph, checkout)` re-digests only the files in `files` and reports those changed or missing, the nodes and
@@ -259,17 +292,19 @@ never replaced: every build is kept, so the history of a repository's understand
 `project graph <id> impact`, run on a new revision's project before mapping, compares the repository's latest graph with that
 checkout and says what must be investigated again.
 
-## 7. Limitations (scanner 1 / Go + protobuf as of this draft)
+## 7. Limitations (Go + protobuf; TypeScript per §5c)
 
 * SQL tables are not identified statically (`data-access` nodes); tables enter through findings.
-* `calls` covers Go only (scanner 1). A TypeScript call graph needs its own analyzer; until then TS citations are `no-call-graph`
-  and findings resting on them are uncertain.
+* `calls` covers Go (scanner 1) and TypeScript (§5c). JavaScript routes, and TypeScript resolved without a type checker
+  (locals without annotations, call results, generics, DI tokens), are where the call graph stops: §5c lists what is read.
+* TypeScript tables come only from Knex-style chains over string constants; raw SQL, ORMs and query builders assembled
+  across statements are not read. Global interceptors, middleware, pipes and param decorators are not traced.
 * Four-segment interface calls (`s.Store.Cache.Remember`), calls on local values and function values are unresolved by the
   scanner; §5a says how that bounds `unreached`.
 * Table naming and read/write signs are textual: a table named in a comment inside an on-path function that reads elsewhere
   would pass. The human review (§5) remains authoritative.
 * No event, message-handler, scheduled-job or outbound-integration edges yet: the assessment does not discover them.
-* Runtime evidence is Go only (`go test` coverage). Coverage is per test process, so a function that ran during a test may have
+* Runtime evidence covers `go test` and jest (pnpm repositories). Tests named by a variable cannot be selected. Coverage is per test process, so a function that ran during a test may have
   run for the test's setup rather than the request (on Memos, sqlite `DB.ListInstanceSettings` runs in every reaction test,
   most likely while the test store is initialized).
 * The assessment's digest includes the checkout's `ref`; the same tree checked out on a branch and detached gives two digests,

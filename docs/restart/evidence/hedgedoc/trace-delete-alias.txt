@@ -1,0 +1,44 @@
+operation:http.delete-alias-alias  [observed]  at 389206fce19abb92c8a2490e0ae95c66f1ea0903  (graph sha256:4335b05c34e92db2aee2f91a32e4d99d5f30d5c0ac0c85f64eb05a1e59f79405)
+handler: function:backend/src/api/private/alias/alias.controller.ts:AliasController.removeAlias (backend/src/api/private/alias/alias.controller.ts:111-116)  not executed in any approved run
+findings (9 accepted):
+  classification.delete-alias  [agent, by agent appworks-investigator@1]  DELETE /api/private/alias/:alias removes a non-primary alias from a note. The logic lives in AliasService.removeAlias, which refuses to delete a primary or unknown alias. The controller only exposes it over HTTP and adds the guards and the owner check.
+      backend/src/api/private/alias/alias.controller.ts:111  handler in function:backend/src/api/private/alias/alias.controller.ts:AliasController.removeAlias; not executed in any approved run
+      backend/src/alias/alias.service.ts:154  direct in function:backend/src/alias/alias.service.ts:AliasService.removeAlias via backend/src/api/private/alias/alias.controller.ts:115; not executed in any approved run
+  covered-by.primary  [agent, by agent appworks-investigator@1]  An e2e test sends DELETE for the note's primary alias as the owner and expects 400.
+      backend/test/private-api/private-api.alias.e2e-spec.ts:273  test
+  guarded-by.csrfguard  [agent, by agent appworks-investigator@1]  CsrfGuard is registered as a global APP_GUARD in AppModule, so it applies to DELETE /alias/:alias.
+      backend/src/app.module.ts:142  outside-function
+      backend/src/app.module.ts:143  outside-function
+  guarded-by.note-owner  [agent, by agent appworks-investigator@1]  The handler calls getNoteIdAndCheckIfUserCanEditAliases, which resolves the note by alias and calls PermissionService.isOwner. If the user is not the note owner it throws UnauthorizedException, so ownership is decided in the controller before AliasService.removeAlias runs.
+      backend/src/api/private/alias/alias.controller.ts:59  direct in function:backend/src/api/private/alias/alias.controller.ts:AliasController.getNoteIdAndCheckIfUserCanEditAliases via backend/src/api/private/alias/alias.controller.ts:114; not executed in any approved run
+      backend/src/api/private/alias/alias.controller.ts:61  direct in function:backend/src/api/private/alias/alias.controller.ts:AliasController.getNoteIdAndCheckIfUserCanEditAliases via backend/src/api/private/alias/alias.controller.ts:114; not executed in any approved run
+      backend/src/api/private/alias/alias.controller.ts:114  handler in function:backend/src/api/private/alias/alias.controller.ts:AliasController.removeAlias; not executed in any approved run
+  guarded-by.sessionguard  [agent, by agent appworks-investigator@1]  AliasController is decorated with UseGuards(SessionGuard), so DELETE /alias/:alias requires a session.
+      backend/src/api/private/alias/alias.controller.ts:32  outside-function
+      backend/src/api/private/alias/alias.controller.ts:111  handler in function:backend/src/api/private/alias/alias.controller.ts:AliasController.removeAlias; not executed in any approved run
+  reads.alias  [agent, by agent appworks-investigator@1]  AliasService.removeAlias selects the alias row (case-insensitive match) from the alias table before deleting it.
+      backend/src/alias/alias.service.ts:156  direct in function:backend/src/alias/alias.service.ts:AliasService.removeAlias via backend/src/api/private/alias/alias.controller.ts:115; not executed in any approved run
+      backend/src/alias/alias.service.ts:159  direct in function:backend/src/alias/alias.service.ts:AliasService.removeAlias via backend/src/api/private/alias/alias.controller.ts:115; not executed in any approved run
+  reads.note  [agent, by agent appworks-investigator@1]  The handler calls getNoteIdAndCheckIfUserCanEditAliases, which calls PermissionService.isOwner. isOwner selects the note's owner id from the note table and compares it to the user id.
+      backend/src/permissions/permission.service.ts:127  transitive in function:backend/src/permissions/permission.service.ts:PermissionService.isOwner via backend/src/api/private/alias/alias.controller.ts:114 → backend/src/api/private/alias/alias.controller.ts:59; not executed in any approved run
+      backend/src/permissions/permission.service.ts:138  transitive in function:backend/src/permissions/permission.service.ts:PermissionService.isOwner via backend/src/api/private/alias/alias.controller.ts:114 → backend/src/api/private/alias/alias.controller.ts:59; not executed in any approved run
+  unknown.alias-update-event  [agent, by agent appworks-investigator@1]  After deleting the alias, removeAlias calls notifyOthers, which emits NoteEvent.ALIAS_UPDATE through the event emitter. Which listeners handle this event, and what they read or write, is not settled by this call path because the emitter dispatches dynamically.
+      backend/src/alias/alias.service.ts:68  conditional in function:backend/src/alias/alias.service.ts:AliasService.notifyOthers via backend/src/api/private/alias/alias.controller.ts:115 → backend/src/alias/alias.service.ts:189 (nested); not executed in any approved run
+      backend/src/alias/alias.service.ts:189  direct in function:backend/src/alias/alias.service.ts:AliasService.removeAlias via backend/src/api/private/alias/alias.controller.ts:115; not executed in any approved run
+  writes.alias  [agent, by agent appworks-investigator@1]  AliasService.removeAlias deletes the non-primary alias row from the alias table inside a transaction.
+      backend/src/alias/alias.service.ts:171  direct in function:backend/src/alias/alias.service.ts:AliasService.removeAlias via backend/src/api/private/alias/alias.controller.ts:115; not executed in any approved run
+      backend/src/alias/alias.service.ts:175  direct in function:backend/src/alias/alias.service.ts:AliasService.removeAlias via backend/src/api/private/alias/alias.controller.ts:115; not executed in any approved run
+tests (6):
+  test:backend/test/private-api/private-api.alias.e2e-spec.ts#Alias > DELETE ${PRIVATE_API_PREFIX}/alias/:alias > does not delete the alias > if it's an unknown alias  [inferred]  not run
+  test:backend/test/private-api/private-api.alias.e2e-spec.ts#Alias > DELETE ${PRIVATE_API_PREFIX}/alias/:alias > does not delete the alias > if it's primary  [inferred]  not run
+  test:backend/test/private-api/private-api.alias.e2e-spec.ts#Alias > DELETE ${PRIVATE_API_PREFIX}/alias/:alias > does not delete the alias > if the alias is forbidden  [inferred]  not run
+  test:backend/test/private-api/private-api.alias.e2e-spec.ts#Alias > DELETE ${PRIVATE_API_PREFIX}/alias/:alias > does not delete the alias > if the user does not own the note  [inferred]  not run
+  test:backend/test/private-api/private-api.alias.e2e-spec.ts#Alias > DELETE ${PRIVATE_API_PREFIX}/alias/:alias > does not delete the alias > if the user is not logged in  [inferred]  not run
+  test:backend/test/private-api/private-api.alias.e2e-spec.ts#Alias > DELETE ${PRIVATE_API_PREFIX}/alias/:alias > testName  [inferred]  not run
+unknown (5):
+  the request body and query this route accepts are not stated in the route's text
+  no middleware is registered on this route or its mounts; whether the handler checks a caller is not established
+  the handler's body was not read: the assessment reads route registrations, not what a handler does
+  what this route returns is not stated in the route's text
+  Which listeners subscribe to NoteEvent.ALIAS_UPDATE, and what data do they read or write (for example realtime note updates)? — After deleting the alias, removeAlias calls notifyOthers, which emits NoteEvent.ALIAS_UPDATE through the event emitter. Which listeners handle this event, and what they read or write, is not settled by this call path because the emitter dispatches dynamically. [agent appworks-investigator@1, claude-sonnet-5-5; citations backend/src/alias/alias.service.ts:68, backend/src/alias/alias.service.ts:189]
+nothing here proves semantics, authorization correctness or production behavior: coverage shows what ran during tests

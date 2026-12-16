@@ -11,7 +11,7 @@ import { createHash } from "node:crypto";
 import { claimProblems, resolveCitation, type GraphView } from "./paths.js";
 import { executedFunctions, intact, RUNTIME_EVIDENCE_FORMAT, type RuntimeEvidence } from "./runtime.js";
 import { digestOf } from "@appport/protocol";
-import { assessRepositoryWithCallSites, gitIdentity, readRepositoryFile, type ApplicationAssessment, type Candidate, type DeclaredFunction, type Evidence, type ResolvedCallSite, type UnresolvedCallSite } from "@appport/assessment";
+import { assessRepositoryWithCallSites, gitIdentity, readRepositoryFile, type ApplicationAssessment, type Candidate, type DeclaredFunction, type Evidence, type ResolvedCallSite, type TsProgram, type UnresolvedCallSite } from "@appport/assessment";
 import type { CapabilityExtraction, VerificationRecord } from "@appport/extraction";
 import {
   EDGE_KINDS,
@@ -74,6 +74,11 @@ export interface BuildInput {
   callSites?: CallSites;
   /** Approved test runs at this revision (`appworks.runtime-evidence/1`): what executed, and whether the tests passed. */
   runtime?: RuntimeEvidence[];
+  /**
+   * A TypeScript program read at this revision (`analyzeTypeScript`): its functions, calls, tables, NestJS guards and the
+   * tests that request a route. Gives the operations of a route assessment (scanner 2) a call graph.
+   */
+  program?: TsProgram;
   createdAt?: string;
 }
 
@@ -380,6 +385,103 @@ function addCallGraph(b: Builder, repo: string, callSites?: CallSites): void {
   for (const n of b.nodes.values()) if (n.kind === "operation") n.attributes.unresolvedCallSitesLocated = true;
 }
 
+const short = (text: string) => createHash("sha256").update(text).digest("hex").slice(0, 16);
+
+/**
+ * A TypeScript program's facts, for the operations whose handler it declares. Functions are declared (`observed`); calls,
+ * reachability, the tables a reached function queries, and the tests that request a route are `inferred`: read from the
+ * source by name and declared type, not run. A guard is `observed` as declared on the handler; that it decides correctly
+ * is not established. An operation's reachability is a search over the resolved calls from its handler; its unresolved
+ * calls are the located sites in the functions it reaches.
+ */
+function addProgram(b: Builder, program: TsProgram): void {
+  const src = "ts-program";
+  for (const f of program.functions) {
+    const ref = b.addEvidence({ id: `declaration:${short(`${f.path}\0${f.startLine}\0${f.symbol}`)}`, status: "observed", kind: "ts.function", statement: `${f.symbol} is declared`, location: { path: f.path, startLine: f.startLine, endLine: f.endLine }, subject: f.symbol, source: src });
+    const known = b.nodes.has(`function:${f.symbol}`);
+    b.node("function", f.symbol, f.symbol, [ref], { path: f.path, location: { path: f.path, startLine: f.startLine, endLine: f.endLine }, range: { startLine: f.startLine, endLine: f.endLine }, ...(known ? {} : { reachedByAnOperation: false }) });
+  }
+  const out = new Map<string, Array<{ to: string; ref: string }>>();
+  const edges = new Map<string, { from: string; to: string; refs: string[]; sites: Array<{ line: number; path: string; dispatch: "direct" | "interface"; nested: boolean }> }>();
+  for (const site of program.resolved) {
+    const from = `function:${site.caller}`;
+    if (!b.nodes.has(from)) continue;
+    for (const target of site.targets) {
+      const to = `function:${target}`;
+      if (!b.nodes.has(to)) continue;
+      const ref = b.addEvidence({ id: `callsite:${short(`${site.path}\0${site.line}\0${site.callee}\0${target}`)}`, status: "inferred", kind: site.via === "interface" ? "call-site.interface" : "call-site", statement: site.via === "interface" ? `${site.caller} calls ${site.callee}, which may dispatch to ${target}` : `${site.caller} calls ${site.callee}, which resolves to ${target}`, location: { path: site.path, startLine: site.line, endLine: site.line }, subject: target, source: src });
+      const key = `${from}->${to}`;
+      const e = edges.get(key) ?? { from, to, refs: [], sites: [] };
+      e.refs.push(ref);
+      if (!e.sites.some((x) => x.line === site.line && x.path === site.path && x.dispatch === site.via)) e.sites.push({ line: site.line, path: site.path, dispatch: site.via, nested: site.nested });
+      edges.set(key, e);
+      out.set(from, [...(out.get(from) ?? []), { to, ref }]);
+    }
+  }
+  for (const e of [...edges.values()].sort((x, y) => (x.from + x.to < y.from + y.to ? -1 : 1))) b.edge("calls", e.from, e.to, e.refs, { sites: e.sites.sort((x, y) => x.line - y.line || (x.dispatch < y.dispatch ? -1 : 1)) });
+  const unresolvedBy = new Map<string, Array<{ line: number; callee: string }>>();
+  for (const u of program.unresolved) {
+    const id = `function:${u.caller}`;
+    if (b.nodes.has(id)) unresolvedBy.set(id, [...(unresolvedBy.get(id) ?? []), { line: u.line, callee: u.callee }]);
+  }
+  for (const [id, list] of unresolvedBy) b.nodes.get(id)!.attributes.unresolvedCallSites = list.sort((x, y) => x.line - y.line || (x.callee < y.callee ? -1 : 1));
+  const tablesBy = new Map<string, TsProgram["tables"]>();
+  for (const t of program.tables) tablesBy.set(`function:${t.symbol}`, [...(tablesBy.get(`function:${t.symbol}`) ?? []), t]);
+  const routeOf = new Map(program.routes.map((r) => [`function:${r.symbol}`, r]));
+  const handlers = [...b.edges.values()].filter((e) => e.kind === "reaches" && e.attributes.role === "handler" && routeOf.has(e.to));
+  const namesOf = new Map<string, Set<string>>();
+  for (const h of handlers) {
+    const op = b.nodes.get(h.from)!;
+    const route = routeOf.get(h.to)!;
+    // Breadth first from the handler: each function's depth and the call site that first reached it.
+    const depth = new Map<string, { depth: number; ref?: string }>([[h.to, { depth: 0 }]]);
+    const queue = [h.to];
+    while (queue.length) {
+      const at = queue.shift()!;
+      for (const next of out.get(at) ?? []) {
+        if (depth.has(next.to)) continue;
+        depth.set(next.to, { depth: depth.get(at)!.depth + 1, ref: next.ref });
+        queue.push(next.to);
+      }
+    }
+    let unresolved = 0;
+    for (const [fn, d] of depth) {
+      unresolved += unresolvedBy.get(fn)?.length ?? 0;
+      if (fn !== h.to) {
+        b.edge("reaches", op.id, fn, [d.ref!], { depth: d.depth });
+        delete b.nodes.get(fn)!.attributes.reachedByAnOperation;
+      }
+      for (const t of tablesBy.get(fn) ?? []) {
+        const ref = b.addEvidence({ id: `table:${short(`${t.path}\0${t.line}\0${t.table}`)}`, status: "inferred", kind: "ts.table-access", statement: `${t.symbol} queries ${t.table} (${t.name}) with ${t.methods.join(".")}: ${t.operation}`, location: { path: t.path, startLine: t.line, endLine: t.line }, subject: t.table, source: src });
+        const names = namesOf.get(t.table) ?? new Set<string>();
+        names.add(t.name);
+        namesOf.set(t.table, names);
+        b.node("data", `table:${t.table}`, t.table, [ref], {});
+        b.edge(t.operation === "write" ? "writes" : "reads", op.id, `data:table:${t.table}`, [ref], t.operation === "unknown" ? { operationKnown: false } : {});
+      }
+    }
+    op.attributes.unresolvedCalls = unresolved;
+    op.attributes.unresolvedCallSitesLocated = true;
+    op.attributes.reachabilityComplete = unresolved === 0;
+    op.attributes.route = { method: route.method, path: route.path };
+    for (const g of program.guards.filter((x) => `function:${x.symbol}` === h.to)) {
+      const requirement = !/^(UseGuards|UseInterceptors|APP_GUARD)$/.test(g.decorator);
+      const ref = b.addEvidence({ id: `guard:${short(`${g.path}\0${g.line}\0${g.decorator}\0${g.argument}\0${g.symbol}`)}`, status: "observed", kind: "nest.guard", statement: `${g.decorator}(${g.argument}) applies to ${g.symbol} (${g.scope})`, location: { path: g.path, startLine: g.line, endLine: g.line }, subject: g.argument, source: src });
+      const key = requirement ? `requirement:${g.decorator}(${g.argument})` : `${g.decorator === "UseInterceptors" ? "interceptor" : "guard"}:${g.argument}`;
+      b.node("authority", key, requirement ? `${g.decorator}(${g.argument})` : g.argument, [ref], { form: requirement ? "requirement" : g.decorator === "UseInterceptors" ? "interceptor" : "guard", scope: g.scope, ...(g.target ? { decides: `function:${g.target}` } : {}) });
+      b.edge("guarded-by", op.id, `authority:${key}`, [ref], { scope: g.scope });
+    }
+    for (const t of program.tests) {
+      const hits = [...t.calls.filter((c) => `function:${c.symbol}` === h.to).map((c) => ({ line: c.line, how: "calls the handler" })), ...t.requests.filter((r) => r.symbols.some((x) => `function:${x}` === h.to)).map((r) => ({ line: r.line, how: `requests ${r.method} ${r.url}` }))];
+      if (!hits.length) continue;
+      const refs = hits.map((x) => b.addEvidence({ id: `test-call:${short(`${t.path}\0${x.line}\0${h.to}`)}`, status: "inferred", kind: "ts.test-request", statement: `${t.name} ${x.how}`, location: { path: t.path, startLine: x.line, endLine: x.line }, subject: h.to.slice("function:".length), source: src }));
+      const test = b.node("test", `${t.path}#${t.name}`, t.name, refs, { path: t.path, location: { path: t.path, startLine: t.line, endLine: t.endLine }, parts: t.name.split(" > "), literalName: t.literal });
+      b.edge("covered-by", op.id, test.id, refs);
+    }
+  }
+  for (const [table, names] of namesOf) b.nodes.get(`data:table:${table}`)!.attributes.names = [...names].sort();
+}
+
 /**
  * One approved observation: each test run becomes `dynamic` evidence on its test node; each function it executed gets
  * that evidence and `executedBy`; the operation's `covered-by` edge to the test rests on it only if the test passed and
@@ -618,8 +720,10 @@ export function buildGraph(input: BuildInput): CapabilityGraph {
   if (input.callSites && input.callSites.assessment !== assessment.digest)
     throw new GraphError("CALL_SITES_MISMATCH", `the call sites were located for assessment ${input.callSites.assessment}, not ${assessment.digest}`);
   addCallGraph(b, repo, input.callSites);
+  if (input.program) addProgram(b, input.program);
 
   const sources: CapabilityGraph["sources"] = [{ kind: "assessment", format: assessment.format, digest: assessment.digest }];
+  if (input.program) sources.push({ kind: "program", format: input.program.format, digest: input.program.digest, name: input.program.analyzer });
   for (const x of [...(input.extractions ?? [])].sort((p, q) => (p.identity.name < q.identity.name ? -1 : 1))) {
     if (x.source.revision !== assessment.target.revision) throw new GraphError("EXTRACTION_REVISION", `extraction ${x.identity.name} is of ${x.source.revision}, the assessment of ${assessment.target.revision}`);
     if (x.assessment.digest !== assessment.digest) throw new GraphError("EXTRACTION_ASSESSMENT", `extraction ${x.identity.name} was made from assessment ${x.assessment.digest}, not ${assessment.digest}`);

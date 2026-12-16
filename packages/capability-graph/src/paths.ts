@@ -82,8 +82,11 @@ export interface OperationPath {
 export function operationPath(g: GraphView, operation: string, fn: string, repo?: string): OperationPath {
   const ix = indexOf(g);
   const start = ix.handler.get(operation);
-  if (!start || !ix.calls.size) return { relation: "no-call-graph", note: `the graph has no resolved call graph for ${operation}` };
-  if (fn === start) return { relation: "handler", paths: 1 };
+  if (start && fn === start) return { relation: "handler", paths: 1 };
+  // A call graph exists for the operation's language: Go (the assessment), or TypeScript read by the program analysis.
+  const handlerPath = start ? (ix.node.get(start)?.attributes.path as string | undefined) : undefined;
+  const analyzed = /\.go$/.test(handlerPath ?? "") || ix.node.get(operation)?.attributes.route !== undefined;
+  if (!start || !ix.calls.size || !analyzed) return { relation: "no-call-graph", note: `the graph has no resolved call graph for ${operation}${handlerPath && !analyzed ? ` (its handler, in ${handlerPath}, is in a language this graph has no call analysis for)` : ""}` };
   // Breadth-first over calls, keeping every parent at the shortest depth: the shortest paths, all of them (capped).
   const depth = new Map<string, number>([[start, 0]]);
   const parents = new Map<string, Array<{ from: string; sites: Site[] }>>();
@@ -192,6 +195,21 @@ export interface ClaimCheck {
  * Whether a finding's resolved citations can carry its claim. Reject: a cited function the subject does not reach, or no
  * cited line that shows what the claim needs. Uncertain: the claim rests on code whose path cannot be established.
  */
+/**
+ * Whether a test line calls the operation: it names the operation, or (an HTTP route) names its handler, or requests the
+ * route: `.delete(` with the route's last literal segment (`/alias/`).
+ */
+function callsOperation(g: GraphView, operation: string, opName: string, line: string): boolean {
+  if (line.includes(opName)) return true;
+  const ix = indexOf(g);
+  const handler = ix.handler.get(operation);
+  if (handler && new RegExp(`\\b${simpleName(handler)}\\s*\\(`).test(line)) return true;
+  const route = ix.node.get(operation)?.attributes.route as { method: string; path: string } | undefined;
+  if (!route) return false;
+  const literal = route.path.split("/").filter((x) => x && !x.startsWith(":")).pop();
+  return new RegExp(`\\.${route.method.toLowerCase()}\\s*\\(`).test(line) && (!literal || line.includes(`/${literal}`));
+}
+
 export function claimProblems(g: GraphView, repo: string, f: Finding, rs: CitationResolution[]): ClaimCheck {
   const reject: string[] = [];
   const uncertain: string[] = [];
@@ -219,7 +237,10 @@ export function claimProblems(g: GraphView, repo: string, f: Finding, rs: Citati
   const object = typeof f.object === "string" ? f.object : `${f.object.kind}:${f.object.key}`;
   if ((f.relation === "reads" || f.relation === "writes") && /^data:table:/.test(object)) {
     const table = object.replace(/^data:table:/, "");
-    const word = new RegExp(`(^|[^A-Za-z0-9_])${table.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}([^A-Za-z0-9_]|$)`);
+    // The table, or a name the code uses for it (a constant the program analysis found, kept on the data node).
+    const aliases = (indexOf(g).node.get(`data:table:${table}`)?.attributes.names as string[] | undefined) ?? [];
+    const escape = (x: string) => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const word = new RegExp(`(^|[^A-Za-z0-9_])(${[table, ...aliases].map(escape).join("|")})([^A-Za-z0-9_]|$)`);
     const signs = f.relation === "reads" ? READ_SIGNS : WRITE_SIGNS;
     const naming = code.filter((r) => word.test(lineOf(repo, r.path, r.line)));
     if (!naming.length) reject.push(`no cited line names the table ${table}`);
@@ -239,8 +260,8 @@ export function claimProblems(g: GraphView, repo: string, f: Finding, rs: Citati
   if (f.relation === "covered-by") {
     const testNode = typeof f.object === "string" ? indexOf(g).node.get(f.object) : undefined;
     const testPath = testNode?.attributes.path as string | undefined;
-    const exercises = rs.filter((r) => r.relation === "test" && (!testPath || r.path === testPath) && lineOf(repo, r.path, r.line).includes(opName));
-    if (!exercises.length) reject.push(`no cited line of ${testPath ?? "the test"} calls ${opName}`);
+    const exercises = rs.filter((r) => r.relation === "test" && (!testPath || r.path === testPath) && callsOperation(g, f.subject, opName, lineOf(repo, r.path, r.line)));
+    if (!exercises.length) reject.push(`no cited line of ${testPath ?? "the test"} calls ${opName} (or its handler, or requests its route)`);
   }
   if (f.relation === "reaches" || f.relation === "calls") {
     const target = typeof f.object === "string" ? f.object : undefined;

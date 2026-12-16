@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { assessRepository, type ApplicationAssessment } from "@appport/assessment";
-import { buildGraph, goTestVerdict, locateCallSites, outcomeOf, parseGoCoverProfile, RUNTIME_EVIDENCE_FORMAT, sealRuntime, traceLines, type CallSites, type RuntimeEvidence, type TestRun } from "../src/index.js";
+import { buildGraph, goTestVerdict, jestVerdict, parseIstanbulCoverage, locateCallSites, outcomeOf, parseGoCoverProfile, RUNTIME_EVIDENCE_FORMAT, sealRuntime, traceLines, type CallSites, type RuntimeEvidence, type TestRun } from "../src/index.js";
 import { notesApp } from "./notes-app.js";
 
 const GET = "operation:notes.api.NoteService.GetNote";
@@ -84,5 +84,29 @@ describe("joining runtime evidence to the graph", () => {
     expect(() => buildGraph({ assessment, repo: app.repo, runtime: [{ ...good, runs: [] }] })).toThrow(/intact/);
     expect(() => buildGraph({ assessment, repo: app.repo, runtime: [evidence([], { application: { repository: "r", revision: "f".repeat(40) } })] })).toThrow(/ran at/);
     expect(() => buildGraph({ assessment, repo: app.repo, runtime: [evidence([], { assessment: "sha256:" + "1".repeat(64) })] })).toThrow(/planned from assessment/);
+  });
+});
+
+describe("jest runtime evidence", () => {
+  it("reads Istanbul statement coverage inside the clone, repository-relative", () => {
+    const text = JSON.stringify({
+      "/clone/backend/src/a.ts": { path: "/clone/backend/src/a.ts", statementMap: { "0": { start: { line: 3 }, end: { line: 3 } }, "1": { start: { line: 7 }, end: { line: 9 } } }, s: { "0": 2, "1": 0 } },
+      "/elsewhere/lib.ts": { path: "/elsewhere/lib.ts", statementMap: { "0": { start: { line: 1 }, end: { line: 1 } } }, s: { "0": 1 } }
+    });
+    const c = parseIstanbulCoverage(text, "/clone", "sha256:x");
+    expect(c).toEqual({ mode: "istanbul-statements", profileDigest: "sha256:x", blocks: 2, executedBlocks: 1, executed: { "backend/src/a.ts": [[3, 3]] } });
+  });
+
+  it("takes the verdict from jest's own result, not the exit code", () => {
+    const result = (statuses: string[], status = "passed") => JSON.stringify({ testResults: [{ status, assertionResults: statuses.map((s) => ({ status: s })) }] });
+    expect(jestVerdict(result(["passed", "pending"]))).toBe("pass");
+    expect(jestVerdict(result(["passed", "failed"]))).toBe("fail");
+    expect(jestVerdict(result(["pending", "pending"]))).toBe("skip");
+    // -t matched nothing: no test ran.
+    expect(jestVerdict(result([]))).toBe("none");
+    // The suite failed to load: no assertion ran, and that is a failure.
+    expect(jestVerdict(result([], "failed"))).toBe("fail");
+    expect(jestVerdict("not json")).toBe("none");
+    expect(outcomeOf(0, false, jestVerdict(result([])))).toBe("not-run");
   });
 });

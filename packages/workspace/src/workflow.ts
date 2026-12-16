@@ -17,7 +17,7 @@ import { createHash, randomUUID } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { assessRepository, gitIdentity, verifyAssessment, type ApplicationAssessment } from "@appport/assessment";
+import { analyzeTypeScript, assessRepository, gitIdentity, verifyAssessment, type ApplicationAssessment } from "@appport/assessment";
 import { createExtraction, ExtractionRefused, observeCheckout, readPlan, verifyExtractionAt, type CapabilityExtraction } from "@appport/extraction";
 import { digestOf, type AppPortManifest } from "@appport/protocol";
 import { requireAllowed, parseCredentialReference, type Authority, type CredentialResolver } from "./authority.js";
@@ -29,14 +29,14 @@ import { adoptionProblems, proposeAdoption, type ContractAdoption } from "./adop
 import { buildPromotion, patchDigest, promotionProblems, readPromotionPlan, worktreeFileDigests, writePromotionFiles, type Promotion } from "./promotion.js";
 import { reconcile, type ExtractionBinding, type InventoryRecord, type MatchDecision } from "./reconcile.js";
 import { acquireCheckout, commitInfo, commitWorktree, createPromotionWorktree, worktreePatch, worktreeState, type RepositoryProvider } from "./repository.js";
-import { directoryDigest, goCaches, installPackages, listExtractions, runExtraction, runObservation, runPromotionVerification, startIntegration, type ExtractionEntry, type RunnerResult } from "./runner.js";
+import { directoryDigest, goCaches, installPackages, pnpmTool, listExtractions, runExtraction, runObservation, runPromotionVerification, startIntegration, type ExtractionEntry, type RunnerResult } from "./runner.js";
 import { mergeProposals, routeProposals, verifyProposals } from "./surface.js";
 import { proposeInstallation, type AppPortInstallation } from "./install.js";
 import { sha256, Store, type Collection, type Write } from "./store.js";
 import { investigate, INVESTIGATION_FORMAT, type Investigation, type InvestigationLimits } from "./agent/investigator.js";
 import { scoreInvestigation, type InvestigationReference, type RunScore } from "./agent/evaluate.js";
 import type { AgentAdapter } from "./agent/contract.js";
-import { buildGraph, checkFinding, locateCallSites, diffGraphs, FINDINGS_FORMAT, GRAPH_FORMAT, READABLE_GRAPH_FORMATS, GraphError, impact, summarize, goTestVerdict, intact, OBSERVATION_PLAN_FORMAT, outcomeOf, parseGoCoverProfile, RUNTIME_EVIDENCE_FORMAT, sealPlan, sealRuntime, type ObservationPlan, type PlannedTest, type RuntimeEvidence, type TestRun, type CapabilityGraph, type FindingReview, type FindingsDocument, type GraphDiff, type Impact } from "@appport/capability-graph";
+import { buildGraph, checkFinding, locateCallSites, diffGraphs, FINDINGS_FORMAT, GRAPH_FORMAT, READABLE_GRAPH_FORMATS, GraphError, impact, summarize, goTestVerdict, intact, jestVerdict, parseIstanbulCoverage, OBSERVATION_PLAN_FORMAT, outcomeOf, parseGoCoverProfile, RUNTIME_EVIDENCE_FORMAT, sealPlan, sealRuntime, type ObservationPlan, type PlannedTest, type RuntimeEvidence, type TestRun, type CapabilityGraph, type GraphNode, type FindingReview, type FindingsDocument, type GraphDiff, type Impact } from "@appport/capability-graph";
 
 export interface WorkspaceOptions {
   /** The workspace home: FeltDB state, artifact bodies and isolated checkouts. */
@@ -736,7 +736,7 @@ export class Workspace {
     }
     if (action === "run-tests") {
       const plan = (await this.body<ObservationPlan>(p.current.observationPlan, "observation plan")).body;
-      return { subject: plan.digest, description: `Run ${plan.tests.length} test(s) of ${p.repository.owner}/${p.repository.name} at ${plan.application.revision.slice(0, 12)} to observe ${plan.operation}, executing the application's code: ${plan.tests.map((t) => t.argv.join(" ")).join(" ; ")}. Environment, in full: ${Object.entries(plan.environment).map(([k, v]) => `${k}=${v}`).join(" ")}. ${plan.isolation.join("; ")}. Each test is limited to ${plan.limits.timeoutSeconds}s. Coverage shows what ran, not that it is correct.` };
+      return { subject: plan.digest, description: `Run ${plan.tests.length} test(s) of ${p.repository.owner}/${p.repository.name} at ${plan.application.revision.slice(0, 12)} to observe ${plan.operation}, executing the application's code: ${plan.prepare?.length ? `first ${plan.prepare.map((x) => `${x.name}: ${x.argv.join(" ")}`).join(" ; ")}; then ` : ""}${plan.tests.map((t) => `${t.package && plan.language === "typescript" ? `(in ${t.package}) ` : ""}${t.argv.join(" ")}`).join(" ; ")}. Environment, in full: ${Object.entries(plan.environment).map(([k, v]) => `${k}=${v}`).join(" ")}. ${plan.isolation.join("; ")}. Each test is limited to ${plan.limits.timeoutSeconds}s. Coverage shows what ran, not that it is correct.` };
     }
     const x = p.current.extraction ? await this.body<CapabilityExtraction>(p.current.extraction, "extraction") : undefined;
     if (action === "promote") return { subject: digestOf({ action, verification: p.current.verification, extraction: x?.body.digest }), description: `Promote the verified extraction ${x ? `${x.body.identity.name} revision ${x.body.identity.revision} (${x.body.digest})` : ""} to a deployment.` };
@@ -1213,6 +1213,66 @@ export class Workspace {
   }
 
   /**
+   * A jest plan for a TypeScript route: install the locked dependencies offline without install scripts, build the
+   * workspace packages the tests' package depends on, then each test alone (`-t` its full name), with Istanbul coverage
+   * and jest's own result. Only tests whose names are literal can be selected; the others are left out, and say so.
+   */
+  private async typescriptPlan(checkout: string, x: { p: Project; g: CapabilityGraph; assessment: string; op: string; handler: string; covering: GraphNode[]; timeoutSeconds?: number | undefined }): Promise<ObservationPlan> {
+    if (!existsSync(join(checkout, "pnpm-lock.yaml"))) throw new WorkspaceError("UNSUPPORTED", "runtime observation of TypeScript installs with pnpm from a pnpm-lock.yaml; this repository has none");
+    const packageOf = (path: string) => {
+      for (let dir = dirname(path); ; dir = dirname(dir)) {
+        if (existsSync(join(checkout, dir, "package.json"))) return dir === "." ? "" : dir;
+        if (dir === "." || dir === "/" || !dir) return "";
+      }
+    };
+    const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const selectable = x.covering.filter((n) => n.attributes.literalName === true);
+    if (!selectable.length) throw new WorkspaceError("NOT_FOUND", `no test linked to ${x.op} has a literal name a runner could select it by`);
+    const tool = await pnpmTool(checkout);
+    const packages = new Set<string>();
+    const tests: PlannedTest[] = selectable
+      .map((n) => {
+        const path = n.attributes.path as string;
+        const pkg = packageOf(path);
+        packages.add(pkg);
+        const rel = pkg ? path.slice(pkg.length + 1) : path;
+        const e2e = /\.e2e-spec\.[cm]?ts$/.test(path) && existsSync(join(checkout, pkg, "jest-e2e.json"));
+        // jest's full name joins describe and it names with spaces; a template's ${…} matches anything.
+        const pattern = `^${(n.attributes.parts as string[]).map((part) => part.split(/\$\{[^}]*\}/).map(escape).join(".*")).join(" ")}$`;
+        return { node: n.id, name: n.label, path, package: pkg, argv: ["node", "--experimental-vm-modules", "node_modules/jest/bin/jest.js", ...(e2e ? ["--config", "jest-e2e.json"] : []), "--runTestsByPath", rel, "-t", pattern, "--ci", "--runInBand", "--coverage", "--coverageReporters=json", "--coverageDirectory={coverdir}", "--json", "--outputFile={result}"] };
+      })
+      .sort((a, b) => (a.node < b.node ? -1 : 1));
+    if (packages.size !== 1) throw new WorkspaceError("UNSUPPORTED", `the tests are in ${packages.size} packages; plan them one package at a time with --tests`);
+    const pkg = [...packages][0]!;
+    const name = (JSON.parse(readFileSync(join(checkout, pkg, "package.json"), "utf8")) as { name?: string }).name;
+    if (!name) throw new WorkspaceError("UNSUPPORTED", `${pkg}/package.json has no name to select it by`);
+    return sealPlan({
+      format: OBSERVATION_PLAN_FORMAT,
+      application: { repository: x.p.repository.url, revision: x.p.revision!.sha },
+      graph: x.g.digest,
+      assessment: x.assessment,
+      operation: x.op,
+      handler: x.handler,
+      language: "typescript",
+      prepare: [
+        { name: "install", argv: [...tool.argv, "install", "--offline", "--frozen-lockfile", "--ignore-scripts", "--store-dir", tool.store, "--filter", `${name}...`] },
+        { name: "build-dependencies", argv: [...tool.argv, "--filter", `${name}^...`, "run", "--if-present", "build"] }
+      ],
+      tests,
+      environment: { PATH: process.env.PATH ?? "/usr/local/bin:/usr/bin:/bin", HOME: "{home}", TMPDIR: "{home}", CI: "true", NODE_ENV: "test" },
+      isolation: [
+        "a fresh clone of the pinned revision, removed afterwards; the pinned checkout is not touched",
+        "no inherited environment variable: only those listed, so no host credential reaches the tests",
+        "HOME and TMPDIR are an empty directory of this run",
+        `dependencies only from the listed pnpm store (--offline), as the lockfile pins them; no install scripts run (--ignore-scripts); the build steps run the repository's own build scripts (pnpm ${tool.version})`,
+        "not a sandbox: the commands run as the workspace's user and AppWorks does not isolate their network"
+      ],
+      limits: { timeoutSeconds: x.timeoutSeconds && x.timeoutSeconds > 0 ? x.timeoutSeconds : 900, outputBytes: 256 * 1024 },
+      scope: { executesApplicationCode: true, network: "not isolated by AppWorks; pnpm --offline" }
+    });
+  }
+
+  /**
    * Plans an approved test run for one operation: the graph's tests covering it, each as one `go test` of exactly that
    * test with coverage, in a fresh clone at the pinned revision, with an environment that is listed in full. Executes no
    * application code; `observe` does, and only under a `run-tests` approval of this plan's digest.
@@ -1229,9 +1289,15 @@ export class Workspace {
       const handler = g.body.edges.find((e) => e.kind === "reaches" && e.from === op.id && e.attributes.role === "handler");
       const handlerPath = handler ? (g.body.nodes.find((n) => n.id === handler.to)?.attributes.path as string | undefined) : undefined;
       if (!handler || !handlerPath) throw new WorkspaceError("EVIDENCE_MISSING", `${op.id} has no linked handler: there is nothing a test could be seen to exercise`);
-      if (!handlerPath.endsWith(".go")) throw new WorkspaceError("UNSUPPORTED", `runtime observation runs Go tests; ${op.id}'s handler is ${handlerPath}`);
+      const typescript = /\.[cm]?ts$/.test(handlerPath) && op.attributes.route !== undefined;
+      if (!handlerPath.endsWith(".go") && !typescript) throw new WorkspaceError("UNSUPPORTED", `runtime observation runs Go tests, and jest tests of TypeScript routes the program analysis read; ${op.id}'s handler is ${handlerPath}`);
       const covering = g.body.edges.filter((e) => e.kind === "covered-by" && e.from === op.id).map((e) => g.body.nodes.find((n) => n.id === e.to)!).filter((n) => n && (!input.tests?.length || input.tests.includes(n.id.split("#").at(-1)!)));
       if (!covering.length) throw new WorkspaceError("NOT_FOUND", `no test the graph links to ${op.id}${input.tests?.length ? ` is named ${input.tests.join(", ")}` : ""}`);
+      if (typescript) {
+        const plan = await this.typescriptPlan(this.assertRevision(p), { p, g: g.body, assessment: assessment.body.digest, op: op.id, handler: handler.to, covering, timeoutSeconds: input.timeoutSeconds });
+        const { record, writes } = await this.existingOrWrite(p, "observation-plan", plan, run, { digest: plan.digest, format: OBSERVATION_PLAN_FORMAT, summary: { operation: op.id, tests: plan.tests.map((t) => t.name), graph: g.body.digest } });
+        return { writes, current: { observationPlan: record.id }, evidence: [record.id, plan.digest], note: `planned ${plan.prepare?.length ?? 0} preparation step(s) and ${plan.tests.length} test run(s) of ${op.id} (${plan.digest}); nothing ran. Approve run-tests of ${plan.digest} to run them` };
+      }
       const tests: PlannedTest[] = covering
         .map((n) => {
           const name = n.id.split("#").at(-1)!;
@@ -1290,15 +1356,16 @@ export class Workspace {
         const module = /^module\s+(\S+)/m.exec(existsSync(join(clone, "go.mod")) ? readFileSync(join(clone, "go.mod"), "utf8") : "")?.[1];
         const observed = await runObservation(plan, { clone, scratch, signal, now: () => this.iso() });
         const sha = (text: string) => `sha256:${createHash("sha256").update(text).digest("hex")}`;
-        const runs: TestRun[] = plan.tests.map((t) => {
-          const r = observed.runs.find((x) => x.name === t.name);
-          if (!r) return { node: t.node, name: t.name, argv: t.argv, startedAt: this.iso(), durationMs: 0, exitCode: null, signal: null, outcome: "not-run", verdict: "none", outputTail: "", outputDigest: sha(""), note: "the run was stopped before this test" };
-          const verdict = goTestVerdict(r.output, t.name);
-          const coverage = r.profile && module ? parseGoCoverProfile(r.profile, module, sha(r.profile)) : undefined;
-          const note = r.timedOut ? `timed out after ${plan.limits.timeoutSeconds}s` : !r.profile ? "no cover profile was written" : !module ? "go.mod names no module: coverage could not be mapped" : undefined;
+        const typescript = plan.language === "typescript";
+        const runs: TestRun[] = plan.tests.map((t, i) => {
+          const r = observed.runs[i];
+          if (!r) return { node: t.node, name: t.name, argv: t.argv, startedAt: this.iso(), durationMs: 0, exitCode: null, signal: null, outcome: "not-run", verdict: "none", outputTail: "", outputDigest: sha(""), note: observed.prepared.some((x) => x.exitCode !== 0) ? `preparation step ${observed.prepared.find((x) => x.exitCode !== 0)!.name} failed` : "the run was stopped before this test" };
+          const verdict = typescript ? jestVerdict(r.result ?? "") : goTestVerdict(r.output, t.name);
+          const coverage = r.profile && typescript ? parseIstanbulCoverage(r.profile, clone, sha(r.profile)) : r.profile && module ? parseGoCoverProfile(r.profile, module, sha(r.profile)) : undefined;
+          const note = r.timedOut ? `timed out after ${plan.limits.timeoutSeconds}s` : !r.profile ? "no coverage was written" : !typescript && !module ? "go.mod names no module: coverage could not be mapped" : typescript && verdict === "none" ? "jest ran no test by this name" : undefined;
           return { node: t.node, name: t.name, argv: t.argv, startedAt: r.startedAt, durationMs: r.durationMs, exitCode: r.exitCode, signal: r.signal, outcome: outcomeOf(r.exitCode, r.timedOut, verdict), verdict, ...(coverage ? { coverage } : {}), outputTail: r.output.slice(-4096), outputDigest: sha(r.output), ...(note ? { note } : {}) };
         });
-        evidence = sealRuntime({ format: RUNTIME_EVIDENCE_FORMAT, plan: plan.digest, approval: approval.id, application: plan.application, graph: plan.graph, assessment: plan.assessment, operation: plan.operation, handler: plan.handler, runner: { toolchain: observed.toolchain, platform: `${process.platform}-${process.arch}` }, runs, scope: { provesSemantics: false, provesAuthorization: false, provesProductionBehavior: false } });
+        evidence = sealRuntime({ format: RUNTIME_EVIDENCE_FORMAT, plan: plan.digest, approval: approval.id, application: plan.application, graph: plan.graph, assessment: plan.assessment, operation: plan.operation, handler: plan.handler, runner: { toolchain: observed.toolchain, platform: `${process.platform}-${process.arch}` }, ...(observed.prepared.length ? { prepared: observed.prepared.map((x) => ({ name: x.name, exitCode: x.exitCode, durationMs: x.durationMs, outputTail: x.output.slice(-4096), outputDigest: sha(x.output) })) } : {}), runs, scope: { provesSemantics: false, provesAuthorization: false, provesProductionBehavior: false } });
       } finally {
         rmSync(base, { recursive: true, force: true });
       }
@@ -1336,7 +1403,11 @@ export class Workspace {
       try {
         const located = locateCallSites(assessment.body, checkout);
         if (located.reason) partial.push({ code: "CALL_SITES_NOT_LOCATED", message: `${located.reason}; a citation no resolved path reaches stays uncertain wherever calls are unresolved` });
-        graph = buildGraph({ assessment: assessment.body, repo: checkout, extractions, findings, runtime, reviews: await this.reviews(id), ...(located.callSites ? { callSites: located.callSites } : {}), ...(previous ? { previous } : {}), createdAt: this.iso() });
+        // Handlers in TypeScript: the program analysis gives their operations a call graph, tables, guards and tests.
+        const typescript = assessment.body.candidates.some((c) => /\.[cm]?ts$/.test(c.implementation?.location.path ?? ""));
+        const program = typescript ? analyzeTypeScript(checkout) : undefined;
+        if (program?.files.skipped.length) partial.push({ code: "PROGRAM_FILES_SKIPPED", message: `${program.files.skipped.length} TypeScript file(s) could not be read: ${program.files.skipped.slice(0, 5).map((f) => f.path).join(", ")}` });
+        graph = buildGraph({ assessment: assessment.body, repo: checkout, extractions, findings, runtime, reviews: await this.reviews(id), ...(located.callSites ? { callSites: located.callSites } : {}), ...(program ? { program } : {}), ...(previous ? { previous } : {}), createdAt: this.iso() });
       } catch (error) {
         if (error instanceof GraphError) throw new WorkspaceError(error.code, error.message);
         throw error;

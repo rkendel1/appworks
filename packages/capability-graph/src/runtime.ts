@@ -17,9 +17,12 @@ export interface PlannedTest {
   node: string;
   name: string;
   path: string;
-  /** The Go package directory the test is in, relative to the repository root. */
+  /** The directory the test runs in, relative to the repository root: the Go package, or the JavaScript package. */
   package: string;
-  /** The exact argv, run in a fresh clone at the plan's revision. `{coverprofile}` is replaced by a path the runner owns. */
+  /**
+   * The exact argv, run in a fresh clone at the plan's revision (in `package` for TypeScript). `{coverprofile}`,
+   * `{coverdir}` and `{result}` are replaced by paths the runner owns.
+   */
   argv: string[];
 }
 
@@ -31,7 +34,13 @@ export interface ObservationPlan {
   operation: string;
   /** The handler the operation's tests must execute for coverage to count as exercising it. */
   handler: string;
-  language: "go";
+  language: "go" | "typescript";
+  /**
+   * Run once, in order, before any test, in the clone (TypeScript: install the locked dependencies offline without
+   * their install scripts, then build the workspace packages the tests import). A step that fails leaves every test
+   * not run.
+   */
+  prepare?: Array<{ name: string; argv: string[] }>;
   tests: PlannedTest[];
   /**
    * The whole environment the tests see: these variables, nothing inherited but `PATH`'s value. Values are paths and
@@ -40,7 +49,7 @@ export interface ObservationPlan {
   environment: Record<string, string>;
   isolation: string[];
   limits: { timeoutSeconds: number; outputBytes: number };
-  scope: { executesApplicationCode: true; network: "not isolated by AppWorks; GOPROXY=off" };
+  scope: { executesApplicationCode: true; network: string };
   digest: string;
 }
 
@@ -65,7 +74,7 @@ export interface TestRun {
   exitCode: number | null;
   signal: string | null;
   outcome: TestOutcome;
-  /** The `go test -json` verdict of this test itself, distinct from the process's exit. */
+  /** The verdict the test runner gives this test itself (`go test -json`, jest `--json`), distinct from the process's exit. */
   verdict: "pass" | "fail" | "skip" | "none";
   coverage?: RunCoverage;
   /** The last bytes of the output, for a person; the whole output's digest. */
@@ -84,6 +93,8 @@ export interface RuntimeEvidence {
   operation: string;
   handler: string;
   runner: { toolchain: string; platform: string };
+  /** The preparation steps the plan listed, and how each ended. */
+  prepared?: Array<{ name: string; exitCode: number | null; durationMs: number; outputTail: string; outputDigest: string }>;
   runs: TestRun[];
   scope: { provesSemantics: false; provesAuthorization: false; provesProductionBehavior: false };
   digest: string;
@@ -132,6 +143,50 @@ export function parseGoCoverProfile(text: string, module: string, profileDigest:
   }
   for (const list of Object.values(executed)) list.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
   return { mode, profileDigest, blocks, executedBlocks, executed: Object.fromEntries(Object.entries(executed).sort(([a], [b]) => (a < b ? -1 : 1))) };
+}
+
+/**
+ * Parses an Istanbul `coverage-final.json` (jest `--coverageReporters=json`) into repository-relative executed blocks:
+ * each statement that ran. Files outside `root` (the clone) are ignored.
+ */
+export function parseIstanbulCoverage(text: string, root: string, profileDigest: string): RunCoverage {
+  const data = JSON.parse(text) as Record<string, { path?: string; statementMap: Record<string, { start: { line: number }; end: { line: number } }>; s: Record<string, number> }>;
+  const executed: Record<string, Array<[number, number]>> = {};
+  let blocks = 0;
+  let executedBlocks = 0;
+  const prefix = root.endsWith("/") ? root : `${root}/`;
+  for (const [key, file] of Object.entries(data)) {
+    const abs = file.path ?? key;
+    if (!abs.startsWith(prefix)) continue;
+    const path = abs.slice(prefix.length);
+    for (const [id, range] of Object.entries(file.statementMap)) {
+      blocks++;
+      if ((file.s[id] ?? 0) > 0) {
+        (executed[path] ??= []).push([range.start.line, range.end.line]);
+        executedBlocks++;
+      }
+    }
+  }
+  for (const list of Object.values(executed)) list.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  return { mode: "istanbul-statements", profileDigest, blocks, executedBlocks, executed: Object.fromEntries(Object.entries(executed).sort(([a], [b]) => (a < b ? -1 : 1))) };
+}
+
+/**
+ * The verdict jest's `--json` result gives the tests a run selected: fail if any failed, pass if some passed and none
+ * failed, skip if all were skipped, none if no test ran (a name that matched nothing, or a suite that did not load).
+ */
+export function jestVerdict(resultJson: string): "pass" | "fail" | "skip" | "none" {
+  let r: { testResults?: Array<{ status?: string; assertionResults?: Array<{ status: string }> }> };
+  try {
+    r = JSON.parse(resultJson);
+  } catch {
+    return "none";
+  }
+  const all = (r.testResults ?? []).flatMap((t) => t.assertionResults ?? []);
+  if (all.some((a) => a.status === "failed") || (r.testResults ?? []).some((t) => t.status === "failed" && !(t.assertionResults ?? []).length)) return "fail";
+  if (all.some((a) => a.status === "passed")) return "pass";
+  if (all.length) return "skip";
+  return "none";
 }
 
 /** The verdict `go test -json` gives one top-level test (subtests do not decide it). */

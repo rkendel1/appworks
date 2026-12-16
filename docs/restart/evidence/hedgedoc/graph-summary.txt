@@ -1,0 +1,7 @@
+graph prj_80e83541e2984afc.capability-graph.cec8af55736ddc04 of hedgedoc at 389206fce19abb92c8a2490e0ae95c66f1ea0903 (sha256:4335b05c34e92db2aee2f91a32e4d99d5f30d5c0ac0c85f64eb05a1e59f79405)
+  nodes: {"application":1,"authority":13,"data":15,"function":1216,"operation":85,"test":364}
+  edges: 1178 capability relationships, 3650 call-graph (implementation evidence)
+  status: {"unknown":1,"observed":1740,"agent":2,"inferred":4779}
+  unknowns: 341
+  findings: 9 accepted (0 carried, 0 contradicted), 0 rejected, 0 stale, 0 reviews
+  previous: sha256:f5b99895e56c188c71deffc48f02afca78011d8be56c254a33d05e2ee9f31cd0

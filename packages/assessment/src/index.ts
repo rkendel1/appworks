@@ -4,3 +4,4 @@ export { DEFAULT_EXCLUDED_DIRECTORIES, DEFAULT_MAX_FILE_BYTES, RepositoryError, 
 export { proposeCapabilityName, messageSchema } from "./proposal.js";
 export { gitIdentity, isInside, readRepositoryFile, repositoryRoot } from "./files.js";
 export { main as assessmentCli, type CliIO } from "./cli.js";
+export { analyzeTypeScript, TS_PROGRAM_FORMAT, TS_PROGRAM_ANALYZER, type TsProgram, type TsTableAccess, type TsGuard, type TsRoute, type TsTest } from "./ts-program.js";

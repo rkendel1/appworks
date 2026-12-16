@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- `analyzeTypeScript(root)` (`appworks.ts-program/1`): a deterministic, token-based reading of a TypeScript program — functions with ranges, calls resolved by declared types and imports (interface dispatch, nesting), NestJS guards/interceptors and `RouterModule` prefixes, Knex table access over string constants, and the jest tests that call a handler or request its route. Separate from the assessment: scanner 2's output and digests are unchanged.
 - `assessRepositoryWithCallSites(path, options)`: the same artifact as `assessRepository` (digest unchanged), plus every call site in functions an operation reaches — resolved (with all targets, direct or interface) and unresolved (the sites behind `unknown.calls`) — and every declared Go function. The artifact records a call link only on an operation's first route to a callee and does not locate unresolved calls; these lists do, without changing scanner 1's output. Used by `@appport/capability-graph` to place citations on an operation's path.
 
 Dependency refresh to the current AppPort stack. No change to behavior.

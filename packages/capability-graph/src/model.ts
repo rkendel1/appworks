@@ -211,7 +211,7 @@ export interface CapabilityGraph {
   graph: { createdAt: string };
   tool: { name: string; version: string };
   application: { name: string; repository?: string; revision?: string };
-  sources: Array<{ kind: "assessment" | "extraction" | "findings" | "runtime"; format: string; digest: string; name?: string; producer?: FindingsDocument["producer"] }>;
+  sources: Array<{ kind: "assessment" | "extraction" | "findings" | "runtime" | "program"; format: string; digest: string; name?: string; producer?: FindingsDocument["producer"] }>;
   /** sha256 of every file any evidence cites, at `application.revision`: the basis of incremental re-analysis. */
   files: Record<string, string>;
   nodes: GraphNode[];
