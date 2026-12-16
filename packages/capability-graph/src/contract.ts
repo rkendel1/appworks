@@ -47,6 +47,19 @@ export interface ContractBehavior {
   status: "inferred";
 }
 
+/** One state an approved probe run recorded, joined from runtime evidence: observed at that run, not inferred. */
+export interface ContractObservation {
+  runtime: string;
+  plan: string;
+  test: string;
+  outcome: string;
+  label: string;
+  /** As the probe recorded it: per-table rows removed and added, and any error it saw. */
+  change: unknown;
+  evidence: string;
+  status: "observed";
+}
+
 export interface DataContract {
   format: typeof DATA_CONTRACT_FORMAT;
   application: { name: string; revision?: string };
@@ -67,6 +80,8 @@ export interface DataContract {
     observed: boolean;
     /** From the Go analysis of the operation's handler, when the graph has one. */
     behavior?: ContractBehavior;
+    /** What approved probe runs recorded for this operation (before/after state, errors), as recorded: observed. */
+    observations?: ContractObservation[];
     notEstablished: string[];
   }>;
   lifecycle: Array<{
@@ -162,6 +177,9 @@ export function dataContract(graph: CapabilityGraph): DataContract {
       const unresolved = Number(op.attributes.unresolvedCalls ?? 0);
       const behavior = behaviorOf(op.attributes.behavior as Record<string, unknown> | undefined);
       const unreached = mine.filter((a) => a.go?.reached === false).length;
+      const observations: ContractObservation[] = ((op.attributes.runtime as Array<{ runtime: string; plan: string; runs: Array<{ test: string; outcome: string; states?: Array<{ evidence: string; label: string; change: unknown }> }> }> | undefined) ?? [])
+        .flatMap((rt) => rt.runs.flatMap((r) => (r.states ?? []).map((st) => ({ runtime: rt.runtime, plan: rt.plan, test: r.test, outcome: r.outcome, label: st.label, change: st.change, evidence: st.evidence, status: "observed" as const }))))
+        .sort((x, y) => (x.runtime + x.test + x.label < y.runtime + y.test + y.label ? -1 : x.runtime + x.test + x.label > y.runtime + y.test + y.label ? 1 : 0));
       const notRead = mine.filter((a) => a.filter && a.filter.status !== "none" && (a.filter.status === "not-read" || a.filter.unresolved.length)).length;
       return {
         operation: op.id,
@@ -173,6 +191,7 @@ export function dataContract(graph: CapabilityGraph): DataContract {
         guards: o?.guards.length ?? graph.edges.filter((e) => e.kind === "guarded-by" && e.from === op.id).length,
         observed: graph.edges.some((e) => e.kind === "covered-by" && e.from === op.id && e.attributes.exercised === true),
         ...(behavior ? { behavior } : {}),
+        ...(observations.length ? { observations } : {}),
         notEstablished: [
           ...(unresolved ? [`${unresolved} unresolved call(s)`] : []),
           ...(notRead ? [`${notRead} filter(s) not fully read`] : []),
@@ -225,7 +244,7 @@ export function dataContractLines(c: DataContract): string[] {
     `operations (${c.operations.length}):`,
     ...c.operations
       .filter((o) => o.creates.length || o.changes.length || o.deletes.length)
-      .flatMap((o) => [`  ${o.operation}: ${o.principal}; ${o.guards} guard site(s)${o.observed ? "; runtime evidence" : ""}${o.notEstablished.length ? `; not established: ${o.notEstablished.join(", ")}` : ""}`, ...eff("creates", o.creates), ...eff("changes", o.changes), ...eff("deletes", o.deletes), ...(o.behavior ? beh(o.behavior) : [])]),
+      .flatMap((o) => [`  ${o.operation}: ${o.principal}; ${o.guards} guard site(s)${o.observed ? "; runtime evidence" : ""}${o.notEstablished.length ? `; not established: ${o.notEstablished.join(", ")}` : ""}`, ...eff("creates", o.creates), ...eff("changes", o.changes), ...eff("deletes", o.deletes), ...(o.behavior ? beh(o.behavior) : []), ...(o.observations ?? []).map((x) => `    observed (${x.test} ${x.outcome}, runtime ${x.runtime.slice(0, 19)}): ${x.label}: ${JSON.stringify(x.change)}`)]),
     `  (${c.operations.filter((o) => !(o.creates.length || o.changes.length || o.deletes.length)).length} operations only read or touch no table)`,
     `lifecycle (${c.lifecycle.length}):`,
     ...c.lifecycle.flatMap((l) => [

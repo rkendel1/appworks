@@ -22,7 +22,7 @@ import { dataContract, dataContractLines } from "./contract.js";
 import { dataOverview, dataOverviewLines, dataTable, dataTableLines, diffGraphs, diffLines, explain, explainLines, impact, summarize } from "./query.js";
 
 const USAGE = `usage:
-  appworks-graph build --assessment <file> --repo <checkout> [--extraction <file>]... [--findings <file>]... [--data-model <file>] [--go-program <file>] [--previous <graph>] [--no-call-sites] --output <file> [--force]
+  appworks-graph build --assessment <file> --repo <checkout> [--extraction <file>]... [--findings <file>]... [--data-model <file>] [--go-program <file>] [--runtime <file>]... [--previous <graph>] [--no-call-sites] --output <file> [--force]
   appworks-graph summary <graph>
   appworks-graph explain <graph> <node-id>
   appworks-graph impact <graph> --repo <checkout>
@@ -66,6 +66,8 @@ export function main(argv: string[], out: (s: string) => void = (s) => process.s
         findings: o.many("findings").map(json),
         ...(o.one("data-model") ? { dataModel: json(o.one("data-model")!) } : {}),
         ...(o.one("go-program") ? { goProgram: readGoProgram(readFileSync(o.one("go-program")!, "utf8")) } : {}),
+        // Approved test runs (appworks.runtime-evidence/1), as the workspace recorded them: checked by buildGraph.
+        ...(o.many("runtime").length ? { runtime: o.many("runtime").map(json) } : {}),
         ...(o.one("previous") ? { previous: json(o.one("previous")!) as CapabilityGraph } : {})
       });
       writeFileSync(output, JSON.stringify(graph, null, 2) + "\n");

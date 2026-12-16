@@ -4,7 +4,7 @@ import { chmodSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:
 import { join } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
 import { assessRepository, sourceTree, type ApplicationAssessment } from "@appport/assessment";
-import { buildGraph, GraphError, runtimeProvenance, goTestFailure, goTestOutput, goTestVerdict, stateChangesOf, jestAssertions, jestSuiteError, jestVerdict, parseIstanbulCoverage, locateCallSites, outcomeOf, parseGoCoverProfile, RUNTIME_EVIDENCE_FORMAT, sealRuntime, traceLines, type CallSites, type RuntimeEvidence, type TestRun } from "../src/index.js";
+import { buildGraph, GraphError, runtimeProvenance, goTestFailure, goTestOutput, goTestVerdict, stateChangesOf, jestAssertions, jestSuiteError, jestVerdict, parseIstanbulCoverage, locateCallSites, outcomeOf, parseGoCoverProfile, RUNTIME_EVIDENCE_FORMAT, sealRuntime, traceLines, dataContract, type CallSites, type RuntimeEvidence, type TestRun } from "../src/index.js";
 import { notesApp } from "./notes-app.js";
 
 const GET = "operation:notes.api.NoteService.GetNote";
@@ -106,6 +106,24 @@ describe("joining runtime evidence to the graph", () => {
     const g2 = buildGraph({ assessment, repo: app.repo, callSites, runtime: [evidence([run({ node: "probe:x#P", name: "P", origin: "probe" }, ran)])] });
     expect(g2.edges.some((e) => e.kind === "covered-by" && e.attributes.exercised)).toBe(false);
     expect(g2.unknowns.some((u) => u.subject === GET && /AppWorks probe P/.test(g2.evidence.find((e) => e.id === u.evidence)!.statement))).toBe(false);
+  });
+
+  it("carries what a probe recorded into the graph and the data contract as observed, cited to the run", () => {
+    const h = handlerLines();
+    const ran = { "server/api/service.go": [[h.startLine, h.startLine + 2]] as Array<[number, number]> };
+    const recorded = { label: "get note, failure induced", change: { change: {}, error: "rpc error: induced" } };
+    const rt = evidence([run({ node: "probe:server/api/probe_test.go#TestProbe", name: "TestProbe", origin: "probe", stateChanges: [recorded] }, ran), run({ stateChanges: [recorded] }, ran)]);
+    const g = buildGraph({ assessment, repo: app.repo, callSites, runtime: [rt] });
+    const st = g.evidence.filter((e) => e.kind === "runtime.state-recorded");
+    // Only the probe's: an application test's output is not read for state.
+    expect(st.map((e) => [e.status, e.subject, e.source])).toEqual([["dynamic", GET, `runtime:${rt.digest}`]]);
+    expect(st[0]!.statement).toContain('"get note, failure induced"');
+    const c = dataContract(g);
+    const op = c.operations.find((o) => o.operation === GET)!;
+    expect(op.observations).toEqual([{ runtime: rt.digest, plan: "sha256:plan", test: "TestProbe", outcome: "passed", label: recorded.label, change: recorded.change, evidence: st[0]!.id, status: "observed" }]);
+    expect(dataContract(buildGraph({ assessment, repo: app.repo, callSites, runtime: [rt] })).digest).toBe(c.digest);
+    // Without runtime evidence there is nothing observed.
+    expect(dataContract(buildGraph({ assessment, repo: app.repo, callSites })).operations.find((o) => o.operation === GET)!.observations).toBeUndefined();
   });
 
   it("gives a test's lastRun from its latest run, whatever the order of the evidence's digests", () => {

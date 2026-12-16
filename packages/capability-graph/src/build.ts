@@ -840,7 +840,21 @@ function addRuntime(b: Builder, rt: RuntimeEvidence, latest: Map<string, { start
         subject: op.id,
         evidence: b.addEvidence({ id: `${ref}:not-established`, status: "unknown", kind: "runtime.coverage-not-established", statement: `${who} does not establish that a passing test exercises ${op.id}: it ${run.outcome}${run.outcome === "passed" ? " without executing the handler" : ""}${run.note ? ` (${run.note})` : ""}`, subject: op.id, basis: [ref], source: `runtime:${rt.digest}` })
       });
-    summary.push({ evidence: ref, test: run.name, ...(probe ? { origin: "probe" } : {}), outcome: run.outcome, handlerExecuted: handlerRan, executedOnPath: executed.filter((f) => reached.has(f)).length, reachedNotExecuted: [...reached].filter((f) => !executed.includes(f)).length, ...(run.expects?.length ? { asserts: run.expects.map((x) => x.status ?? x.text) } : {}), ...(failed.length ? { failedAssertions: failed.length } : {}) });
+    // State a probe recorded (APPWORKS-STATE lines: before/after per table, errors), as printed, before it asserted:
+    // observed at this run, whatever the run's outcome.
+    const states = run.origin === "probe" ? (run.stateChanges ?? []) : [];
+    states.forEach((st, i) =>
+      b.addEvidence({
+        id: `${ref}:state:${i}`,
+        status: "dynamic",
+        kind: "runtime.state-recorded",
+        statement: `${who} recorded "${st.label}" (run ${run.outcome}): ${JSON.stringify(st.change)}`,
+        subject: op.id,
+        basis: [ref],
+        source: `runtime:${rt.digest}`
+      })
+    );
+    summary.push({ evidence: ref, test: run.name, ...(probe ? { origin: "probe" } : {}), outcome: run.outcome, handlerExecuted: handlerRan, executedOnPath: executed.filter((f) => reached.has(f)).length, reachedNotExecuted: [...reached].filter((f) => !executed.includes(f)).length, ...(run.expects?.length ? { asserts: run.expects.map((x) => x.status ?? x.text) } : {}), ...(failed.length ? { failedAssertions: failed.length } : {}), ...(states.length ? { states: states.map((st, i) => ({ evidence: `${ref}:state:${i}`, label: st.label, change: st.change })) } : {}) });
   }
   op.attributes.runtime = [...((op.attributes.runtime as unknown[] | undefined) ?? []), { runtime: rt.digest, plan: rt.plan, runs: summary }];
 }

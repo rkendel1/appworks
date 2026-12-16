@@ -534,6 +534,11 @@ of that shape (cheerio's `$el.children("h3").first()`) is read as one; a whole-c
   filter, principal relation and transaction, its principal verdict, guard count, whether runtime evidence covers it and
   what is not established; lifecycle per table (deleters, declared ON DELETE steps with enforcement, application cleanup
   and what a failed cleanup leaves); and what is unverified. Same graph, same contract: reproducible from the pinned revision.
+  An operation's `observations` are the states its approved AppWorks probe runs recorded (`APPWORKS-STATE`: per-table
+  rows removed and added, errors, as the probe printed them before asserting), each with the runtime evidence, plan,
+  test and outcome, and evidence `runtime.state-recorded` (`dynamic`); status `observed`, never promoted to or from an
+  inference. An application test's output is not read for state. `appworks-graph build --runtime <file>...` joins
+  runtime evidence outside the workspace, with the same digest and source-tree checks.
 
 ## 6a. In the workspace
 

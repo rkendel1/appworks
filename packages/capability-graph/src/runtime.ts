@@ -98,7 +98,8 @@ export interface TestRun {
    * State changes a probe printed as `APPWORKS-STATE {"label", "change"}` lines (per table: rows removed and added), read
    * from the whole output, so they are kept even when an assertion about them failed.
    */
-  stateChanges?: Array<{ label: string; change: Record<string, { removed: number; added: number }> }>;
+  /** APPWORKS-STATE lines a probe printed: a label and an object as the probe wrote it (row changes per table, errors, counts). */
+  stateChanges?: Array<{ label: string; change: Record<string, unknown> }>;
   /** Copied from the plan: a probe's run, and what the test asserts as written. */
   origin?: "probe";
   expects?: Array<{ line: number; text: string; status?: number }>;
@@ -336,12 +337,12 @@ export function executedFunctions(coverage: RunCoverage, functions: Iterable<{ i
 }
 
 /** The `APPWORKS-STATE` lines a probe printed, in order; a malformed line is skipped. */
-export function stateChangesOf(output: string): Array<{ label: string; change: Record<string, { removed: number; added: number }> }> {
-  const out: Array<{ label: string; change: Record<string, { removed: number; added: number }> }> = [];
+export function stateChangesOf(output: string): Array<{ label: string; change: Record<string, unknown> }> {
+  const out: Array<{ label: string; change: Record<string, unknown> }> = [];
   for (const m of output.matchAll(/APPWORKS-STATE (\{.*\})\s*$/gm)) {
     try {
       const v = JSON.parse(m[1]!) as { label?: unknown; change?: unknown };
-      if (typeof v.label === "string" && v.change && typeof v.change === "object") out.push({ label: v.label, change: v.change as Record<string, { removed: number; added: number }> });
+      if (typeof v.label === "string" && v.change && typeof v.change === "object") out.push({ label: v.label, change: v.change as Record<string, unknown> });
     } catch {
       // not a state line
     }
