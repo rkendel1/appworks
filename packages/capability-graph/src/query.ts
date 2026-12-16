@@ -3,7 +3,7 @@
  */
 import { createHash } from "node:crypto";
 import { readRepositoryFile } from "@appport/assessment";
-import { layerOf, type CapabilityGraph, type EdgeLayer, type Finding, type Producer, type GraphEdge, type GraphEvidence, type GraphNode, type RejectedFinding, type Status } from "./model.js";
+import { EDGE_LAYERS, layerOf, type CapabilityGraph, type EdgeLayer, type Finding, type Producer, type GraphEdge, type GraphEvidence, type GraphNode, type RejectedFinding, type Status } from "./model.js";
 
 export interface Explanation {
   node: GraphNode;
@@ -127,7 +127,7 @@ export function summarize(graph: CapabilityGraph): Summary {
       })),
     unknowns: graph.unknowns.length,
     findings: { accepted: graph.findings.accepted.length, rejected: graph.findings.rejected.length, uncertain: graph.findings.uncertain?.length ?? 0, carried: graph.findings.carried.length, stale: graph.findings.stale.length, contradictory: graph.findings.contradictory?.length ?? 0, reviewed: graph.findings.reviews?.length ?? 0 },
-    layers: { capability: graph.edges.filter((e) => (e.layer ?? layerOf(e.kind)) === "capability").length, "call-graph": graph.edges.filter((e) => (e.layer ?? layerOf(e.kind)) === "call-graph").length }
+    layers: Object.fromEntries(EDGE_LAYERS.map((l) => [l, graph.edges.filter((e) => (e.layer ?? layerOf(e.kind)) === l).length])) as Record<EdgeLayer, number>
   };
 }
 
@@ -180,7 +180,7 @@ export function diffGraphs(before: CapabilityGraph, after: CapabilityGraph): Gra
     successor: after.previous === before.digest,
     files,
     nodes: keyed(before.nodes, after.nodes),
-    edges: { capability: keyed(layer(before, "capability"), layer(after, "capability")), "call-graph": keyed(layer(before, "call-graph"), layer(after, "call-graph")) },
+    edges: Object.fromEntries(EDGE_LAYERS.map((l) => [l, keyed(layer(before, l), layer(after, l))])) as GraphDiff["edges"],
     findings: {
       new: [...acceptedAfter].filter((id) => !acceptedBefore.has(id)).sort(),
       carried: [...acceptedAfter].filter((id) => acceptedBefore.has(id)).sort(),
@@ -197,15 +197,17 @@ const at = (e: GraphEvidence) => (e.location ? ` @ ${e.location.path}:${e.locati
 /** `explain` as text: capability relationships in full, call-graph evidence counted and sampled. */
 export function explainLines(x: Explanation): string[] {
   const lines = [`${x.node.id}  [${x.node.status}]  ${x.node.label}`];
-  for (const [k, v] of Object.entries(x.node.attributes)) lines.push(`  ${k}: ${JSON.stringify(v)}`);
+  for (const [k, v] of Object.entries(x.node.attributes))
+    lines.push(k === "schemas" && Array.isArray(v) ? `  schemas: ${(v as Array<{ schema: string; dialect: string; fields: unknown[] }>).map((s) => `${s.schema} (${s.dialect}, ${s.fields.length} fields)`).join("; ")}  (graph data ${x.node.id.replace(/^data:table:/, "")} for detail)` : `  ${k}: ${JSON.stringify(v)}`);
   lines.push(`why it exists:`);
   for (const e of x.evidence) lines.push(`  [${e.status}] ${e.statement}${at(e)}`);
   for (const [title, list, arrow] of [["relationships", x.outgoing, "->"], ["referenced by", x.incoming, "<-"]] as const) {
-    const capability = list.filter((r) => (r.edge.layer ?? layerOf(r.edge.kind)) === "capability");
+    const capability = list.filter((r) => (r.edge.layer ?? layerOf(r.edge.kind)) !== "call-graph");
     const calls = list.filter((r) => (r.edge.layer ?? layerOf(r.edge.kind)) === "call-graph");
     if (capability.length) lines.push(`${title}:`);
     for (const r of capability) {
-      lines.push(`  ${r.edge.kind} ${arrow} ${r.node.id}  [${r.edge.status}]${Object.keys(r.edge.attributes).length ? " " + JSON.stringify(r.edge.attributes) : ""}`);
+      const shown = r.edge.kind === "references" ? compactReference(r.edge) : r.edge.attributes;
+      lines.push(`  ${r.edge.kind} ${arrow} ${r.node.id}  [${r.edge.status}]${Object.keys(shown).length ? " " + JSON.stringify(shown) : ""}`);
       for (const e of r.evidence.slice(0, 4)) lines.push(`      [${e.status}] ${e.statement}${at(e)}`);
       if (r.evidence.length > 4) lines.push(`      ... ${r.evidence.length - 4} more`);
     }
@@ -239,7 +241,7 @@ export function diffLines(d: GraphDiff): string[] {
   list("nodes added", d.nodes.added);
   list("nodes removed", d.nodes.removed);
   list("node status changed", d.nodes.status.map((s) => `${s.id}: ${s.from} -> ${s.to}`));
-  for (const l of ["capability", "call-graph"] as const) {
+  for (const l of EDGE_LAYERS) {
     list(`${l} edges added`, d.edges[l].added);
     list(`${l} edges removed`, d.edges[l].removed);
     list(`${l} edge status changed`, d.edges[l].status.map((s) => `${s.id}: ${s.from} -> ${s.to}`));
@@ -312,5 +314,315 @@ export function traceLines(graph: CapabilityGraph, operation: string): string[] 
     if (unknowns.length > 12) lines.push(`  ... ${unknowns.length - 12} more`);
   }
   lines.push("nothing here proves semantics, authorization correctness or production behavior: coverage shows what ran during tests");
+  return lines;
+}
+
+// ---- data: the data model in the graph (format /3) -------------------------------------------------------------------
+
+type Fk = { columns: string[]; refColumns: string[]; onDelete: string; onUpdate: string; declaredBy: string[]; enforced: string; declarations: Array<{ schema: string; dialect: string; declaredBy: string; onDelete: string; enforced: string; enforcementBasis: string; enforcementSites: Array<{ path: string; line: number }>; applied: string; declaredAt: { path: string; line: number } }> };
+type Orm = { schema: string; name: string; fields: string[]; references: string[]; declaredAt: { path: string; line: number } };
+const fksOf = (e: GraphEdge) => (e.attributes.foreignKeys as Fk[] | undefined) ?? [];
+const ormOf = (e: GraphEdge) => (e.attributes.ormRelations as Orm[] | undefined) ?? [];
+const tableName = (id: string) => id.replace(/^data:table:/, "");
+
+/** A `references` edge's attributes without the per-schema detail, for one-line display. */
+export function compactReference(e: GraphEdge): Record<string, unknown> {
+  const { foreignKeys: _f, ormRelations: _o, ...rest } = e.attributes;
+  const fks = fksOf(e);
+  return { ...rest, ...(fks.length > 1 ? { foreignKeys: fks.map((f) => `(${f.columns.join(",")}) ON DELETE ${f.onDelete} [${f.enforced}]`) } : {}), ...(ormOf(e).length ? { ormRelations: ormOf(e).length } : {}) };
+}
+
+/** What an enforcement value means for a declared action. */
+export function enforcementLabel(fk: Pick<Fk, "enforced" | "declarations">): string {
+  if (fk.enforced === "database") return "database: enforced by the database";
+  if (fk.enforced === "not-enforced") return "not-enforced: only if the application does it";
+  if (fk.enforced === "unknown") return `unknown: ${[...new Set(fk.declarations.map((d) => d.enforcementBasis))].join("; ")}`;
+  return `differs by schema: ${fk.declarations.map((d) => `${d.dialect} ${d.schema}: ${d.enforced}`).join("; ")}`;
+}
+
+export interface DataTableSummary {
+  table: string;
+  /** Declared in a schema of the data model; `false` when only code (or a finding) names it. */
+  declared: boolean;
+  names: string[];
+  engines: string[];
+  schemas: number;
+  fields: number;
+  references: Array<{ to: string; columns: string[]; onDelete: string; enforced: string; declaredBy: string[] }>;
+  ormOnly: Array<{ to: string; fields: string[] }>;
+  referencedBy: number;
+  applied: string;
+  drift: string[];
+  reads: number;
+  writes: number;
+}
+
+export interface DataOverview {
+  graph: string;
+  revision?: string;
+  dataModel?: string;
+  systems: Array<{ id: string; engine: string; schemas: string[]; connections: Array<{ path: string; line: number; role: string; foreignKeys: string }>; tables: number }>;
+  tables: DataTableSummary[];
+  totals: { tables: number; declared: number; foreignKeys: number; ormOnlyReferences: number; byEnforcement: Record<string, number>; byOnDelete: Record<string, number>; drift: number; undeclaredButAccessed: string[] };
+}
+
+/** The data model as the graph holds it: tables with their fields, foreign keys, enforcement and drift. */
+export function dataOverview(graph: CapabilityGraph): DataOverview {
+  const refs = graph.edges.filter((e) => e.kind === "references");
+  const evidence = new Map(graph.evidence.map((e) => [e.id, e]));
+  const tables = graph.nodes.filter((n) => n.kind === "data" && n.id.startsWith("data:table:"));
+  const access = (id: string, kind: string) => new Set(graph.edges.filter((e) => e.kind === kind && e.to === id).map((e) => e.from)).size;
+  const byEnforcement: Record<string, number> = {};
+  const byOnDelete: Record<string, number> = {};
+  let foreignKeys = 0;
+  let ormOnly = 0;
+  for (const e of refs) {
+    for (const f of fksOf(e)) {
+      foreignKeys++;
+      byEnforcement[f.enforced] = (byEnforcement[f.enforced] ?? 0) + 1;
+      byOnDelete[f.onDelete] = (byOnDelete[f.onDelete] ?? 0) + 1;
+    }
+    if (!fksOf(e).length && ormOf(e).length) ormOnly++;
+  }
+  const summaries: DataTableSummary[] = tables.map((n) => {
+    const a = n.attributes;
+    const schemas = (a.schemas as unknown[] | undefined) ?? [];
+    const out = refs.filter((e) => e.from === n.id);
+    return {
+      table: tableName(n.id),
+      declared: schemas.length > 0,
+      names: (a.names as string[] | undefined) ?? [],
+      engines: (a.engines as string[] | undefined) ?? [],
+      schemas: schemas.length,
+      fields: ((a.fieldNames as string[] | undefined) ?? []).length,
+      references: out.flatMap((e) => fksOf(e).map((f) => ({ to: tableName(e.to), columns: f.columns, onDelete: f.onDelete, enforced: f.enforced, declaredBy: f.declaredBy }))),
+      ormOnly: out.filter((e) => !fksOf(e).length).flatMap((e) => ormOf(e).map((o) => ({ to: tableName(e.to), fields: o.fields }))),
+      referencedBy: refs.filter((e) => e.to === n.id && fksOf(e).length).length,
+      applied: (a.appliedSchema as string | undefined) ?? "not in the data model",
+      drift: n.evidence.map((r) => evidence.get(r)).filter((e): e is GraphEvidence => e?.kind === "data.applied-differs").map((e) => e.statement),
+      reads: access(n.id, "reads"),
+      writes: access(n.id, "writes")
+    };
+  });
+  const systems = graph.nodes
+    .filter((n) => n.id.startsWith("data:system:"))
+    .map((n) => ({ id: n.id, engine: String(n.attributes.engine), schemas: (n.attributes.schemas as string[]) ?? [], connections: (n.attributes.connections as DataOverview["systems"][number]["connections"]) ?? [], tables: graph.edges.filter((e) => e.kind === "stored-in" && e.to === n.id).length }));
+  const source = graph.sources.find((s) => s.kind === "data-model");
+  return {
+    graph: graph.digest,
+    ...(graph.application.revision ? { revision: graph.application.revision } : {}),
+    ...(source ? { dataModel: source.digest } : {}),
+    systems,
+    tables: summaries,
+    totals: { tables: summaries.length, declared: summaries.filter((t) => t.declared).length, foreignKeys, ormOnlyReferences: ormOnly, byEnforcement, byOnDelete, drift: summaries.reduce((n, t) => n + t.drift.length, 0), undeclaredButAccessed: summaries.filter((t) => !t.declared && t.reads + t.writes > 0).map((t) => t.table) }
+  };
+}
+
+export function dataOverviewLines(o: DataOverview): string[] {
+  const lines = [`data model of graph ${o.graph}${o.revision ? ` at ${o.revision.slice(0, 12)}` : ""}${o.dataModel ? ` (data model ${o.dataModel})` : "  (no data model in this graph: map it again)"}`];
+  for (const s of o.systems) lines.push(`system ${s.id}: ${s.tables} table(s) stored in it by schema; schemas ${s.schemas.join(", ") || "none"}; connections ${s.connections.map((c) => `${c.path}:${c.line} (${c.role}, foreign_keys ${c.foreignKeys})`).join(", ") || "none"}`);
+  const t = o.totals;
+  lines.push(`${t.tables} tables (${t.declared} declared), ${t.foreignKeys} foreign keys (ON DELETE ${JSON.stringify(t.byOnDelete)}; enforcement ${JSON.stringify(t.byEnforcement)}), ${t.ormOnlyReferences} ORM-only reference(s), ${t.drift} declared-vs-applied difference(s)`);
+  if (t.undeclaredButAccessed.length) lines.push(`queried by code but declared in no schema: ${t.undeclaredButAccessed.join(", ")}`);
+  lines.push("table  fields  references (ON DELETE, enforcement)  referenced-by  applied  operations reading/writing");
+  for (const x of o.tables) {
+    const r = x.references.map((f) => `${f.to}(${f.columns.join(",")}) ${f.onDelete} [${f.enforced}]`);
+    const orm = x.ormOnly.map((f) => `${f.to}(${f.fields.join(",")}) [orm-relation only]`);
+    lines.push(`  ${x.table}${x.names.length ? ` (code: ${x.names.join(", ")})` : ""}${x.declared ? "" : " [not declared in any schema]"}  ${x.fields}  ${[...r, ...orm].join("; ") || "-"}  ${x.referencedBy}  ${x.applied}  ${x.reads}/${x.writes}`);
+    for (const d of x.drift) lines.push(`      CONTRADICTORY ${d}`);
+  }
+  lines.push("foreign keys are structure: no ownership is derived from them or from column names");
+  return lines;
+}
+
+export interface CascadeStep {
+  table: string;
+  columns: string[];
+  refColumns: string[];
+  action: string;
+  enforced: string;
+  enforcement: string;
+  declaredBy: string[];
+  declaredAt: Array<{ path: string; line: number }>;
+  then?: CascadeStep[];
+  cycle?: true;
+}
+
+export interface OperationAccess {
+  operation: string;
+  status: Status;
+  effects: string[];
+  via: Array<{ function: string; depth: number; effect: string; path: string; line: number }>;
+}
+
+export interface DataTableReport {
+  graph: string;
+  table: string;
+  node: GraphNode;
+  names: string[];
+  schemas: Array<{ schema: string; dialect: string; declaredBy: string[]; declaredAt: Array<{ path: string; line: number }>; fields: Array<{ name: string; type: string; nullable: boolean; primaryKey?: boolean }>; primaryKey: string[]; uniques: string[][]; indexes: number; checks: string[]; applied: string; differences: string[] }>;
+  references: Array<{ to: string } & Omit<Fk, "declarations"> & { enforcement: string; declaredAt: Array<{ path: string; line: number }> }>;
+  /** ORM relations; `withForeignKey` when a declared foreign key makes the same link: the relation adds no constraint. */
+  ormReferences: Array<{ to: string; name: string; fields: string[]; references: string[]; declaredAt: { path: string; line: number }; withForeignKey: boolean }>;
+  referencedBy: Array<{ from: string } & Omit<Fk, "declarations"> & { enforcement: string; declaredAt: Array<{ path: string; line: number }> }>;
+  ormReferencedBy: Array<{ from: string; name: string; fields: string[]; withForeignKey: boolean }>;
+  storedIn: Array<{ system: string; schemas: string[] }>;
+  reads: OperationAccess[];
+  writes: OperationAccess[];
+  /** A static prediction from declared foreign keys: what deleting one row here would do. Not observed behaviour. */
+  cascade: CascadeStep[];
+  deleters: {
+    direct: OperationAccess[];
+    effectNotRecorded: OperationAccess[];
+    byCascade: Array<{ operation: string; deletes: string; path: string[]; enforcement: string[] }>;
+    dataAccess: Array<{ node: string; operations: string[]; note: string }>;
+  };
+  unknowns: string[];
+}
+
+/** Finds a table by name, by the name code uses for it (a Drizzle const, a Knex constant), or case-insensitively. */
+export function findTable(graph: CapabilityGraph, name: string): GraphNode | undefined {
+  const tables = graph.nodes.filter((n) => n.id.startsWith("data:table:"));
+  return tables.find((n) => n.id === name || n.id === `data:table:${name}`) ?? tables.find((n) => ((n.attributes.names as string[] | undefined) ?? []).includes(name)) ?? tables.find((n) => tableName(n.id).toLowerCase() === name.toLowerCase());
+}
+
+/** One table: its declarations, what it references and what references it, who reads and writes it, and what a delete would cascade to. */
+export function dataTable(graph: CapabilityGraph, name: string): DataTableReport {
+  const node = findTable(graph, name);
+  if (!node) throw new Error(`no table ${name} in graph ${graph.digest}`);
+  const refs = graph.edges.filter((e) => e.kind === "references");
+  const ev = new Map(graph.evidence.map((e) => [e.id, e]));
+  const strip = (f: Fk) => {
+    const { declarations, ...rest } = f;
+    return { ...rest, enforcement: enforcementLabel(f), declaredAt: declarations.map((d) => d.declaredAt) };
+  };
+  const accessOf = (kind: string) =>
+    graph.edges
+      .filter((e) => e.kind === kind && e.to === node.id)
+      .map((e) => ({ operation: e.from, status: e.status, effects: (e.attributes.effects as string[] | undefined) ?? [], via: (e.attributes.via as OperationAccess["via"] | undefined) ?? [] }))
+      .sort((x, y) => (x.operation < y.operation ? -1 : 1));
+  const writes = accessOf("writes");
+  const directDeleters = (table: string) => graph.edges.filter((e) => e.kind === "writes" && e.to === table && ((e.attributes.effects as string[] | undefined) ?? []).includes("delete")).map((e) => e.from);
+
+  const cascade = (table: string, seen: string[]): CascadeStep[] =>
+    refs
+      .filter((e) => e.to === table)
+      .sort((x, y) => (x.from < y.from ? -1 : 1))
+      .flatMap((e) =>
+        fksOf(e).map((f) => {
+          const step: CascadeStep = { table: tableName(e.from), columns: f.columns, refColumns: f.refColumns, action: f.onDelete, enforced: f.enforced, enforcement: enforcementLabel(f), declaredBy: f.declaredBy, declaredAt: f.declarations.map((d) => d.declaredAt) };
+          if (f.onDelete === "cascade") {
+            if (seen.includes(e.from)) step.cycle = true;
+            else step.then = cascade(e.from, [...seen, e.from]);
+          }
+          return step;
+        })
+      );
+  // Upwards: tables whose deletion cascades (by declared foreign keys, through any chain) to this one, and who deletes them.
+  const byCascade: DataTableReport["deleters"]["byCascade"] = [];
+  const up = (table: string, path: string[], enforcement: string[]) => {
+    for (const e of refs.filter((x) => x.from === table))
+      for (const f of fksOf(e).filter((x) => x.onDelete === "cascade")) {
+        if (path.includes(e.to) || e.to === node.id) continue;
+        const chain = [...path, e.to];
+        const enf = [...enforcement, f.enforced];
+        for (const op of directDeleters(e.to)) byCascade.push({ operation: op, deletes: tableName(e.to), path: chain.map(tableName), enforcement: enf });
+        up(e.to, chain, enf);
+      }
+  };
+  up(node.id, [node.id], []);
+  // Go SQL is read per file (`data-access`), with no table: the files named like this table are a hint, not evidence.
+  const base = tableName(node.id).toLowerCase();
+  const dataAccess = graph.nodes
+    .filter((n) => n.kind === "data-access" && (n.id.split("/").pop() ?? "").replace(/\.\w+$/, "").toLowerCase() === base)
+    .map((n) => ({ node: n.id, operations: graph.edges.filter((e) => e.kind === "writes" && e.to === n.id && ((e.attributes.effects as string[] | undefined) ?? [e.attributes.statement as string]).some((x) => /^delete$/i.test(String(x)))).map((e) => e.from).sort(), note: "Go SQL is read per file as a data-access node; its tables are not identified. This file is named like the table: a hint, not evidence that its DELETE statements delete from it" }))
+    .filter((d) => d.operations.length);
+
+  const schemas = ((node.attributes.schemas as Array<Record<string, unknown>> | undefined) ?? []).map((s) => ({
+    schema: String(s.schema),
+    dialect: String(s.dialect),
+    declaredBy: s.declaredBy as string[],
+    declaredAt: s.declaredAt as Array<{ path: string; line: number }>,
+    fields: (s.fields as Array<{ name: string; type: string; nullable: boolean; primaryKey?: boolean }>).map((f) => ({ name: f.name, type: f.type, nullable: f.nullable, ...(f.primaryKey ? { primaryKey: true } : {}) })),
+    primaryKey: ((s.primaryKey as { columns: string[] } | null)?.columns ?? []),
+    uniques: (s.uniques as Array<{ columns: string[] }>).map((u) => u.columns),
+    indexes: (s.indexes as unknown[]).length,
+    checks: (s.checks as Array<{ text: string }>).map((c) => c.text),
+    applied: String((s.applied as { status: string }).status),
+    differences: ((s.applied as { differences?: string[] }).differences ?? [])
+  }));
+  return {
+    graph: graph.digest,
+    table: tableName(node.id),
+    node,
+    names: (node.attributes.names as string[] | undefined) ?? [],
+    schemas,
+    references: refs.filter((e) => e.from === node.id).flatMap((e) => fksOf(e).map((f) => ({ to: tableName(e.to), ...strip(f) }))),
+    ormReferences: refs.filter((e) => e.from === node.id).flatMap((e) => ormOf(e).map((o) => ({ to: tableName(e.to), name: o.name, fields: o.fields, references: o.references, declaredAt: o.declaredAt, withForeignKey: fksOf(e).length > 0 }))),
+    referencedBy: refs.filter((e) => e.to === node.id).flatMap((e) => fksOf(e).map((f) => ({ from: tableName(e.from), ...strip(f) }))),
+    ormReferencedBy: refs.filter((e) => e.to === node.id).flatMap((e) => ormOf(e).map((o) => ({ from: tableName(e.from), name: o.name, fields: o.fields, withForeignKey: fksOf(e).length > 0 }))),
+    storedIn: graph.edges.filter((e) => e.kind === "stored-in" && e.from === node.id).map((e) => ({ system: e.to, schemas: (e.attributes.schemas as string[]) ?? [] })),
+    reads: accessOf("reads"),
+    writes,
+    cascade: cascade(node.id, [node.id]),
+    deleters: { direct: writes.filter((w) => w.effects.includes("delete")), effectNotRecorded: writes.filter((w) => !w.effects.length), byCascade: byCascade.sort((x, y) => (x.operation + x.deletes < y.operation + y.deletes ? -1 : 1)), dataAccess },
+    unknowns: graph.unknowns.filter((u) => u.subject === node.id).map((u) => ev.get(u.evidence)?.statement ?? u.evidence)
+  };
+}
+
+const ACTION: Record<string, string> = {
+  cascade: "would be deleted (ON DELETE CASCADE)",
+  "set null": "would have the referencing column(s) set to NULL (ON DELETE SET NULL)",
+  "set default": "would have the referencing column(s) set to their default (ON DELETE SET DEFAULT)",
+  restrict: "would make the delete fail (ON DELETE RESTRICT)",
+  "no action": "would make the delete fail at the end of the statement (ON DELETE NO ACTION, the default)"
+};
+
+const via = (a: OperationAccess) => (a.via.length ? a.via.map((v) => `${v.depth === 0 ? "directly in the handler" : `via ${v.function} (depth ${v.depth})`} ${v.effect} at ${v.path}:${v.line}`).join("; ") : "(no access detail recorded)");
+
+export function dataTableLines(r: DataTableReport): string[] {
+  const lines = [`data:table:${r.table}  [${r.node.status}]${r.names.length ? `  code names: ${r.names.join(", ")}` : ""}  (graph ${r.graph})`];
+  if (!r.schemas.length) lines.push("  declared in no schema of the data model: only code or a finding names it");
+  for (const s of r.schemas) {
+    lines.push(`schema ${s.schema} (${s.dialect}, ${s.declaredBy.join("+")}) at ${s.declaredAt.map((c) => `${c.path}:${c.line}`).join(", ")}; applied: ${s.applied}`);
+    lines.push(`  fields: ${s.fields.map((f) => `${f.name} ${f.type}${f.nullable ? "" : " not null"}${f.primaryKey ? " pk" : ""}`).join(", ")}`);
+    lines.push(`  primary key (${s.primaryKey.join(", ")}); unique ${s.uniques.map((u) => `(${u.join(", ")})`).join(" ") || "-"}; ${s.indexes} other index(es)${s.checks.length ? `; checks ${s.checks.join(" | ")}` : ""}`);
+    for (const d of s.differences) lines.push(`  CONTRADICTORY declared vs applied: ${d}`);
+  }
+  for (const s of r.storedIn) lines.push(`stored in ${s.system} (${s.schemas.join(", ")})`);
+  lines.push(`references (${r.references.length + r.ormReferences.length}):`);
+  for (const f of r.references) lines.push(`  -> ${f.to}(${f.refColumns.join(", ")}) by (${f.columns.join(", ")}) ON DELETE ${f.onDelete} ON UPDATE ${f.onUpdate}; declared by ${f.declaredBy.join(", ")} at ${f.declaredAt.map((c) => `${c.path}:${c.line}`).join(", ")}; ${f.enforcement}`);
+  for (const o of r.ormReferences) lines.push(`  -> ${o.to}(${o.references.join(", ")}) by (${o.fields.join(", ")}): ORM relation "${o.name}" at ${o.declaredAt.path}:${o.declaredAt.line}; ${o.withForeignKey ? "the ORM's view of the foreign key above" : "ORM relation only: application-or-orm, no database constraint"}`);
+  lines.push(`referenced by (${r.referencedBy.length + r.ormReferencedBy.filter((o) => !o.withForeignKey).length}):`);
+  for (const f of r.referencedBy) lines.push(`  <- ${f.from}(${f.columns.join(", ")}) ON DELETE ${f.onDelete}; ${f.enforcement}`);
+  for (const o of r.ormReferencedBy.filter((x) => !x.withForeignKey)) lines.push(`  <- ${o.from}(${o.fields.join(", ")}): ORM relation "${o.name}" only, no database constraint`);
+  lines.push(`operations reading (${r.reads.length}):`);
+  for (const a of r.reads) lines.push(`  ${a.operation} [${a.status}] ${via(a)}`);
+  lines.push(`operations writing (${r.writes.length}):`);
+  for (const a of r.writes) lines.push(`  ${a.operation} [${a.status}] ${a.effects.join(",") || "effect not recorded"}: ${via(a)}`);
+  lines.push("deleting one row of this table: STATIC PREDICTION from declared foreign keys, not observed behaviour (a run confirms or contradicts it):");
+  if (!r.cascade.length) lines.push("  no declared foreign key references this table: by declaration, the delete affects no other table");
+  const walk = (steps: CascadeStep[], depth: number) => {
+    const indent = `  ${"  ".repeat(depth)}${depth ? "then " : ""}`;
+    for (const s of steps) {
+      lines.push(`${indent}${s.table} rows whose (${s.columns.join(", ")}) reference it ${ACTION[s.action] ?? `(ON DELETE ${s.action})`}  [${s.enforcement}]${s.cycle ? "  (cycle: already on this path)" : ""}`);
+      if (s.enforced === "not-enforced" && /restrict|no action/.test(s.action)) lines.push(`  ${"  ".repeat(depth + 1)}the database does not enforce this key: it would not refuse the delete; those rows would be left referencing a missing row unless the application handles them`);
+      if (s.then?.length) walk(s.then, depth + 1);
+    }
+  };
+  walk(r.cascade, 0);
+  const ormOnly = r.ormReferencedBy.filter((o) => !o.withForeignKey);
+  if (ormOnly.length) lines.push(`  ORM relations (${ormOnly.map((o) => o.from).join(", ")}) with no foreign key declare no database action; anything they do is the application's or the ORM's`);
+  lines.push("operations that can delete rows of this table:");
+  for (const a of r.deleters.direct) lines.push(`  ${a.operation} [${a.status}] deletes directly: ${via({ ...a, via: a.via.filter((v) => v.effect === "delete") })}`);
+  for (const a of r.deleters.effectNotRecorded) lines.push(`  ${a.operation} [${a.status}] writes it; whether it deletes is not recorded`);
+  for (const c of r.deleters.byCascade) lines.push(`  ${c.operation} deletes ${c.deletes}, which by declared cascade (${c.path.join(" -> ")}) deletes rows here [${c.enforcement.join(", ")}] (prediction)`);
+  for (const d of r.deleters.dataAccess) lines.push(`  ${d.node}: ${d.operations.length} operation(s) reach DELETE statements in it (${d.operations.slice(0, 8).join(", ")}${d.operations.length > 8 ? ", …" : ""}). ${d.note}`);
+  if (!r.deleters.direct.length && !r.deleters.effectNotRecorded.length && !r.deleters.byCascade.length && !r.deleters.dataAccess.length) lines.push("  none found by static reading");
+  if (r.unknowns.length) {
+    lines.push("unknown:");
+    for (const u of r.unknowns) lines.push(`  ${u}`);
+  }
+  lines.push("structure only: no ownership is derived from foreign keys or column names");
   return lines;
 }

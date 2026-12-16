@@ -1,0 +1,32 @@
+data:table:highlights  [observed]  code names: highlights  (graph sha256:5a2a2eb930d543f71ff349d2520779043305c110ba427e22723f2b83707f9689)
+schema drizzle:packages/db/drizzle.config.ts (sqlite, drizzle) at packages/db/schema.ts:419; applied: matches
+  fields: id text not null pk, bookmarkId text not null, userId text not null, startOffset integer not null, endOffset integer not null, color text not null, text text, prefix text, suffix text, note text, createdAt integer not null
+  primary key (id); unique -; 2 other index(es)
+schema packages/db/drizzle (sqlite, sql) at packages/db/drizzle/0035_gorgeous_may_parker.sql:1; applied: matches
+  fields: id text not null pk, bookmarkId text not null, userId text not null, startOffset integer not null, endOffset integer not null, color text not null, note text, createdAt integer not null, text text, prefix text, suffix text
+  primary key (id); unique -; 2 other index(es)
+stored in data:system:sqlite (drizzle:packages/db/drizzle.config.ts, packages/db/drizzle)
+references (2):
+  -> bookmarks(id) by (bookmarkId) ON DELETE cascade ON UPDATE no action; declared by drizzle, sql at packages/db/schema.ts:428, packages/db/drizzle/0035_gorgeous_may_parker.sql:10; database: enforced by the database
+  -> user(id) by (userId) ON DELETE cascade ON UPDATE no action; declared by drizzle, sql at packages/db/schema.ts:433, packages/db/drizzle/0035_gorgeous_may_parker.sql:11; database: enforced by the database
+referenced by (0):
+operations reading (8):
+  operation:trpc.bookmarks.searchBookmarks [inferred] via packages/trpc/lib/search.ts:getBookmarksConditionFromMatcher (depth 2) read at packages/trpc/lib/search.ts:224
+  operation:trpc.highlights.delete [inferred] via packages/trpc/models/highlights.repo.ts:HighlightsRepo.get (depth 3) read at packages/trpc/models/highlights.repo.ts:35
+  operation:trpc.highlights.get [inferred] via packages/trpc/models/highlights.repo.ts:HighlightsRepo.get (depth 3) read at packages/trpc/models/highlights.repo.ts:35
+  operation:trpc.highlights.getAll [inferred] via packages/trpc/models/highlights.repo.ts:HighlightsRepo.findPage (depth 3) read at packages/trpc/models/highlights.repo.ts:123
+  operation:trpc.highlights.getForBookmark [inferred] via packages/trpc/models/highlights.repo.ts:HighlightsRepo.getForBookmark (depth 2) read at packages/trpc/models/highlights.repo.ts:64
+  operation:trpc.highlights.search [inferred] via packages/trpc/models/highlights.repo.ts:HighlightsRepo.findPage (depth 3) read at packages/trpc/models/highlights.repo.ts:123
+  operation:trpc.highlights.update [inferred] via packages/trpc/models/highlights.repo.ts:HighlightsRepo.get (depth 3) read at packages/trpc/models/highlights.repo.ts:35
+  operation:trpc.lists.previewSmartQuery [inferred] via packages/trpc/lib/search.ts:getBookmarksConditionFromMatcher (depth 2) read at packages/trpc/lib/search.ts:224
+operations writing (3):
+  operation:trpc.highlights.create [inferred] insert: via packages/trpc/models/highlights.repo.ts:HighlightsRepo.create (depth 2) insert at packages/trpc/models/highlights.repo.ts:46
+  operation:trpc.highlights.delete [inferred] delete: via packages/trpc/models/highlights.repo.ts:HighlightsRepo.delete (depth 2) delete at packages/trpc/models/highlights.repo.ts:172
+  operation:trpc.highlights.update [inferred] update: via packages/trpc/models/highlights.repo.ts:HighlightsRepo.update (depth 2) update at packages/trpc/models/highlights.repo.ts:184
+deleting one row of this table: STATIC PREDICTION from declared foreign keys, not observed behaviour (a run confirms or contradicts it):
+  no declared foreign key references this table: by declaration, the delete affects no other table
+operations that can delete rows of this table:
+  operation:trpc.highlights.delete [inferred] deletes directly: via packages/trpc/models/highlights.repo.ts:HighlightsRepo.delete (depth 2) delete at packages/trpc/models/highlights.repo.ts:172
+  operation:trpc.users.delete deletes user, which by declared cascade (highlights -> bookmarks -> user) deletes rows here [database, database] (prediction)
+  operation:trpc.users.delete deletes user, which by declared cascade (highlights -> user) deletes rows here [database] (prediction)
+structure only: no ownership is derived from foreign keys or column names

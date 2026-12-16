@@ -1,0 +1,94 @@
+data:table:bookmarks  [contradictory]  code names: bookmarks  (graph sha256:5a2a2eb930d543f71ff349d2520779043305c110ba427e22723f2b83707f9689)
+schema drizzle:packages/db/drizzle.config.ts (sqlite, drizzle) at packages/db/schema.ts:236; applied: differs
+  fields: id text not null pk, createdAt integer not null, lastSavedAt integer not null, modifiedAt integer, title text, archived integer not null, favourited integer not null, userId text not null, taggingStatus text, summarizationStatus text, embeddingStatus text, summary text, note text, type text not null, source text
+  primary key (id); unique -; 4 other index(es)
+  CONTRADICTORY declared vs applied: column lastSavedAt: default declared (none), applied 0
+  CONTRADICTORY declared vs applied: column type: default declared (none), applied "text"
+schema packages/db/drizzle (sqlite, sql) at packages/db/drizzle/0000_luxuriant_johnny_blaze.sql:46; applied: matches
+  fields: id text not null pk, createdAt integer not null, archived integer not null, favourited integer not null, userId text not null, taggingStatus text, note text, title text, type text not null, summary text, modifiedAt integer, summarizationStatus text, source text, embeddingStatus text, lastSavedAt integer not null
+  primary key (id); unique -; 4 other index(es)
+stored in data:system:sqlite (drizzle:packages/db/drizzle.config.ts, packages/db/drizzle)
+references (2):
+  -> user(id) by (userId) ON DELETE cascade ON UPDATE no action; declared by drizzle, sql at packages/db/schema.ts:261, packages/db/drizzle/0000_luxuriant_johnny_blaze.sql:52; database: enforced by the database
+  -> user(id) by (userId): ORM relation "bookmarks.user" at packages/db/schema.ts:1158; the ORM's view of the foreign key above
+referenced by (11):
+  <- assets(bookmarkId) ON DELETE cascade; database: enforced by the database
+  <- bookmarkAssets(id) ON DELETE cascade; database: enforced by the database
+  <- bookmarkLinks(id) ON DELETE cascade; database: enforced by the database
+  <- bookmarkTexts(id) ON DELETE cascade; database: enforced by the database
+  <- bookmarksInLists(bookmarkId) ON DELETE cascade; database: enforced by the database
+  <- highlights(bookmarkId) ON DELETE cascade; database: enforced by the database
+  <- importSessionBookmarks(bookmarkId) ON DELETE cascade; database: enforced by the database
+  <- importStagingBookmarks(resultBookmarkId) ON DELETE set null; database: enforced by the database
+  <- rssFeedImports(bookmarkId) ON DELETE set null; database: enforced by the database
+  <- tagsOnBookmarks(bookmarkId) ON DELETE cascade; database: enforced by the database
+  <- userReadingProgress(bookmarkId) ON DELETE cascade; database: enforced by the database
+operations reading (44):
+  operation:trpc.admin.adminRecrawlBookmark [inferred] directly in the handler read at packages/trpc/routers/admin.ts:939
+  operation:trpc.admin.adminRegenerateBookmarkEmbedding [inferred] directly in the handler read at packages/trpc/routers/admin.ts:988
+  operation:trpc.admin.adminReindexBookmark [inferred] directly in the handler read at packages/trpc/routers/admin.ts:968
+  operation:trpc.admin.adminResummarizeBookmark [inferred] directly in the handler read at packages/trpc/routers/admin.ts:1047
+  operation:trpc.admin.adminRetagBookmark [inferred] directly in the handler read at packages/trpc/routers/admin.ts:1021
+  operation:trpc.admin.backgroundJobsStats [inferred] directly in the handler read at packages/trpc/routers/admin.ts:180; directly in the handler read at packages/trpc/routers/admin.ts:184; directly in the handler read at packages/trpc/routers/admin.ts:191; directly in the handler read at packages/trpc/routers/admin.ts:200
+  operation:trpc.admin.getBookmarkDebugInfo [inferred] via packages/trpc/models/bookmarks.ts:Bookmark.buildDebugInfo (depth 1) read at packages/trpc/models/bookmarks.ts:321
+  operation:trpc.admin.purgeBookmarksOverQuota [inferred] directly in the handler read at packages/trpc/routers/admin.ts:666
+  operation:trpc.admin.reRunInferenceOnAllBookmarks [inferred] directly in the handler read at packages/trpc/routers/admin.ts:455
+  operation:trpc.admin.recrawlLinks [inferred] directly in the handler read at packages/trpc/routers/admin.ts:280
+  operation:trpc.admin.regenerateAllBookmarkEmbeddings [inferred] directly in the handler read at packages/trpc/routers/admin.ts:358
+  operation:trpc.admin.reindexAllBookmarks [inferred] directly in the handler read at packages/trpc/routers/admin.ts:319
+  operation:trpc.admin.reprocessAssetsFixMode [inferred] directly in the handler read at packages/trpc/routers/admin.ts:418
+  operation:trpc.admin.stats [inferred] directly in the handler read at packages/trpc/routers/admin.ts:79
+  operation:trpc.admin.userStats [inferred] directly in the handler read at packages/trpc/routers/admin.ts:489
+  operation:trpc.assets.attachAsset [inferred] via packages/trpc/models/bookmarks.ts:BareBookmark.bareFromId (depth 2) read at packages/trpc/models/bookmarks.ts:120
+  operation:trpc.assets.detachAsset [inferred] via packages/trpc/models/bookmarks.ts:BareBookmark.bareFromId (depth 2) read at packages/trpc/models/bookmarks.ts:120
+  operation:trpc.assets.list [inferred] via packages/trpc/models/assets.ts:Asset.listBySize (depth 2) read at packages/trpc/models/assets.ts:155; via packages/trpc/models/assets.ts:Asset.listNewest (depth 2) read at packages/trpc/models/assets.ts:179; via packages/trpc/models/assets.ts:Asset.listNewest (depth 2) read at packages/trpc/models/assets.ts:201
+  operation:trpc.assets.replaceAsset [inferred] via packages/trpc/models/bookmarks.ts:BareBookmark.bareFromId (depth 2) read at packages/trpc/models/bookmarks.ts:120
+  operation:trpc.bookmarks.checkUrl [inferred] directly in the handler read at packages/trpc/routers/bookmarks.ts:1270
+  operation:trpc.bookmarks.createBookmark [inferred] via packages/shared-server/src/services/quotaService.ts:QuotaService.canCreateBookmarkInTransaction (depth 1) read at packages/shared-server/src/services/quotaService.ts:65; via packages/trpc/routers/bookmarks.ts:attemptToDedupLink (depth 1) read at packages/trpc/routers/bookmarks.ts:137; via packages/trpc/models/bookmarks.ts:Bookmark.fromId (depth 2) read at packages/trpc/models/bookmarks.ts:269
+  operation:trpc.bookmarks.deleteBookmark [inferred] via packages/trpc/models/bookmarks.ts:Bookmark.fromId (depth 1) read at packages/trpc/models/bookmarks.ts:269; via packages/trpc/models/bookmarks.ts:BareBookmark.bareFromId (depth 2) read at packages/trpc/models/bookmarks.ts:120
+  operation:trpc.bookmarks.getBookmark [inferred] via packages/trpc/models/bookmarks.ts:Bookmark.fromId (depth 1) read at packages/trpc/models/bookmarks.ts:269; via packages/trpc/models/bookmarks.ts:BareBookmark.bareFromId (depth 2) read at packages/trpc/models/bookmarks.ts:120
+  operation:trpc.bookmarks.getBookmarkReadableContent [inferred] via packages/trpc/models/bookmarks.ts:Bookmark.fromId (depth 1) read at packages/trpc/models/bookmarks.ts:269; via packages/trpc/models/bookmarks.ts:BareBookmark.bareFromId (depth 2) read at packages/trpc/models/bookmarks.ts:120
+  operation:trpc.bookmarks.getBookmarks [inferred] via packages/trpc/models/bookmarks.ts:Bookmark.loadMulti (depth 1) read at packages/trpc/models/bookmarks.ts:560; via packages/trpc/models/bookmarks.ts:Bookmark.loadMulti (depth 1) read at packages/trpc/models/bookmarks.ts:578; via packages/trpc/models/bookmarks.ts:Bookmark.loadMulti (depth 1) read at packages/trpc/models/bookmarks.ts:596; via packages/trpc/models/bookmarks.ts:Bookmark.loadMulti (depth 1) read at packages/trpc/models/bookmarks.ts:617
+  operation:trpc.bookmarks.getBrokenLinks [inferred] directly in the handler read at packages/trpc/routers/bookmarks.ts:1535
+  operation:trpc.bookmarks.getReadingProgress [inferred] via packages/trpc/models/bookmarks.ts:BareBookmark.bareFromId (depth 2) read at packages/trpc/models/bookmarks.ts:120
+  operation:trpc.bookmarks.preserveOfflineCopy [inferred] via packages/trpc/models/bookmarks.ts:BareBookmark.bareFromId (depth 2) read at packages/trpc/models/bookmarks.ts:120
+  operation:trpc.bookmarks.preserveVideo [inferred] via packages/trpc/models/bookmarks.ts:BareBookmark.bareFromId (depth 2) read at packages/trpc/models/bookmarks.ts:120
+  operation:trpc.bookmarks.recrawlBookmark [inferred] via packages/trpc/models/bookmarks.ts:BareBookmark.bareFromId (depth 2) read at packages/trpc/models/bookmarks.ts:120
+  operation:trpc.bookmarks.searchBookmarks [inferred] via packages/trpc/lib/search.ts:getBookmarkIdsFromMatcher (depth 1) read at packages/trpc/lib/search.ts:308; via packages/trpc/models/bookmarks.ts:Bookmark.loadMulti (depth 1) read at packages/trpc/models/bookmarks.ts:560; via packages/trpc/models/bookmarks.ts:Bookmark.loadMulti (depth 1) read at packages/trpc/models/bookmarks.ts:578; via packages/trpc/models/bookmarks.ts:Bookmark.loadMulti (depth 1) read at packages/trpc/models/bookmarks.ts:596; via packages/trpc/models/bookmarks.ts:Bookmark.loadMulti (depth 1) read at packages/trpc/models/bookmarks.ts:617
+  operation:trpc.bookmarks.summarizeBookmark [inferred] directly in the handler read at packages/trpc/routers/bookmarks.ts:1591; via packages/trpc/models/bookmarks.ts:BareBookmark.bareFromId (depth 2) read at packages/trpc/models/bookmarks.ts:120
+  operation:trpc.bookmarks.updateBookmark [inferred] via packages/trpc/models/bookmarks.ts:Bookmark.fromId (depth 1) read at packages/trpc/models/bookmarks.ts:269; via packages/trpc/models/bookmarks.ts:BareBookmark.bareFromId (depth 2) read at packages/trpc/models/bookmarks.ts:120
+  operation:trpc.bookmarks.updateReadingProgress [inferred] via packages/trpc/models/bookmarks.ts:BareBookmark.bareFromId (depth 2) read at packages/trpc/models/bookmarks.ts:120
+  operation:trpc.bookmarks.updateTags [inferred] via packages/trpc/models/bookmarks.ts:BareBookmark.bareFromId (depth 2) read at packages/trpc/models/bookmarks.ts:120
+  operation:trpc.highlights.create [inferred] via packages/trpc/models/bookmarks.ts:BareBookmark.bareFromId (depth 2) read at packages/trpc/models/bookmarks.ts:120
+  operation:trpc.highlights.getAll [inferred] via packages/trpc/models/highlights.repo.ts:HighlightsRepo.findPage (depth 3) read at packages/trpc/models/highlights.repo.ts:124
+  operation:trpc.highlights.getForBookmark [inferred] via packages/trpc/models/bookmarks.ts:BareBookmark.bareFromId (depth 2) read at packages/trpc/models/bookmarks.ts:120
+  operation:trpc.highlights.search [inferred] via packages/trpc/models/highlights.repo.ts:HighlightsRepo.findPage (depth 3) read at packages/trpc/models/highlights.repo.ts:124
+  operation:trpc.lists.addToList [inferred] via packages/trpc/models/bookmarks.ts:BareBookmark.bareFromId (depth 2) read at packages/trpc/models/bookmarks.ts:120
+  operation:trpc.lists.getListsOfBookmark [inferred] via packages/trpc/models/bookmarks.ts:BareBookmark.bareFromId (depth 2) read at packages/trpc/models/bookmarks.ts:120
+  operation:trpc.lists.previewSmartQuery [inferred] via packages/trpc/models/lists.ts:SmartList.preview (depth 1) read at packages/trpc/models/lists.ts:1060; via packages/trpc/models/lists.ts:SmartList.preview (depth 1) read at packages/trpc/models/lists.ts:1073
+  operation:trpc.publicBookmarks.getPublicBookmarksInList [inferred] via packages/trpc/models/bookmarks.ts:Bookmark.loadMulti (depth 2) read at packages/trpc/models/bookmarks.ts:560; via packages/trpc/models/bookmarks.ts:Bookmark.loadMulti (depth 2) read at packages/trpc/models/bookmarks.ts:578; via packages/trpc/models/bookmarks.ts:Bookmark.loadMulti (depth 2) read at packages/trpc/models/bookmarks.ts:596; via packages/trpc/models/bookmarks.ts:Bookmark.loadMulti (depth 2) read at packages/trpc/models/bookmarks.ts:617
+  operation:trpc.subscriptions.getQuotaUsage [inferred] directly in the handler read at packages/trpc/routers/subscriptions.ts:613
+operations writing (7):
+  operation:trpc.admin.adminRegenerateBookmarkEmbedding [inferred] update: directly in the handler update at packages/trpc/routers/admin.ts:1000
+  operation:trpc.admin.regenerateAllBookmarkEmbeddings [inferred] update: directly in the handler update at packages/trpc/routers/admin.ts:377
+  operation:trpc.bookmarks.createBookmark [inferred] insert,update: directly in the handler update at packages/trpc/routers/bookmarks.ts:302; directly in the handler insert at packages/trpc/routers/bookmarks.ts:364
+  operation:trpc.bookmarks.recrawlBookmark [inferred] update: directly in the handler update at packages/trpc/routers/bookmarks.ts:817
+  operation:trpc.bookmarks.summarizeBookmark [inferred] update: directly in the handler update at packages/trpc/routers/bookmarks.ts:1698
+  operation:trpc.bookmarks.updateBookmark [inferred] update: directly in the handler update at packages/trpc/routers/bookmarks.ts:705
+  operation:trpc.bookmarks.updateTags [inferred] update: directly in the handler update at packages/trpc/routers/bookmarks.ts:1453
+deleting one row of this table: STATIC PREDICTION from declared foreign keys, not observed behaviour (a run confirms or contradicts it):
+  assets rows whose (bookmarkId) reference it would be deleted (ON DELETE CASCADE)  [database: enforced by the database]
+    then backups rows whose (assetId) reference it would be deleted (ON DELETE CASCADE)  [database: enforced by the database]
+  bookmarkAssets rows whose (id) reference it would be deleted (ON DELETE CASCADE)  [database: enforced by the database]
+  bookmarkLinks rows whose (id) reference it would be deleted (ON DELETE CASCADE)  [database: enforced by the database]
+  bookmarkTexts rows whose (id) reference it would be deleted (ON DELETE CASCADE)  [database: enforced by the database]
+  bookmarksInLists rows whose (bookmarkId) reference it would be deleted (ON DELETE CASCADE)  [database: enforced by the database]
+  highlights rows whose (bookmarkId) reference it would be deleted (ON DELETE CASCADE)  [database: enforced by the database]
+  importSessionBookmarks rows whose (bookmarkId) reference it would be deleted (ON DELETE CASCADE)  [database: enforced by the database]
+  importStagingBookmarks rows whose (resultBookmarkId) reference it would have the referencing column(s) set to NULL (ON DELETE SET NULL)  [database: enforced by the database]
+  rssFeedImports rows whose (bookmarkId) reference it would have the referencing column(s) set to NULL (ON DELETE SET NULL)  [database: enforced by the database]
+  tagsOnBookmarks rows whose (bookmarkId) reference it would be deleted (ON DELETE CASCADE)  [database: enforced by the database]
+  userReadingProgress rows whose (bookmarkId) reference it would be deleted (ON DELETE CASCADE)  [database: enforced by the database]
+operations that can delete rows of this table:
+  operation:trpc.users.delete deletes user, which by declared cascade (bookmarks -> user) deletes rows here [database] (prediction)
+structure only: no ownership is derived from foreign keys or column names

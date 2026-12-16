@@ -103,7 +103,7 @@ observation; that only the owner's row is deleted is an effect predicate.
 
 1. Extractor: SQL DDL (SQLite/Postgres/MySQL subset), Drizzle schema, Knex migration builder; applied-schema check for SQL
    migrations; fixtures and tests; run on all three apps and compare with the inventory.
-2. Graph: data nodes, `references`, systems; queries "what references X", "which operations can delete X", "what
+2. Graph (implemented: `spec/capability-graph-1.md` §5d, measured in `graph-results.md`): data nodes, `references`, systems; queries "what references X", "which operations can delete X", "what
    cascades when X is deleted" (static prediction, labelled as such).
 3. Runtime: generalise the probe's table snapshot into recorded state-change evidence; cascade probes on HedgeDoc
    (note → aliases/permissions/revisions) and Karakeep (bookmark → highlights), with non-owner denials.

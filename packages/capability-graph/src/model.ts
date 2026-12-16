@@ -7,9 +7,13 @@
  * carries forward what its sources establish.
  */
 
-export const GRAPH_FORMAT = "appworks.capability-graph/2";
-/** Graphs a successor may name as `previous`: their findings are re-validated under the current rules, never copied. */
-export const READABLE_GRAPH_FORMATS: readonly string[] = ["appworks.capability-graph/1", GRAPH_FORMAT];
+export const GRAPH_FORMAT = "appworks.capability-graph/3";
+/**
+ * Graphs a successor may name as `previous`, and the workspace still reads: their findings are re-validated under the
+ * current rules, never copied. `/3` adds the `data` layer (`references`, `stored-in`), data-model sources and structured
+ * `data:table` / `data:system` nodes; a `/1` or `/2` graph simply has none of them.
+ */
+export const READABLE_GRAPH_FORMATS: readonly string[] = ["appworks.capability-graph/1", "appworks.capability-graph/2", GRAPH_FORMAT];
 export const FINDINGS_FORMAT = "appworks.capability-findings/1";
 export const TOOL_NAME = "@appport/capability-graph";
 export const TOOL_VERSION = "0.1.0";
@@ -34,7 +38,7 @@ export const NODE_KINDS = [
   "capability", // a meaningful operation with a contract, asserted by an extraction or a cited finding
   "function",
   "data-access", // code that issues SQL; the tables it touches are a separate question
-  "data", // a named data set (a table), asserted by a finding or a verification
+  "data", // a named data set: `data:table:<name>` (from a data model, a program's queries or a finding), or a backend system `data:system:<engine>`
   "package", // an external library an operation calls into
   "authority", // a denial site, a policy reference, or an authority requirement
   "test",
@@ -57,7 +61,9 @@ export const EDGE_KINDS = [
   "realized-as", // operation -> capability
   "conforms-to", // capability -> contract
   "adapted-by", // capability -> adapter
-  "published-as" // capability -> publication
+  "published-as", // capability -> publication
+  "references", // data -> data: a declared foreign key or ORM relation (structural; never ownership)
+  "stored-in" // data table -> data system: the engine a schema that declares the table is written for
 ] as const;
 export type EdgeKind = (typeof EDGE_KINDS)[number];
 
@@ -96,12 +102,17 @@ export interface GraphNode {
 
 /**
  * Which graph an edge belongs to. `call-graph` edges (reaches, depends-on) are implementation evidence: a function being
- * reachable from an operation, or a package being imported, says nothing about what the operation means. Every other
- * edge is a capability relationship (exposes, reads, writes, guarded-by, covered-by, ...). The two are never merged.
+ * reachable from an operation, or a package being imported, says nothing about what the operation means. `data` edges
+ * (references, stored-in) are the structure of the data, read from its schema: a foreign key says nothing about who owns
+ * a row. Every other edge is a capability relationship (exposes, reads, writes, guarded-by, covered-by, ...). The three
+ * are never merged.
  */
-export type EdgeLayer = "call-graph" | "capability";
+export type EdgeLayer = "call-graph" | "capability" | "data";
+export const EDGE_LAYERS: readonly EdgeLayer[] = ["capability", "call-graph", "data"];
 export const CALL_GRAPH_EDGES: readonly EdgeKind[] = ["reaches", "calls", "depends-on"];
-export const layerOf = (kind: EdgeKind): EdgeLayer => (CALL_GRAPH_EDGES.includes(kind) ? "call-graph" : "capability");
+/** The data layer: how data relates to data and to the systems holding it, from a data model. Not what operations do. */
+export const DATA_EDGES: readonly EdgeKind[] = ["references", "stored-in"];
+export const layerOf = (kind: EdgeKind): EdgeLayer => (CALL_GRAPH_EDGES.includes(kind) ? "call-graph" : DATA_EDGES.includes(kind) ? "data" : "capability");
 
 export interface GraphEdge {
   id: string;
@@ -211,7 +222,7 @@ export interface CapabilityGraph {
   graph: { createdAt: string };
   tool: { name: string; version: string };
   application: { name: string; repository?: string; revision?: string };
-  sources: Array<{ kind: "assessment" | "extraction" | "findings" | "runtime" | "program"; format: string; digest: string; name?: string; producer?: FindingsDocument["producer"] }>;
+  sources: Array<{ kind: "assessment" | "extraction" | "findings" | "runtime" | "program" | "data-model"; format: string; digest: string; name?: string; producer?: FindingsDocument["producer"] }>;
   /** sha256 of every file any evidence cites, at `application.revision`: the basis of incremental re-analysis. */
   files: Record<string, string>;
   nodes: GraphNode[];

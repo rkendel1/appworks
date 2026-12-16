@@ -17,7 +17,7 @@ import { createHash, randomUUID } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { delimiter, dirname, join } from "node:path";
-import { analyzeTypeScript, assessRepository, gitIdentity, verifyAssessment, type ApplicationAssessment } from "@appport/assessment";
+import { analyzeDataModel, analyzeTypeScript, assessRepository, gitIdentity, verifyAssessment, type ApplicationAssessment } from "@appport/assessment";
 import { createExtraction, ExtractionRefused, observeCheckout, readPlan, verifyExtractionAt, type CapabilityExtraction } from "@appport/extraction";
 import { digestOf, type AppPortManifest } from "@appport/protocol";
 import { requireAllowed, parseCredentialReference, type Authority, type CredentialResolver } from "./authority.js";
@@ -1454,7 +1454,11 @@ export class Workspace {
         const typescript = assessment.body.candidates.some((c) => /\.[cm]?ts$/.test(c.implementation?.location.path ?? "")) || dependsOnTrpc(checkout);
         const program = typescript ? analyzeTypeScript(checkout) : undefined;
         if (program?.files.skipped.length) partial.push({ code: "PROGRAM_FILES_SKIPPED", message: `${program.files.skipped.length} TypeScript file(s) could not be read: ${program.files.skipped.slice(0, 5).map((f) => f.path).join(", ")}` });
-        graph = buildGraph({ assessment: assessment.body, repo: checkout, extractions, findings, runtime, reviews: await this.reviews(id), ...(located.callSites ? { callSites: located.callSites } : {}), ...(program ? { program } : {}), ...(previous ? { previous } : {}), createdAt: this.iso() });
+        // The data model: schemas read from DDL, Drizzle and Knex files, and the repository's SQLite SQL migrations applied to
+        // an empty in-memory database to read back what they produce. No application code runs; only SQL text, in :memory:.
+        const dataModel = analyzeDataModel(checkout, { apply: true });
+        if (dataModel.failures.length || dataModel.refused.length) partial.push({ code: "DATA_MODEL_PARTIAL", message: `the data model's applied schema refused ${dataModel.refused.length} and failed ${dataModel.failures.length} statement(s): ${[...dataModel.refused, ...dataModel.failures].slice(0, 3).map((f) => `${f.path}:${f.line}`).join(", ")}` });
+        graph = buildGraph({ assessment: assessment.body, repo: checkout, extractions, findings, runtime, reviews: await this.reviews(id), ...(located.callSites ? { callSites: located.callSites } : {}), ...(program ? { program } : {}), ...(dataModel.schemas.length || dataModel.connections.length ? { dataModel } : {}), ...(previous ? { previous } : {}), createdAt: this.iso() });
       } catch (error) {
         if (error instanceof GraphError) throw new WorkspaceError(error.code, error.message);
         throw error;
@@ -1464,7 +1468,7 @@ export class Workspace {
       if (graph.findings.contradictory.length) partial.push({ code: "FINDINGS_CONTRADICTED", message: `deterministic evidence contradicts ${graph.findings.contradictory.join(", ")}` });
       const summary = { assessment: assessment.body.digest, previous: graph.previous ?? null, nodes: s.nodes, layers: s.layers, statuses: s.statuses, unknowns: s.unknowns, findings: s.findings };
       const { record, writes } = await this.existingOrWrite(p, "capability-graph", graph, run, { digest: graph.digest, format: GRAPH_FORMAT, summary, partial: partial.map((r) => r.code) });
-      return { writes, evidence: [record.id], partial, note: `mapped ${s.operations.total} operations, ${s.layers.capability} capability and ${s.layers["call-graph"]} call-graph relationships; findings ${s.findings.accepted} accepted (${s.findings.carried} carried), ${s.findings.rejected} rejected, ${s.findings.stale} stale` };
+      return { writes, evidence: [record.id], partial, note: `mapped ${s.operations.total} operations, ${s.layers.capability} capability, ${s.layers["call-graph"]} call-graph and ${s.layers.data} data relationships; findings ${s.findings.accepted} accepted (${s.findings.carried} carried), ${s.findings.rejected} rejected, ${s.findings.stale} stale` };
     });
   }
 

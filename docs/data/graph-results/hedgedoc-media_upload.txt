@@ -1,0 +1,44 @@
+data:table:media_upload  [observed]  code names: TableMediaUpload  (graph sha256:77ebcca439dd1e1e2cdd53e435aa40a1a7bd0752e517f7515f68113b77ad31ac)
+schema backend/src/database/migrations (unknown, knex) at backend/src/database/migrations/20250312211152_initial.js:321; applied: unknown
+  fields: uuid uuid pk, user_id integer not null, file_name string not null, backend_type enum not null, backend_data text, created_at timestamp
+  primary key (uuid); unique -; 1 other index(es)
+references (1):
+  -> user(id) by (user_id) ON DELETE no action ON UPDATE no action; declared by knex at backend/src/database/migrations/20250312211152_initial.js:327; unknown: the engine is chosen at run time; enforcement is not read for it
+referenced by (1):
+  <- media_upload_note(media_upload_uuid) ON DELETE cascade; unknown: the engine is chosen at run time; enforcement is not read for it
+operations reading (15):
+  operation:http.delete-me [inferred] via backend/src/media/media.service.ts:MediaService.deleteFile (depth 1) read at backend/src/media/media.service.ts:145; via backend/src/media/media.service.ts:MediaService.getMediaUploadUuidsByUserId (depth 1) read at backend/src/media/media.service.ts:241
+  operation:http.delete-media-uuid [inferred] via backend/src/media/media.service.ts:MediaService.deleteFile (depth 1) read at backend/src/media/media.service.ts:145; via backend/src/permissions/permission.service.ts:PermissionService.checkMediaDeletePermission (depth 1) read at backend/src/permissions/permission.service.ts:73
+  operation:http.delete-media-uuid.2 [inferred] via backend/src/media/media.service.ts:MediaService.deleteFile (depth 1) read at backend/src/media/media.service.ts:145; via backend/src/permissions/permission.service.ts:PermissionService.checkMediaDeletePermission (depth 1) read at backend/src/permissions/permission.service.ts:73
+  operation:http.delete-notes-notealias [inferred] via backend/src/media/media.service.ts:MediaService.deleteFile (depth 1) read at backend/src/media/media.service.ts:145
+  operation:http.delete-notes-notealias.2 [inferred] via backend/src/media/media.service.ts:MediaService.deleteFile (depth 1) read at backend/src/media/media.service.ts:145
+  operation:http.get-me-media [inferred] via backend/src/media/media.service.ts:MediaService.getMediaUploadUuidsByUserId (depth 1) read at backend/src/media/media.service.ts:241; via backend/src/media/media.service.ts:MediaService.getMediaUploadDtoByUuid (depth 2) read at backend/src/media/media.service.ts:344
+  operation:http.get-me-media.2 [inferred] via backend/src/media/media.service.ts:MediaService.getMediaUploadUuidsByUserId (depth 1) read at backend/src/media/media.service.ts:241; via backend/src/media/media.service.ts:MediaService.getMediaUploadDtoByUuid (depth 2) read at backend/src/media/media.service.ts:344
+  operation:http.get-media-uuid [inferred] via backend/src/media/media.service.ts:MediaService.canUserAccessUpload (depth 1) read at backend/src/media/media.service.ts:303; via backend/src/media/media.service.ts:MediaService.getMediaUploadDtoByUuid (depth 1) read at backend/src/media/media.service.ts:344
+  operation:http.get-media-uuid.2 [inferred] via backend/src/media/media.service.ts:MediaService.canUserAccessUpload (depth 1) read at backend/src/media/media.service.ts:303; via backend/src/media/media.service.ts:MediaService.getMediaUploadDtoByUuid (depth 1) read at backend/src/media/media.service.ts:344
+  operation:http.get-notes-notealias-media [inferred] via backend/src/media/media.service.ts:MediaService.getMediaUploadDtoByUuid (depth 2) read at backend/src/media/media.service.ts:344
+  operation:http.get-notes-notealias-media.2 [inferred] via backend/src/media/media.service.ts:MediaService.getMediaUploadDtoByUuid (depth 2) read at backend/src/media/media.service.ts:344
+  operation:http.get-uuid [inferred] via backend/src/media/media.service.ts:MediaService.canUserAccessUpload (depth 1) read at backend/src/media/media.service.ts:303; via backend/src/media/media.service.ts:MediaService.getFileResponse (depth 1) read at backend/src/media/media.service.ts:177
+  operation:http.post-media [inferred] via backend/src/media/media.service.ts:MediaService.getMediaUploadDtoByUuid (depth 1) read at backend/src/media/media.service.ts:344
+  operation:http.post-media.2 [inferred] via backend/src/media/media.service.ts:MediaService.getMediaUploadDtoByUuid (depth 1) read at backend/src/media/media.service.ts:344
+  operation:http.put-media-uuid-notes-notealias [inferred] via backend/src/media/media.service.ts:MediaService.findUploadByUuid (depth 1) read at backend/src/media/media.service.ts:222
+operations writing (7):
+  operation:http.delete-me [inferred] delete: via backend/src/media/media.service.ts:MediaService.deleteFile (depth 1) delete at backend/src/media/media.service.ts:157
+  operation:http.delete-media-uuid [inferred] delete: via backend/src/media/media.service.ts:MediaService.deleteFile (depth 1) delete at backend/src/media/media.service.ts:157
+  operation:http.delete-media-uuid.2 [inferred] delete: via backend/src/media/media.service.ts:MediaService.deleteFile (depth 1) delete at backend/src/media/media.service.ts:157
+  operation:http.delete-notes-notealias [inferred] delete: via backend/src/media/media.service.ts:MediaService.deleteFile (depth 1) delete at backend/src/media/media.service.ts:157
+  operation:http.delete-notes-notealias.2 [inferred] delete: via backend/src/media/media.service.ts:MediaService.deleteFile (depth 1) delete at backend/src/media/media.service.ts:157
+  operation:http.post-media [inferred] insert: via backend/src/media/media.service.ts:MediaService.saveFile (depth 1) insert at backend/src/media/media.service.ts:121
+  operation:http.post-media.2 [inferred] insert: via backend/src/media/media.service.ts:MediaService.saveFile (depth 1) insert at backend/src/media/media.service.ts:121
+deleting one row of this table: STATIC PREDICTION from declared foreign keys, not observed behaviour (a run confirms or contradicts it):
+  media_upload_note rows whose (media_upload_uuid) reference it would be deleted (ON DELETE CASCADE)  [unknown: the engine is chosen at run time; enforcement is not read for it]
+operations that can delete rows of this table:
+  operation:http.delete-me [inferred] deletes directly: via backend/src/media/media.service.ts:MediaService.deleteFile (depth 1) delete at backend/src/media/media.service.ts:157
+  operation:http.delete-media-uuid [inferred] deletes directly: via backend/src/media/media.service.ts:MediaService.deleteFile (depth 1) delete at backend/src/media/media.service.ts:157
+  operation:http.delete-media-uuid.2 [inferred] deletes directly: via backend/src/media/media.service.ts:MediaService.deleteFile (depth 1) delete at backend/src/media/media.service.ts:157
+  operation:http.delete-notes-notealias [inferred] deletes directly: via backend/src/media/media.service.ts:MediaService.deleteFile (depth 1) delete at backend/src/media/media.service.ts:157
+  operation:http.delete-notes-notealias.2 [inferred] deletes directly: via backend/src/media/media.service.ts:MediaService.deleteFile (depth 1) delete at backend/src/media/media.service.ts:157
+unknown:
+  whether the database holds media_upload as declared is unknown: backend/src/database/migrations: code-defined migrations are never run
+  whether the database enforces 1 foreign key(s) of media_upload is unknown: media_upload(user_id) -> user in backend/src/database/migrations: the engine is chosen at run time; enforcement is not read for it
+structure only: no ownership is derived from foreign keys or column names
