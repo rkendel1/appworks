@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { analyzeTypeScript, assessRepository } from "@appport/assessment";
-import { buildGraph, checkFinding, cleanupReport, columnDependents, operationEffects, ownershipOf, ownershipReport, resolveCitation, tableModifiers, unverifiedAccess, type Access, type CapabilityGraph, type Finding } from "../src/index.js";
+import { buildGraph, checkFinding, cleanupReport, dataContract, diffEffects, columnDependents, operationEffects, ownershipOf, ownershipReport, resolveCitation, tableModifiers, unverifiedAccess, type Access, type CapabilityGraph, type Finding } from "../src/index.js";
 import { lineOf, notesApp } from "./notes-app.js";
 
 /**
@@ -480,6 +480,24 @@ describe("impact queries over record-level effects", () => {
     const uses = (g: CapabilityGraph) => columnDependents(g, "highlights", "userId").uses.filter((u) => u.access.operation === DELETE && u.access.effect === "delete");
     expect(uses(graph)).toEqual([]);
     expect(uses(after).map((u) => u.in)).toEqual([["filter highlights.userId ="]]);
+  });
+
+  it("projects a data contract that is reproducible and moves with a predicate, and a diff that names the change", () => {
+    const { graph } = setup();
+    const contract = dataContract(graph);
+    expect(dataContract(setup().graph).digest).toBe(contract.digest);
+    const del = contract.operations.find((o) => o.operation === DELETE)!;
+    expect(del.deletes.map((d) => `${d.table} ${d.principal}`)).toEqual(["highlights no-principal-filter"]);
+    expect(del.principal).toBe("no write filtered by the principal");
+    expect(contract.unverified.operationsWithoutPrincipalFilter).toContain(DELETE);
+    expect(contract.scope.provesAuthorization).toBe(false);
+    const after = owned();
+    expect(dataContract(after).digest).not.toBe(contract.digest);
+    expect(dataContract(after).operations.find((o) => o.operation === DELETE)!.deletes.map((d) => d.principal)).toEqual(["principal-filter"]);
+    const d = diffEffects(graph, after);
+    expect(d.principalGained.map((c) => `${c.operation} ${c.table} ${c.effect}`)).toEqual([`${DELETE} highlights delete`]);
+    expect(diffEffects(after, graph).principalLost.map((c) => c.operation)).toEqual([DELETE]);
+    expect(diffEffects(graph, setup().graph)).toEqual({ added: [], removed: [], changed: [], principalLost: [], principalGained: [], nowEveryRow: [] });
   });
 
   const access = (over: Partial<Access>): Access => ({ operation: "operation:x", table: "t", relation: "writes", status: "inferred", effect: "delete", function: "f", depth: 0, path: "a.go", line: 1, ...over });

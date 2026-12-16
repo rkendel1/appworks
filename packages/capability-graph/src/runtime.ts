@@ -6,6 +6,10 @@
  * It does not show that the code is correct, that authorization is right, or how production behaves; a statement that
  * ran during a test may have run for the test's setup rather than for the operation's request.
  */
+import { createHash } from "node:crypto";
+import { lstatSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { gitBlobId, gitIndexBlobs } from "@appport/assessment";
 import { digestOf } from "@appport/protocol";
 
 export const OBSERVATION_PLAN_FORMAT = "appworks.observation-plan/1";
@@ -117,6 +121,12 @@ export interface RuntimeEvidence {
   /** The preparation steps the plan listed, and how each ended. */
   prepared?: Array<{ name: string; exitCode: number | null; durationMs: number; outputHead?: string; outputTail: string; outputDigest: string }>;
   runs: TestRun[];
+  /**
+   * The files the evidence speaks for, as they were when the runs used them (`sha256:` of each file's bytes in the clone):
+   * the handler's file and every file a run executed, probes aside. A graph built from a checkout whose files differ does
+   * not carry the evidence. Absent in evidence recorded before it was added.
+   */
+  sources?: Record<string, string>;
   scope: { provesSemantics: false; provesAuthorization: false; provesProductionBehavior: false };
   digest: string;
 }
@@ -332,4 +342,57 @@ export function stateChangesOf(output: string): Array<{ label: string; change: R
     }
   }
   return out;
+}
+
+/** The paths runtime evidence speaks for: every file a run's coverage shows executing, and the handler's file or package. */
+export function runtimeSourcePaths(rt: Pick<RuntimeEvidence, "handler" | "runs">): string[] {
+  const paths = new Set<string>();
+  const handler = /^function:(.+):[^:]+$/.exec(rt.handler)?.[1];
+  if (handler) paths.add(handler.replace(/^\//, ""));
+  for (const run of rt.runs) for (const p of Object.keys(run.coverage?.executed ?? {})) paths.add(p);
+  return [...paths].filter((p) => p && !p.split("/").includes("..") && !p.startsWith("/")).sort();
+}
+
+const fileBytes = (repo: string, path: string): Buffer | undefined => {
+  try {
+    const full = join(repo, path);
+    return lstatSync(full).isFile() ? readFileSync(full) : undefined;
+  } catch {
+    return undefined;
+  }
+};
+
+/**
+ * The files runtime evidence speaks for that the checkout no longer holds as they ran. Evidence is recorded in a clean
+ * clone at its revision; a graph built from a working tree with edits to those files (the same HEAD, so the same revision,
+ * and often the same assessment) must not carry it. With `sources` (the files' sha256 as they ran), each is compared with
+ * the checkout's file. Without (evidence recorded before `sources`), each is compared with the blob git's index holds for
+ * it, read as a file: an edit not yet staged is found; one staged but not committed is not. An index that cannot be read
+ * is reported, so the evidence is not carried unchecked. Nothing is executed.
+ */
+export function runtimeSourceChanges(repo: string, rt: RuntimeEvidence): string[] {
+  if (rt.sources) {
+    return Object.entries(rt.sources)
+      .filter(([path, digest]) => {
+        const bytes = path.split("/").includes("..") ? undefined : fileBytes(repo, path);
+        return !bytes || `sha256:${createHash("sha256").update(bytes).digest("hex")}` !== digest;
+      })
+      .map(([path]) => path)
+      .sort();
+  }
+  const paths = runtimeSourcePaths(rt);
+  if (!paths.length) return [];
+  const index = gitIndexBlobs(repo);
+  if (!index) return [`the checkout's git index cannot be read, so the files the runs executed cannot be compared with ${rt.application.revision}`];
+  const changed: string[] = [];
+  for (const p of paths) {
+    // A path is a file, or a Go handler's package (a directory): every indexed file under it. A path the index does not hold
+    // (a probe written into the clone) is not part of the checkout.
+    const entries = index.has(p) ? [[p, index.get(p)!] as const] : [...index].filter(([q]) => q.startsWith(`${p}/`) && !q.slice(p.length + 1).includes("/"));
+    for (const [q, entry] of entries) {
+      const bytes = fileBytes(repo, q);
+      if (!bytes || bytes.length !== entry.size || gitBlobId(bytes, entry.blob.length === 64) !== entry.blob) changed.push(q);
+    }
+  }
+  return changed.sort();
 }

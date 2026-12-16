@@ -1,3 +1,6 @@
+import { createHash } from "node:crypto";
+import { readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
 import { assessRepository, type ApplicationAssessment } from "@appport/assessment";
 import { buildGraph, goTestFailure, goTestOutput, goTestVerdict, stateChangesOf, jestAssertions, jestSuiteError, jestVerdict, parseIstanbulCoverage, locateCallSites, outcomeOf, parseGoCoverProfile, RUNTIME_EVIDENCE_FORMAT, sealRuntime, traceLines, type CallSites, type RuntimeEvidence, type TestRun } from "../src/index.js";
@@ -122,6 +125,27 @@ describe("joining runtime evidence to the graph", () => {
     expect(() => buildGraph({ assessment, repo: app.repo, runtime: [{ ...good, runs: [] }] })).toThrow(/intact/);
     expect(() => buildGraph({ assessment, repo: app.repo, runtime: [evidence([], { application: { repository: "r", revision: "f".repeat(40) } })] })).toThrow(/ran at/);
     expect(() => buildGraph({ assessment, repo: app.repo, runtime: [evidence([], { assessment: "sha256:" + "1".repeat(64) })] })).toThrow(/planned from assessment/);
+  });
+
+  it("refuses runtime evidence when the checkout changes a file its runs executed, at the same revision and assessment", () => {
+    const store = join(app.repo, "store/store.go");
+    const original = readFileSync(store, "utf8");
+    const h = handlerLines();
+    const touchesStore = evidence([run({}, { "server/api/service.go": [[h.startLine, h.startLine + 2]], "store/store.go": [[1, 3]] })]);
+    const handlerOnly = evidence([run({}, { "server/api/service.go": [[h.startLine, h.startLine + 2]] })]);
+    // With the files' digests as they ran (what the runner now records), and without (read against git's index).
+    const recorded = evidence([run({}, { "store/store.go": [[1, 3]] })], { sources: { "store/store.go": `sha256:${createHash("sha256").update(original).digest("hex")}` } });
+    expect(buildGraph({ assessment, repo: app.repo, callSites, runtime: [recorded] }).sources.filter((x) => x.kind === "runtime")).toHaveLength(1);
+    try {
+      writeFileSync(store, `${original}\n// an uncommitted edit\n`);
+      expect(() => buildGraph({ assessment, repo: app.repo, callSites, runtime: [touchesStore] })).toThrow(/changes files its runs executed: store\/store.go/);
+      expect(() => buildGraph({ assessment, repo: app.repo, callSites, runtime: [recorded] })).toThrow(/changes files its runs executed: store\/store.go/);
+      // Evidence whose runs did not execute the edited file is still carried.
+      expect(buildGraph({ assessment, repo: app.repo, callSites, runtime: [handlerOnly] }).sources.filter((x) => x.kind === "runtime")).toHaveLength(1);
+    } finally {
+      writeFileSync(store, original);
+    }
+    expect(buildGraph({ assessment, repo: app.repo, callSites, runtime: [touchesStore] }).sources.filter((x) => x.kind === "runtime")).toHaveLength(1);
   });
 });
 

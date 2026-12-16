@@ -1,0 +1,292 @@
+data contract of @karakeep/root at 27bf814dad41e572550b4d0deb9aaaab37f6d0d6 (sha256:fd0fd0e87b732a5eaf6f30c066b7d469e3ae2e483aa9be4df1089c81bbb95078), from graph sha256:379505c81a7efa6f7eda2fdbd1ecea64e3115b6391846ea9801e2affd50031ae
+resources (34):
+  account: drizzle:packages/db/drizzle.config.ts (sqlite, 13 fields, matches); packages/db/drizzle (sqlite, 13 fields, matches)
+  apiKey: drizzle:packages/db/drizzle.config.ts (sqlite, 8 fields, differs); packages/db/drizzle (sqlite, 8 fields, matches)  DRIFT: column scopes: default declared (none), applied '["fullaccess"]'
+  assets: drizzle:packages/db/drizzle.config.ts (sqlite, 7 fields, matches); packages/db/drizzle (sqlite, 7 fields, matches)
+  backups: drizzle:packages/db/drizzle.config.ts (sqlite, 8 fields, matches); packages/db/drizzle (sqlite, 8 fields, matches)
+  bookmarkAssets: drizzle:packages/db/drizzle.config.ts (sqlite, 7 fields, matches); packages/db/drizzle (sqlite, 7 fields, matches)
+  bookmarkLinks: drizzle:packages/db/drizzle.config.ts (sqlite, 20 fields, matches); packages/db/drizzle (sqlite, 20 fields, matches)
+  bookmarkLists: drizzle:packages/db/drizzle.config.ts (sqlite, 11 fields, differs); packages/db/drizzle (sqlite, 11 fields, matches)  DRIFT: column type: default declared (none), applied "manual"
+  bookmarkTags: drizzle:packages/db/drizzle.config.ts (sqlite, 5 fields, matches); packages/db/drizzle (sqlite, 5 fields, matches)
+  bookmarkTexts: drizzle:packages/db/drizzle.config.ts (sqlite, 3 fields, matches); packages/db/drizzle (sqlite, 3 fields, matches)
+  bookmarks: drizzle:packages/db/drizzle.config.ts (sqlite, 15 fields, differs); packages/db/drizzle (sqlite, 15 fields, matches)  DRIFT: column lastSavedAt: default declared (none), applied 0; column type: default declared (none), applied "text"
+  bookmarksInLists: drizzle:packages/db/drizzle.config.ts (sqlite, 4 fields, matches); packages/db/drizzle (sqlite, 4 fields, matches)
+  chatMessages: drizzle:packages/db/drizzle.config.ts (sqlite, 6 fields, matches); packages/db/drizzle (sqlite, 6 fields, matches)
+  chatSessions: drizzle:packages/db/drizzle.config.ts (sqlite, 5 fields, matches); packages/db/drizzle (sqlite, 5 fields, matches)
+  config: drizzle:packages/db/drizzle.config.ts (sqlite, 2 fields, matches); packages/db/drizzle (sqlite, 2 fields, matches)
+  customPrompts: drizzle:packages/db/drizzle.config.ts (sqlite, 6 fields, matches); packages/db/drizzle (sqlite, 6 fields, matches)
+  highlights: drizzle:packages/db/drizzle.config.ts (sqlite, 11 fields, matches); packages/db/drizzle (sqlite, 11 fields, matches)
+  importSessionBookmarks: drizzle:packages/db/drizzle.config.ts (sqlite, 4 fields, matches); packages/db/drizzle (sqlite, 4 fields, matches)
+  importSessions: drizzle:packages/db/drizzle.config.ts (sqlite, 15 fields, matches); packages/db/drizzle (sqlite, 15 fields, matches)
+  importStagingBookmarks: drizzle:packages/db/drizzle.config.ts (sqlite, 18 fields, matches); packages/db/drizzle (sqlite, 18 fields, matches)
+  inAppSubscriptions: drizzle:packages/db/drizzle.config.ts (sqlite, 12 fields, matches); packages/db/drizzle (sqlite, 12 fields, matches)
+  invites: drizzle:packages/db/drizzle.config.ts (sqlite, 6 fields, matches); packages/db/drizzle (sqlite, 6 fields, matches)
+  listCollaborators: drizzle:packages/db/drizzle.config.ts (sqlite, 6 fields, matches); packages/db/drizzle (sqlite, 6 fields, matches)
+  listInvitations: drizzle:packages/db/drizzle.config.ts (sqlite, 8 fields, matches); packages/db/drizzle (sqlite, 8 fields, matches)
+  rssFeedImports: drizzle:packages/db/drizzle.config.ts (sqlite, 5 fields, matches); packages/db/drizzle (sqlite, 5 fields, matches)
+  rssFeeds: drizzle:packages/db/drizzle.config.ts (sqlite, 10 fields, matches); packages/db/drizzle (sqlite, 10 fields, matches)
+  ruleEngineActions: drizzle:packages/db/drizzle.config.ts (sqlite, 6 fields, matches); packages/db/drizzle (sqlite, 6 fields, matches)
+  ruleEngineRules: drizzle:packages/db/drizzle.config.ts (sqlite, 8 fields, matches); packages/db/drizzle (sqlite, 8 fields, matches)
+  session: drizzle:packages/db/drizzle.config.ts (sqlite, 8 fields, matches); packages/db/drizzle (sqlite, 8 fields, matches)
+  subscriptions: drizzle:packages/db/drizzle.config.ts (sqlite, 12 fields, matches); packages/db/drizzle (sqlite, 12 fields, matches)
+  tagsOnBookmarks: drizzle:packages/db/drizzle.config.ts (sqlite, 4 fields, differs); packages/db/drizzle (sqlite, 4 fields, matches)  DRIFT: column attachedAt: type declared integer, applied TEXT; column attachedBy: declared NOT NULL, applied nullable
+  user: drizzle:packages/db/drizzle.config.ts (sqlite, 26 fields, matches); packages/db/drizzle (sqlite, 26 fields, matches)
+  userReadingProgress: drizzle:packages/db/drizzle.config.ts (sqlite, 7 fields, matches); packages/db/drizzle (sqlite, 7 fields, matches)
+  verificationToken: drizzle:packages/db/drizzle.config.ts (sqlite, 6 fields, matches); packages/db/drizzle (sqlite, 6 fields, matches)
+  webhooks: drizzle:packages/db/drizzle.config.ts (sqlite, 6 fields, matches); packages/db/drizzle (sqlite, 6 fields, matches)
+relationships (51):
+  account(userId) -> user(id) ON DELETE cascade, database: enforced by the database
+  apiKey(userId) -> user(id) ON DELETE cascade, database: enforced by the database
+  assets(bookmarkId) -> bookmarks(id) ON DELETE cascade, database: enforced by the database
+  assets(userId) -> user(id) ON DELETE cascade, database: enforced by the database
+  backups(assetId) -> assets(id) ON DELETE cascade, database: enforced by the database
+  backups(userId) -> user(id) ON DELETE cascade, database: enforced by the database
+  bookmarkAssets(id) -> bookmarks(id) ON DELETE cascade, database: enforced by the database
+  bookmarkLinks(id) -> bookmarks(id) ON DELETE cascade, database: enforced by the database
+  bookmarkLists(parentId) -> bookmarkLists(id) ON DELETE set null, database: enforced by the database
+  bookmarkLists(userId) -> user(id) ON DELETE cascade, database: enforced by the database
+  bookmarkTags(userId) -> user(id) ON DELETE cascade, database: enforced by the database
+  bookmarkTexts(id) -> bookmarks(id) ON DELETE cascade, database: enforced by the database
+  bookmarks(userId) -> user(id) ON DELETE cascade, database: enforced by the database
+  bookmarksInLists(listId) -> bookmarkLists(id) ON DELETE cascade, database: enforced by the database
+  bookmarksInLists(bookmarkId) -> bookmarks(id) ON DELETE cascade, database: enforced by the database
+  bookmarksInLists(listMembershipId) -> listCollaborators(id) ON DELETE cascade, database: enforced by the database
+  chatMessages(chatId) -> chatSessions(id) ON DELETE cascade, database: enforced by the database
+  chatSessions(userId) -> user(id) ON DELETE cascade, database: enforced by the database
+  customPrompts(userId) -> user(id) ON DELETE cascade, database: enforced by the database
+  highlights(bookmarkId) -> bookmarks(id) ON DELETE cascade, database: enforced by the database
+  highlights(userId) -> user(id) ON DELETE cascade, database: enforced by the database
+  importSessionBookmarks(bookmarkId) -> bookmarks(id) ON DELETE cascade, database: enforced by the database
+  importSessionBookmarks(importSessionId) -> importSessions(id) ON DELETE cascade, database: enforced by the database
+  importSessions(rootListId) -> bookmarkLists(id) ON DELETE set null, database: enforced by the database
+  importSessions(userId) -> user(id) ON DELETE cascade, database: enforced by the database
+  importStagingBookmarks(resultBookmarkId) -> bookmarks(id) ON DELETE set null, database: enforced by the database
+  importStagingBookmarks(importSessionId) -> importSessions(id) ON DELETE cascade, database: enforced by the database
+  inAppSubscriptions(userId) -> user(id) ON DELETE cascade, database: enforced by the database
+  invites(invitedBy) -> user(id) ON DELETE cascade, database: enforced by the database
+  listCollaborators(listId) -> bookmarkLists(id) ON DELETE cascade, database: enforced by the database
+  listCollaborators(addedBy) -> user(id) ON DELETE set null, database: enforced by the database
+  listCollaborators(userId) -> user(id) ON DELETE cascade, database: enforced by the database
+  listInvitations(listId) -> bookmarkLists(id) ON DELETE cascade, database: enforced by the database
+  listInvitations(invitedBy) -> user(id) ON DELETE set null, database: enforced by the database
+  listInvitations(userId) -> user(id) ON DELETE cascade, database: enforced by the database
+  rssFeedImports(bookmarkId) -> bookmarks(id) ON DELETE set null, database: enforced by the database
+  rssFeedImports(rssFeedId) -> rssFeeds(id) ON DELETE cascade, database: enforced by the database
+  rssFeeds(userId) -> user(id) ON DELETE cascade, database: enforced by the database
+  ruleEngineActions(userId,listId) -> bookmarkLists(userId,id) ON DELETE cascade, database: enforced by the database
+  ruleEngineActions(userId,tagId) -> bookmarkTags(userId,id) ON DELETE cascade, database: enforced by the database
+  ruleEngineActions(ruleId) -> ruleEngineRules(id) ON DELETE cascade, database: enforced by the database
+  ruleEngineActions(userId) -> user(id) ON DELETE cascade, database: enforced by the database
+  ruleEngineRules(userId,tagId) -> bookmarkTags(userId,id) ON DELETE cascade, database: enforced by the database
+  ruleEngineRules(userId) -> user(id) ON DELETE cascade, database: enforced by the database
+  session(userId) -> user(id) ON DELETE cascade, database: enforced by the database
+  subscriptions(userId) -> user(id) ON DELETE cascade, database: enforced by the database
+  tagsOnBookmarks(tagId) -> bookmarkTags(id) ON DELETE cascade, database: enforced by the database
+  tagsOnBookmarks(bookmarkId) -> bookmarks(id) ON DELETE cascade, database: enforced by the database
+  userReadingProgress(bookmarkId) -> bookmarks(id) ON DELETE cascade, database: enforced by the database
+  userReadingProgress(userId) -> user(id) ON DELETE cascade, database: enforced by the database
+  webhooks(userId) -> user(id) ON DELETE cascade, database: enforced by the database
+operations (149):
+  operation:trpc.admin.adminRegenerateBookmarkEmbedding: no write filtered by the principal; 8 guard site(s); not established: 3 unresolved call(s)
+    changes bookmarks [no-principal-filter] bookmarks.id = input.bookmarkId ← input input.bookmarkId  @ packages/trpc/routers/admin.ts:1000 (adminAppRouter.adminRegenerateBookmarkEmbedding)
+  operation:trpc.admin.createUser: no update or delete; 8 guard site(s); not established: 3 unresolved call(s), 1 filter(s) not fully read
+    creates account [n/a (insert), tx callback] (insert: no filter)  @ packages/trpc/models/users.ts:124 (User.createRaw)
+    creates user [n/a (insert), tx callback] (insert: no filter)  @ packages/trpc/models/users.ts:105 (User.createRaw)
+  operation:trpc.admin.forceStripeSync: not established; 8 guard site(s); not established: 13 unresolved call(s)
+    changes subscriptions [unknown, tx callback] subscriptions.stripeCustomerId = customerId ← unresolved subscription.stripeCustomerId  @ packages/trpc/routers/subscriptions.ts:181 (syncStripeDataToDatabase)
+    changes subscriptions [unknown, tx callback] subscriptions.stripeCustomerId = customerId ← unresolved subscription.stripeCustomerId  @ packages/trpc/routers/subscriptions.ts:264 (syncStripeDataToDatabase)
+    changes user [unknown, tx handle] user.id = userId ← unresolved existingSubscription.userId  @ packages/trpc/lib/subscriptionEntitlements.ts:56 (applyUserTierQuotas)
+    changes user [unknown, tx handle] user.id = userId ← unresolved existingSubscription.userId  @ packages/trpc/lib/subscriptionEntitlements.ts:78 (applyUserTierQuotas)
+  operation:trpc.admin.regenerateAllBookmarkEmbeddings: not established; 8 guard site(s); not established: 5 unresolved call(s), 1 filter(s) not fully read
+    changes bookmarks [unknown] bookmarks.id in ids ← unresolved ids  @ packages/trpc/routers/admin.ts:377 (adminAppRouter.regenerateAllBookmarkEmbeddings)
+  operation:trpc.admin.resetPassword: not established; 8 guard site(s); not established: 2 unresolved call(s)
+    creates account [n/a (insert)] (insert: no filter)  @ packages/trpc/auth.ts:243 (setUserPassword)
+    deletes session [unknown] session.userId = user.id ← unresolved user.id  @ packages/trpc/routers/admin.ts:630 (adminAppRouter.resetPassword)
+  operation:trpc.admin.updateUser: no write filtered by the principal; 8 guard site(s); not established: 2 unresolved call(s)
+    changes user [no-principal-filter] user.id = input.userId ← input input.userId  @ packages/trpc/routers/admin.ts:596 (adminAppRouter.updateUser)
+  operation:trpc.apiKeys.create: no update or delete; 7 guard site(s); not established: 6 unresolved call(s)
+    creates apiKey [n/a (insert)] (insert: no filter)  @ packages/trpc/auth.ts:74 (generateApiKey)
+  operation:trpc.apiKeys.exchange: no update or delete; 5 guard site(s); not established: 6 unresolved call(s)
+    creates apiKey [n/a (insert)] (insert: no filter)  @ packages/trpc/auth.ts:74 (generateApiKey)
+  operation:trpc.apiKeys.regenerate: every write filtered by the principal; 6 guard site(s); not established: 3 unresolved call(s)
+    changes apiKey [principal-filter] apiKey.id = id ← unresolved existingKey.id AND apiKey.userId = userId ← principal ctx.user.id (set by authedProcedure.isAuthed)  @ packages/trpc/auth.ts:48 (regenerateApiKey)
+  operation:trpc.apiKeys.revoke: every write filtered by the principal; 6 guard site(s); not established: 5 unresolved call(s)
+    deletes apiKey [principal-filter] apiKey.id = input.id ← input input.id AND apiKey.userId = ctx.user.id ← principal ctx.user.id (set by authedProcedure.isAuthed)  @ packages/trpc/routers/apiKeys.ts:124 (apiKeysAppRouter.revoke)
+  operation:trpc.apiKeys.validate: not established; 4 guard site(s); not established: 5 unresolved call(s)
+    changes apiKey [unknown] apiKey.id = apiKey.id ← unresolved apiKey.id  @ packages/trpc/auth.ts:161 (authenticateApiKey)
+  operation:trpc.assets.attachAsset: every write filtered by the principal; 8 guard site(s); not established: 4 unresolved call(s)
+    changes assets [principal-filter] assets.id = input.asset.id ← input input.asset.id AND assets.userId = ctx.user.id ← principal ctx.user.id (set by authedProcedure.isAuthed)  @ packages/trpc/models/assets.ts:247 (Asset.attachAsset)
+  operation:trpc.assets.detachAsset: no write filtered by the principal; 8 guard site(s); not established: 4 unresolved call(s)
+    deletes assets [no-principal-filter] assets.id = input.assetId ← input input.assetId AND assets.bookmarkId = input.bookmarkId ← input input.bookmarkId  @ packages/trpc/models/assets.ts:329 (Asset.detachAsset)
+  operation:trpc.assets.replaceAsset: no write filtered by the principal; 8 guard site(s); not established: 8 unresolved call(s)
+    changes assets [no-principal-filter, tx callback] assets.id = input.newAssetId ← input input.newAssetId  @ packages/trpc/models/assets.ts:292 (Asset.replaceAsset)
+    deletes assets [no-principal-filter, tx callback] assets.id = input.oldAssetId ← input input.oldAssetId  @ packages/trpc/models/assets.ts:291 (Asset.replaceAsset)
+  operation:trpc.backups.delete: every write filtered by the principal; 7 guard site(s); not established: 5 unresolved call(s)
+    deletes assets [principal-filter, tx callback] assets.id = this.backup.assetId ← unresolved this.backup.assetId AND assets.userId = this.ctx.user.id ← principal this.ctx.user.id  @ packages/trpc/models/backups.ts:118 (Backup.delete)
+    deletes backups [principal-filter, tx callback] backups.id = this.backup.id ← unresolved this.backup.id AND backups.userId = this.ctx.user.id ← principal this.ctx.user.id  @ packages/trpc/models/backups.ts:129 (Backup.delete)
+  operation:trpc.backups.triggerBackup: no update or delete; 7 guard site(s); not established: 3 unresolved call(s)
+    creates backups [n/a (insert)] (insert: no filter)  @ packages/trpc/models/backups.ts:53 (Backup.create)
+  operation:trpc.bookmarks.createBookmark: every write filtered by the principal; 8 guard site(s); not established: 21 unresolved call(s)
+    creates bookmarkAssets [n/a (insert), tx callback] (insert: no filter)  @ packages/trpc/routers/bookmarks.ts:436 (bookmarksAppRouter.createBookmark)
+    creates bookmarkLinks [n/a (insert), tx callback] (insert: no filter)  @ packages/trpc/routers/bookmarks.ts:390 (bookmarksAppRouter.createBookmark)
+    creates bookmarkTexts [n/a (insert), tx callback] (insert: no filter)  @ packages/trpc/routers/bookmarks.ts:419 (bookmarksAppRouter.createBookmark)
+    creates bookmarks [n/a (insert), tx callback] (insert: no filter)  @ packages/trpc/routers/bookmarks.ts:364 (bookmarksAppRouter.createBookmark)
+    changes assets [principal-filter, tx callback] assets.id = input.precrawledArchiveId ← input input.precrawledArchiveId AND assets.userId = ctx.user.id ← principal ctx.user.id (set by authedProcedure.isAuthed)  @ packages/trpc/routers/bookmarks.ts:398 (bookmarksAppRouter.createBookmark)
+    changes assets [principal-filter, tx callback] assets.id = input.assetId ← input input.assetId AND assets.userId = ctx.user.id ← principal ctx.user.id (set by authedProcedure.isAuthed)  @ packages/trpc/routers/bookmarks.ts:448 (bookmarksAppRouter.createBookmark)
+    changes bookmarks [principal-filter] bookmarks.userId = ctx.user.id ← principal ctx.user.id (set by authedProcedure.isAuthed) AND bookmarks.id = alreadyExists.id ← unresolved alreadyExists.id  @ packages/trpc/routers/bookmarks.ts:302 (bookmarksAppRouter.createBookmark)
+  operation:trpc.bookmarks.deleteBookmark: every write filtered by the principal; 9 guard site(s); not established: 12 unresolved call(s)
+    deletes bookmarks [principal-filter] bookmarks.userId = this.ctx.user.id ← principal this.ctx.user.id AND bookmarks.id = this.bookmark.id ← unresolved this.bookmark.id  @ packages/trpc/models/bookmarks.ts:1084 (Bookmark.delete)
+  operation:trpc.bookmarks.recrawlBookmark: no write filtered by the principal; 8 guard site(s); not established: 6 unresolved call(s)
+    changes bookmarkLinks [no-principal-filter, tx callback] bookmarkLinks.id = input.bookmarkId ← input input.bookmarkId  @ packages/trpc/routers/bookmarks.ts:811 (bookmarksAppRouter.recrawlBookmark)
+    changes bookmarks [no-principal-filter, tx callback] bookmarks.id = input.bookmarkId ← input input.bookmarkId  @ packages/trpc/routers/bookmarks.ts:817 (bookmarksAppRouter.recrawlBookmark)
+  operation:trpc.bookmarks.summarizeBookmark: no write filtered by the principal; 9 guard site(s); not established: 10 unresolved call(s)
+    changes bookmarks [no-principal-filter] bookmarks.id = input.bookmarkId ← input input.bookmarkId  @ packages/trpc/routers/bookmarks.ts:1698 (bookmarksAppRouter.summarizeBookmark)
+  operation:trpc.bookmarks.updateBookmark: some writes filtered by the principal, the others not; 8 guard site(s); not established: 9 unresolved call(s)
+    changes bookmarkAssets [no-principal-filter, tx callback] bookmarkAssets.id = input.bookmarkId ← input input.bookmarkId  @ packages/trpc/routers/bookmarks.ts:655 (bookmarksAppRouter.updateBookmark)
+    changes bookmarkLinks [no-principal-filter, tx callback] bookmarkLinks.id = input.bookmarkId ← input input.bookmarkId  @ packages/trpc/routers/bookmarks.ts:618 (bookmarksAppRouter.updateBookmark)
+    changes bookmarkTexts [no-principal-filter, tx callback] bookmarkTexts.id = input.bookmarkId ← input input.bookmarkId  @ packages/trpc/routers/bookmarks.ts:635 (bookmarksAppRouter.updateBookmark)
+    changes bookmarks [principal-filter, tx callback] bookmarks.userId = ctx.user.id ← principal ctx.user.id (set by authedProcedure.isAuthed) AND bookmarks.id = input.bookmarkId ← input input.bookmarkId  @ packages/trpc/routers/bookmarks.ts:705 (bookmarksAppRouter.updateBookmark)
+  operation:trpc.bookmarks.updateReadingProgress: no update or delete; 8 guard site(s); not established: 3 unresolved call(s)
+    creates userReadingProgress [n/a (insert)] (insert: no filter)  @ packages/trpc/routers/bookmarks.ts:930 (bookmarksAppRouter.updateReadingProgress)
+  operation:trpc.bookmarks.updateTags: some writes filtered by the principal, the others not established; 8 guard site(s); not established: 10 unresolved call(s)
+    creates bookmarkTags [n/a (insert)] (insert: no filter)  @ packages/trpc/routers/bookmarks.ts:1383 (bookmarksAppRouter.updateTags)
+    creates tagsOnBookmarks [n/a (insert), tx callback] (insert: no filter)  @ packages/trpc/routers/bookmarks.ts:1437 (bookmarksAppRouter.updateTags)
+    changes bookmarks [principal-filter, tx callback] bookmarks.id = input.bookmarkId ← input input.bookmarkId AND bookmarks.userId = ctx.user.id ← principal ctx.user.id (set by authedProcedure.isAuthed)  @ packages/trpc/routers/bookmarks.ts:1453 (bookmarksAppRouter.updateTags)
+    deletes tagsOnBookmarks [unknown, tx callback] tagsOnBookmarks.bookmarkId = input.bookmarkId ← input input.bookmarkId AND tagsOnBookmarks.tagId in idsToRemove ← unresolved idsToRemove  @ packages/trpc/routers/bookmarks.ts:1422 (bookmarksAppRouter.updateTags)
+  operation:trpc.feeds.create: no update or delete; 8 guard site(s); not established: 2 unresolved call(s)
+    creates rssFeeds [n/a (insert)] (insert: no filter)  @ packages/trpc/models/feeds.repo.ts:28 (FeedsRepo.create)
+  operation:trpc.feeds.delete: no write filtered by the principal; 9 guard site(s); not established: 2 unresolved call(s)
+    deletes rssFeeds [no-principal-filter] rssFeeds.id = id ← context ctx.feed.id (set by ensureFeedOwnership)  @ packages/trpc/models/feeds.repo.ts:57 (FeedsRepo.delete)
+  operation:trpc.feeds.update: no write filtered by the principal; 9 guard site(s); not established: 2 unresolved call(s)
+    changes rssFeeds [no-principal-filter] rssFeeds.id = id ← context ctx.feed.id (set by ensureFeedOwnership)  @ packages/trpc/models/feeds.repo.ts:68 (FeedsRepo.update)
+  operation:trpc.highlights.create: no update or delete; 9 guard site(s); not established: 3 unresolved call(s)
+    creates highlights [n/a (insert)] (insert: no filter)  @ packages/trpc/models/highlights.repo.ts:46 (HighlightsRepo.create)
+  operation:trpc.highlights.delete: no write filtered by the principal; 9 guard site(s); not established: 2 unresolved call(s)
+    deletes highlights [no-principal-filter] highlights.id = id ← context ctx.highlight.id (set by ensureHighlightOwnership)  @ packages/trpc/models/highlights.repo.ts:172 (HighlightsRepo.delete)
+  operation:trpc.highlights.update: no write filtered by the principal; 9 guard site(s); not established: 2 unresolved call(s)
+    changes highlights [no-principal-filter] highlights.id = id ← context ctx.highlight.id (set by ensureHighlightOwnership)  @ packages/trpc/models/highlights.repo.ts:184 (HighlightsRepo.update)
+  operation:trpc.importSessions.createImportSession: no update or delete; 8 guard site(s); not established: 3 unresolved call(s)
+    creates importSessions [n/a (insert)] (insert: no filter)  @ packages/trpc/models/importSessions.repo.ts:33 (ImportSessionsRepo.create)
+  operation:trpc.importSessions.deleteImportSession: no write filtered by the principal; 9 guard site(s); not established: 2 unresolved call(s)
+    deletes importSessions [no-principal-filter] importSessions.id = id ← context ctx.importSession.id (set by ensureImportSessionAccess)  @ packages/trpc/models/importSessions.repo.ts:67 (ImportSessionsRepo.delete)
+  operation:trpc.importSessions.finalizeImportStaging: no write filtered by the principal; 9 guard site(s); not established: 2 unresolved call(s)
+    changes importSessions [no-principal-filter] importSessions.id = id ← context ctx.importSession.id (set by ensureImportSessionAccess)  @ packages/trpc/models/importSessions.repo.ts:96 (ImportSessionsRepo.updateStatus)
+  operation:trpc.importSessions.pauseImportSession: no write filtered by the principal; 9 guard site(s); not established: 2 unresolved call(s)
+    changes importSessions [no-principal-filter] importSessions.id = id ← context ctx.importSession.id (set by ensureImportSessionAccess)  @ packages/trpc/models/importSessions.repo.ts:96 (ImportSessionsRepo.updateStatus)
+  operation:trpc.importSessions.resumeImportSession: no write filtered by the principal; 9 guard site(s); not established: 2 unresolved call(s)
+    changes importSessions [no-principal-filter] importSessions.id = id ← context ctx.importSession.id (set by ensureImportSessionAccess)  @ packages/trpc/models/importSessions.repo.ts:96 (ImportSessionsRepo.updateStatus)
+  operation:trpc.importSessions.stageImportedBookmarks: no update or delete; 9 guard site(s); not established: 2 unresolved call(s)
+    creates importStagingBookmarks [n/a (insert)] (insert: no filter)  @ packages/trpc/models/importSessions.repo.ts:88 (ImportSessionsRepo.insertStagingBookmarks)
+  operation:trpc.invites.accept: not established; 4 guard site(s); not established: 3 unresolved call(s), 1 filter(s) not fully read
+    creates account [n/a (insert), tx callback] (insert: no filter)  @ packages/trpc/models/users.ts:124 (User.createRaw)
+    creates user [n/a (insert), tx callback] (insert: no filter)  @ packages/trpc/models/users.ts:105 (User.createRaw)
+    deletes invites [unknown] invites.id = invite.id ← unresolved invite.id  @ packages/trpc/routers/invites.ts:199 (invitesAppRouter.accept)
+  operation:trpc.invites.create: no update or delete; 8 guard site(s); not established: 2 unresolved call(s)
+    creates invites [n/a (insert)] (insert: no filter)  @ packages/trpc/routers/invites.ts:53 (invitesAppRouter.create)
+  operation:trpc.invites.resend: no write filtered by the principal; 8 guard site(s); not established: 2 unresolved call(s)
+    changes invites [no-principal-filter] invites.id = input.inviteId ← input input.inviteId  @ packages/trpc/routers/invites.ts:253 (invitesAppRouter.resend)
+  operation:trpc.invites.revoke: no write filtered by the principal; 8 guard site(s); not established: 2 unresolved call(s)
+    deletes invites [no-principal-filter] invites.id = input.inviteId ← input input.inviteId  @ packages/trpc/routers/invites.ts:227 (invitesAppRouter.revoke)
+  operation:trpc.lists.create: no update or delete; 8 guard site(s); not established: 9 unresolved call(s)
+    creates bookmarkLists [n/a (insert), tx callback] (insert: no filter)  @ packages/trpc/models/lists.ts:322 (List.create)
+  operation:trpc.prompts.create: no update or delete; 7 guard site(s); not established: 2 unresolved call(s)
+    creates customPrompts [n/a (insert)] (insert: no filter)  @ packages/trpc/routers/prompts.ts:54 (promptsAppRouter.create)
+  operation:trpc.prompts.delete: every write filtered by the principal; 8 guard site(s); not established: 2 unresolved call(s)
+    deletes customPrompts [principal-filter] customPrompts.userId = ctx.user.id ← principal ctx.user.id (set by authedProcedure.isAuthed) AND customPrompts.id = input.promptId ← input input.promptId  @ packages/trpc/routers/prompts.ts:105 (promptsAppRouter.delete)
+  operation:trpc.prompts.update: every write filtered by the principal; 8 guard site(s); not established: 2 unresolved call(s)
+    changes customPrompts [principal-filter] customPrompts.userId = ctx.user.id ← principal ctx.user.id (set by authedProcedure.isAuthed) AND customPrompts.id = input.promptId ← input input.promptId  @ packages/trpc/routers/prompts.ts:70 (promptsAppRouter.update)
+  operation:trpc.rules.create: no update or delete; 8 guard site(s); not established: 6 unresolved call(s)
+    creates ruleEngineActions [n/a (insert), tx callback] (insert: no filter)  @ packages/trpc/models/rules.ts:109 (RuleEngineRuleModel.create)
+    creates ruleEngineRules [n/a (insert), tx callback] (insert: no filter)  @ packages/trpc/models/rules.ts:92 (RuleEngineRuleModel.create)
+  operation:trpc.subscriptions.createCheckoutSession: every write filtered by the principal; 8 guard site(s); not established: 7 unresolved call(s)
+    creates subscriptions [n/a (insert)] (insert: no filter)  @ packages/trpc/routers/subscriptions.ts:508 (subscriptionsRouter.createCheckoutSession)
+    changes subscriptions [principal-filter] subscriptions.userId = ctx.user.id ← principal ctx.user.id (set by authedProcedure.isAuthed)  @ packages/trpc/routers/subscriptions.ts:515 (subscriptionsRouter.createCheckoutSession)
+  operation:trpc.subscriptions.handleRevenueCatWebhook: not established; 5 guard site(s); not established: 16 unresolved call(s)
+    creates inAppSubscriptions [n/a (insert), tx callback] (insert: no filter)  @ packages/trpc/lib/revenueCat.ts:323 (fetchAndStoreRevenueCatState)
+    changes user [unknown, tx handle] user.id = userId ← unresolved user.id  @ packages/trpc/lib/subscriptionEntitlements.ts:56 (applyUserTierQuotas)
+    changes user [unknown, tx handle] user.id = userId ← unresolved user.id  @ packages/trpc/lib/subscriptionEntitlements.ts:78 (applyUserTierQuotas)
+  operation:trpc.subscriptions.handleWebhook: not established; 5 guard site(s); not established: 13 unresolved call(s)
+    changes subscriptions [unknown, tx callback] subscriptions.stripeCustomerId = customerId ← unresolved customerId  @ packages/trpc/routers/subscriptions.ts:181 (syncStripeDataToDatabase)
+    changes subscriptions [unknown, tx callback] subscriptions.stripeCustomerId = customerId ← unresolved customerId  @ packages/trpc/routers/subscriptions.ts:264 (syncStripeDataToDatabase)
+    changes user [unknown, tx handle] user.id = userId ← unresolved existingSubscription.userId  @ packages/trpc/lib/subscriptionEntitlements.ts:56 (applyUserTierQuotas)
+    changes user [unknown, tx handle] user.id = userId ← unresolved existingSubscription.userId  @ packages/trpc/lib/subscriptionEntitlements.ts:78 (applyUserTierQuotas)
+  operation:trpc.subscriptions.syncWithRevenueCat: every write filtered by the principal; 7 guard site(s); not established: 14 unresolved call(s)
+    creates inAppSubscriptions [n/a (insert), tx callback] (insert: no filter)  @ packages/trpc/lib/revenueCat.ts:323 (fetchAndStoreRevenueCatState)
+    changes user [principal-filter, tx handle] user.id = userId ← principal ctx.user.id (set by authedProcedure.isAuthed)  @ packages/trpc/lib/subscriptionEntitlements.ts:56 (applyUserTierQuotas)
+    changes user [principal-filter, tx handle] user.id = userId ← principal ctx.user.id (set by authedProcedure.isAuthed)  @ packages/trpc/lib/subscriptionEntitlements.ts:78 (applyUserTierQuotas)
+  operation:trpc.subscriptions.syncWithStripe: not established; 7 guard site(s); not established: 13 unresolved call(s)
+    changes subscriptions [unknown, tx callback] subscriptions.stripeCustomerId = customerId ← unresolved subscription.stripeCustomerId  @ packages/trpc/routers/subscriptions.ts:181 (syncStripeDataToDatabase)
+    changes subscriptions [unknown, tx callback] subscriptions.stripeCustomerId = customerId ← unresolved subscription.stripeCustomerId  @ packages/trpc/routers/subscriptions.ts:264 (syncStripeDataToDatabase)
+    changes user [unknown, tx handle] user.id = userId ← unresolved existingSubscription.userId  @ packages/trpc/lib/subscriptionEntitlements.ts:56 (applyUserTierQuotas)
+    changes user [unknown, tx handle] user.id = userId ← unresolved existingSubscription.userId  @ packages/trpc/lib/subscriptionEntitlements.ts:78 (applyUserTierQuotas)
+  operation:trpc.subscriptions.updateSubscriptionTier: not established; 8 guard site(s); not established: 8 unresolved call(s)
+    changes user [unknown, tx handle] user.id = userId ← unresolved user.id  @ packages/trpc/lib/subscriptionEntitlements.ts:56 (applyUserTierQuotas)
+    changes user [unknown, tx handle] user.id = userId ← unresolved user.id  @ packages/trpc/lib/subscriptionEntitlements.ts:78 (applyUserTierQuotas)
+    changes user [unknown, tx callback] user.id = user.id ← unresolved user.id  @ packages/trpc/routers/subscriptions.ts:700 (subscriptionsRouter.updateSubscriptionTier)
+    changes user [unknown] user.id = user.id ← unresolved user.id  @ packages/trpc/routers/subscriptions.ts:724 (subscriptionsRouter.updateSubscriptionTier)
+  operation:trpc.tags.create: no update or delete; 8 guard site(s); not established: 5 unresolved call(s)
+    creates bookmarkTags [n/a (insert)] (insert: no filter)  @ packages/trpc/models/tags.ts:64 (Tag.create)
+  operation:trpc.tags.deleteUnused: every write filtered by the principal; 7 guard site(s); not established: 2 unresolved call(s)
+    deletes bookmarkTags [principal-filter] bookmarkTags.userId = ctx.user.id ← principal ctx.user.id (set by authedProcedure.isAuthed) AND (subquery) not exists ctx.db.select( { id : tagsOnBookmarks.tagId } ) .from(tagsOnBookmarks) .where(eq(tagsOnBookmarks.tagId, bookmarkTags.id) )  @ packages/trpc/models/tags.ts:187 (Tag.deleteUnused)
+  operation:trpc.tags.merge: some writes filtered by the principal, the others not; 7 guard site(s); not established: 4 unresolved call(s)
+    creates tagsOnBookmarks [n/a (insert), tx callback] (insert: no filter)  @ packages/trpc/models/tags.ts:261 (Tag.merge)
+    deletes bookmarkTags [principal-filter, tx callback] bookmarkTags.id in input.fromTagIds ← input input.fromTagIds AND bookmarkTags.userId = ctx.user.id ← principal ctx.user.id (set by authedProcedure.isAuthed)  @ packages/trpc/models/tags.ts:273 (Tag.merge)
+    deletes tagsOnBookmarks [no-principal-filter, tx callback] tagsOnBookmarks.tagId in input.fromTagIds ← input input.fromTagIds  @ packages/trpc/models/tags.ts:254 (Tag.merge)
+  operation:trpc.users.delete: no write filtered by the principal; 9 guard site(s); not established: 8 unresolved call(s)
+    deletes user [no-principal-filter] user.id = userId ← input input.userId  @ packages/trpc/models/users.ts:188 (User.deleteInternal)
+  operation:trpc.users.deleteAccount: not established; 8 guard site(s); not established: 8 unresolved call(s)
+    deletes user [unknown] user.id = userId ← unresolved this.user.id  @ packages/trpc/models/users.ts:188 (User.deleteInternal)
+  operation:trpc.users.updateAvatar: not established; 7 guard site(s); not established: 7 unresolved call(s)
+    changes assets [unknown] assets.id = asset.id ← unresolved asset.id  @ packages/trpc/models/users.ts:408 (User.updateAvatar)
+    changes user [unknown, tx callback] user.id = this.user.id ← unresolved this.user.id  @ packages/trpc/models/users.ts:418 (User.updateAvatar)
+    deletes assets [unknown, tx callback] assets.id = previousAsset.id ← unresolved previousAsset.id  @ packages/trpc/models/users.ts:428 (User.updateAvatar)
+  operation:trpc.users.updateProfile: not established; 7 guard site(s); not established: 2 unresolved call(s)
+    changes user [unknown] user.id = this.user.id ← unresolved this.user.id  @ packages/trpc/models/users.ts:341 (User.updateProfile)
+  operation:trpc.users.updateSettings: not established; 7 guard site(s); not established: 2 unresolved call(s)
+    changes user [unknown] user.id = this.user.id ← unresolved this.user.id  @ packages/trpc/models/users.ts:317 (User.updateSettings)
+  operation:trpc.webhooks.create: no update or delete; 8 guard site(s); not established: 2 unresolved call(s)
+    creates webhooks [n/a (insert)] (insert: no filter)  @ packages/trpc/models/webhooks.repo.ts:28 (WebhooksRepo.create)
+  operation:trpc.webhooks.delete: no write filtered by the principal; 9 guard site(s); not established: 2 unresolved call(s)
+    deletes webhooks [no-principal-filter] webhooks.id = id ← context ctx.webhook.id (set by ensureWebhookOwnership)  @ packages/trpc/models/webhooks.repo.ts:56 (WebhooksRepo.delete)
+  operation:trpc.webhooks.update: no write filtered by the principal; 9 guard site(s); not established: 2 unresolved call(s)
+    changes webhooks [no-principal-filter] webhooks.id = id ← context ctx.webhook.id (set by ensureWebhookOwnership)  @ packages/trpc/models/webhooks.repo.ts:67 (WebhooksRepo.update)
+  (88 operations only read or touch no table)
+lifecycle (32):
+  account: deleted by 2 operation(s)
+  apiKey: deleted by 3 operation(s)
+  assets: deleted by 7 operation(s); on delete: backups cascade (database: enforced by the database)
+    operation:trpc.backups.delete also deletes backups [declared, cascade enforced]; if cleanup fails: every delete runs in a transaction as the code reads (a handle or a callback): a failing statement should roll the others back with it; not observed
+  backups: deleted by 7 operation(s)
+  bookmarkAssets: deleted by 3 operation(s)
+  bookmarkLinks: deleted by 3 operation(s)
+  bookmarkLists: deleted by 2 operation(s); on delete: bookmarkLists set null (database: enforced by the database), bookmarksInLists cascade (database: enforced by the database), importSessions set null (database: enforced by the database), listCollaborators cascade (database: enforced by the database), bookmarksInLists cascade (database: enforced by the database), listInvitations cascade (database: enforced by the database), ruleEngineActions cascade (database: enforced by the database)
+  bookmarkTags: deleted by 4 operation(s); on delete: ruleEngineActions cascade (database: enforced by the database), ruleEngineRules cascade (database: enforced by the database), ruleEngineActions cascade (database: enforced by the database), tagsOnBookmarks cascade (database: enforced by the database)
+    operation:trpc.tags.merge also deletes tagsOnBookmarks [declared, cascade enforced]; if cleanup fails: every delete runs in a transaction as the code reads (a handle or a callback): a failing statement should roll the others back with it; not observed
+  bookmarkTexts: deleted by 3 operation(s)
+  bookmarks: deleted by 3 operation(s); on delete: assets cascade (database: enforced by the database), backups cascade (database: enforced by the database), bookmarkAssets cascade (database: enforced by the database), bookmarkLinks cascade (database: enforced by the database), bookmarkTexts cascade (database: enforced by the database), bookmarksInLists cascade (database: enforced by the database), highlights cascade (database: enforced by the database), importSessionBookmarks cascade (database: enforced by the database), importStagingBookmarks set null (database: enforced by the database), rssFeedImports set null (database: enforced by the database), tagsOnBookmarks cascade (database: enforced by the database), userReadingProgress cascade (database: enforced by the database)
+  bookmarksInLists: deleted by 3 operation(s)
+  chatMessages: deleted by 2 operation(s)
+  chatSessions: deleted by 2 operation(s); on delete: chatMessages cascade (database: enforced by the database)
+  customPrompts: deleted by 3 operation(s)
+  highlights: deleted by 4 operation(s)
+  importSessionBookmarks: deleted by 4 operation(s)
+  importSessions: deleted by 3 operation(s); on delete: importSessionBookmarks cascade (database: enforced by the database), importStagingBookmarks cascade (database: enforced by the database)
+  importStagingBookmarks: deleted by 3 operation(s)
+  inAppSubscriptions: deleted by 2 operation(s)
+  invites: deleted by 4 operation(s)
+  listCollaborators: deleted by 2 operation(s); on delete: bookmarksInLists cascade (database: enforced by the database)
+  listInvitations: deleted by 2 operation(s)
+  rssFeedImports: deleted by 3 operation(s)
+  rssFeeds: deleted by 3 operation(s); on delete: rssFeedImports cascade (database: enforced by the database)
+  ruleEngineActions: deleted by 4 operation(s)
+  ruleEngineRules: deleted by 4 operation(s); on delete: ruleEngineActions cascade (database: enforced by the database)
+  session: deleted by 3 operation(s)
+  subscriptions: deleted by 2 operation(s)
+  tagsOnBookmarks: deleted by 6 operation(s)
+  user: deleted by 2 operation(s); on delete: account cascade (database: enforced by the database), apiKey cascade (database: enforced by the database), assets cascade (database: enforced by the database), backups cascade (database: enforced by the database), backups cascade (database: enforced by the database), bookmarkLists cascade (database: enforced by the database), bookmarkLists set null (database: enforced by the database), bookmarksInLists cascade (database: enforced by the database), importSessions set null (database: enforced by the database), listCollaborators cascade (database: enforced by the database), bookmarksInLists cascade (database: enforced by the database), listInvitations cascade (database: enforced by the database), ruleEngineActions cascade (database: enforced by the database), bookmarkTags cascade (database: enforced by the database), ruleEngineActions cascade (database: enforced by the database), ruleEngineRules cascade (database: enforced by the database), ruleEngineActions cascade (database: enforced by the database), tagsOnBookmarks cascade (database: enforced by the database), bookmarks cascade (database: enforced by the database), assets cascade (database: enforced by the database), backups cascade (database: enforced by the database), bookmarkAssets cascade (database: enforced by the database), bookmarkLinks cascade (database: enforced by the database), bookmarkTexts cascade (database: enforced by the database), bookmarksInLists cascade (database: enforced by the database), highlights cascade (database: enforced by the database), importSessionBookmarks cascade (database: enforced by the database), importStagingBookmarks set null (database: enforced by the database), rssFeedImports set null (database: enforced by the database), tagsOnBookmarks cascade (database: enforced by the database), userReadingProgress cascade (database: enforced by the database), chatSessions cascade (database: enforced by the database), chatMessages cascade (database: enforced by the database), customPrompts cascade (database: enforced by the database), highlights cascade (database: enforced by the database), importSessions cascade (database: enforced by the database), importSessionBookmarks cascade (database: enforced by the database), importStagingBookmarks cascade (database: enforced by the database), inAppSubscriptions cascade (database: enforced by the database), invites cascade (database: enforced by the database), listCollaborators set null (database: enforced by the database), listCollaborators cascade (database: enforced by the database), bookmarksInLists cascade (database: enforced by the database), listInvitations set null (database: enforced by the database), listInvitations cascade (database: enforced by the database), rssFeeds cascade (database: enforced by the database), rssFeedImports cascade (database: enforced by the database), ruleEngineActions cascade (database: enforced by the database), ruleEngineRules cascade (database: enforced by the database), ruleEngineActions cascade (database: enforced by the database), session cascade (database: enforced by the database), subscriptions cascade (database: enforced by the database), userReadingProgress cascade (database: enforced by the database), webhooks cascade (database: enforced by the database)
+  userReadingProgress: deleted by 3 operation(s)
+  webhooks: deleted by 3 operation(s)
+unverified:
+  operations with writes and no principal filter: 19; not established: 16
+  unresolved calls: 635; filters not fully read: 36; drift: 6
+  A principal filter is a filter, not an authorization guarantee; its absence is not a vulnerability (access may be decided by a guard or middleware). Unresolved calls may have effects not listed.

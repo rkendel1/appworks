@@ -1,0 +1,8 @@
+hedgedoc: 389206fce19a (a5b43b1970cc) -> 389206fce19a (ecaa0f012003)  [not a direct successor]
+cited files changed (1):
+  backend/src/api-token/api-token.service.ts
+WRITES THAT LOST A PRINCIPAL FILTER (1):
+  operation:http.delete-tokens-keyid: api_token delete in ApiTokenService.removeToken
+    - id = keyId ← input keyId AND user_id = userId ← principal userId
+    + id = keyId ← input keyId
+    principal: principal-filter -> no-principal-filter

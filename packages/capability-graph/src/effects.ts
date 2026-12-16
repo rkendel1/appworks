@@ -538,3 +538,86 @@ export function effectsQuery(graph: CapabilityGraph, args: string[]): { value: u
       throw new Error(EFFECTS_USAGE);
   }
 }
+
+// ---- What changed in record-level effects between two graphs ----
+
+export interface EffectChange {
+  operation: string;
+  table: string;
+  effect: string;
+  /** The function holding the query (`path:symbol`); lines are left out, as any edit above a query moves them. */
+  function: string;
+  /** The access's filter, sets and transaction as text, before and after; for several accesses in one function, each. */
+  from: string[];
+  to: string[];
+  ownership: { from: string[]; to: string[] };
+}
+
+export interface EffectsDiff {
+  added: EffectChange[];
+  removed: EffectChange[];
+  /** Same operation, table, effect and function, different filter, value sources, set columns or transaction. */
+  changed: EffectChange[];
+  /** Changes in which a write lost (or gained) an unconditional principal filter. */
+  principalLost: EffectChange[];
+  principalGained: EffectChange[];
+  /** Updates and deletes that had a filter (read or not) and now have none: they touch every row. */
+  nowEveryRow: EffectChange[];
+}
+
+/** A filter as text with its conditions (and OR alternatives) in sorted order: `and(a, b)` and `and(b, a)` are one filter. */
+function sortedFilterText(f: Filter | undefined, effect: string): string {
+  if (!f || f.status !== "read") return filterText(f, effect);
+  const parts = [...f.all.map(conditionText).sort(), ...(f.any ?? []).map((or) => `(${or.map((alt) => alt.map(conditionText).sort().join(" AND ")).sort().join(" OR ")})`).sort()];
+  return `${parts.join(" AND ") || "(no condition read)"}${f.unresolved.length ? `  + UNREAD: ${[...f.unresolved].sort().join("; ")}` : ""}`;
+}
+
+const canonical = (a: Access) => `${sortedFilterText(a.filter, a.effect)}${a.sets?.columns.length ? ` ; sets ${[...a.sets.columns].sort().join(",")}` : ""}${a.joins?.length ? ` ; joins ${a.joins.map((j) => `${j.kind} ${j.table} on ${j.on.map(conditionText).join(" AND ")}`).join(" | ")}` : ""}${a.transaction ? ` ; tx ${a.transaction.kind}` : ""}`;
+
+export function diffEffects(before: CapabilityGraph, after: CapabilityGraph): EffectsDiff {
+  const group = (g: CapabilityGraph) => {
+    const m = new Map<string, Access[]>();
+    for (const a of accesses(g)) {
+      const k = `${a.operation}\0${a.table}\0${a.effect}\0${a.function}`;
+      m.set(k, [...(m.get(k) ?? []), a]);
+    }
+    return m;
+  };
+  const b = group(before);
+  const a = group(after);
+  const change = (k: string, was: Access[], now: Access[]): EffectChange => {
+    const [operation, table, effect, fn] = k.split("\0") as [string, string, string, string];
+    return { operation, table, effect, function: fn, from: was.map(canonical).sort(), to: now.map(canonical).sort(), ownership: { from: was.map((x) => ownershipOf(x).kind).sort(), to: now.map((x) => ownershipOf(x).kind).sort() } };
+  };
+  const out: EffectsDiff = { added: [], removed: [], changed: [], principalLost: [], principalGained: [], nowEveryRow: [] };
+  for (const k of [...new Set([...b.keys(), ...a.keys()])].sort()) {
+    const was = b.get(k) ?? [];
+    const now = a.get(k) ?? [];
+    const c = change(k, was, now);
+    if (!was.length) out.added.push(c);
+    else if (!now.length) out.removed.push(c);
+    else if (c.from.join("\n") !== c.to.join("\n")) out.changed.push(c);
+    else continue;
+    if (c.effect === "select" || c.effect === "insert") continue;
+    const p = (list: string[]) => list.filter((x) => x === "principal-filter").length;
+    if (p(c.ownership.to) < p(c.ownership.from)) out.principalLost.push(c);
+    if (p(c.ownership.to) > p(c.ownership.from)) out.principalGained.push(c);
+    const every = (list: Access[]) => list.filter((x) => x.filter?.status === "none").length;
+    if (was.length && every(now) > every(was)) out.nowEveryRow.push(c);
+  }
+  return out;
+}
+
+export function effectsDiffLines(d: EffectsDiff): string[] {
+  const one = (c: EffectChange) => [`  ${c.operation}: ${c.table} ${c.effect} in ${c.function.split(":").pop()}`, ...c.from.map((x) => `    - ${x}`), ...c.to.map((x) => `    + ${x}`), ...(c.ownership.from.join() !== c.ownership.to.join() ? [`    principal: ${c.ownership.from.join(", ") || "-"} -> ${c.ownership.to.join(", ") || "-"}`] : [])];
+  const block = (label: string, list: EffectChange[], limit = 30) => (list.length ? [`${label} (${list.length}):`, ...list.slice(0, limit).flatMap(one), ...(list.length > limit ? [`  ... ${list.length - limit} more`] : [])] : []);
+  const shown = new Set([...d.principalLost, ...d.principalGained, ...d.nowEveryRow]);
+  return [
+    ...block("WRITES THAT NOW TOUCH EVERY ROW (filter removed)", d.nowEveryRow),
+    ...block("WRITES THAT LOST A PRINCIPAL FILTER", d.principalLost.filter((c) => !d.nowEveryRow.includes(c))),
+    ...block("writes that gained a principal filter", d.principalGained),
+    ...block("record-level effects changed (other)", d.changed.filter((c) => !shown.has(c))),
+    ...block("record-level effects added", d.added.filter((c) => !shown.has(c))),
+    ...block("record-level effects removed", d.removed)
+  ];
+}

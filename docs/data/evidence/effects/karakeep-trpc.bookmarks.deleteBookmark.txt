@@ -1,0 +1,11 @@
+operation:trpc.bookmarks.deleteBookmark  (graph sha256:379505c81a7efa6f7eda2fdbd1ecea64e3115b6391846ea9801e2affd50031ae)
+deletes (1):
+  bookmarks delete via Bookmark.delete (packages/trpc/models/bookmarks.ts:1084, depth 1): bookmarks.userId = this.ctx.user.id ← principal this.ctx.user.id AND bookmarks.id = this.bookmark.id ← unresolved this.bookmark.id
+reads (5):
+  bookmarks read via BareBookmark.bareFromId (packages/trpc/models/bookmarks.ts:120, depth 2): bookmarks.id = bookmarkId ← input opts.input.bookmarkId
+  bookmarks read via Bookmark.fromId (packages/trpc/models/bookmarks.ts:269, depth 1): bookmarks.id = bookmarkId ← input input.bookmarkId
+  bookmarksInLists read via List.forBookmark (packages/trpc/models/lists.ts:420, depth 3): bookmarksInLists.bookmarkId = bookmarkId ← unresolved bookmarkId
+  listCollaborators read via List.forBookmark (packages/trpc/models/lists.ts:449, depth 3): listCollaborators.listId in ownerListIds ← unresolved ownerListIds
+  webhooks read via WebhooksRepo.countByUser (packages/trpc/models/webhooks.repo.ts:43, depth 3): webhooks.userId = userId ← unresolved this.bookmark.userId
+not established:
+  12 call(s) reached by this operation are unresolved: what they do to data is not seen

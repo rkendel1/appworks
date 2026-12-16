@@ -3,6 +3,7 @@
  */
 import { createHash } from "node:crypto";
 import { readRepositoryFile } from "@appport/assessment";
+import { diffEffects, effectsDiffLines, type EffectsDiff } from "./effects.js";
 import { EDGE_LAYERS, layerOf, type CapabilityGraph, type EdgeLayer, type Finding, type Producer, type GraphEdge, type GraphEvidence, type GraphNode, type RejectedFinding, type Status } from "./model.js";
 
 export interface Explanation {
@@ -146,6 +147,8 @@ export interface GraphDiff {
   edges: Record<EdgeLayer, { added: string[]; removed: string[]; status: Array<{ id: string; from: Status; to: Status }> }>;
   findings: { new: string[]; carried: string[]; stale: RejectedFinding[]; dropped: string[]; contradictory: string[] };
   unknowns: { opened: string[]; closed: string[] };
+  /** Record-level effects: filters, value sources, set columns and transactions, compared per operation, table and function. */
+  effects: EffectsDiff;
 }
 
 export function diffGraphs(before: CapabilityGraph, after: CapabilityGraph): GraphDiff {
@@ -188,7 +191,8 @@ export function diffGraphs(before: CapabilityGraph, after: CapabilityGraph): Gra
       dropped: [...acceptedBefore].filter((id) => !acceptedAfter.has(id) && !staleIds.has(id)).sort(),
       contradictory: [...(after.findings.contradictory ?? [])].sort()
     },
-    unknowns: { opened: [...ua].filter((k) => !ub.has(k)).sort(), closed: [...ub].filter((k) => !ua.has(k)).sort() }
+    unknowns: { opened: [...ua].filter((k) => !ub.has(k)).sort(), closed: [...ub].filter((k) => !ua.has(k)).sort() },
+    effects: diffEffects(before, after)
   };
 }
 
@@ -253,6 +257,7 @@ export function diffLines(d: GraphDiff): string[] {
   list("findings contradicted by deterministic evidence", d.findings.contradictory);
   list("unknowns opened", d.unknowns.opened);
   list("unknowns closed", d.unknowns.closed);
+  lines.push(...effectsDiffLines(d.effects));
   if (lines.length === 1) lines.push("no change");
   return lines;
 }

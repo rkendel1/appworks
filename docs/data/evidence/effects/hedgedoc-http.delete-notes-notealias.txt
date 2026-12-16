@@ -1,0 +1,17 @@
+operation:http.delete-notes-notealias  (graph sha256:a5b43b1970cccc2adce5db35c56b60106d97cb3c7bf5e299995c0e77688c44ed)
+deletes (3):
+  media_upload delete via MediaService.deleteFile (backend/src/media/media.service.ts:157, depth 1): uuid = uuid ← unresolved mediaUpload
+  media_upload_note delete via MediaService.removeNoteFromMediaUpload (backend/src/media/media.service.ts:273, depth 1): media_upload_uuid = uuid ← unresolved mediaUpload AND note_id = noteId ← context noteId
+  note delete via NoteService.deleteNote (backend/src/notes/note.service.ts:229, depth 1): id = noteId ← context noteId
+reads (9):
+  alias read via NoteService.getNoteIdByAlias (backend/src/notes/note.service.ts:205, depth 3): alias whereEqualLowercase alias ← unresolved alias
+  group read via GroupsService.getRawGroupByName (backend/src/groups/groups.service.ts:105, depth 6): name = name ← unresolved SpecialGroup.EVERYONE | unresolved SpecialGroup.LOGGED_IN
+  group read via GroupsService.innerGetGroupsForUser (backend/src/groups/groups.service.ts:133, depth 5) [tx handle]: group_user.user_id = userId ← unresolved userId
+  media_upload read via MediaService.deleteFile (backend/src/media/media.service.ts:145, depth 1): uuid = uuid ← unresolved mediaUpload
+  media_upload_note read via MediaService.getMediaUploadUuidsByNoteId (backend/src/media/media.service.ts:256, depth 1): note_id = noteId ← context noteId
+  note read via PermissionService.isOwner (backend/src/permissions/permission.service.ts:127, depth 1): id = noteId ← context noteId | unresolved noteId
+  note_group_permission read via PermissionService.innerDeterminePermission (backend/src/permissions/permission.service.ts:220, depth 3) [tx handle]: group_id in groupIds ← unresolved groupIds AND note_id = noteId ← unresolved noteId
+  note_user_permission read via PermissionService.innerDeterminePermission (backend/src/permissions/permission.service.ts:194, depth 3) [tx handle]: note_id = noteId ← unresolved noteId AND user_id = userId ← unresolved userId
+  user read via UsersService.isRegisteredUser (backend/src/users/users.service.ts:220, depth 3): id = userId ← unresolved userId
+not established:
+  2 call(s) reached by this operation are unresolved: what they do to data is not seen

@@ -1,0 +1,23 @@
+deletes filtered by the principal (3):
+  operation:http.delete-me: user delete via UsersService.deleteUser (backend/src/users/users.service.ts:139, depth 1): id = userId ← principal userId
+  operation:http.delete-tokens-keyid: api_token delete via ApiTokenService.removeToken (backend/src/api-token/api-token.service.ts:220, depth 1): id = keyId ← input keyId AND user_id = userId ← principal userId
+  operation:http.put-explore-pin-notealias: user_pinned_note delete via ExploreService.setNotePinStatus (backend/src/explore/explore.service.ts:474, depth 1) [tx callback]: user_id = userId ← principal userId AND note_id = noteId ← unresolved noteId
+deletes on a column referencing the user table, value not traced to the principal (5):
+  operation:http.delete-notes-notealias-metadata-permissions-users-username: note_user_permission delete via PermissionService.removeUserPermission (backend/src/permissions/permission.service.ts:303, depth 1) [tx callback]: note_id = noteId ← context noteId AND user_id = userId ← unresolved userId
+  operation:http.delete-notes-notealias-metadata-permissions-users-username: visited_notes delete via PermissionService.removeUserPermission (backend/src/permissions/permission.service.ts:307, depth 1) [tx callback]: note_id = noteId ← context noteId AND user_id = userId ← unresolved userId
+  operation:http.delete-notes-notealias-metadata-permissions-users-username.2: note_user_permission delete via PermissionService.removeUserPermission (backend/src/permissions/permission.service.ts:303, depth 1) [tx callback]: note_id = noteId ← context noteId AND user_id = userId ← unresolved targetUserId
+  operation:http.delete-notes-notealias-metadata-permissions-users-username.2: visited_notes delete via PermissionService.removeUserPermission (backend/src/permissions/permission.service.ts:307, depth 1) [tx callback]: note_id = noteId ← context noteId AND user_id = userId ← unresolved targetUserId
+  operation:http.get-explore-visited: visited_notes delete via ExploreService.checkPermissionsAndCleanUpRecentlyVisitedNotes (backend/src/explore/explore.service.ts:293, depth 3) [tx handle]: user_id = userId ← principal userId | unresolved userId AND note_id = resultWithNoteIds[i] .noteId ← unresolved results[i] .noteId
+deletes of the user table itself (1):
+  operation:http.delete-me: user delete via UsersService.deleteUser (backend/src/users/users.service.ts:139, depth 1): id = userId ← principal userId
+other deletes of tables that reference the user table; the filter does not say whose rows (7):
+  operation:http.delete-me: [unknown] media_upload delete via MediaService.deleteFile (backend/src/media/media.service.ts:157, depth 1): uuid = uuid ← unresolved mediaUpload
+  operation:http.delete-media-uuid: [no-principal-filter] media_upload delete via MediaService.deleteFile (backend/src/media/media.service.ts:157, depth 1): uuid = uuid ← input uuid
+  operation:http.delete-media-uuid.2: [no-principal-filter] media_upload delete via MediaService.deleteFile (backend/src/media/media.service.ts:157, depth 1): uuid = uuid ← input uuid
+  operation:http.delete-notes-notealias: [unknown] media_upload delete via MediaService.deleteFile (backend/src/media/media.service.ts:157, depth 1): uuid = uuid ← unresolved mediaUpload
+  operation:http.delete-notes-notealias: [no-principal-filter] note delete via NoteService.deleteNote (backend/src/notes/note.service.ts:229, depth 1): id = noteId ← context noteId
+  operation:http.delete-notes-notealias.2: [unknown] media_upload delete via MediaService.deleteFile (backend/src/media/media.service.ts:157, depth 1): uuid = uuid ← unresolved mediaUpload
+  operation:http.delete-notes-notealias.2: [no-principal-filter] note delete via NoteService.deleteNote (backend/src/notes/note.service.ts:229, depth 1): id = noteId ← context noteId
+not established:
+  14 delete(s) have a filter not fully read or a value not traced: whether they are bound to the principal is not established
+  a delete that cascades by foreign key removes more than its own table: see `data <table>`'s cascade prediction

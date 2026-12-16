@@ -1,0 +1,13 @@
+highlights.userId: used by 5 access(es), 1 foreign key(s)
+  operation:trpc.bookmarks.searchBookmarks: filter highlights.userId = — highlights read via getBookmarksConditionFromMatcher (packages/trpc/lib/search.ts:224, depth 2): highlights.userId = userId ← unresolved userId
+  operation:trpc.highlights.create: sets — highlights insert via HighlightsRepo.create (packages/trpc/models/highlights.repo.ts:46, depth 2): (insert: no filter); sets bookmarkId, startOffset, endOffset, color, text, prefix, suffix, note, userId
+  operation:trpc.lists.previewSmartQuery: filter highlights.userId = — highlights read via getBookmarksConditionFromMatcher (packages/trpc/lib/search.ts:224, depth 2): highlights.userId = userId ← unresolved userId
+  operation:trpc.users.stats: filter highlights.userId = — highlights read via User.getStats (packages/trpc/models/users.ts:568, depth 1): highlights.userId = this.user.id ← unresolved this.user.id
+  operation:trpc.users.wrapped: filter highlights.userId = — highlights read via User.getWrappedStats (packages/trpc/models/users.ts:860, depth 1): highlights.userId = this.user.id ← unresolved this.user.id AND highlights.createdAt >= yearStart ← unresolved yearStart AND highlights.createdAt < yearEnd ← unresolved yearEnd
+  foreign key highlights(userId) -> user(id)
+may use (not fully read) (2):
+  operation:trpc.highlights.getAll: highlights read via HighlightsRepo.findPage (packages/trpc/models/highlights.repo.ts:123, depth 3): (no condition read)  + UNREAD: where; sql `(${highlights.createdAt}, ${highlights.id}) <= (${sql.param(cursor.createdAt, highlights.createdAt)}, ${cursor.id})`
+  operation:trpc.highlights.search: highlights read via HighlightsRepo.findPage (packages/trpc/models/highlights.repo.ts:123, depth 3): (no condition read)  + UNREAD: where; sql `(${highlights.createdAt}, ${highlights.id}) <= (${sql.param(cursor.createdAt, highlights.createdAt)}, ${cursor.id})`
+not established:
+  columns a query only selects or returns are not read (SELECT lists, Drizzle result fields)
+  2 access(es) of highlights have parts not read; they may use userId

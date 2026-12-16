@@ -1,0 +1,5879 @@
+{
+  "format": "appworks.data-contract/1",
+  "application": {
+    "name": "@karakeep/root",
+    "revision": "27bf814dad41e572550b4d0deb9aaaab37f6d0d6"
+  },
+  "graph": "sha256:379505c81a7efa6f7eda2fdbd1ecea64e3115b6391846ea9801e2affd50031ae",
+  "sources": [
+    {
+      "kind": "assessment",
+      "format": "appport.application-assessment/2",
+      "digest": "sha256:2ca603da9c83d1ae7db16de8a04d78923bc5a2f6ff3b2471ffde5e06c189f3f4"
+    },
+    {
+      "kind": "program",
+      "format": "appworks.ts-program/1",
+      "digest": "sha256:b71e7110cd0df1a12cea22ae1fb14b433438b3c8579a8ec22a53e2cbacdbef2e",
+      "name": "appworks-ts-program@5"
+    },
+    {
+      "kind": "data-model",
+      "format": "appworks.data-model/1",
+      "digest": "sha256:75a816a94686ef5a9ccbbc6d19277b5fba8df9de5f5e2af19a8d7ac2b9d37e8b",
+      "name": "appworks-data-model@1"
+    }
+  ],
+  "resources": [
+    {
+      "table": "account",
+      "systems": [
+        "data:system:sqlite"
+      ],
+      "schemas": [
+        {
+          "schema": "drizzle:packages/db/drizzle.config.ts",
+          "dialect": "sqlite",
+          "fields": 13,
+          "primaryKey": [
+            "id"
+          ],
+          "applied": "matches"
+        },
+        {
+          "schema": "packages/db/drizzle",
+          "dialect": "sqlite",
+          "fields": 13,
+          "primaryKey": [
+            "id"
+          ],
+          "applied": "matches"
+        }
+      ],
+      "drift": []
+    },
+    {
+      "table": "apiKey",
+      "systems": [
+        "data:system:sqlite"
+      ],
+      "schemas": [
+        {
+          "schema": "drizzle:packages/db/drizzle.config.ts",
+          "dialect": "sqlite",
+          "fields": 8,
+          "primaryKey": [
+            "id"
+          ],
+          "applied": "differs"
+        },
+        {
+          "schema": "packages/db/drizzle",
+          "dialect": "sqlite",
+          "fields": 8,
+          "primaryKey": [
+            "id"
+          ],
+          "applied": "matches"
+        }
+      ],
+      "drift": [
+        "column scopes: default declared (none), applied '[\"fullaccess\"]'"
+      ]
+    },
+    {
+      "table": "assets",
+      "systems": [
+        "data:system:sqlite"
+      ],
+      "schemas": [
+        {
+          "schema": "drizzle:packages/db/drizzle.config.ts",
+          "dialect": "sqlite",
+          "fields": 7,
+          "primaryKey": [
+            "id"
+          ],
+          "applied": "matches"
+        },
+        {
+          "schema": "packages/db/drizzle",
+          "dialect": "sqlite",
+          "fields": 7,
+          "primaryKey": [
+            "id"
+          ],
+          "applied": "matches"
+        }
+      ],
+      "drift": []
+    },
+    {
+      "table": "backups",
+      "systems": [
+        "data:system:sqlite"
+      ],
+      "schemas": [
+        {
+          "schema": "drizzle:packages/db/drizzle.config.ts",
+          "dialect": "sqlite",
+          "fields": 8,
+          "primaryKey": [
+            "id"
+          ],
+          "applied": "matches"
+        },
+        {
+          "schema": "packages/db/drizzle",
+          "dialect": "sqlite",
+          "fields": 8,
+          "primaryKey": [
+            "id"
+          ],
+          "applied": "matches"
+        }
+      ],
+      "drift": []
+    },
+    {
+      "table": "bookmarkAssets",
+      "systems": [
+        "data:system:sqlite"
+      ],
+      "schemas": [
+        {
+          "schema": "drizzle:packages/db/drizzle.config.ts",
+          "dialect": "sqlite",
+          "fields": 7,
+          "primaryKey": [
+            "id"
+          ],
+          "applied": "matches"
+        },
+        {
+          "schema": "packages/db/drizzle",
+          "dialect": "sqlite",
+          "fields": 7,
+          "primaryKey": [
+            "id"
+          ],
+          "applied": "matches"
+        }
+      ],
+      "drift": []
+    },
+    {
+      "table": "bookmarkLinks",
+      "systems": [
+        "data:system:sqlite"
+      ],
+      "schemas": [
+        {
+          "schema": "drizzle:packages/db/drizzle.config.ts",
+          "dialect": "sqlite",
+          "fields": 20,
+          "primaryKey": [
+            "id"
+          ],
+          "applied": "matches"
+        },
+        {
+          "schema": "packages/db/drizzle",
+          "dialect": "sqlite",
+          "fields": 20,
+          "primaryKey": [
+            "id"
+          ],
+          "applied": "matches"
+        }
+      ],
+      "drift": []
+    },
+    {
+      "table": "bookmarkLists",
+      "systems": [
+        "data:system:sqlite"
+      ],
+      "schemas": [
+        {
+          "schema": "drizzle:packages/db/drizzle.config.ts",
+          "dialect": "sqlite",
+          "fields": 11,
+          "primaryKey": [
+            "id"
+          ],
+          "applied": "differs"
+        },
+        {
+          "schema": "packages/db/drizzle",
+          "dialect": "sqlite",
+          "fields": 11,
+          "primaryKey": [
+            "id"
+          ],
+          "applied": "matches"
+        }
+      ],
+      "drift": [
+        "column type: default declared (none), applied \"manual\""
+      ]
+    },
+    {
+      "table": "bookmarkTags",
+      "systems": [
+        "data:system:sqlite"
+      ],
+      "schemas": [
+        {
+          "schema": "drizzle:packages/db/drizzle.config.ts",
+          "dialect": "sqlite",
+          "fields": 5,
+          "primaryKey": [
+            "id"
+          ],
+          "applied": "matches"
+        },
+        {
+          "schema": "packages/db/drizzle",
+          "dialect": "sqlite",
+          "fields": 5,
+          "primaryKey": [
+            "id"
+          ],
+          "applied": "matches"
+        }
+      ],
+      "drift": []
+    },
+    {
+      "table": "bookmarkTexts",
+      "systems": [
+        "data:system:sqlite"
+      ],
+      "schemas": [
+        {
+          "schema": "drizzle:packages/db/drizzle.config.ts",
+          "dialect": "sqlite",
+          "fields": 3,
+          "primaryKey": [
+            "id"
+          ],
+          "applied": "matches"
+        },
+        {
+          "schema": "packages/db/drizzle",
+          "dialect": "sqlite",
+          "fields": 3,
+          "primaryKey": [
+            "id"
+          ],
+          "applied": "matches"
+        }
+      ],
+      "drift": []
+    },
+    {
+      "table": "bookmarks",
+      "systems": [
+        "data:system:sqlite"
+      ],
+      "schemas": [
+        {
+          "schema": "drizzle:packages/db/drizzle.config.ts",
+          "dialect": "sqlite",
+          "fields": 15,
+          "primaryKey": [
+            "id"
+          ],
+          "applied": "differs"
+        },
+        {
+          "schema": "packages/db/drizzle",
+          "dialect": "sqlite",
+          "fields": 15,
+          "primaryKey": [
+            "id"
+          ],
+          "applied": "matches"
+        }
+      ],
+      "drift": [
+        "column lastSavedAt: default declared (none), applied 0",
+        "column type: default declared (none), applied \"text\""
+      ]
+    },
+    {
+      "table": "bookmarksInLists",
+      "systems": [
+        "data:system:sqlite"
+      ],
+      "schemas": [
+        {
+          "schema": "drizzle:packages/db/drizzle.config.ts",
+          "dialect": "sqlite",
+          "fields": 4,
+          "primaryKey": [
+            "bookmarkId",
+            "listId"
+          ],
+          "applied": "matches"
+        },
+        {
+          "schema": "packages/db/drizzle",
+          "dialect": "sqlite",
+          "fields": 4,
+          "primaryKey": [
+            "bookmarkId",
+            "listId"
+          ],
+          "applied": "matches"
+        }
+      ],
+      "drift": []
+    },
+    {
+      "table": "chatMessages",
+      "systems": [
+        "data:system:sqlite"
+      ],
+      "schemas": [
+        {
+          "schema": "drizzle:packages/db/drizzle.config.ts",
+          "dialect": "sqlite",
+          "fields": 6,
+          "primaryKey": [
+            "id"
+          ],
+          "applied": "matches"
+        },
+        {
+          "schema": "packages/db/drizzle",
+          "dialect": "sqlite",
+          "fields": 6,
+          "primaryKey": [
+            "id"
+          ],
+          "applied": "matches"
+        }
+      ],
+      "drift": []
+    },
+    {
+      "table": "chatSessions",
+      "systems": [
+        "data:system:sqlite"
+      ],
+      "schemas": [
+        {
+          "schema": "drizzle:packages/db/drizzle.config.ts",
+          "dialect": "sqlite",
+          "fields": 5,
+          "primaryKey": [
+            "id"
+          ],
+          "applied": "matches"
+        },
+        {
+          "schema": "packages/db/drizzle",
+          "dialect": "sqlite",
+          "fields": 5,
+          "primaryKey": [
+            "id"
+          ],
+          "applied": "matches"
+        }
+      ],
+      "drift": []
+    },
+    {
+      "table": "config",
+      "systems": [
+        "data:system:sqlite"
+      ],
+      "schemas": [
+        {
+          "schema": "drizzle:packages/db/drizzle.config.ts",
+          "dialect": "sqlite",
+          "fields": 2,
+          "primaryKey": [
+            "key"
+          ],
+          "applied": "matches"
+        },
+        {
+          "schema": "packages/db/drizzle",
+          "dialect": "sqlite",
+          "fields": 2,
+          "primaryKey": [
+            "key"
+          ],
+          "applied": "matches"
+        }
+      ],
+      "drift": []
+    },
+    {
+      "table": "customPrompts",
+      "systems": [
+        "data:system:sqlite"
+      ],
+      "schemas": [
+        {
+          "schema": "drizzle:packages/db/drizzle.config.ts",
+          "dialect": "sqlite",
+          "fields": 6,
+          "primaryKey": [
+            "id"
+          ],
+          "applied": "matches"
+        },
+        {
+          "schema": "packages/db/drizzle",
+          "dialect": "sqlite",
+          "fields": 6,
+          "primaryKey": [
+            "id"
+          ],
+          "applied": "matches"
+        }
+      ],
+      "drift": []
+    },
+    {
+      "table": "highlights",
+      "systems": [
+        "data:system:sqlite"
+      ],
+      "schemas": [
+        {
+          "schema": "drizzle:packages/db/drizzle.config.ts",
+          "dialect": "sqlite",
+          "fields": 11,
+          "primaryKey": [
+            "id"
+          ],
+          "applied": "matches"
+        },
+        {
+          "schema": "packages/db/drizzle",
+          "dialect": "sqlite",
+          "fields": 11,
+          "primaryKey": [
+            "id"
+          ],
+          "applied": "matches"
+        }
+      ],
+      "drift": []
+    },
+    {
+      "table": "importSessionBookmarks",
+      "systems": [
+        "data:system:sqlite"
+      ],
+      "schemas": [
+        {
+          "schema": "drizzle:packages/db/drizzle.config.ts",
+          "dialect": "sqlite",
+          "fields": 4,
+          "primaryKey": [
+            "id"
+          ],
+          "applied": "matches"
+        },
+        {
+          "schema": "packages/db/drizzle",
+          "dialect": "sqlite",
+          "fields": 4,
+          "primaryKey": [
+            "id"
+          ],
+          "applied": "matches"
+        }
+      ],
+      "drift": []
+    },
+    {
+      "table": "importSessions",
+      "systems": [
+        "data:system:sqlite"
+      ],
+      "schemas": [
+        {
+          "schema": "drizzle:packages/db/drizzle.config.ts",
+          "dialect": "sqlite",
+          "fields": 15,
+          "primaryKey": [
+            "id"
+          ],
+          "applied": "matches"
+        },
+        {
+          "schema": "packages/db/drizzle",
+          "dialect": "sqlite",
+          "fields": 15,
+          "primaryKey": [
+            "id"
+          ],
+          "applied": "matches"
+        }
+      ],
+      "drift": []
+    },
+    {
+      "table": "importStagingBookmarks",
+      "systems": [
+        "data:system:sqlite"
+      ],
+      "schemas": [
+        {
+          "schema": "drizzle:packages/db/drizzle.config.ts",
+          "dialect": "sqlite",
+          "fields": 18,
+          "primaryKey": [
+            "id"
+          ],
+          "applied": "matches"
+        },
+        {
+          "schema": "packages/db/drizzle",
+          "dialect": "sqlite",
+          "fields": 18,
+          "primaryKey": [
+            "id"
+          ],
+          "applied": "matches"
+        }
+      ],
+      "drift": []
+    },
+    {
+      "table": "inAppSubscriptions",
+      "systems": [
+        "data:system:sqlite"
+      ],
+      "schemas": [
+        {
+          "schema": "drizzle:packages/db/drizzle.config.ts",
+          "dialect": "sqlite",
+          "fields": 12,
+          "primaryKey": [
+            "id"
+          ],
+          "applied": "matches"
+        },
+        {
+          "schema": "packages/db/drizzle",
+          "dialect": "sqlite",
+          "fields": 12,
+          "primaryKey": [
+            "id"
+          ],
+          "applied": "matches"
+        }
+      ],
+      "drift": []
+    },
+    {
+      "table": "invites",
+      "systems": [
+        "data:system:sqlite"
+      ],
+      "schemas": [
+        {
+          "schema": "drizzle:packages/db/drizzle.config.ts",
+          "dialect": "sqlite",
+          "fields": 6,
+          "primaryKey": [
+            "id"
+          ],
+          "applied": "matches"
+        },
+        {
+          "schema": "packages/db/drizzle",
+          "dialect": "sqlite",
+          "fields": 6,
+          "primaryKey": [
+            "id"
+          ],
+          "applied": "matches"
+        }
+      ],
+      "drift": []
+    },
+    {
+      "table": "listCollaborators",
+      "systems": [
+        "data:system:sqlite"
+      ],
+      "schemas": [
+        {
+          "schema": "drizzle:packages/db/drizzle.config.ts",
+          "dialect": "sqlite",
+          "fields": 6,
+          "primaryKey": [
+            "id"
+          ],
+          "applied": "matches"
+        },
+        {
+          "schema": "packages/db/drizzle",
+          "dialect": "sqlite",
+          "fields": 6,
+          "primaryKey": [
+            "id"
+          ],
+          "applied": "matches"
+        }
+      ],
+      "drift": []
+    },
+    {
+      "table": "listInvitations",
+      "systems": [
+        "data:system:sqlite"
+      ],
+      "schemas": [
+        {
+          "schema": "drizzle:packages/db/drizzle.config.ts",
+          "dialect": "sqlite",
+          "fields": 8,
+          "primaryKey": [
+            "id"
+          ],
+          "applied": "matches"
+        },
+        {
+          "schema": "packages/db/drizzle",
+          "dialect": "sqlite",
+          "fields": 8,
+          "primaryKey": [
+            "id"
+          ],
+          "applied": "matches"
+        }
+      ],
+      "drift": []
+    },
+    {
+      "table": "rssFeedImports",
+      "systems": [
+        "data:system:sqlite"
+      ],
+      "schemas": [
+        {
+          "schema": "drizzle:packages/db/drizzle.config.ts",
+          "dialect": "sqlite",
+          "fields": 5,
+          "primaryKey": [
+            "id"
+          ],
+          "applied": "matches"
+        },
+        {
+          "schema": "packages/db/drizzle",
+          "dialect": "sqlite",
+          "fields": 5,
+          "primaryKey": [
+            "id"
+          ],
+          "applied": "matches"
+        }
+      ],
+      "drift": []
+    },
+    {
+      "table": "rssFeeds",
+      "systems": [
+        "data:system:sqlite"
+      ],
+      "schemas": [
+        {
+          "schema": "drizzle:packages/db/drizzle.config.ts",
+          "dialect": "sqlite",
+          "fields": 10,
+          "primaryKey": [
+            "id"
+          ],
+          "applied": "matches"
+        },
+        {
+          "schema": "packages/db/drizzle",
+          "dialect": "sqlite",
+          "fields": 10,
+          "primaryKey": [
+            "id"
+          ],
+          "applied": "matches"
+        }
+      ],
+      "drift": []
+    },
+    {
+      "table": "ruleEngineActions",
+      "systems": [
+        "data:system:sqlite"
+      ],
+      "schemas": [
+        {
+          "schema": "drizzle:packages/db/drizzle.config.ts",
+          "dialect": "sqlite",
+          "fields": 6,
+          "primaryKey": [
+            "id"
+          ],
+          "applied": "matches"
+        },
+        {
+          "schema": "packages/db/drizzle",
+          "dialect": "sqlite",
+          "fields": 6,
+          "primaryKey": [
+            "id"
+          ],
+          "applied": "matches"
+        }
+      ],
+      "drift": []
+    },
+    {
+      "table": "ruleEngineRules",
+      "systems": [
+        "data:system:sqlite"
+      ],
+      "schemas": [
+        {
+          "schema": "drizzle:packages/db/drizzle.config.ts",
+          "dialect": "sqlite",
+          "fields": 8,
+          "primaryKey": [
+            "id"
+          ],
+          "applied": "matches"
+        },
+        {
+          "schema": "packages/db/drizzle",
+          "dialect": "sqlite",
+          "fields": 8,
+          "primaryKey": [
+            "id"
+          ],
+          "applied": "matches"
+        }
+      ],
+      "drift": []
+    },
+    {
+      "table": "session",
+      "systems": [
+        "data:system:sqlite"
+      ],
+      "schemas": [
+        {
+          "schema": "drizzle:packages/db/drizzle.config.ts",
+          "dialect": "sqlite",
+          "fields": 8,
+          "primaryKey": [
+            "id"
+          ],
+          "applied": "matches"
+        },
+        {
+          "schema": "packages/db/drizzle",
+          "dialect": "sqlite",
+          "fields": 8,
+          "primaryKey": [
+            "id"
+          ],
+          "applied": "matches"
+        }
+      ],
+      "drift": []
+    },
+    {
+      "table": "subscriptions",
+      "systems": [
+        "data:system:sqlite"
+      ],
+      "schemas": [
+        {
+          "schema": "drizzle:packages/db/drizzle.config.ts",
+          "dialect": "sqlite",
+          "fields": 12,
+          "primaryKey": [
+            "id"
+          ],
+          "applied": "matches"
+        },
+        {
+          "schema": "packages/db/drizzle",
+          "dialect": "sqlite",
+          "fields": 12,
+          "primaryKey": [
+            "id"
+          ],
+          "applied": "matches"
+        }
+      ],
+      "drift": []
+    },
+    {
+      "table": "tagsOnBookmarks",
+      "systems": [
+        "data:system:sqlite"
+      ],
+      "schemas": [
+        {
+          "schema": "drizzle:packages/db/drizzle.config.ts",
+          "dialect": "sqlite",
+          "fields": 4,
+          "primaryKey": [
+            "bookmarkId",
+            "tagId"
+          ],
+          "applied": "differs"
+        },
+        {
+          "schema": "packages/db/drizzle",
+          "dialect": "sqlite",
+          "fields": 4,
+          "primaryKey": [
+            "bookmarkId",
+            "tagId"
+          ],
+          "applied": "matches"
+        }
+      ],
+      "drift": [
+        "column attachedAt: type declared integer, applied TEXT",
+        "column attachedBy: declared NOT NULL, applied nullable"
+      ]
+    },
+    {
+      "table": "user",
+      "systems": [
+        "data:system:sqlite"
+      ],
+      "schemas": [
+        {
+          "schema": "drizzle:packages/db/drizzle.config.ts",
+          "dialect": "sqlite",
+          "fields": 26,
+          "primaryKey": [
+            "id"
+          ],
+          "applied": "matches"
+        },
+        {
+          "schema": "packages/db/drizzle",
+          "dialect": "sqlite",
+          "fields": 26,
+          "primaryKey": [
+            "id"
+          ],
+          "applied": "matches"
+        }
+      ],
+      "drift": []
+    },
+    {
+      "table": "userReadingProgress",
+      "systems": [
+        "data:system:sqlite"
+      ],
+      "schemas": [
+        {
+          "schema": "drizzle:packages/db/drizzle.config.ts",
+          "dialect": "sqlite",
+          "fields": 7,
+          "primaryKey": [
+            "id"
+          ],
+          "applied": "matches"
+        },
+        {
+          "schema": "packages/db/drizzle",
+          "dialect": "sqlite",
+          "fields": 7,
+          "primaryKey": [
+            "id"
+          ],
+          "applied": "matches"
+        }
+      ],
+      "drift": []
+    },
+    {
+      "table": "verificationToken",
+      "systems": [
+        "data:system:sqlite"
+      ],
+      "schemas": [
+        {
+          "schema": "drizzle:packages/db/drizzle.config.ts",
+          "dialect": "sqlite",
+          "fields": 6,
+          "primaryKey": [
+            "id"
+          ],
+          "applied": "matches"
+        },
+        {
+          "schema": "packages/db/drizzle",
+          "dialect": "sqlite",
+          "fields": 6,
+          "primaryKey": [
+            "id"
+          ],
+          "applied": "matches"
+        }
+      ],
+      "drift": []
+    },
+    {
+      "table": "webhooks",
+      "systems": [
+        "data:system:sqlite"
+      ],
+      "schemas": [
+        {
+          "schema": "drizzle:packages/db/drizzle.config.ts",
+          "dialect": "sqlite",
+          "fields": 6,
+          "primaryKey": [
+            "id"
+          ],
+          "applied": "matches"
+        },
+        {
+          "schema": "packages/db/drizzle",
+          "dialect": "sqlite",
+          "fields": 6,
+          "primaryKey": [
+            "id"
+          ],
+          "applied": "matches"
+        }
+      ],
+      "drift": []
+    }
+  ],
+  "relationships": [
+    {
+      "from": "account",
+      "to": "user",
+      "columns": [
+        "userId"
+      ],
+      "refColumns": [
+        "id"
+      ],
+      "onDelete": "cascade",
+      "declaredBy": [
+        "drizzle",
+        "sql"
+      ],
+      "enforced": "database: enforced by the database"
+    },
+    {
+      "from": "apiKey",
+      "to": "user",
+      "columns": [
+        "userId"
+      ],
+      "refColumns": [
+        "id"
+      ],
+      "onDelete": "cascade",
+      "declaredBy": [
+        "drizzle",
+        "sql"
+      ],
+      "enforced": "database: enforced by the database"
+    },
+    {
+      "from": "assets",
+      "to": "bookmarks",
+      "columns": [
+        "bookmarkId"
+      ],
+      "refColumns": [
+        "id"
+      ],
+      "onDelete": "cascade",
+      "declaredBy": [
+        "drizzle",
+        "sql"
+      ],
+      "enforced": "database: enforced by the database"
+    },
+    {
+      "from": "assets",
+      "to": "user",
+      "columns": [
+        "userId"
+      ],
+      "refColumns": [
+        "id"
+      ],
+      "onDelete": "cascade",
+      "declaredBy": [
+        "drizzle",
+        "sql"
+      ],
+      "enforced": "database: enforced by the database"
+    },
+    {
+      "from": "backups",
+      "to": "assets",
+      "columns": [
+        "assetId"
+      ],
+      "refColumns": [
+        "id"
+      ],
+      "onDelete": "cascade",
+      "declaredBy": [
+        "drizzle",
+        "sql"
+      ],
+      "enforced": "database: enforced by the database"
+    },
+    {
+      "from": "backups",
+      "to": "user",
+      "columns": [
+        "userId"
+      ],
+      "refColumns": [
+        "id"
+      ],
+      "onDelete": "cascade",
+      "declaredBy": [
+        "drizzle",
+        "sql"
+      ],
+      "enforced": "database: enforced by the database"
+    },
+    {
+      "from": "bookmarkAssets",
+      "to": "bookmarks",
+      "columns": [
+        "id"
+      ],
+      "refColumns": [
+        "id"
+      ],
+      "onDelete": "cascade",
+      "declaredBy": [
+        "drizzle",
+        "sql"
+      ],
+      "enforced": "database: enforced by the database"
+    },
+    {
+      "from": "bookmarkLinks",
+      "to": "bookmarks",
+      "columns": [
+        "id"
+      ],
+      "refColumns": [
+        "id"
+      ],
+      "onDelete": "cascade",
+      "declaredBy": [
+        "drizzle",
+        "sql"
+      ],
+      "enforced": "database: enforced by the database"
+    },
+    {
+      "from": "bookmarkLists",
+      "to": "bookmarkLists",
+      "columns": [
+        "parentId"
+      ],
+      "refColumns": [
+        "id"
+      ],
+      "onDelete": "set null",
+      "declaredBy": [
+        "drizzle",
+        "sql"
+      ],
+      "enforced": "database: enforced by the database"
+    },
+    {
+      "from": "bookmarkLists",
+      "to": "user",
+      "columns": [
+        "userId"
+      ],
+      "refColumns": [
+        "id"
+      ],
+      "onDelete": "cascade",
+      "declaredBy": [
+        "drizzle",
+        "sql"
+      ],
+      "enforced": "database: enforced by the database"
+    },
+    {
+      "from": "bookmarkTags",
+      "to": "user",
+      "columns": [
+        "userId"
+      ],
+      "refColumns": [
+        "id"
+      ],
+      "onDelete": "cascade",
+      "declaredBy": [
+        "drizzle",
+        "sql"
+      ],
+      "enforced": "database: enforced by the database"
+    },
+    {
+      "from": "bookmarkTexts",
+      "to": "bookmarks",
+      "columns": [
+        "id"
+      ],
+      "refColumns": [
+        "id"
+      ],
+      "onDelete": "cascade",
+      "declaredBy": [
+        "drizzle",
+        "sql"
+      ],
+      "enforced": "database: enforced by the database"
+    },
+    {
+      "from": "bookmarks",
+      "to": "user",
+      "columns": [
+        "userId"
+      ],
+      "refColumns": [
+        "id"
+      ],
+      "onDelete": "cascade",
+      "declaredBy": [
+        "drizzle",
+        "sql"
+      ],
+      "enforced": "database: enforced by the database"
+    },
+    {
+      "from": "bookmarksInLists",
+      "to": "bookmarkLists",
+      "columns": [
+        "listId"
+      ],
+      "refColumns": [
+        "id"
+      ],
+      "onDelete": "cascade",
+      "declaredBy": [
+        "drizzle",
+        "sql"
+      ],
+      "enforced": "database: enforced by the database"
+    },
+    {
+      "from": "bookmarksInLists",
+      "to": "bookmarks",
+      "columns": [
+        "bookmarkId"
+      ],
+      "refColumns": [
+        "id"
+      ],
+      "onDelete": "cascade",
+      "declaredBy": [
+        "drizzle",
+        "sql"
+      ],
+      "enforced": "database: enforced by the database"
+    },
+    {
+      "from": "bookmarksInLists",
+      "to": "listCollaborators",
+      "columns": [
+        "listMembershipId"
+      ],
+      "refColumns": [
+        "id"
+      ],
+      "onDelete": "cascade",
+      "declaredBy": [
+        "drizzle",
+        "sql"
+      ],
+      "enforced": "database: enforced by the database"
+    },
+    {
+      "from": "chatMessages",
+      "to": "chatSessions",
+      "columns": [
+        "chatId"
+      ],
+      "refColumns": [
+        "id"
+      ],
+      "onDelete": "cascade",
+      "declaredBy": [
+        "drizzle",
+        "sql"
+      ],
+      "enforced": "database: enforced by the database"
+    },
+    {
+      "from": "chatSessions",
+      "to": "user",
+      "columns": [
+        "userId"
+      ],
+      "refColumns": [
+        "id"
+      ],
+      "onDelete": "cascade",
+      "declaredBy": [
+        "drizzle",
+        "sql"
+      ],
+      "enforced": "database: enforced by the database"
+    },
+    {
+      "from": "customPrompts",
+      "to": "user",
+      "columns": [
+        "userId"
+      ],
+      "refColumns": [
+        "id"
+      ],
+      "onDelete": "cascade",
+      "declaredBy": [
+        "drizzle",
+        "sql"
+      ],
+      "enforced": "database: enforced by the database"
+    },
+    {
+      "from": "highlights",
+      "to": "bookmarks",
+      "columns": [
+        "bookmarkId"
+      ],
+      "refColumns": [
+        "id"
+      ],
+      "onDelete": "cascade",
+      "declaredBy": [
+        "drizzle",
+        "sql"
+      ],
+      "enforced": "database: enforced by the database"
+    },
+    {
+      "from": "highlights",
+      "to": "user",
+      "columns": [
+        "userId"
+      ],
+      "refColumns": [
+        "id"
+      ],
+      "onDelete": "cascade",
+      "declaredBy": [
+        "drizzle",
+        "sql"
+      ],
+      "enforced": "database: enforced by the database"
+    },
+    {
+      "from": "importSessionBookmarks",
+      "to": "bookmarks",
+      "columns": [
+        "bookmarkId"
+      ],
+      "refColumns": [
+        "id"
+      ],
+      "onDelete": "cascade",
+      "declaredBy": [
+        "drizzle",
+        "sql"
+      ],
+      "enforced": "database: enforced by the database"
+    },
+    {
+      "from": "importSessionBookmarks",
+      "to": "importSessions",
+      "columns": [
+        "importSessionId"
+      ],
+      "refColumns": [
+        "id"
+      ],
+      "onDelete": "cascade",
+      "declaredBy": [
+        "drizzle",
+        "sql"
+      ],
+      "enforced": "database: enforced by the database"
+    },
+    {
+      "from": "importSessions",
+      "to": "bookmarkLists",
+      "columns": [
+        "rootListId"
+      ],
+      "refColumns": [
+        "id"
+      ],
+      "onDelete": "set null",
+      "declaredBy": [
+        "drizzle",
+        "sql"
+      ],
+      "enforced": "database: enforced by the database"
+    },
+    {
+      "from": "importSessions",
+      "to": "user",
+      "columns": [
+        "userId"
+      ],
+      "refColumns": [
+        "id"
+      ],
+      "onDelete": "cascade",
+      "declaredBy": [
+        "drizzle",
+        "sql"
+      ],
+      "enforced": "database: enforced by the database"
+    },
+    {
+      "from": "importStagingBookmarks",
+      "to": "bookmarks",
+      "columns": [
+        "resultBookmarkId"
+      ],
+      "refColumns": [
+        "id"
+      ],
+      "onDelete": "set null",
+      "declaredBy": [
+        "drizzle",
+        "sql"
+      ],
+      "enforced": "database: enforced by the database"
+    },
+    {
+      "from": "importStagingBookmarks",
+      "to": "importSessions",
+      "columns": [
+        "importSessionId"
+      ],
+      "refColumns": [
+        "id"
+      ],
+      "onDelete": "cascade",
+      "declaredBy": [
+        "drizzle",
+        "sql"
+      ],
+      "enforced": "database: enforced by the database"
+    },
+    {
+      "from": "inAppSubscriptions",
+      "to": "user",
+      "columns": [
+        "userId"
+      ],
+      "refColumns": [
+        "id"
+      ],
+      "onDelete": "cascade",
+      "declaredBy": [
+        "drizzle",
+        "sql"
+      ],
+      "enforced": "database: enforced by the database"
+    },
+    {
+      "from": "invites",
+      "to": "user",
+      "columns": [
+        "invitedBy"
+      ],
+      "refColumns": [
+        "id"
+      ],
+      "onDelete": "cascade",
+      "declaredBy": [
+        "drizzle",
+        "sql"
+      ],
+      "enforced": "database: enforced by the database"
+    },
+    {
+      "from": "listCollaborators",
+      "to": "bookmarkLists",
+      "columns": [
+        "listId"
+      ],
+      "refColumns": [
+        "id"
+      ],
+      "onDelete": "cascade",
+      "declaredBy": [
+        "drizzle",
+        "sql"
+      ],
+      "enforced": "database: enforced by the database"
+    },
+    {
+      "from": "listCollaborators",
+      "to": "user",
+      "columns": [
+        "addedBy"
+      ],
+      "refColumns": [
+        "id"
+      ],
+      "onDelete": "set null",
+      "declaredBy": [
+        "drizzle",
+        "sql"
+      ],
+      "enforced": "database: enforced by the database"
+    },
+    {
+      "from": "listCollaborators",
+      "to": "user",
+      "columns": [
+        "userId"
+      ],
+      "refColumns": [
+        "id"
+      ],
+      "onDelete": "cascade",
+      "declaredBy": [
+        "drizzle",
+        "sql"
+      ],
+      "enforced": "database: enforced by the database"
+    },
+    {
+      "from": "listInvitations",
+      "to": "bookmarkLists",
+      "columns": [
+        "listId"
+      ],
+      "refColumns": [
+        "id"
+      ],
+      "onDelete": "cascade",
+      "declaredBy": [
+        "drizzle",
+        "sql"
+      ],
+      "enforced": "database: enforced by the database"
+    },
+    {
+      "from": "listInvitations",
+      "to": "user",
+      "columns": [
+        "invitedBy"
+      ],
+      "refColumns": [
+        "id"
+      ],
+      "onDelete": "set null",
+      "declaredBy": [
+        "drizzle",
+        "sql"
+      ],
+      "enforced": "database: enforced by the database"
+    },
+    {
+      "from": "listInvitations",
+      "to": "user",
+      "columns": [
+        "userId"
+      ],
+      "refColumns": [
+        "id"
+      ],
+      "onDelete": "cascade",
+      "declaredBy": [
+        "drizzle",
+        "sql"
+      ],
+      "enforced": "database: enforced by the database"
+    },
+    {
+      "from": "rssFeedImports",
+      "to": "bookmarks",
+      "columns": [
+        "bookmarkId"
+      ],
+      "refColumns": [
+        "id"
+      ],
+      "onDelete": "set null",
+      "declaredBy": [
+        "drizzle",
+        "sql"
+      ],
+      "enforced": "database: enforced by the database"
+    },
+    {
+      "from": "rssFeedImports",
+      "to": "rssFeeds",
+      "columns": [
+        "rssFeedId"
+      ],
+      "refColumns": [
+        "id"
+      ],
+      "onDelete": "cascade",
+      "declaredBy": [
+        "drizzle",
+        "sql"
+      ],
+      "enforced": "database: enforced by the database"
+    },
+    {
+      "from": "rssFeeds",
+      "to": "user",
+      "columns": [
+        "userId"
+      ],
+      "refColumns": [
+        "id"
+      ],
+      "onDelete": "cascade",
+      "declaredBy": [
+        "drizzle",
+        "sql"
+      ],
+      "enforced": "database: enforced by the database"
+    },
+    {
+      "from": "ruleEngineActions",
+      "to": "bookmarkLists",
+      "columns": [
+        "userId",
+        "listId"
+      ],
+      "refColumns": [
+        "userId",
+        "id"
+      ],
+      "onDelete": "cascade",
+      "declaredBy": [
+        "drizzle",
+        "sql"
+      ],
+      "enforced": "database: enforced by the database"
+    },
+    {
+      "from": "ruleEngineActions",
+      "to": "bookmarkTags",
+      "columns": [
+        "userId",
+        "tagId"
+      ],
+      "refColumns": [
+        "userId",
+        "id"
+      ],
+      "onDelete": "cascade",
+      "declaredBy": [
+        "drizzle",
+        "sql"
+      ],
+      "enforced": "database: enforced by the database"
+    },
+    {
+      "from": "ruleEngineActions",
+      "to": "ruleEngineRules",
+      "columns": [
+        "ruleId"
+      ],
+      "refColumns": [
+        "id"
+      ],
+      "onDelete": "cascade",
+      "declaredBy": [
+        "drizzle",
+        "sql"
+      ],
+      "enforced": "database: enforced by the database"
+    },
+    {
+      "from": "ruleEngineActions",
+      "to": "user",
+      "columns": [
+        "userId"
+      ],
+      "refColumns": [
+        "id"
+      ],
+      "onDelete": "cascade",
+      "declaredBy": [
+        "drizzle",
+        "sql"
+      ],
+      "enforced": "database: enforced by the database"
+    },
+    {
+      "from": "ruleEngineRules",
+      "to": "bookmarkTags",
+      "columns": [
+        "userId",
+        "tagId"
+      ],
+      "refColumns": [
+        "userId",
+        "id"
+      ],
+      "onDelete": "cascade",
+      "declaredBy": [
+        "drizzle",
+        "sql"
+      ],
+      "enforced": "database: enforced by the database"
+    },
+    {
+      "from": "ruleEngineRules",
+      "to": "user",
+      "columns": [
+        "userId"
+      ],
+      "refColumns": [
+        "id"
+      ],
+      "onDelete": "cascade",
+      "declaredBy": [
+        "drizzle",
+        "sql"
+      ],
+      "enforced": "database: enforced by the database"
+    },
+    {
+      "from": "session",
+      "to": "user",
+      "columns": [
+        "userId"
+      ],
+      "refColumns": [
+        "id"
+      ],
+      "onDelete": "cascade",
+      "declaredBy": [
+        "drizzle",
+        "sql"
+      ],
+      "enforced": "database: enforced by the database"
+    },
+    {
+      "from": "subscriptions",
+      "to": "user",
+      "columns": [
+        "userId"
+      ],
+      "refColumns": [
+        "id"
+      ],
+      "onDelete": "cascade",
+      "declaredBy": [
+        "drizzle",
+        "sql"
+      ],
+      "enforced": "database: enforced by the database"
+    },
+    {
+      "from": "tagsOnBookmarks",
+      "to": "bookmarkTags",
+      "columns": [
+        "tagId"
+      ],
+      "refColumns": [
+        "id"
+      ],
+      "onDelete": "cascade",
+      "declaredBy": [
+        "drizzle",
+        "sql"
+      ],
+      "enforced": "database: enforced by the database"
+    },
+    {
+      "from": "tagsOnBookmarks",
+      "to": "bookmarks",
+      "columns": [
+        "bookmarkId"
+      ],
+      "refColumns": [
+        "id"
+      ],
+      "onDelete": "cascade",
+      "declaredBy": [
+        "drizzle",
+        "sql"
+      ],
+      "enforced": "database: enforced by the database"
+    },
+    {
+      "from": "userReadingProgress",
+      "to": "bookmarks",
+      "columns": [
+        "bookmarkId"
+      ],
+      "refColumns": [
+        "id"
+      ],
+      "onDelete": "cascade",
+      "declaredBy": [
+        "drizzle",
+        "sql"
+      ],
+      "enforced": "database: enforced by the database"
+    },
+    {
+      "from": "userReadingProgress",
+      "to": "user",
+      "columns": [
+        "userId"
+      ],
+      "refColumns": [
+        "id"
+      ],
+      "onDelete": "cascade",
+      "declaredBy": [
+        "drizzle",
+        "sql"
+      ],
+      "enforced": "database: enforced by the database"
+    },
+    {
+      "from": "webhooks",
+      "to": "user",
+      "columns": [
+        "userId"
+      ],
+      "refColumns": [
+        "id"
+      ],
+      "onDelete": "cascade",
+      "declaredBy": [
+        "drizzle",
+        "sql"
+      ],
+      "enforced": "database: enforced by the database"
+    }
+  ],
+  "operations": [
+    {
+      "operation": "operation:trpc.admin.adminRecrawlBookmark",
+      "reads": [
+        "bookmarks"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 8,
+      "observed": false,
+      "notEstablished": [
+        "3 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:trpc.admin.adminRegenerateBookmarkEmbedding",
+      "reads": [
+        "bookmarks"
+      ],
+      "creates": [],
+      "changes": [
+        {
+          "table": "bookmarks",
+          "effect": "update",
+          "at": "packages/trpc/routers/admin.ts:1000 (adminAppRouter.adminRegenerateBookmarkEmbedding)",
+          "filter": "bookmarks.id = input.bookmarkId ← input input.bookmarkId",
+          "principal": "no-principal-filter"
+        }
+      ],
+      "deletes": [],
+      "principal": "no write filtered by the principal",
+      "guards": 8,
+      "observed": false,
+      "notEstablished": [
+        "3 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:trpc.admin.adminReindexBookmark",
+      "reads": [
+        "bookmarks"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 8,
+      "observed": false,
+      "notEstablished": [
+        "3 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:trpc.admin.adminResummarizeBookmark",
+      "reads": [
+        "bookmarks"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 8,
+      "observed": false,
+      "notEstablished": [
+        "3 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:trpc.admin.adminRetagBookmark",
+      "reads": [
+        "bookmarks"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 8,
+      "observed": false,
+      "notEstablished": [
+        "3 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:trpc.admin.backgroundJobsStats",
+      "reads": [
+        "bookmarkLinks",
+        "bookmarks"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 8,
+      "observed": false,
+      "notEstablished": [
+        "12 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:trpc.admin.checkConnections",
+      "reads": [],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 8,
+      "observed": false,
+      "notEstablished": [
+        "5 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:trpc.admin.createUser",
+      "reads": [
+        "user"
+      ],
+      "creates": [
+        {
+          "table": "account",
+          "effect": "insert",
+          "at": "packages/trpc/models/users.ts:124 (User.createRaw)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)",
+          "transaction": "callback"
+        },
+        {
+          "table": "user",
+          "effect": "insert",
+          "at": "packages/trpc/models/users.ts:105 (User.createRaw)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)",
+          "transaction": "callback"
+        }
+      ],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 8,
+      "observed": false,
+      "notEstablished": [
+        "3 unresolved call(s)",
+        "1 filter(s) not fully read"
+      ]
+    },
+    {
+      "operation": "operation:trpc.admin.forceStripeSync",
+      "reads": [
+        "inAppSubscriptions",
+        "subscriptions",
+        "user"
+      ],
+      "creates": [],
+      "changes": [
+        {
+          "table": "subscriptions",
+          "effect": "update",
+          "at": "packages/trpc/routers/subscriptions.ts:181 (syncStripeDataToDatabase)",
+          "filter": "subscriptions.stripeCustomerId = customerId ← unresolved subscription.stripeCustomerId",
+          "principal": "unknown",
+          "transaction": "callback"
+        },
+        {
+          "table": "subscriptions",
+          "effect": "update",
+          "at": "packages/trpc/routers/subscriptions.ts:264 (syncStripeDataToDatabase)",
+          "filter": "subscriptions.stripeCustomerId = customerId ← unresolved subscription.stripeCustomerId",
+          "principal": "unknown",
+          "transaction": "callback"
+        },
+        {
+          "table": "user",
+          "effect": "update",
+          "at": "packages/trpc/lib/subscriptionEntitlements.ts:56 (applyUserTierQuotas)",
+          "filter": "user.id = userId ← unresolved existingSubscription.userId",
+          "principal": "unknown",
+          "transaction": "handle"
+        },
+        {
+          "table": "user",
+          "effect": "update",
+          "at": "packages/trpc/lib/subscriptionEntitlements.ts:78 (applyUserTierQuotas)",
+          "filter": "user.id = userId ← unresolved existingSubscription.userId",
+          "principal": "unknown",
+          "transaction": "handle"
+        }
+      ],
+      "deletes": [],
+      "principal": "not established",
+      "guards": 8,
+      "observed": false,
+      "notEstablished": [
+        "13 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:trpc.admin.getAdminNoticies",
+      "reads": [],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 8,
+      "observed": false,
+      "notEstablished": [
+        "2 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:trpc.admin.getBookmarkDebugInfo",
+      "reads": [
+        "bookmarks"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 8,
+      "observed": false,
+      "notEstablished": [
+        "9 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:trpc.admin.getUser",
+      "reads": [
+        "user"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 8,
+      "observed": false,
+      "notEstablished": [
+        "2 unresolved call(s)",
+        "1 filter(s) not fully read"
+      ]
+    },
+    {
+      "operation": "operation:trpc.admin.purgeBookmarksOverQuota",
+      "reads": [
+        "bookmarks",
+        "user"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 8,
+      "observed": false,
+      "notEstablished": [
+        "3 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:trpc.admin.reRunInferenceOnAllBookmarks",
+      "reads": [
+        "bookmarks"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 8,
+      "observed": false,
+      "notEstablished": [
+        "4 unresolved call(s)",
+        "1 filter(s) not fully read"
+      ]
+    },
+    {
+      "operation": "operation:trpc.admin.recrawlLinks",
+      "reads": [
+        "bookmarkLinks",
+        "bookmarks"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 8,
+      "observed": false,
+      "notEstablished": [
+        "4 unresolved call(s)",
+        "1 filter(s) not fully read"
+      ]
+    },
+    {
+      "operation": "operation:trpc.admin.regenerateAllBookmarkEmbeddings",
+      "reads": [
+        "bookmarks"
+      ],
+      "creates": [],
+      "changes": [
+        {
+          "table": "bookmarks",
+          "effect": "update",
+          "at": "packages/trpc/routers/admin.ts:377 (adminAppRouter.regenerateAllBookmarkEmbeddings)",
+          "filter": "bookmarks.id in ids ← unresolved ids",
+          "principal": "unknown"
+        }
+      ],
+      "deletes": [],
+      "principal": "not established",
+      "guards": 8,
+      "observed": false,
+      "notEstablished": [
+        "5 unresolved call(s)",
+        "1 filter(s) not fully read"
+      ]
+    },
+    {
+      "operation": "operation:trpc.admin.reindexAllBookmarks",
+      "reads": [
+        "bookmarks"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 8,
+      "observed": false,
+      "notEstablished": [
+        "5 unresolved call(s)",
+        "1 filter(s) not fully read"
+      ]
+    },
+    {
+      "operation": "operation:trpc.admin.reprocessAssetsFixMode",
+      "reads": [
+        "bookmarkAssets",
+        "bookmarks"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 8,
+      "observed": false,
+      "notEstablished": [
+        "4 unresolved call(s)",
+        "1 filter(s) not fully read"
+      ]
+    },
+    {
+      "operation": "operation:trpc.admin.resetPassword",
+      "reads": [
+        "user"
+      ],
+      "creates": [
+        {
+          "table": "account",
+          "effect": "insert",
+          "at": "packages/trpc/auth.ts:243 (setUserPassword)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)"
+        }
+      ],
+      "changes": [],
+      "deletes": [
+        {
+          "table": "session",
+          "effect": "delete",
+          "at": "packages/trpc/routers/admin.ts:630 (adminAppRouter.resetPassword)",
+          "filter": "session.userId = user.id ← unresolved user.id",
+          "principal": "unknown"
+        }
+      ],
+      "principal": "not established",
+      "guards": 8,
+      "observed": false,
+      "notEstablished": [
+        "2 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:trpc.admin.runAdminMaintenanceTask",
+      "reads": [],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 8,
+      "observed": false,
+      "notEstablished": [
+        "3 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:trpc.admin.stats",
+      "reads": [
+        "bookmarks",
+        "user"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 8,
+      "observed": false,
+      "notEstablished": [
+        "2 unresolved call(s)",
+        "2 filter(s) not fully read"
+      ]
+    },
+    {
+      "operation": "operation:trpc.admin.updateUser",
+      "reads": [],
+      "creates": [],
+      "changes": [
+        {
+          "table": "user",
+          "effect": "update",
+          "at": "packages/trpc/routers/admin.ts:596 (adminAppRouter.updateUser)",
+          "filter": "user.id = input.userId ← input input.userId",
+          "principal": "no-principal-filter"
+        }
+      ],
+      "deletes": [],
+      "principal": "no write filtered by the principal",
+      "guards": 8,
+      "observed": false,
+      "notEstablished": [
+        "2 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:trpc.admin.userStats",
+      "reads": [
+        "assets",
+        "bookmarks",
+        "user"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 8,
+      "observed": false,
+      "notEstablished": [
+        "2 unresolved call(s)",
+        "3 filter(s) not fully read"
+      ]
+    },
+    {
+      "operation": "operation:trpc.apiKeys.create",
+      "reads": [],
+      "creates": [
+        {
+          "table": "apiKey",
+          "effect": "insert",
+          "at": "packages/trpc/auth.ts:74 (generateApiKey)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)"
+        }
+      ],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 7,
+      "observed": false,
+      "notEstablished": [
+        "6 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:trpc.apiKeys.exchange",
+      "reads": [
+        "account",
+        "user"
+      ],
+      "creates": [
+        {
+          "table": "apiKey",
+          "effect": "insert",
+          "at": "packages/trpc/auth.ts:74 (generateApiKey)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)"
+        }
+      ],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 5,
+      "observed": false,
+      "notEstablished": [
+        "6 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:trpc.apiKeys.list",
+      "reads": [
+        "apiKey"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 6,
+      "observed": false,
+      "notEstablished": [
+        "2 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:trpc.apiKeys.regenerate",
+      "reads": [
+        "apiKey"
+      ],
+      "creates": [],
+      "changes": [
+        {
+          "table": "apiKey",
+          "effect": "update",
+          "at": "packages/trpc/auth.ts:48 (regenerateApiKey)",
+          "filter": "apiKey.id = id ← unresolved existingKey.id AND apiKey.userId = userId ← principal ctx.user.id (set by authedProcedure.isAuthed)",
+          "principal": "principal-filter"
+        }
+      ],
+      "deletes": [],
+      "principal": "every write filtered by the principal",
+      "guards": 6,
+      "observed": false,
+      "notEstablished": [
+        "3 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:trpc.apiKeys.revoke",
+      "reads": [
+        "apiKey"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [
+        {
+          "table": "apiKey",
+          "effect": "delete",
+          "at": "packages/trpc/routers/apiKeys.ts:124 (apiKeysAppRouter.revoke)",
+          "filter": "apiKey.id = input.id ← input input.id AND apiKey.userId = ctx.user.id ← principal ctx.user.id (set by authedProcedure.isAuthed)",
+          "principal": "principal-filter"
+        }
+      ],
+      "principal": "every write filtered by the principal",
+      "guards": 6,
+      "observed": false,
+      "notEstablished": [
+        "5 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:trpc.apiKeys.validate",
+      "reads": [
+        "apiKey"
+      ],
+      "creates": [],
+      "changes": [
+        {
+          "table": "apiKey",
+          "effect": "update",
+          "at": "packages/trpc/auth.ts:161 (authenticateApiKey)",
+          "filter": "apiKey.id = apiKey.id ← unresolved apiKey.id",
+          "principal": "unknown"
+        }
+      ],
+      "deletes": [],
+      "principal": "not established",
+      "guards": 4,
+      "observed": false,
+      "notEstablished": [
+        "5 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:trpc.assets.attachAsset",
+      "reads": [
+        "assets",
+        "bookmarks",
+        "bookmarksInLists",
+        "listCollaborators"
+      ],
+      "creates": [],
+      "changes": [
+        {
+          "table": "assets",
+          "effect": "update",
+          "at": "packages/trpc/models/assets.ts:247 (Asset.attachAsset)",
+          "filter": "assets.id = input.asset.id ← input input.asset.id AND assets.userId = ctx.user.id ← principal ctx.user.id (set by authedProcedure.isAuthed)",
+          "principal": "principal-filter"
+        }
+      ],
+      "deletes": [],
+      "principal": "every write filtered by the principal",
+      "guards": 8,
+      "observed": false,
+      "notEstablished": [
+        "4 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:trpc.assets.detachAsset",
+      "reads": [
+        "assets",
+        "bookmarks",
+        "bookmarksInLists",
+        "listCollaborators"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [
+        {
+          "table": "assets",
+          "effect": "delete",
+          "at": "packages/trpc/models/assets.ts:329 (Asset.detachAsset)",
+          "filter": "assets.id = input.assetId ← input input.assetId AND assets.bookmarkId = input.bookmarkId ← input input.bookmarkId",
+          "principal": "no-principal-filter"
+        }
+      ],
+      "principal": "no write filtered by the principal",
+      "guards": 8,
+      "observed": false,
+      "notEstablished": [
+        "4 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:trpc.assets.list",
+      "reads": [
+        "assets",
+        "bookmarkAssets",
+        "bookmarkLinks",
+        "bookmarkTexts",
+        "bookmarks"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 7,
+      "observed": false,
+      "notEstablished": [
+        "3 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:trpc.assets.replaceAsset",
+      "reads": [
+        "assets",
+        "bookmarks",
+        "bookmarksInLists",
+        "listCollaborators"
+      ],
+      "creates": [],
+      "changes": [
+        {
+          "table": "assets",
+          "effect": "update",
+          "at": "packages/trpc/models/assets.ts:292 (Asset.replaceAsset)",
+          "filter": "assets.id = input.newAssetId ← input input.newAssetId",
+          "principal": "no-principal-filter",
+          "transaction": "callback"
+        }
+      ],
+      "deletes": [
+        {
+          "table": "assets",
+          "effect": "delete",
+          "at": "packages/trpc/models/assets.ts:291 (Asset.replaceAsset)",
+          "filter": "assets.id = input.oldAssetId ← input input.oldAssetId",
+          "principal": "no-principal-filter",
+          "transaction": "callback"
+        }
+      ],
+      "principal": "no write filtered by the principal",
+      "guards": 8,
+      "observed": false,
+      "notEstablished": [
+        "8 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:trpc.backups.delete",
+      "reads": [
+        "backups"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [
+        {
+          "table": "assets",
+          "effect": "delete",
+          "at": "packages/trpc/models/backups.ts:118 (Backup.delete)",
+          "filter": "assets.id = this.backup.assetId ← unresolved this.backup.assetId AND assets.userId = this.ctx.user.id ← principal this.ctx.user.id",
+          "principal": "principal-filter",
+          "transaction": "callback"
+        },
+        {
+          "table": "backups",
+          "effect": "delete",
+          "at": "packages/trpc/models/backups.ts:129 (Backup.delete)",
+          "filter": "backups.id = this.backup.id ← unresolved this.backup.id AND backups.userId = this.ctx.user.id ← principal this.ctx.user.id",
+          "principal": "principal-filter",
+          "transaction": "callback"
+        }
+      ],
+      "principal": "every write filtered by the principal",
+      "guards": 7,
+      "observed": false,
+      "notEstablished": [
+        "5 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:trpc.backups.get",
+      "reads": [
+        "backups"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 7,
+      "observed": false,
+      "notEstablished": [
+        "2 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:trpc.backups.list",
+      "reads": [
+        "backups"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 7,
+      "observed": false,
+      "notEstablished": [
+        "3 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:trpc.backups.triggerBackup",
+      "reads": [],
+      "creates": [
+        {
+          "table": "backups",
+          "effect": "insert",
+          "at": "packages/trpc/models/backups.ts:53 (Backup.create)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)"
+        }
+      ],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 7,
+      "observed": false,
+      "notEstablished": [
+        "3 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:trpc.bookmarks.checkUrl",
+      "reads": [
+        "bookmarkLinks",
+        "bookmarks"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 7,
+      "observed": false,
+      "notEstablished": [
+        "4 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:trpc.bookmarks.createBookmark",
+      "reads": [
+        "assets",
+        "bookmarkLinks",
+        "bookmarks",
+        "bookmarksInLists",
+        "listCollaborators",
+        "ruleEngineRules",
+        "user"
+      ],
+      "creates": [
+        {
+          "table": "bookmarkAssets",
+          "effect": "insert",
+          "at": "packages/trpc/routers/bookmarks.ts:436 (bookmarksAppRouter.createBookmark)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)",
+          "transaction": "callback"
+        },
+        {
+          "table": "bookmarkLinks",
+          "effect": "insert",
+          "at": "packages/trpc/routers/bookmarks.ts:390 (bookmarksAppRouter.createBookmark)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)",
+          "transaction": "callback"
+        },
+        {
+          "table": "bookmarkTexts",
+          "effect": "insert",
+          "at": "packages/trpc/routers/bookmarks.ts:419 (bookmarksAppRouter.createBookmark)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)",
+          "transaction": "callback"
+        },
+        {
+          "table": "bookmarks",
+          "effect": "insert",
+          "at": "packages/trpc/routers/bookmarks.ts:364 (bookmarksAppRouter.createBookmark)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)",
+          "transaction": "callback"
+        }
+      ],
+      "changes": [
+        {
+          "table": "assets",
+          "effect": "update",
+          "at": "packages/trpc/routers/bookmarks.ts:398 (bookmarksAppRouter.createBookmark)",
+          "filter": "assets.id = input.precrawledArchiveId ← input input.precrawledArchiveId AND assets.userId = ctx.user.id ← principal ctx.user.id (set by authedProcedure.isAuthed)",
+          "principal": "principal-filter",
+          "transaction": "callback"
+        },
+        {
+          "table": "assets",
+          "effect": "update",
+          "at": "packages/trpc/routers/bookmarks.ts:448 (bookmarksAppRouter.createBookmark)",
+          "filter": "assets.id = input.assetId ← input input.assetId AND assets.userId = ctx.user.id ← principal ctx.user.id (set by authedProcedure.isAuthed)",
+          "principal": "principal-filter",
+          "transaction": "callback"
+        },
+        {
+          "table": "bookmarks",
+          "effect": "update",
+          "at": "packages/trpc/routers/bookmarks.ts:302 (bookmarksAppRouter.createBookmark)",
+          "filter": "bookmarks.userId = ctx.user.id ← principal ctx.user.id (set by authedProcedure.isAuthed) AND bookmarks.id = alreadyExists.id ← unresolved alreadyExists.id",
+          "principal": "principal-filter"
+        }
+      ],
+      "deletes": [],
+      "principal": "every write filtered by the principal",
+      "guards": 8,
+      "observed": false,
+      "notEstablished": [
+        "21 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:trpc.bookmarks.deleteBookmark",
+      "reads": [
+        "bookmarks",
+        "bookmarksInLists",
+        "listCollaborators",
+        "webhooks"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [
+        {
+          "table": "bookmarks",
+          "effect": "delete",
+          "at": "packages/trpc/models/bookmarks.ts:1084 (Bookmark.delete)",
+          "filter": "bookmarks.userId = this.ctx.user.id ← principal this.ctx.user.id AND bookmarks.id = this.bookmark.id ← unresolved this.bookmark.id",
+          "principal": "principal-filter"
+        }
+      ],
+      "principal": "every write filtered by the principal",
+      "guards": 9,
+      "observed": false,
+      "notEstablished": [
+        "12 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:trpc.bookmarks.getBookmark",
+      "reads": [
+        "bookmarks",
+        "bookmarksInLists",
+        "listCollaborators"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 9,
+      "observed": false,
+      "notEstablished": [
+        "6 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:trpc.bookmarks.getBookmarkReadableContent",
+      "reads": [
+        "bookmarks",
+        "bookmarksInLists",
+        "listCollaborators"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 9,
+      "observed": false,
+      "notEstablished": [
+        "6 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:trpc.bookmarks.getBookmarks",
+      "reads": [
+        "assets",
+        "bookmarkAssets",
+        "bookmarkLinks",
+        "bookmarkLists",
+        "bookmarkTags",
+        "bookmarkTexts",
+        "bookmarks",
+        "bookmarksInLists",
+        "listCollaborators",
+        "rssFeedImports",
+        "tagsOnBookmarks"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 8,
+      "observed": false,
+      "notEstablished": [
+        "8 unresolved call(s)",
+        "4 filter(s) not fully read"
+      ]
+    },
+    {
+      "operation": "operation:trpc.bookmarks.getBrokenLinks",
+      "reads": [
+        "bookmarkLinks",
+        "bookmarks"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 7,
+      "observed": false,
+      "notEstablished": [
+        "2 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:trpc.bookmarks.getReadingProgress",
+      "reads": [
+        "bookmarks",
+        "bookmarksInLists",
+        "listCollaborators",
+        "userReadingProgress"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 8,
+      "observed": false,
+      "notEstablished": [
+        "3 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:trpc.bookmarks.preserveOfflineCopy",
+      "reads": [
+        "bookmarkLinks",
+        "bookmarks",
+        "bookmarksInLists",
+        "listCollaborators"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 8,
+      "observed": false,
+      "notEstablished": [
+        "4 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:trpc.bookmarks.preserveVideo",
+      "reads": [
+        "bookmarkLinks",
+        "bookmarks",
+        "bookmarksInLists",
+        "listCollaborators"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 8,
+      "observed": false,
+      "notEstablished": [
+        "4 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:trpc.bookmarks.recrawlBookmark",
+      "reads": [
+        "bookmarks",
+        "bookmarksInLists",
+        "listCollaborators"
+      ],
+      "creates": [],
+      "changes": [
+        {
+          "table": "bookmarkLinks",
+          "effect": "update",
+          "at": "packages/trpc/routers/bookmarks.ts:811 (bookmarksAppRouter.recrawlBookmark)",
+          "filter": "bookmarkLinks.id = input.bookmarkId ← input input.bookmarkId",
+          "principal": "no-principal-filter",
+          "transaction": "callback"
+        },
+        {
+          "table": "bookmarks",
+          "effect": "update",
+          "at": "packages/trpc/routers/bookmarks.ts:817 (bookmarksAppRouter.recrawlBookmark)",
+          "filter": "bookmarks.id = input.bookmarkId ← input input.bookmarkId",
+          "principal": "no-principal-filter",
+          "transaction": "callback"
+        }
+      ],
+      "deletes": [],
+      "principal": "no write filtered by the principal",
+      "guards": 8,
+      "observed": false,
+      "notEstablished": [
+        "6 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:trpc.bookmarks.searchBookmarks",
+      "reads": [
+        "assets",
+        "bookmarkAssets",
+        "bookmarkLinks",
+        "bookmarkLists",
+        "bookmarkTags",
+        "bookmarkTexts",
+        "bookmarks",
+        "bookmarksInLists",
+        "highlights",
+        "listCollaborators",
+        "rssFeedImports",
+        "rssFeeds",
+        "tagsOnBookmarks"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 10,
+      "observed": false,
+      "notEstablished": [
+        "16 unresolved call(s)",
+        "10 filter(s) not fully read"
+      ]
+    },
+    {
+      "operation": "operation:trpc.bookmarks.summarizeBookmark",
+      "reads": [
+        "bookmarks",
+        "bookmarksInLists",
+        "customPrompts",
+        "listCollaborators",
+        "user"
+      ],
+      "creates": [],
+      "changes": [
+        {
+          "table": "bookmarks",
+          "effect": "update",
+          "at": "packages/trpc/routers/bookmarks.ts:1698 (bookmarksAppRouter.summarizeBookmark)",
+          "filter": "bookmarks.id = input.bookmarkId ← input input.bookmarkId",
+          "principal": "no-principal-filter"
+        }
+      ],
+      "deletes": [],
+      "principal": "no write filtered by the principal",
+      "guards": 9,
+      "observed": false,
+      "notEstablished": [
+        "10 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:trpc.bookmarks.updateBookmark",
+      "reads": [
+        "bookmarks",
+        "bookmarksInLists",
+        "listCollaborators",
+        "ruleEngineRules"
+      ],
+      "creates": [],
+      "changes": [
+        {
+          "table": "bookmarkAssets",
+          "effect": "update",
+          "at": "packages/trpc/routers/bookmarks.ts:655 (bookmarksAppRouter.updateBookmark)",
+          "filter": "bookmarkAssets.id = input.bookmarkId ← input input.bookmarkId",
+          "principal": "no-principal-filter",
+          "transaction": "callback"
+        },
+        {
+          "table": "bookmarkLinks",
+          "effect": "update",
+          "at": "packages/trpc/routers/bookmarks.ts:618 (bookmarksAppRouter.updateBookmark)",
+          "filter": "bookmarkLinks.id = input.bookmarkId ← input input.bookmarkId",
+          "principal": "no-principal-filter",
+          "transaction": "callback"
+        },
+        {
+          "table": "bookmarkTexts",
+          "effect": "update",
+          "at": "packages/trpc/routers/bookmarks.ts:635 (bookmarksAppRouter.updateBookmark)",
+          "filter": "bookmarkTexts.id = input.bookmarkId ← input input.bookmarkId",
+          "principal": "no-principal-filter",
+          "transaction": "callback"
+        },
+        {
+          "table": "bookmarks",
+          "effect": "update",
+          "at": "packages/trpc/routers/bookmarks.ts:705 (bookmarksAppRouter.updateBookmark)",
+          "filter": "bookmarks.userId = ctx.user.id ← principal ctx.user.id (set by authedProcedure.isAuthed) AND bookmarks.id = input.bookmarkId ← input input.bookmarkId",
+          "principal": "principal-filter",
+          "transaction": "callback"
+        }
+      ],
+      "deletes": [],
+      "principal": "some writes filtered by the principal, the others not",
+      "guards": 8,
+      "observed": false,
+      "notEstablished": [
+        "9 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:trpc.bookmarks.updateReadingProgress",
+      "reads": [
+        "bookmarkLinks",
+        "bookmarks",
+        "bookmarksInLists",
+        "listCollaborators"
+      ],
+      "creates": [
+        {
+          "table": "userReadingProgress",
+          "effect": "insert",
+          "at": "packages/trpc/routers/bookmarks.ts:930 (bookmarksAppRouter.updateReadingProgress)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)"
+        }
+      ],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 8,
+      "observed": false,
+      "notEstablished": [
+        "3 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:trpc.bookmarks.updateTags",
+      "reads": [
+        "bookmarkTags",
+        "bookmarks",
+        "bookmarksInLists",
+        "listCollaborators",
+        "ruleEngineRules"
+      ],
+      "creates": [
+        {
+          "table": "bookmarkTags",
+          "effect": "insert",
+          "at": "packages/trpc/routers/bookmarks.ts:1383 (bookmarksAppRouter.updateTags)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)"
+        },
+        {
+          "table": "tagsOnBookmarks",
+          "effect": "insert",
+          "at": "packages/trpc/routers/bookmarks.ts:1437 (bookmarksAppRouter.updateTags)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)",
+          "transaction": "callback"
+        }
+      ],
+      "changes": [
+        {
+          "table": "bookmarks",
+          "effect": "update",
+          "at": "packages/trpc/routers/bookmarks.ts:1453 (bookmarksAppRouter.updateTags)",
+          "filter": "bookmarks.id = input.bookmarkId ← input input.bookmarkId AND bookmarks.userId = ctx.user.id ← principal ctx.user.id (set by authedProcedure.isAuthed)",
+          "principal": "principal-filter",
+          "transaction": "callback"
+        }
+      ],
+      "deletes": [
+        {
+          "table": "tagsOnBookmarks",
+          "effect": "delete",
+          "at": "packages/trpc/routers/bookmarks.ts:1422 (bookmarksAppRouter.updateTags)",
+          "filter": "tagsOnBookmarks.bookmarkId = input.bookmarkId ← input input.bookmarkId AND tagsOnBookmarks.tagId in idsToRemove ← unresolved idsToRemove",
+          "principal": "unknown",
+          "transaction": "callback"
+        }
+      ],
+      "principal": "some writes filtered by the principal, the others not established",
+      "guards": 8,
+      "observed": false,
+      "notEstablished": [
+        "10 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:trpc.config.clientConfig",
+      "reads": [],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 4,
+      "observed": false,
+      "notEstablished": [
+        "2 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:trpc.feeds.create",
+      "reads": [
+        "rssFeeds"
+      ],
+      "creates": [
+        {
+          "table": "rssFeeds",
+          "effect": "insert",
+          "at": "packages/trpc/models/feeds.repo.ts:28 (FeedsRepo.create)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)"
+        }
+      ],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 8,
+      "observed": false,
+      "notEstablished": [
+        "2 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:trpc.feeds.delete",
+      "reads": [
+        "rssFeeds"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [
+        {
+          "table": "rssFeeds",
+          "effect": "delete",
+          "at": "packages/trpc/models/feeds.repo.ts:57 (FeedsRepo.delete)",
+          "filter": "rssFeeds.id = id ← context ctx.feed.id (set by ensureFeedOwnership)",
+          "principal": "no-principal-filter"
+        }
+      ],
+      "principal": "no write filtered by the principal",
+      "guards": 9,
+      "observed": false,
+      "notEstablished": [
+        "2 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:trpc.feeds.fetchNow",
+      "reads": [
+        "rssFeeds"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 9,
+      "observed": false,
+      "notEstablished": [
+        "3 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:trpc.feeds.get",
+      "reads": [
+        "rssFeeds"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 9,
+      "observed": false,
+      "notEstablished": [
+        "2 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:trpc.feeds.list",
+      "reads": [
+        "rssFeeds"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 8,
+      "observed": false,
+      "notEstablished": [
+        "2 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:trpc.feeds.update",
+      "reads": [
+        "rssFeeds"
+      ],
+      "creates": [],
+      "changes": [
+        {
+          "table": "rssFeeds",
+          "effect": "update",
+          "at": "packages/trpc/models/feeds.repo.ts:68 (FeedsRepo.update)",
+          "filter": "rssFeeds.id = id ← context ctx.feed.id (set by ensureFeedOwnership)",
+          "principal": "no-principal-filter"
+        }
+      ],
+      "deletes": [],
+      "principal": "no write filtered by the principal",
+      "guards": 9,
+      "observed": false,
+      "notEstablished": [
+        "2 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:trpc.highlights.create",
+      "reads": [
+        "bookmarks",
+        "bookmarksInLists",
+        "listCollaborators"
+      ],
+      "creates": [
+        {
+          "table": "highlights",
+          "effect": "insert",
+          "at": "packages/trpc/models/highlights.repo.ts:46 (HighlightsRepo.create)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)"
+        }
+      ],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 9,
+      "observed": false,
+      "notEstablished": [
+        "3 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:trpc.highlights.delete",
+      "reads": [
+        "highlights"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [
+        {
+          "table": "highlights",
+          "effect": "delete",
+          "at": "packages/trpc/models/highlights.repo.ts:172 (HighlightsRepo.delete)",
+          "filter": "highlights.id = id ← context ctx.highlight.id (set by ensureHighlightOwnership)",
+          "principal": "no-principal-filter"
+        }
+      ],
+      "principal": "no write filtered by the principal",
+      "guards": 9,
+      "observed": false,
+      "notEstablished": [
+        "2 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:trpc.highlights.get",
+      "reads": [
+        "highlights"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 9,
+      "observed": false,
+      "notEstablished": [
+        "2 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:trpc.highlights.getAll",
+      "reads": [
+        "bookmarkAssets",
+        "bookmarkLinks",
+        "bookmarkTexts",
+        "bookmarks",
+        "highlights"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 8,
+      "observed": false,
+      "notEstablished": [
+        "2 unresolved call(s)",
+        "1 filter(s) not fully read"
+      ]
+    },
+    {
+      "operation": "operation:trpc.highlights.getForBookmark",
+      "reads": [
+        "bookmarks",
+        "bookmarksInLists",
+        "highlights",
+        "listCollaborators"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 9,
+      "observed": false,
+      "notEstablished": [
+        "3 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:trpc.highlights.search",
+      "reads": [
+        "bookmarkAssets",
+        "bookmarkLinks",
+        "bookmarkTexts",
+        "bookmarks",
+        "highlights"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 8,
+      "observed": false,
+      "notEstablished": [
+        "2 unresolved call(s)",
+        "1 filter(s) not fully read"
+      ]
+    },
+    {
+      "operation": "operation:trpc.highlights.update",
+      "reads": [
+        "highlights"
+      ],
+      "creates": [],
+      "changes": [
+        {
+          "table": "highlights",
+          "effect": "update",
+          "at": "packages/trpc/models/highlights.repo.ts:184 (HighlightsRepo.update)",
+          "filter": "highlights.id = id ← context ctx.highlight.id (set by ensureHighlightOwnership)",
+          "principal": "no-principal-filter"
+        }
+      ],
+      "deletes": [],
+      "principal": "no write filtered by the principal",
+      "guards": 9,
+      "observed": false,
+      "notEstablished": [
+        "2 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:trpc.importSessions.createImportSession",
+      "reads": [
+        "bookmarkLists",
+        "listCollaborators"
+      ],
+      "creates": [
+        {
+          "table": "importSessions",
+          "effect": "insert",
+          "at": "packages/trpc/models/importSessions.repo.ts:33 (ImportSessionsRepo.create)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)"
+        }
+      ],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 8,
+      "observed": false,
+      "notEstablished": [
+        "3 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:trpc.importSessions.deleteImportSession",
+      "reads": [
+        "importSessions"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [
+        {
+          "table": "importSessions",
+          "effect": "delete",
+          "at": "packages/trpc/models/importSessions.repo.ts:67 (ImportSessionsRepo.delete)",
+          "filter": "importSessions.id = id ← context ctx.importSession.id (set by ensureImportSessionAccess)",
+          "principal": "no-principal-filter"
+        }
+      ],
+      "principal": "no write filtered by the principal",
+      "guards": 9,
+      "observed": false,
+      "notEstablished": [
+        "2 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:trpc.importSessions.finalizeImportStaging",
+      "reads": [
+        "importSessions"
+      ],
+      "creates": [],
+      "changes": [
+        {
+          "table": "importSessions",
+          "effect": "update",
+          "at": "packages/trpc/models/importSessions.repo.ts:96 (ImportSessionsRepo.updateStatus)",
+          "filter": "importSessions.id = id ← context ctx.importSession.id (set by ensureImportSessionAccess)",
+          "principal": "no-principal-filter"
+        }
+      ],
+      "deletes": [],
+      "principal": "no write filtered by the principal",
+      "guards": 9,
+      "observed": false,
+      "notEstablished": [
+        "2 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:trpc.importSessions.getImportSessionResults",
+      "reads": [
+        "importSessions",
+        "importStagingBookmarks"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 9,
+      "observed": false,
+      "notEstablished": [
+        "2 unresolved call(s)",
+        "1 filter(s) not fully read"
+      ]
+    },
+    {
+      "operation": "operation:trpc.importSessions.getImportSessionStats",
+      "reads": [
+        "importSessions",
+        "importStagingBookmarks"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 9,
+      "observed": false,
+      "notEstablished": [
+        "2 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:trpc.importSessions.listImportSessions",
+      "reads": [
+        "importSessions",
+        "importStagingBookmarks"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 8,
+      "observed": false,
+      "notEstablished": [
+        "2 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:trpc.importSessions.pauseImportSession",
+      "reads": [
+        "importSessions"
+      ],
+      "creates": [],
+      "changes": [
+        {
+          "table": "importSessions",
+          "effect": "update",
+          "at": "packages/trpc/models/importSessions.repo.ts:96 (ImportSessionsRepo.updateStatus)",
+          "filter": "importSessions.id = id ← context ctx.importSession.id (set by ensureImportSessionAccess)",
+          "principal": "no-principal-filter"
+        }
+      ],
+      "deletes": [],
+      "principal": "no write filtered by the principal",
+      "guards": 9,
+      "observed": false,
+      "notEstablished": [
+        "2 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:trpc.importSessions.resumeImportSession",
+      "reads": [
+        "importSessions"
+      ],
+      "creates": [],
+      "changes": [
+        {
+          "table": "importSessions",
+          "effect": "update",
+          "at": "packages/trpc/models/importSessions.repo.ts:96 (ImportSessionsRepo.updateStatus)",
+          "filter": "importSessions.id = id ← context ctx.importSession.id (set by ensureImportSessionAccess)",
+          "principal": "no-principal-filter"
+        }
+      ],
+      "deletes": [],
+      "principal": "no write filtered by the principal",
+      "guards": 9,
+      "observed": false,
+      "notEstablished": [
+        "2 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:trpc.importSessions.stageImportedBookmarks",
+      "reads": [
+        "importSessions"
+      ],
+      "creates": [
+        {
+          "table": "importStagingBookmarks",
+          "effect": "insert",
+          "at": "packages/trpc/models/importSessions.repo.ts:88 (ImportSessionsRepo.insertStagingBookmarks)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)"
+        }
+      ],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 9,
+      "observed": false,
+      "notEstablished": [
+        "2 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:trpc.invites.accept",
+      "reads": [
+        "invites",
+        "user"
+      ],
+      "creates": [
+        {
+          "table": "account",
+          "effect": "insert",
+          "at": "packages/trpc/models/users.ts:124 (User.createRaw)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)",
+          "transaction": "callback"
+        },
+        {
+          "table": "user",
+          "effect": "insert",
+          "at": "packages/trpc/models/users.ts:105 (User.createRaw)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)",
+          "transaction": "callback"
+        }
+      ],
+      "changes": [],
+      "deletes": [
+        {
+          "table": "invites",
+          "effect": "delete",
+          "at": "packages/trpc/routers/invites.ts:199 (invitesAppRouter.accept)",
+          "filter": "invites.id = invite.id ← unresolved invite.id",
+          "principal": "unknown"
+        }
+      ],
+      "principal": "not established",
+      "guards": 4,
+      "observed": false,
+      "notEstablished": [
+        "3 unresolved call(s)",
+        "1 filter(s) not fully read"
+      ]
+    },
+    {
+      "operation": "operation:trpc.invites.create",
+      "reads": [
+        "invites",
+        "user"
+      ],
+      "creates": [
+        {
+          "table": "invites",
+          "effect": "insert",
+          "at": "packages/trpc/routers/invites.ts:53 (invitesAppRouter.create)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)"
+        }
+      ],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 8,
+      "observed": false,
+      "notEstablished": [
+        "2 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:trpc.invites.get",
+      "reads": [
+        "invites"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 4,
+      "observed": false,
+      "notEstablished": [
+        "2 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:trpc.invites.list",
+      "reads": [
+        "invites"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 8,
+      "observed": false,
+      "notEstablished": [
+        "2 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:trpc.invites.resend",
+      "reads": [
+        "invites"
+      ],
+      "creates": [],
+      "changes": [
+        {
+          "table": "invites",
+          "effect": "update",
+          "at": "packages/trpc/routers/invites.ts:253 (invitesAppRouter.resend)",
+          "filter": "invites.id = input.inviteId ← input input.inviteId",
+          "principal": "no-principal-filter"
+        }
+      ],
+      "deletes": [],
+      "principal": "no write filtered by the principal",
+      "guards": 8,
+      "observed": false,
+      "notEstablished": [
+        "2 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:trpc.invites.revoke",
+      "reads": [
+        "invites"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [
+        {
+          "table": "invites",
+          "effect": "delete",
+          "at": "packages/trpc/routers/invites.ts:227 (invitesAppRouter.revoke)",
+          "filter": "invites.id = input.inviteId ← input input.inviteId",
+          "principal": "no-principal-filter"
+        }
+      ],
+      "principal": "no write filtered by the principal",
+      "guards": 8,
+      "observed": false,
+      "notEstablished": [
+        "2 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:trpc.lists.acceptInvitation",
+      "reads": [
+        "listInvitations"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 8,
+      "observed": false,
+      "notEstablished": [
+        "3 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:trpc.lists.addCollaborator",
+      "reads": [
+        "bookmarkLists",
+        "listCollaborators"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 9,
+      "observed": false,
+      "notEstablished": [
+        "4 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:trpc.lists.addToList",
+      "reads": [
+        "bookmarkLists",
+        "bookmarks",
+        "bookmarksInLists",
+        "listCollaborators"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 10,
+      "observed": false,
+      "notEstablished": [
+        "5 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:trpc.lists.clearRssToken",
+      "reads": [
+        "bookmarkLists",
+        "listCollaborators"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 9,
+      "observed": false,
+      "notEstablished": [
+        "4 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:trpc.lists.create",
+      "reads": [
+        "bookmarkLists"
+      ],
+      "creates": [
+        {
+          "table": "bookmarkLists",
+          "effect": "insert",
+          "at": "packages/trpc/models/lists.ts:322 (List.create)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)",
+          "transaction": "callback"
+        }
+      ],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 8,
+      "observed": false,
+      "notEstablished": [
+        "9 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:trpc.lists.declineInvitation",
+      "reads": [
+        "listInvitations"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 8,
+      "observed": false,
+      "notEstablished": [
+        "3 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:trpc.lists.delete",
+      "reads": [
+        "bookmarkLists",
+        "listCollaborators"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 9,
+      "observed": false,
+      "notEstablished": [
+        "6 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:trpc.lists.edit",
+      "reads": [
+        "bookmarkLists",
+        "listCollaborators"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 9,
+      "observed": false,
+      "notEstablished": [
+        "5 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:trpc.lists.get",
+      "reads": [
+        "bookmarkLists",
+        "listCollaborators"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 8,
+      "observed": false,
+      "notEstablished": [
+        "3 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:trpc.lists.getCollaborators",
+      "reads": [
+        "bookmarkLists",
+        "listCollaborators"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 8,
+      "observed": false,
+      "notEstablished": [
+        "3 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:trpc.lists.getListsOfBookmark",
+      "reads": [
+        "bookmarks",
+        "bookmarksInLists",
+        "listCollaborators"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 8,
+      "observed": false,
+      "notEstablished": [
+        "4 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:trpc.lists.getPendingInvitations",
+      "reads": [
+        "listInvitations"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 7,
+      "observed": false,
+      "notEstablished": [
+        "2 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:trpc.lists.getRssToken",
+      "reads": [
+        "bookmarkLists",
+        "listCollaborators"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 9,
+      "observed": false,
+      "notEstablished": [
+        "4 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:trpc.lists.leaveList",
+      "reads": [
+        "bookmarkLists",
+        "listCollaborators"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 8,
+      "observed": false,
+      "notEstablished": [
+        "3 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:trpc.lists.list",
+      "reads": [
+        "bookmarkLists",
+        "listCollaborators"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 7,
+      "observed": false,
+      "notEstablished": [
+        "3 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:trpc.lists.merge",
+      "reads": [
+        "bookmarkLists",
+        "listCollaborators"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 7,
+      "observed": false,
+      "notEstablished": [
+        "5 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:trpc.lists.previewSmartQuery",
+      "reads": [
+        "bookmarkAssets",
+        "bookmarkLinks",
+        "bookmarkLists",
+        "bookmarkTags",
+        "bookmarkTexts",
+        "bookmarks",
+        "bookmarksInLists",
+        "highlights",
+        "listCollaborators",
+        "rssFeedImports",
+        "rssFeeds",
+        "tagsOnBookmarks"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 7,
+      "observed": false,
+      "notEstablished": [
+        "3 unresolved call(s)",
+        "7 filter(s) not fully read"
+      ]
+    },
+    {
+      "operation": "operation:trpc.lists.regenRssToken",
+      "reads": [
+        "bookmarkLists",
+        "listCollaborators"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 9,
+      "observed": false,
+      "notEstablished": [
+        "4 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:trpc.lists.removeCollaborator",
+      "reads": [
+        "bookmarkLists",
+        "listCollaborators"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 9,
+      "observed": false,
+      "notEstablished": [
+        "4 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:trpc.lists.removeFromList",
+      "reads": [
+        "bookmarkLists",
+        "listCollaborators"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 9,
+      "observed": false,
+      "notEstablished": [
+        "4 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:trpc.lists.revokeInvitation",
+      "reads": [
+        "listInvitations"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 8,
+      "observed": false,
+      "notEstablished": [
+        "3 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:trpc.lists.stats",
+      "reads": [
+        "bookmarkLists",
+        "bookmarksInLists",
+        "listCollaborators"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 7,
+      "observed": false,
+      "notEstablished": [
+        "4 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:trpc.lists.updateCollaboratorRole",
+      "reads": [
+        "bookmarkLists",
+        "listCollaborators"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 9,
+      "observed": false,
+      "notEstablished": [
+        "4 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:trpc.problemReports.submit",
+      "reads": [],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 5,
+      "observed": false,
+      "notEstablished": [
+        "2 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:trpc.prompts.create",
+      "reads": [],
+      "creates": [
+        {
+          "table": "customPrompts",
+          "effect": "insert",
+          "at": "packages/trpc/routers/prompts.ts:54 (promptsAppRouter.create)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)"
+        }
+      ],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 7,
+      "observed": false,
+      "notEstablished": [
+        "2 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:trpc.prompts.delete",
+      "reads": [
+        "customPrompts"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [
+        {
+          "table": "customPrompts",
+          "effect": "delete",
+          "at": "packages/trpc/routers/prompts.ts:105 (promptsAppRouter.delete)",
+          "filter": "customPrompts.userId = ctx.user.id ← principal ctx.user.id (set by authedProcedure.isAuthed) AND customPrompts.id = input.promptId ← input input.promptId",
+          "principal": "principal-filter"
+        }
+      ],
+      "principal": "every write filtered by the principal",
+      "guards": 8,
+      "observed": false,
+      "notEstablished": [
+        "2 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:trpc.prompts.list",
+      "reads": [
+        "customPrompts"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 7,
+      "observed": false,
+      "notEstablished": [
+        "2 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:trpc.prompts.update",
+      "reads": [
+        "customPrompts"
+      ],
+      "creates": [],
+      "changes": [
+        {
+          "table": "customPrompts",
+          "effect": "update",
+          "at": "packages/trpc/routers/prompts.ts:70 (promptsAppRouter.update)",
+          "filter": "customPrompts.userId = ctx.user.id ← principal ctx.user.id (set by authedProcedure.isAuthed) AND customPrompts.id = input.promptId ← input input.promptId",
+          "principal": "principal-filter"
+        }
+      ],
+      "deletes": [],
+      "principal": "every write filtered by the principal",
+      "guards": 8,
+      "observed": false,
+      "notEstablished": [
+        "2 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:trpc.publicBookmarks.getPublicBookmarksInList",
+      "reads": [
+        "assets",
+        "bookmarkAssets",
+        "bookmarkLinks",
+        "bookmarkLists",
+        "bookmarkTags",
+        "bookmarkTexts",
+        "bookmarks",
+        "bookmarksInLists",
+        "listCollaborators",
+        "rssFeedImports",
+        "tagsOnBookmarks",
+        "user"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 4,
+      "observed": false,
+      "notEstablished": [
+        "9 unresolved call(s)",
+        "4 filter(s) not fully read"
+      ]
+    },
+    {
+      "operation": "operation:trpc.publicBookmarks.getPublicListMetadata",
+      "reads": [
+        "bookmarkLists"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 4,
+      "observed": false,
+      "notEstablished": [
+        "2 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:trpc.rules.create",
+      "reads": [
+        "bookmarkLists",
+        "bookmarkTags",
+        "listCollaborators",
+        "ruleEngineRules"
+      ],
+      "creates": [
+        {
+          "table": "ruleEngineActions",
+          "effect": "insert",
+          "at": "packages/trpc/models/rules.ts:109 (RuleEngineRuleModel.create)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)",
+          "transaction": "callback"
+        },
+        {
+          "table": "ruleEngineRules",
+          "effect": "insert",
+          "at": "packages/trpc/models/rules.ts:92 (RuleEngineRuleModel.create)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)",
+          "transaction": "callback"
+        }
+      ],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 8,
+      "observed": false,
+      "notEstablished": [
+        "6 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:trpc.rules.delete",
+      "reads": [
+        "ruleEngineRules"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 8,
+      "observed": false,
+      "notEstablished": [
+        "3 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:trpc.rules.list",
+      "reads": [
+        "ruleEngineRules"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 7,
+      "observed": false,
+      "notEstablished": [
+        "2 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:trpc.rules.update",
+      "reads": [
+        "bookmarkLists",
+        "bookmarkTags",
+        "listCollaborators",
+        "ruleEngineRules"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 9,
+      "observed": false,
+      "notEstablished": [
+        "3 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:trpc.subscriptions.createCheckoutSession",
+      "reads": [
+        "user"
+      ],
+      "creates": [
+        {
+          "table": "subscriptions",
+          "effect": "insert",
+          "at": "packages/trpc/routers/subscriptions.ts:508 (subscriptionsRouter.createCheckoutSession)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)"
+        }
+      ],
+      "changes": [
+        {
+          "table": "subscriptions",
+          "effect": "update",
+          "at": "packages/trpc/routers/subscriptions.ts:515 (subscriptionsRouter.createCheckoutSession)",
+          "filter": "subscriptions.userId = ctx.user.id ← principal ctx.user.id (set by authedProcedure.isAuthed)",
+          "principal": "principal-filter"
+        }
+      ],
+      "deletes": [],
+      "principal": "every write filtered by the principal",
+      "guards": 8,
+      "observed": false,
+      "notEstablished": [
+        "7 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:trpc.subscriptions.createPortalSession",
+      "reads": [
+        "subscriptions"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 8,
+      "observed": false,
+      "notEstablished": [
+        "6 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:trpc.subscriptions.getQuotaUsage",
+      "reads": [
+        "assets",
+        "bookmarks",
+        "user"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 7,
+      "observed": false,
+      "notEstablished": [
+        "2 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:trpc.subscriptions.getSubscriptionPrice",
+      "reads": [],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 7,
+      "observed": false,
+      "notEstablished": [
+        "2 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:trpc.subscriptions.getSubscriptionStatus",
+      "reads": [
+        "inAppSubscriptions",
+        "subscriptions",
+        "user"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 7,
+      "observed": false,
+      "notEstablished": [
+        "2 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:trpc.subscriptions.handleRevenueCatWebhook",
+      "reads": [
+        "inAppSubscriptions",
+        "subscriptions",
+        "user"
+      ],
+      "creates": [
+        {
+          "table": "inAppSubscriptions",
+          "effect": "insert",
+          "at": "packages/trpc/lib/revenueCat.ts:323 (fetchAndStoreRevenueCatState)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)",
+          "transaction": "callback"
+        }
+      ],
+      "changes": [
+        {
+          "table": "user",
+          "effect": "update",
+          "at": "packages/trpc/lib/subscriptionEntitlements.ts:56 (applyUserTierQuotas)",
+          "filter": "user.id = userId ← unresolved user.id",
+          "principal": "unknown",
+          "transaction": "handle"
+        },
+        {
+          "table": "user",
+          "effect": "update",
+          "at": "packages/trpc/lib/subscriptionEntitlements.ts:78 (applyUserTierQuotas)",
+          "filter": "user.id = userId ← unresolved user.id",
+          "principal": "unknown",
+          "transaction": "handle"
+        }
+      ],
+      "deletes": [],
+      "principal": "not established",
+      "guards": 5,
+      "observed": false,
+      "notEstablished": [
+        "16 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:trpc.subscriptions.handleWebhook",
+      "reads": [
+        "inAppSubscriptions",
+        "subscriptions",
+        "user"
+      ],
+      "creates": [],
+      "changes": [
+        {
+          "table": "subscriptions",
+          "effect": "update",
+          "at": "packages/trpc/routers/subscriptions.ts:181 (syncStripeDataToDatabase)",
+          "filter": "subscriptions.stripeCustomerId = customerId ← unresolved customerId",
+          "principal": "unknown",
+          "transaction": "callback"
+        },
+        {
+          "table": "subscriptions",
+          "effect": "update",
+          "at": "packages/trpc/routers/subscriptions.ts:264 (syncStripeDataToDatabase)",
+          "filter": "subscriptions.stripeCustomerId = customerId ← unresolved customerId",
+          "principal": "unknown",
+          "transaction": "callback"
+        },
+        {
+          "table": "user",
+          "effect": "update",
+          "at": "packages/trpc/lib/subscriptionEntitlements.ts:56 (applyUserTierQuotas)",
+          "filter": "user.id = userId ← unresolved existingSubscription.userId",
+          "principal": "unknown",
+          "transaction": "handle"
+        },
+        {
+          "table": "user",
+          "effect": "update",
+          "at": "packages/trpc/lib/subscriptionEntitlements.ts:78 (applyUserTierQuotas)",
+          "filter": "user.id = userId ← unresolved existingSubscription.userId",
+          "principal": "unknown",
+          "transaction": "handle"
+        }
+      ],
+      "deletes": [],
+      "principal": "not established",
+      "guards": 5,
+      "observed": false,
+      "notEstablished": [
+        "13 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:trpc.subscriptions.syncWithRevenueCat",
+      "reads": [
+        "inAppSubscriptions",
+        "subscriptions",
+        "user"
+      ],
+      "creates": [
+        {
+          "table": "inAppSubscriptions",
+          "effect": "insert",
+          "at": "packages/trpc/lib/revenueCat.ts:323 (fetchAndStoreRevenueCatState)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)",
+          "transaction": "callback"
+        }
+      ],
+      "changes": [
+        {
+          "table": "user",
+          "effect": "update",
+          "at": "packages/trpc/lib/subscriptionEntitlements.ts:56 (applyUserTierQuotas)",
+          "filter": "user.id = userId ← principal ctx.user.id (set by authedProcedure.isAuthed)",
+          "principal": "principal-filter",
+          "transaction": "handle"
+        },
+        {
+          "table": "user",
+          "effect": "update",
+          "at": "packages/trpc/lib/subscriptionEntitlements.ts:78 (applyUserTierQuotas)",
+          "filter": "user.id = userId ← principal ctx.user.id (set by authedProcedure.isAuthed)",
+          "principal": "principal-filter",
+          "transaction": "handle"
+        }
+      ],
+      "deletes": [],
+      "principal": "every write filtered by the principal",
+      "guards": 7,
+      "observed": false,
+      "notEstablished": [
+        "14 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:trpc.subscriptions.syncWithStripe",
+      "reads": [
+        "inAppSubscriptions",
+        "subscriptions",
+        "user"
+      ],
+      "creates": [],
+      "changes": [
+        {
+          "table": "subscriptions",
+          "effect": "update",
+          "at": "packages/trpc/routers/subscriptions.ts:181 (syncStripeDataToDatabase)",
+          "filter": "subscriptions.stripeCustomerId = customerId ← unresolved subscription.stripeCustomerId",
+          "principal": "unknown",
+          "transaction": "callback"
+        },
+        {
+          "table": "subscriptions",
+          "effect": "update",
+          "at": "packages/trpc/routers/subscriptions.ts:264 (syncStripeDataToDatabase)",
+          "filter": "subscriptions.stripeCustomerId = customerId ← unresolved subscription.stripeCustomerId",
+          "principal": "unknown",
+          "transaction": "callback"
+        },
+        {
+          "table": "user",
+          "effect": "update",
+          "at": "packages/trpc/lib/subscriptionEntitlements.ts:56 (applyUserTierQuotas)",
+          "filter": "user.id = userId ← unresolved existingSubscription.userId",
+          "principal": "unknown",
+          "transaction": "handle"
+        },
+        {
+          "table": "user",
+          "effect": "update",
+          "at": "packages/trpc/lib/subscriptionEntitlements.ts:78 (applyUserTierQuotas)",
+          "filter": "user.id = userId ← unresolved existingSubscription.userId",
+          "principal": "unknown",
+          "transaction": "handle"
+        }
+      ],
+      "deletes": [],
+      "principal": "not established",
+      "guards": 7,
+      "observed": false,
+      "notEstablished": [
+        "13 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:trpc.subscriptions.updateSubscriptionTier",
+      "reads": [
+        "inAppSubscriptions",
+        "subscriptions",
+        "user"
+      ],
+      "creates": [],
+      "changes": [
+        {
+          "table": "user",
+          "effect": "update",
+          "at": "packages/trpc/lib/subscriptionEntitlements.ts:56 (applyUserTierQuotas)",
+          "filter": "user.id = userId ← unresolved user.id",
+          "principal": "unknown",
+          "transaction": "handle"
+        },
+        {
+          "table": "user",
+          "effect": "update",
+          "at": "packages/trpc/lib/subscriptionEntitlements.ts:78 (applyUserTierQuotas)",
+          "filter": "user.id = userId ← unresolved user.id",
+          "principal": "unknown",
+          "transaction": "handle"
+        },
+        {
+          "table": "user",
+          "effect": "update",
+          "at": "packages/trpc/routers/subscriptions.ts:700 (subscriptionsRouter.updateSubscriptionTier)",
+          "filter": "user.id = user.id ← unresolved user.id",
+          "principal": "unknown",
+          "transaction": "callback"
+        },
+        {
+          "table": "user",
+          "effect": "update",
+          "at": "packages/trpc/routers/subscriptions.ts:724 (subscriptionsRouter.updateSubscriptionTier)",
+          "filter": "user.id = user.id ← unresolved user.id",
+          "principal": "unknown"
+        }
+      ],
+      "deletes": [],
+      "principal": "not established",
+      "guards": 8,
+      "observed": false,
+      "notEstablished": [
+        "8 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:trpc.tags.create",
+      "reads": [],
+      "creates": [
+        {
+          "table": "bookmarkTags",
+          "effect": "insert",
+          "at": "packages/trpc/models/tags.ts:64 (Tag.create)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)"
+        }
+      ],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 8,
+      "observed": false,
+      "notEstablished": [
+        "5 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:trpc.tags.delete",
+      "reads": [
+        "bookmarkTags"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 8,
+      "observed": false,
+      "notEstablished": [
+        "3 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:trpc.tags.deleteUnused",
+      "reads": [
+        "tagsOnBookmarks"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [
+        {
+          "table": "bookmarkTags",
+          "effect": "delete",
+          "at": "packages/trpc/models/tags.ts:187 (Tag.deleteUnused)",
+          "filter": "bookmarkTags.userId = ctx.user.id ← principal ctx.user.id (set by authedProcedure.isAuthed) AND (subquery) not exists ctx.db.select( { id : tagsOnBookmarks.tagId } ) .from(tagsOnBookmarks) .where(eq(tagsOnBookmarks.tagId, bookmarkTags.id) )",
+          "principal": "principal-filter"
+        }
+      ],
+      "principal": "every write filtered by the principal",
+      "guards": 7,
+      "observed": false,
+      "notEstablished": [
+        "2 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:trpc.tags.get",
+      "reads": [
+        "bookmarkTags"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 8,
+      "observed": false,
+      "notEstablished": [
+        "3 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:trpc.tags.list",
+      "reads": [
+        "bookmarkTags",
+        "tagsOnBookmarks"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 7,
+      "observed": false,
+      "notEstablished": [
+        "2 unresolved call(s)",
+        "1 filter(s) not fully read"
+      ]
+    },
+    {
+      "operation": "operation:trpc.tags.merge",
+      "reads": [
+        "bookmarkTags"
+      ],
+      "creates": [
+        {
+          "table": "tagsOnBookmarks",
+          "effect": "insert",
+          "at": "packages/trpc/models/tags.ts:261 (Tag.merge)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)",
+          "transaction": "callback"
+        }
+      ],
+      "changes": [],
+      "deletes": [
+        {
+          "table": "bookmarkTags",
+          "effect": "delete",
+          "at": "packages/trpc/models/tags.ts:273 (Tag.merge)",
+          "filter": "bookmarkTags.id in input.fromTagIds ← input input.fromTagIds AND bookmarkTags.userId = ctx.user.id ← principal ctx.user.id (set by authedProcedure.isAuthed)",
+          "principal": "principal-filter",
+          "transaction": "callback"
+        },
+        {
+          "table": "tagsOnBookmarks",
+          "effect": "delete",
+          "at": "packages/trpc/models/tags.ts:254 (Tag.merge)",
+          "filter": "tagsOnBookmarks.tagId in input.fromTagIds ← input input.fromTagIds",
+          "principal": "no-principal-filter",
+          "transaction": "callback"
+        }
+      ],
+      "principal": "some writes filtered by the principal, the others not",
+      "guards": 7,
+      "observed": false,
+      "notEstablished": [
+        "4 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:trpc.tags.update",
+      "reads": [
+        "bookmarkTags"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 8,
+      "observed": false,
+      "notEstablished": [
+        "4 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:trpc.users.bookmarkCounts",
+      "reads": [
+        "bookmarks",
+        "user"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 7,
+      "observed": false,
+      "notEstablished": [
+        "2 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:trpc.users.delete",
+      "reads": [
+        "subscriptions"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [
+        {
+          "table": "user",
+          "effect": "delete",
+          "at": "packages/trpc/models/users.ts:188 (User.deleteInternal)",
+          "filter": "user.id = userId ← input input.userId",
+          "principal": "no-principal-filter"
+        }
+      ],
+      "principal": "no write filtered by the principal",
+      "guards": 9,
+      "observed": false,
+      "notEstablished": [
+        "8 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:trpc.users.deleteAccount",
+      "reads": [
+        "account",
+        "subscriptions",
+        "user"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [
+        {
+          "table": "user",
+          "effect": "delete",
+          "at": "packages/trpc/models/users.ts:188 (User.deleteInternal)",
+          "filter": "user.id = userId ← unresolved this.user.id",
+          "principal": "unknown"
+        }
+      ],
+      "principal": "not established",
+      "guards": 8,
+      "observed": false,
+      "notEstablished": [
+        "8 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:trpc.users.hasWrapped",
+      "reads": [
+        "bookmarks",
+        "user"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 7,
+      "observed": false,
+      "notEstablished": [
+        "2 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:trpc.users.list",
+      "reads": [
+        "user"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 8,
+      "observed": false,
+      "notEstablished": [
+        "2 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:trpc.users.settings",
+      "reads": [
+        "user"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 7,
+      "observed": false,
+      "notEstablished": [
+        "2 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:trpc.users.stats",
+      "reads": [
+        "assets",
+        "bookmarkLinks",
+        "bookmarkLists",
+        "bookmarkTags",
+        "bookmarks",
+        "highlights",
+        "tagsOnBookmarks",
+        "user"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 7,
+      "observed": false,
+      "notEstablished": [
+        "6 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:trpc.users.updateAvatar",
+      "reads": [
+        "assets",
+        "user"
+      ],
+      "creates": [],
+      "changes": [
+        {
+          "table": "assets",
+          "effect": "update",
+          "at": "packages/trpc/models/users.ts:408 (User.updateAvatar)",
+          "filter": "assets.id = asset.id ← unresolved asset.id",
+          "principal": "unknown"
+        },
+        {
+          "table": "user",
+          "effect": "update",
+          "at": "packages/trpc/models/users.ts:418 (User.updateAvatar)",
+          "filter": "user.id = this.user.id ← unresolved this.user.id",
+          "principal": "unknown",
+          "transaction": "callback"
+        }
+      ],
+      "deletes": [
+        {
+          "table": "assets",
+          "effect": "delete",
+          "at": "packages/trpc/models/users.ts:428 (User.updateAvatar)",
+          "filter": "assets.id = previousAsset.id ← unresolved previousAsset.id",
+          "principal": "unknown",
+          "transaction": "callback"
+        }
+      ],
+      "principal": "not established",
+      "guards": 7,
+      "observed": false,
+      "notEstablished": [
+        "7 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:trpc.users.updateProfile",
+      "reads": [
+        "user"
+      ],
+      "creates": [],
+      "changes": [
+        {
+          "table": "user",
+          "effect": "update",
+          "at": "packages/trpc/models/users.ts:341 (User.updateProfile)",
+          "filter": "user.id = this.user.id ← unresolved this.user.id",
+          "principal": "unknown"
+        }
+      ],
+      "deletes": [],
+      "principal": "not established",
+      "guards": 7,
+      "observed": false,
+      "notEstablished": [
+        "2 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:trpc.users.updateSettings",
+      "reads": [
+        "user"
+      ],
+      "creates": [],
+      "changes": [
+        {
+          "table": "user",
+          "effect": "update",
+          "at": "packages/trpc/models/users.ts:317 (User.updateSettings)",
+          "filter": "user.id = this.user.id ← unresolved this.user.id",
+          "principal": "unknown"
+        }
+      ],
+      "deletes": [],
+      "principal": "not established",
+      "guards": 7,
+      "observed": false,
+      "notEstablished": [
+        "2 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:trpc.users.whoami",
+      "reads": [
+        "account",
+        "user"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 7,
+      "observed": false,
+      "notEstablished": [
+        "2 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:trpc.users.wrapped",
+      "reads": [
+        "bookmarkLinks",
+        "bookmarkLists",
+        "bookmarkTags",
+        "bookmarks",
+        "highlights",
+        "tagsOnBookmarks",
+        "user"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 7,
+      "observed": false,
+      "notEstablished": [
+        "8 unresolved call(s)",
+        "9 filter(s) not fully read"
+      ]
+    },
+    {
+      "operation": "operation:trpc.webhooks.create",
+      "reads": [
+        "webhooks"
+      ],
+      "creates": [
+        {
+          "table": "webhooks",
+          "effect": "insert",
+          "at": "packages/trpc/models/webhooks.repo.ts:28 (WebhooksRepo.create)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)"
+        }
+      ],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 8,
+      "observed": false,
+      "notEstablished": [
+        "2 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:trpc.webhooks.delete",
+      "reads": [
+        "webhooks"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [
+        {
+          "table": "webhooks",
+          "effect": "delete",
+          "at": "packages/trpc/models/webhooks.repo.ts:56 (WebhooksRepo.delete)",
+          "filter": "webhooks.id = id ← context ctx.webhook.id (set by ensureWebhookOwnership)",
+          "principal": "no-principal-filter"
+        }
+      ],
+      "principal": "no write filtered by the principal",
+      "guards": 9,
+      "observed": false,
+      "notEstablished": [
+        "2 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:trpc.webhooks.list",
+      "reads": [
+        "webhooks"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 8,
+      "observed": false,
+      "notEstablished": [
+        "2 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:trpc.webhooks.update",
+      "reads": [
+        "webhooks"
+      ],
+      "creates": [],
+      "changes": [
+        {
+          "table": "webhooks",
+          "effect": "update",
+          "at": "packages/trpc/models/webhooks.repo.ts:67 (WebhooksRepo.update)",
+          "filter": "webhooks.id = id ← context ctx.webhook.id (set by ensureWebhookOwnership)",
+          "principal": "no-principal-filter"
+        }
+      ],
+      "deletes": [],
+      "principal": "no write filtered by the principal",
+      "guards": 9,
+      "observed": false,
+      "notEstablished": [
+        "2 unresolved call(s)"
+      ]
+    }
+  ],
+  "lifecycle": [
+    {
+      "table": "account",
+      "deletedBy": [
+        "operation:trpc.users.delete",
+        "operation:trpc.users.deleteAccount"
+      ],
+      "onDelete": [],
+      "applicationCleanup": []
+    },
+    {
+      "table": "apiKey",
+      "deletedBy": [
+        "operation:trpc.apiKeys.revoke",
+        "operation:trpc.users.delete",
+        "operation:trpc.users.deleteAccount"
+      ],
+      "onDelete": [],
+      "applicationCleanup": []
+    },
+    {
+      "table": "assets",
+      "deletedBy": [
+        "operation:trpc.assets.detachAsset",
+        "operation:trpc.assets.replaceAsset",
+        "operation:trpc.backups.delete",
+        "operation:trpc.bookmarks.deleteBookmark",
+        "operation:trpc.users.delete",
+        "operation:trpc.users.deleteAccount",
+        "operation:trpc.users.updateAvatar"
+      ],
+      "onDelete": [
+        {
+          "table": "backups",
+          "action": "cascade",
+          "enforcement": "database: enforced by the database"
+        }
+      ],
+      "applicationCleanup": [
+        {
+          "operation": "operation:trpc.backups.delete",
+          "tables": [
+            {
+              "table": "backups",
+              "relation": "declared",
+              "declaredCascade": "enforced"
+            }
+          ],
+          "ifCleanupFails": "every delete runs in a transaction as the code reads (a handle or a callback): a failing statement should roll the others back with it; not observed"
+        }
+      ]
+    },
+    {
+      "table": "backups",
+      "deletedBy": [
+        "operation:trpc.assets.detachAsset",
+        "operation:trpc.assets.replaceAsset",
+        "operation:trpc.backups.delete",
+        "operation:trpc.bookmarks.deleteBookmark",
+        "operation:trpc.users.delete",
+        "operation:trpc.users.deleteAccount",
+        "operation:trpc.users.updateAvatar"
+      ],
+      "onDelete": [],
+      "applicationCleanup": []
+    },
+    {
+      "table": "bookmarkAssets",
+      "deletedBy": [
+        "operation:trpc.bookmarks.deleteBookmark",
+        "operation:trpc.users.delete",
+        "operation:trpc.users.deleteAccount"
+      ],
+      "onDelete": [],
+      "applicationCleanup": []
+    },
+    {
+      "table": "bookmarkLinks",
+      "deletedBy": [
+        "operation:trpc.bookmarks.deleteBookmark",
+        "operation:trpc.users.delete",
+        "operation:trpc.users.deleteAccount"
+      ],
+      "onDelete": [],
+      "applicationCleanup": []
+    },
+    {
+      "table": "bookmarkLists",
+      "deletedBy": [
+        "operation:trpc.users.delete",
+        "operation:trpc.users.deleteAccount"
+      ],
+      "onDelete": [
+        {
+          "table": "bookmarkLists",
+          "action": "set null",
+          "enforcement": "database: enforced by the database"
+        },
+        {
+          "table": "bookmarksInLists",
+          "action": "cascade",
+          "enforcement": "database: enforced by the database"
+        },
+        {
+          "table": "importSessions",
+          "action": "set null",
+          "enforcement": "database: enforced by the database"
+        },
+        {
+          "table": "listCollaborators",
+          "action": "cascade",
+          "enforcement": "database: enforced by the database"
+        },
+        {
+          "table": "bookmarksInLists",
+          "action": "cascade",
+          "enforcement": "database: enforced by the database"
+        },
+        {
+          "table": "listInvitations",
+          "action": "cascade",
+          "enforcement": "database: enforced by the database"
+        },
+        {
+          "table": "ruleEngineActions",
+          "action": "cascade",
+          "enforcement": "database: enforced by the database"
+        }
+      ],
+      "applicationCleanup": []
+    },
+    {
+      "table": "bookmarkTags",
+      "deletedBy": [
+        "operation:trpc.tags.deleteUnused",
+        "operation:trpc.tags.merge",
+        "operation:trpc.users.delete",
+        "operation:trpc.users.deleteAccount"
+      ],
+      "onDelete": [
+        {
+          "table": "ruleEngineActions",
+          "action": "cascade",
+          "enforcement": "database: enforced by the database"
+        },
+        {
+          "table": "ruleEngineRules",
+          "action": "cascade",
+          "enforcement": "database: enforced by the database"
+        },
+        {
+          "table": "ruleEngineActions",
+          "action": "cascade",
+          "enforcement": "database: enforced by the database"
+        },
+        {
+          "table": "tagsOnBookmarks",
+          "action": "cascade",
+          "enforcement": "database: enforced by the database"
+        }
+      ],
+      "applicationCleanup": [
+        {
+          "operation": "operation:trpc.tags.merge",
+          "tables": [
+            {
+              "table": "tagsOnBookmarks",
+              "relation": "declared",
+              "declaredCascade": "enforced"
+            }
+          ],
+          "ifCleanupFails": "every delete runs in a transaction as the code reads (a handle or a callback): a failing statement should roll the others back with it; not observed"
+        }
+      ]
+    },
+    {
+      "table": "bookmarkTexts",
+      "deletedBy": [
+        "operation:trpc.bookmarks.deleteBookmark",
+        "operation:trpc.users.delete",
+        "operation:trpc.users.deleteAccount"
+      ],
+      "onDelete": [],
+      "applicationCleanup": []
+    },
+    {
+      "table": "bookmarks",
+      "deletedBy": [
+        "operation:trpc.bookmarks.deleteBookmark",
+        "operation:trpc.users.delete",
+        "operation:trpc.users.deleteAccount"
+      ],
+      "onDelete": [
+        {
+          "table": "assets",
+          "action": "cascade",
+          "enforcement": "database: enforced by the database"
+        },
+        {
+          "table": "backups",
+          "action": "cascade",
+          "enforcement": "database: enforced by the database"
+        },
+        {
+          "table": "bookmarkAssets",
+          "action": "cascade",
+          "enforcement": "database: enforced by the database"
+        },
+        {
+          "table": "bookmarkLinks",
+          "action": "cascade",
+          "enforcement": "database: enforced by the database"
+        },
+        {
+          "table": "bookmarkTexts",
+          "action": "cascade",
+          "enforcement": "database: enforced by the database"
+        },
+        {
+          "table": "bookmarksInLists",
+          "action": "cascade",
+          "enforcement": "database: enforced by the database"
+        },
+        {
+          "table": "highlights",
+          "action": "cascade",
+          "enforcement": "database: enforced by the database"
+        },
+        {
+          "table": "importSessionBookmarks",
+          "action": "cascade",
+          "enforcement": "database: enforced by the database"
+        },
+        {
+          "table": "importStagingBookmarks",
+          "action": "set null",
+          "enforcement": "database: enforced by the database"
+        },
+        {
+          "table": "rssFeedImports",
+          "action": "set null",
+          "enforcement": "database: enforced by the database"
+        },
+        {
+          "table": "tagsOnBookmarks",
+          "action": "cascade",
+          "enforcement": "database: enforced by the database"
+        },
+        {
+          "table": "userReadingProgress",
+          "action": "cascade",
+          "enforcement": "database: enforced by the database"
+        }
+      ],
+      "applicationCleanup": []
+    },
+    {
+      "table": "bookmarksInLists",
+      "deletedBy": [
+        "operation:trpc.bookmarks.deleteBookmark",
+        "operation:trpc.users.delete",
+        "operation:trpc.users.deleteAccount"
+      ],
+      "onDelete": [],
+      "applicationCleanup": []
+    },
+    {
+      "table": "chatMessages",
+      "deletedBy": [
+        "operation:trpc.users.delete",
+        "operation:trpc.users.deleteAccount"
+      ],
+      "onDelete": [],
+      "applicationCleanup": []
+    },
+    {
+      "table": "chatSessions",
+      "deletedBy": [
+        "operation:trpc.users.delete",
+        "operation:trpc.users.deleteAccount"
+      ],
+      "onDelete": [
+        {
+          "table": "chatMessages",
+          "action": "cascade",
+          "enforcement": "database: enforced by the database"
+        }
+      ],
+      "applicationCleanup": []
+    },
+    {
+      "table": "customPrompts",
+      "deletedBy": [
+        "operation:trpc.prompts.delete",
+        "operation:trpc.users.delete",
+        "operation:trpc.users.deleteAccount"
+      ],
+      "onDelete": [],
+      "applicationCleanup": []
+    },
+    {
+      "table": "highlights",
+      "deletedBy": [
+        "operation:trpc.bookmarks.deleteBookmark",
+        "operation:trpc.highlights.delete",
+        "operation:trpc.users.delete",
+        "operation:trpc.users.deleteAccount"
+      ],
+      "onDelete": [],
+      "applicationCleanup": []
+    },
+    {
+      "table": "importSessionBookmarks",
+      "deletedBy": [
+        "operation:trpc.bookmarks.deleteBookmark",
+        "operation:trpc.importSessions.deleteImportSession",
+        "operation:trpc.users.delete",
+        "operation:trpc.users.deleteAccount"
+      ],
+      "onDelete": [],
+      "applicationCleanup": []
+    },
+    {
+      "table": "importSessions",
+      "deletedBy": [
+        "operation:trpc.importSessions.deleteImportSession",
+        "operation:trpc.users.delete",
+        "operation:trpc.users.deleteAccount"
+      ],
+      "onDelete": [
+        {
+          "table": "importSessionBookmarks",
+          "action": "cascade",
+          "enforcement": "database: enforced by the database"
+        },
+        {
+          "table": "importStagingBookmarks",
+          "action": "cascade",
+          "enforcement": "database: enforced by the database"
+        }
+      ],
+      "applicationCleanup": []
+    },
+    {
+      "table": "importStagingBookmarks",
+      "deletedBy": [
+        "operation:trpc.importSessions.deleteImportSession",
+        "operation:trpc.users.delete",
+        "operation:trpc.users.deleteAccount"
+      ],
+      "onDelete": [],
+      "applicationCleanup": []
+    },
+    {
+      "table": "inAppSubscriptions",
+      "deletedBy": [
+        "operation:trpc.users.delete",
+        "operation:trpc.users.deleteAccount"
+      ],
+      "onDelete": [],
+      "applicationCleanup": []
+    },
+    {
+      "table": "invites",
+      "deletedBy": [
+        "operation:trpc.invites.accept",
+        "operation:trpc.invites.revoke",
+        "operation:trpc.users.delete",
+        "operation:trpc.users.deleteAccount"
+      ],
+      "onDelete": [],
+      "applicationCleanup": []
+    },
+    {
+      "table": "listCollaborators",
+      "deletedBy": [
+        "operation:trpc.users.delete",
+        "operation:trpc.users.deleteAccount"
+      ],
+      "onDelete": [
+        {
+          "table": "bookmarksInLists",
+          "action": "cascade",
+          "enforcement": "database: enforced by the database"
+        }
+      ],
+      "applicationCleanup": []
+    },
+    {
+      "table": "listInvitations",
+      "deletedBy": [
+        "operation:trpc.users.delete",
+        "operation:trpc.users.deleteAccount"
+      ],
+      "onDelete": [],
+      "applicationCleanup": []
+    },
+    {
+      "table": "rssFeedImports",
+      "deletedBy": [
+        "operation:trpc.feeds.delete",
+        "operation:trpc.users.delete",
+        "operation:trpc.users.deleteAccount"
+      ],
+      "onDelete": [],
+      "applicationCleanup": []
+    },
+    {
+      "table": "rssFeeds",
+      "deletedBy": [
+        "operation:trpc.feeds.delete",
+        "operation:trpc.users.delete",
+        "operation:trpc.users.deleteAccount"
+      ],
+      "onDelete": [
+        {
+          "table": "rssFeedImports",
+          "action": "cascade",
+          "enforcement": "database: enforced by the database"
+        }
+      ],
+      "applicationCleanup": []
+    },
+    {
+      "table": "ruleEngineActions",
+      "deletedBy": [
+        "operation:trpc.tags.deleteUnused",
+        "operation:trpc.tags.merge",
+        "operation:trpc.users.delete",
+        "operation:trpc.users.deleteAccount"
+      ],
+      "onDelete": [],
+      "applicationCleanup": []
+    },
+    {
+      "table": "ruleEngineRules",
+      "deletedBy": [
+        "operation:trpc.tags.deleteUnused",
+        "operation:trpc.tags.merge",
+        "operation:trpc.users.delete",
+        "operation:trpc.users.deleteAccount"
+      ],
+      "onDelete": [
+        {
+          "table": "ruleEngineActions",
+          "action": "cascade",
+          "enforcement": "database: enforced by the database"
+        }
+      ],
+      "applicationCleanup": []
+    },
+    {
+      "table": "session",
+      "deletedBy": [
+        "operation:trpc.admin.resetPassword",
+        "operation:trpc.users.delete",
+        "operation:trpc.users.deleteAccount"
+      ],
+      "onDelete": [],
+      "applicationCleanup": []
+    },
+    {
+      "table": "subscriptions",
+      "deletedBy": [
+        "operation:trpc.users.delete",
+        "operation:trpc.users.deleteAccount"
+      ],
+      "onDelete": [],
+      "applicationCleanup": []
+    },
+    {
+      "table": "tagsOnBookmarks",
+      "deletedBy": [
+        "operation:trpc.bookmarks.deleteBookmark",
+        "operation:trpc.bookmarks.updateTags",
+        "operation:trpc.tags.deleteUnused",
+        "operation:trpc.tags.merge",
+        "operation:trpc.users.delete",
+        "operation:trpc.users.deleteAccount"
+      ],
+      "onDelete": [],
+      "applicationCleanup": []
+    },
+    {
+      "table": "user",
+      "deletedBy": [
+        "operation:trpc.users.delete",
+        "operation:trpc.users.deleteAccount"
+      ],
+      "onDelete": [
+        {
+          "table": "account",
+          "action": "cascade",
+          "enforcement": "database: enforced by the database"
+        },
+        {
+          "table": "apiKey",
+          "action": "cascade",
+          "enforcement": "database: enforced by the database"
+        },
+        {
+          "table": "assets",
+          "action": "cascade",
+          "enforcement": "database: enforced by the database"
+        },
+        {
+          "table": "backups",
+          "action": "cascade",
+          "enforcement": "database: enforced by the database"
+        },
+        {
+          "table": "backups",
+          "action": "cascade",
+          "enforcement": "database: enforced by the database"
+        },
+        {
+          "table": "bookmarkLists",
+          "action": "cascade",
+          "enforcement": "database: enforced by the database"
+        },
+        {
+          "table": "bookmarkLists",
+          "action": "set null",
+          "enforcement": "database: enforced by the database"
+        },
+        {
+          "table": "bookmarksInLists",
+          "action": "cascade",
+          "enforcement": "database: enforced by the database"
+        },
+        {
+          "table": "importSessions",
+          "action": "set null",
+          "enforcement": "database: enforced by the database"
+        },
+        {
+          "table": "listCollaborators",
+          "action": "cascade",
+          "enforcement": "database: enforced by the database"
+        },
+        {
+          "table": "bookmarksInLists",
+          "action": "cascade",
+          "enforcement": "database: enforced by the database"
+        },
+        {
+          "table": "listInvitations",
+          "action": "cascade",
+          "enforcement": "database: enforced by the database"
+        },
+        {
+          "table": "ruleEngineActions",
+          "action": "cascade",
+          "enforcement": "database: enforced by the database"
+        },
+        {
+          "table": "bookmarkTags",
+          "action": "cascade",
+          "enforcement": "database: enforced by the database"
+        },
+        {
+          "table": "ruleEngineActions",
+          "action": "cascade",
+          "enforcement": "database: enforced by the database"
+        },
+        {
+          "table": "ruleEngineRules",
+          "action": "cascade",
+          "enforcement": "database: enforced by the database"
+        },
+        {
+          "table": "ruleEngineActions",
+          "action": "cascade",
+          "enforcement": "database: enforced by the database"
+        },
+        {
+          "table": "tagsOnBookmarks",
+          "action": "cascade",
+          "enforcement": "database: enforced by the database"
+        },
+        {
+          "table": "bookmarks",
+          "action": "cascade",
+          "enforcement": "database: enforced by the database"
+        },
+        {
+          "table": "assets",
+          "action": "cascade",
+          "enforcement": "database: enforced by the database"
+        },
+        {
+          "table": "backups",
+          "action": "cascade",
+          "enforcement": "database: enforced by the database"
+        },
+        {
+          "table": "bookmarkAssets",
+          "action": "cascade",
+          "enforcement": "database: enforced by the database"
+        },
+        {
+          "table": "bookmarkLinks",
+          "action": "cascade",
+          "enforcement": "database: enforced by the database"
+        },
+        {
+          "table": "bookmarkTexts",
+          "action": "cascade",
+          "enforcement": "database: enforced by the database"
+        },
+        {
+          "table": "bookmarksInLists",
+          "action": "cascade",
+          "enforcement": "database: enforced by the database"
+        },
+        {
+          "table": "highlights",
+          "action": "cascade",
+          "enforcement": "database: enforced by the database"
+        },
+        {
+          "table": "importSessionBookmarks",
+          "action": "cascade",
+          "enforcement": "database: enforced by the database"
+        },
+        {
+          "table": "importStagingBookmarks",
+          "action": "set null",
+          "enforcement": "database: enforced by the database"
+        },
+        {
+          "table": "rssFeedImports",
+          "action": "set null",
+          "enforcement": "database: enforced by the database"
+        },
+        {
+          "table": "tagsOnBookmarks",
+          "action": "cascade",
+          "enforcement": "database: enforced by the database"
+        },
+        {
+          "table": "userReadingProgress",
+          "action": "cascade",
+          "enforcement": "database: enforced by the database"
+        },
+        {
+          "table": "chatSessions",
+          "action": "cascade",
+          "enforcement": "database: enforced by the database"
+        },
+        {
+          "table": "chatMessages",
+          "action": "cascade",
+          "enforcement": "database: enforced by the database"
+        },
+        {
+          "table": "customPrompts",
+          "action": "cascade",
+          "enforcement": "database: enforced by the database"
+        },
+        {
+          "table": "highlights",
+          "action": "cascade",
+          "enforcement": "database: enforced by the database"
+        },
+        {
+          "table": "importSessions",
+          "action": "cascade",
+          "enforcement": "database: enforced by the database"
+        },
+        {
+          "table": "importSessionBookmarks",
+          "action": "cascade",
+          "enforcement": "database: enforced by the database"
+        },
+        {
+          "table": "importStagingBookmarks",
+          "action": "cascade",
+          "enforcement": "database: enforced by the database"
+        },
+        {
+          "table": "inAppSubscriptions",
+          "action": "cascade",
+          "enforcement": "database: enforced by the database"
+        },
+        {
+          "table": "invites",
+          "action": "cascade",
+          "enforcement": "database: enforced by the database"
+        },
+        {
+          "table": "listCollaborators",
+          "action": "set null",
+          "enforcement": "database: enforced by the database"
+        },
+        {
+          "table": "listCollaborators",
+          "action": "cascade",
+          "enforcement": "database: enforced by the database"
+        },
+        {
+          "table": "bookmarksInLists",
+          "action": "cascade",
+          "enforcement": "database: enforced by the database"
+        },
+        {
+          "table": "listInvitations",
+          "action": "set null",
+          "enforcement": "database: enforced by the database"
+        },
+        {
+          "table": "listInvitations",
+          "action": "cascade",
+          "enforcement": "database: enforced by the database"
+        },
+        {
+          "table": "rssFeeds",
+          "action": "cascade",
+          "enforcement": "database: enforced by the database"
+        },
+        {
+          "table": "rssFeedImports",
+          "action": "cascade",
+          "enforcement": "database: enforced by the database"
+        },
+        {
+          "table": "ruleEngineActions",
+          "action": "cascade",
+          "enforcement": "database: enforced by the database"
+        },
+        {
+          "table": "ruleEngineRules",
+          "action": "cascade",
+          "enforcement": "database: enforced by the database"
+        },
+        {
+          "table": "ruleEngineActions",
+          "action": "cascade",
+          "enforcement": "database: enforced by the database"
+        },
+        {
+          "table": "session",
+          "action": "cascade",
+          "enforcement": "database: enforced by the database"
+        },
+        {
+          "table": "subscriptions",
+          "action": "cascade",
+          "enforcement": "database: enforced by the database"
+        },
+        {
+          "table": "userReadingProgress",
+          "action": "cascade",
+          "enforcement": "database: enforced by the database"
+        },
+        {
+          "table": "webhooks",
+          "action": "cascade",
+          "enforcement": "database: enforced by the database"
+        }
+      ],
+      "applicationCleanup": []
+    },
+    {
+      "table": "userReadingProgress",
+      "deletedBy": [
+        "operation:trpc.bookmarks.deleteBookmark",
+        "operation:trpc.users.delete",
+        "operation:trpc.users.deleteAccount"
+      ],
+      "onDelete": [],
+      "applicationCleanup": []
+    },
+    {
+      "table": "webhooks",
+      "deletedBy": [
+        "operation:trpc.users.delete",
+        "operation:trpc.users.deleteAccount",
+        "operation:trpc.webhooks.delete"
+      ],
+      "onDelete": [],
+      "applicationCleanup": []
+    }
+  ],
+  "unverified": {
+    "operationsWithoutPrincipalFilter": [
+      "operation:trpc.admin.adminRegenerateBookmarkEmbedding",
+      "operation:trpc.admin.updateUser",
+      "operation:trpc.assets.detachAsset",
+      "operation:trpc.assets.replaceAsset",
+      "operation:trpc.bookmarks.recrawlBookmark",
+      "operation:trpc.bookmarks.summarizeBookmark",
+      "operation:trpc.feeds.delete",
+      "operation:trpc.feeds.update",
+      "operation:trpc.highlights.delete",
+      "operation:trpc.highlights.update",
+      "operation:trpc.importSessions.deleteImportSession",
+      "operation:trpc.importSessions.finalizeImportStaging",
+      "operation:trpc.importSessions.pauseImportSession",
+      "operation:trpc.importSessions.resumeImportSession",
+      "operation:trpc.invites.resend",
+      "operation:trpc.invites.revoke",
+      "operation:trpc.users.delete",
+      "operation:trpc.webhooks.delete",
+      "operation:trpc.webhooks.update"
+    ],
+    "operationsNotEstablished": [
+      "operation:trpc.admin.forceStripeSync",
+      "operation:trpc.admin.regenerateAllBookmarkEmbeddings",
+      "operation:trpc.admin.resetPassword",
+      "operation:trpc.apiKeys.validate",
+      "operation:trpc.bookmarks.updateBookmark",
+      "operation:trpc.bookmarks.updateTags",
+      "operation:trpc.invites.accept",
+      "operation:trpc.subscriptions.handleRevenueCatWebhook",
+      "operation:trpc.subscriptions.handleWebhook",
+      "operation:trpc.subscriptions.syncWithStripe",
+      "operation:trpc.subscriptions.updateSubscriptionTier",
+      "operation:trpc.tags.merge",
+      "operation:trpc.users.deleteAccount",
+      "operation:trpc.users.updateAvatar",
+      "operation:trpc.users.updateProfile",
+      "operation:trpc.users.updateSettings"
+    ],
+    "unresolvedCalls": 635,
+    "filtersNotFullyRead": 36,
+    "drift": 6,
+    "note": "A principal filter is a filter, not an authorization guarantee; its absence is not a vulnerability (access may be decided by a guard or middleware). Unresolved calls may have effects not listed."
+  },
+  "scope": {
+    "provesAuthorization": false,
+    "provesRuntimeBehavior": false,
+    "describes": "the source at the graph's revision, read statically, with any runtime evidence the graph holds"
+  },
+  "digest": "sha256:fd0fd0e87b732a5eaf6f30c066b7d469e3ae2e483aa9be4df1089c81bbb95078"
+}

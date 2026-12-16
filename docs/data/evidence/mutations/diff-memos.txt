@@ -1,0 +1,21 @@
+memos: e0ce8569589b (b7de7e5ec14e) -> e0ce8569589b (733ab51692a6)  [not a direct successor]
+cited files changed (2):
+  store/db/sqlite/space.go
+  store/db/sqlite/user_delete.go
+WRITES THAT NOW TOUCH EVERY ROW (filter removed) (3):
+  operation:memos.api.MemoService.DeleteMemo: reaction delete in deleteReactionsByMemoIDsTx
+    - memo_id in clause ← unresolved clause ; tx handle
+    + NO FILTER: every row ; tx handle
+    principal: unknown -> no-principal-filter
+  operation:memos.api.SpaceService.DeleteSpace: reaction delete in deleteReactionsByMemoIDsTx
+    - memo_id in clause ← unresolved clause ; tx handle
+    + NO FILTER: every row ; tx handle
+    principal: unknown -> no-principal-filter
+  operation:memos.api.UserService.DeleteUser: reaction delete in deleteReactionsByMemoIDsTx
+    - memo_id in clause ← unresolved clause ; tx handle
+    + NO FILTER: every row ; tx handle
+    principal: unknown -> no-principal-filter
+record-level effects changed (other) (1):
+  operation:memos.api.SpaceService.DeclineSpaceInvitation: space_member delete in DB.DeclineSpaceInvitation
+    - space_id = decline.SpaceID ← unresolved decline.SpaceID AND status = store.SpaceMemberStatusInvited ← unresolved store.SpaceMemberStatusInvited AND user_id = decline.UserID ← unresolved decline.UserID ; tx opened-here
+    + space_id = decline.SpaceID ← unresolved decline.SpaceID AND status = store.SpaceMemberStatusInvited ← unresolved store.SpaceMemberStatusInvited ; tx opened-here

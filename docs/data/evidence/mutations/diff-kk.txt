@@ -1,0 +1,28 @@
+@karakeep/root: 27bf814dad41 (379505c81a7e) -> 27bf814dad41 (35b8a891e890)  [not a direct successor]
+cited files changed (5):
+  packages/trpc/auth.ts
+  packages/trpc/models/bookmarks.ts
+  packages/trpc/models/tags.ts
+  packages/trpc/routers/apiKeys.ts
+  packages/trpc/routers/prompts.ts
+WRITES THAT LOST A PRINCIPAL FILTER (5):
+  operation:trpc.apiKeys.revoke: apiKey delete in apiKeysAppRouter.revoke
+    - apiKey.id = input.id ← input input.id AND apiKey.userId = ctx.user.id ← principal ctx.user.id (set by authedProcedure.isAuthed)
+    + apiKey.id = input.id ← input input.id
+    principal: principal-filter -> no-principal-filter
+  operation:trpc.bookmarks.deleteBookmark: bookmarks delete in Bookmark.delete
+    - bookmarks.id = this.bookmark.id ← unresolved this.bookmark.id AND bookmarks.userId = this.ctx.user.id ← principal this.ctx.user.id
+    + bookmarks.id = this.bookmark.id ← unresolved this.bookmark.id
+    principal: principal-filter -> unknown
+  operation:trpc.prompts.delete: customPrompts delete in promptsAppRouter.delete
+    - customPrompts.id = input.promptId ← input input.promptId AND customPrompts.userId = ctx.user.id ← principal ctx.user.id (set by authedProcedure.isAuthed)
+    + customPrompts.id = input.promptId ← input input.promptId AND customPrompts.userId = input.promptId ← input input.promptId
+    principal: principal-filter -> no-principal-filter
+  operation:trpc.prompts.update: customPrompts update in promptsAppRouter.update
+    - customPrompts.id = input.promptId ← input input.promptId AND customPrompts.userId = ctx.user.id ← principal ctx.user.id (set by authedProcedure.isAuthed) ; sets appliesTo,enabled,text
+    + customPrompts.id = input.promptId ← input input.promptId  + UNREAD: sql `${customPrompts.userId} = ${ctx.user.id}` ; sets appliesTo,enabled,text
+    principal: principal-filter -> unknown
+  operation:trpc.tags.deleteUnused: bookmarkTags delete in Tag.deleteUnused
+    - (subquery) not exists ctx.db.select( { id : tagsOnBookmarks.tagId } ) .from(tagsOnBookmarks) .where(eq(tagsOnBookmarks.tagId, bookmarkTags.id) ) AND bookmarkTags.userId = ctx.user.id ← principal ctx.user.id (set by authedProcedure.isAuthed)
+    + (subquery) not exists ctx.db.select( { id : tagsOnBookmarks.tagId } ) .from(tagsOnBookmarks) .where(eq(tagsOnBookmarks.tagId, bookmarkTags.id) ) AND bookmarkTags.userId = ctx.user.id ← principal ctx.user.id (set by authedProcedure.isAuthed) [only when !(ctx.user.role === 'admin')]
+    principal: principal-filter -> conditional-principal-filter

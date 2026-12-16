@@ -1,0 +1,4 @@
+operation:trpc.backups.delete deletes backups:
+  backups delete via Backup.delete (packages/trpc/models/backups.ts:129, depth 1) [tx callback]: backups.id = this.backup.id ← unresolved this.backup.id AND backups.userId = this.ctx.user.id ← principal this.ctx.user.id
+  also deletes, relation to backups not established: assets
+  if a cleanup statement fails: every delete runs in a transaction as the code reads (a handle or a callback): a failing statement should roll the others back with it; not observed

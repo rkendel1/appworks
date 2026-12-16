@@ -14,7 +14,7 @@
  * A job record never decides anything: the project record and its evidence do.
  */
 import { createHash, randomUUID } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { delimiter, dirname, join } from "node:path";
 import { analyzeDataModel, analyzeTypeScript, assessRepository, gitIdentity, verifyAssessment, type ApplicationAssessment } from "@appport/assessment";
@@ -38,7 +38,7 @@ import { sha256, Store, type Collection, type Write } from "./store.js";
 import { investigate, INVESTIGATION_FORMAT, type Investigation, type InvestigationLimits } from "./agent/investigator.js";
 import { scoreInvestigation, type InvestigationReference, type RunScore } from "./agent/evaluate.js";
 import type { AgentAdapter } from "./agent/contract.js";
-import { buildGraph, checkFinding, locateCallSites, diffGraphs, FINDINGS_FORMAT, GRAPH_FORMAT, READABLE_GRAPH_FORMATS, GraphError, impact, summarize, goTestFailure, goTestOutput, goTestVerdict, intact, jestAssertions, jestSuiteError, jestVerdict, parseIstanbulCoverage, stateChangesOf, OBSERVATION_PLAN_FORMAT, outcomeOf, parseGoCoverProfile, RUNTIME_EVIDENCE_FORMAT, sealPlan, sealRuntime, type ObservationPlan, type PlannedTest, type RuntimeEvidence, type TestRun, type CapabilityGraph, type GraphNode, type FindingReview, type FindingsDocument, type GraphDiff, type Impact } from "@appport/capability-graph";
+import { buildGraph, checkFinding, locateCallSites, diffGraphs, FINDINGS_FORMAT, GRAPH_FORMAT, READABLE_GRAPH_FORMATS, GraphError, impact, summarize, goTestFailure, goTestOutput, goTestVerdict, intact, jestAssertions, jestSuiteError, jestVerdict, parseIstanbulCoverage, stateChangesOf, OBSERVATION_PLAN_FORMAT, outcomeOf, parseGoCoverProfile, RUNTIME_EVIDENCE_FORMAT, runtimeSourceChanges, runtimeSourcePaths, sealPlan, sealRuntime, type ObservationPlan, type PlannedTest, type RuntimeEvidence, type TestRun, type CapabilityGraph, type GraphNode, type FindingReview, type FindingsDocument, type GraphDiff, type Impact } from "@appport/capability-graph";
 
 export interface WorkspaceOptions {
   /** The workspace home: FeltDB state, artifact bodies and isolated checkouts. */
@@ -1420,7 +1420,15 @@ export class Workspace {
           const assertions = typescript ? jestAssertions(r.result ?? "") : [];
           return { node: t.node, name: t.name, argv: t.argv, startedAt: r.startedAt, durationMs: r.durationMs, exitCode: r.exitCode, signal: r.signal, outcome: outcomeOf(r.exitCode, r.timedOut, verdict), verdict, ...(coverage ? { coverage } : {}), ...(r.output.length > 8192 ? { outputHead: r.output.slice(0, 4096) } : {}), outputTail: r.output.slice(-4096), outputDigest: sha(r.output), ...(note ? { note } : {}), ...(t.origin ? { origin: t.origin } : {}), ...(t.expects?.length ? { expects: t.expects } : {}), ...(assertions.length ? { assertions } : {}), ...(t.origin === "probe" && stateChangesOf(typescript ? r.output : goTestOutput(r.output)).length ? { stateChanges: stateChangesOf(typescript ? r.output : goTestOutput(r.output)) } : {}) };
         });
-        evidence = sealRuntime({ format: RUNTIME_EVIDENCE_FORMAT, plan: plan.digest, approval: approval.id, application: plan.application, graph: plan.graph, assessment: plan.assessment, operation: plan.operation, handler: plan.handler, runner: { toolchain: observed.toolchain, platform: `${process.platform}-${process.arch}` }, ...(observed.prepared.length ? { prepared: observed.prepared.map((x) => ({ name: x.name, exitCode: x.exitCode, durationMs: x.durationMs, ...(x.output.length > 8192 ? { outputHead: x.output.slice(0, 4096) } : {}), outputTail: x.output.slice(-4096), outputDigest: sha(x.output) })) } : {}), runs, scope: { provesSemantics: false, provesAuthorization: false, provesProductionBehavior: false } });
+        // The files this evidence speaks for, as they ran: a graph of a checkout whose files differ will not carry it.
+        const probes = new Set((plan.probes ?? []).map((pr) => pr.path));
+        const sources: Record<string, string> = {};
+        for (const path of runtimeSourcePaths({ handler: plan.handler, runs })) {
+          const full = join(clone, path);
+          const files = !existsSync(full) ? [] : statSync(full).isDirectory() ? readdirSync(full, { withFileTypes: true }).filter((d) => d.isFile()).map((d) => `${path}/${d.name}`) : [path];
+          for (const f of files) if (!probes.has(f) && statSync(join(clone, f)).isFile()) sources[f] = `sha256:${createHash("sha256").update(readFileSync(join(clone, f))).digest("hex")}`;
+        }
+        evidence = sealRuntime({ format: RUNTIME_EVIDENCE_FORMAT, plan: plan.digest, approval: approval.id, application: plan.application, graph: plan.graph, assessment: plan.assessment, operation: plan.operation, handler: plan.handler, runner: { toolchain: observed.toolchain, platform: `${process.platform}-${process.arch}` }, sources, ...(observed.prepared.length ? { prepared: observed.prepared.map((x) => ({ name: x.name, exitCode: x.exitCode, durationMs: x.durationMs, ...(x.output.length > 8192 ? { outputHead: x.output.slice(0, 4096) } : {}), outputTail: x.output.slice(-4096), outputDigest: sha(x.output) })) } : {}), runs, scope: { provesSemantics: false, provesAuthorization: false, provesProductionBehavior: false } });
       } finally {
         rmSync(base, { recursive: true, force: true });
       }
@@ -1448,8 +1456,10 @@ export class Workspace {
       const runtime: RuntimeEvidence[] = [];
       for (const a of (await this.store.list<ArtifactRecord>("Artifact", { projectId: id })).filter((x) => x.kind === "runtime-evidence" && x.revision === p.revision!.sha).sort((x, y) => (x.createdAt < y.createdAt ? -1 : 1))) {
         const rt = this.store.readArtifact<RuntimeEvidence>(a);
-        if (rt.assessment === assessment.body.digest) runtime.push(rt);
-        else partial.push({ code: "RUNTIME_NOT_MAPPED", message: `runtime evidence ${a.id} was planned from another assessment` });
+        const changed = rt.assessment === assessment.body.digest ? runtimeSourceChanges(checkout, rt) : [];
+        if (rt.assessment !== assessment.body.digest) partial.push({ code: "RUNTIME_NOT_MAPPED", message: `runtime evidence ${a.id} was planned from another assessment` });
+        else if (changed.length) partial.push({ code: "RUNTIME_NOT_MAPPED", message: `runtime evidence ${a.id} ran files the checkout has since changed: ${changed.slice(0, 5).join(", ")}` });
+        else runtime.push(rt);
       }
       const earlier = (await this.repositoryGraphs(p)).filter((g) => !input.previous || g.id === input.previous || g.digest === input.previous);
       if (input.previous && !earlier.length) throw new WorkspaceError("NOT_FOUND", `no graph ${input.previous} of ${p.repository.owner}/${p.repository.name}`);

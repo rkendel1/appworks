@@ -1,0 +1,51 @@
+operations that can modify memo (8):
+  operation:memos.api.MemoService.CreateMemo  [insert, update]
+    memo insert via insertMySQLMemo (store/db/mysql/memo.go:61, depth 4) [tx handle]: (insert: no filter)
+    memo update via applyMemoUpdate (store/db/mysql/memo_attachment.go:232, depth 4): id = ? ← unresolved ?
+    memo insert via insertPostgresMemo (store/db/postgres/memo.go:57, depth 4) [tx handle]: (insert: no filter)
+    memo update via applyMemoUpdate (store/db/postgres/memo_attachment.go:235, depth 4): id = placeholder(len(args) ) ← unresolved placeholder(len(args) )
+    memo insert via insertSQLiteMemo (store/db/sqlite/memo.go:59, depth 4) [tx handle]: (insert: no filter)
+    memo update via applyMemoUpdate (store/db/sqlite/memo_attachment.go:230, depth 4): id = ? ← unresolved ?
+  operation:memos.api.MemoService.CreateMemoComment  [insert, update]
+    memo insert via insertMySQLMemo (store/db/mysql/memo.go:61, depth 4) [tx handle]: (insert: no filter)
+    memo update via applyMemoUpdate (store/db/mysql/memo_attachment.go:232, depth 4): id = ? ← unresolved ?
+    memo insert via insertPostgresMemo (store/db/postgres/memo.go:57, depth 4) [tx handle]: (insert: no filter)
+    memo update via applyMemoUpdate (store/db/postgres/memo_attachment.go:235, depth 4): id = placeholder(len(args) ) ← unresolved placeholder(len(args) )
+    memo insert via insertSQLiteMemo (store/db/sqlite/memo.go:59, depth 4) [tx handle]: (insert: no filter)
+    memo update via applyMemoUpdate (store/db/sqlite/memo_attachment.go:230, depth 4): id = ? ← unresolved ?
+  operation:memos.api.MemoService.DeleteMemo  [delete]
+    memo delete via deleteMemosTx (store/db/mysql/user_delete.go:372, depth 4) [tx handle]: id in clause ← unresolved clause
+    memo delete via deleteMemosTx (store/db/postgres/user_delete.go:368, depth 4) [tx handle]: id in clause ← unresolved clause
+    memo delete via deleteMemosTx (store/db/sqlite/user_delete.go:366, depth 4) [tx handle]: id in clause ← unresolved clause
+  operation:memos.api.MemoService.SetMemoAttachments  [insert, update]
+    memo insert via insertMySQLMemo (store/db/mysql/memo.go:61, depth 4) [tx handle]: (insert: no filter)
+    memo update via applyMemoUpdate (store/db/mysql/memo_attachment.go:232, depth 4): id = ? ← unresolved ?
+    memo insert via insertPostgresMemo (store/db/postgres/memo.go:57, depth 4) [tx handle]: (insert: no filter)
+    memo update via applyMemoUpdate (store/db/postgres/memo_attachment.go:235, depth 4): id = placeholder(len(args) ) ← unresolved placeholder(len(args) )
+    memo insert via insertSQLiteMemo (store/db/sqlite/memo.go:59, depth 4) [tx handle]: (insert: no filter)
+    memo update via applyMemoUpdate (store/db/sqlite/memo_attachment.go:230, depth 4): id = ? ← unresolved ?
+  operation:memos.api.MemoService.SetMemoRelations  [insert, update]
+    memo insert via insertMySQLMemo (store/db/mysql/memo.go:61, depth 4) [tx handle]: (insert: no filter)
+    memo update via applyMemoUpdate (store/db/mysql/memo_attachment.go:232, depth 4): id = ? ← unresolved ?
+    memo insert via insertPostgresMemo (store/db/postgres/memo.go:57, depth 4) [tx handle]: (insert: no filter)
+    memo update via applyMemoUpdate (store/db/postgres/memo_attachment.go:235, depth 4): id = placeholder(len(args) ) ← unresolved placeholder(len(args) )
+    memo insert via insertSQLiteMemo (store/db/sqlite/memo.go:59, depth 4) [tx handle]: (insert: no filter)
+    memo update via applyMemoUpdate (store/db/sqlite/memo_attachment.go:230, depth 4): id = ? ← unresolved ?
+  operation:memos.api.MemoService.UpdateMemo  [insert, update]
+    memo insert via insertMySQLMemo (store/db/mysql/memo.go:61, depth 4) [tx handle]: (insert: no filter)
+    memo update via applyMemoUpdate (store/db/mysql/memo_attachment.go:232, depth 3): id = ? ← unresolved ?
+    memo insert via insertPostgresMemo (store/db/postgres/memo.go:57, depth 4) [tx handle]: (insert: no filter)
+    memo update via applyMemoUpdate (store/db/postgres/memo_attachment.go:235, depth 3): id = placeholder(len(args) ) ← unresolved placeholder(len(args) )
+    memo insert via insertSQLiteMemo (store/db/sqlite/memo.go:59, depth 4) [tx handle]: (insert: no filter)
+    memo update via applyMemoUpdate (store/db/sqlite/memo_attachment.go:230, depth 3): id = ? ← unresolved ?
+  operation:memos.api.SpaceService.DeleteSpace  [delete]
+    memo delete via deleteMemosTx (store/db/mysql/user_delete.go:372, depth 4) [tx handle]: id in clause ← unresolved clause
+    memo delete via deleteMemosTx (store/db/postgres/user_delete.go:368, depth 4) [tx handle]: id in clause ← unresolved clause
+    memo delete via deleteMemosTx (store/db/sqlite/user_delete.go:366, depth 4) [tx handle]: id in clause ← unresolved clause
+  operation:memos.api.UserService.DeleteUser  [delete]
+    memo delete via deleteMemosTx (store/db/mysql/user_delete.go:372, depth 4) [tx handle]: id in clause ← unresolved clause
+    memo delete via deleteMemosTx (store/db/postgres/user_delete.go:368, depth 4) [tx handle]: id in clause ← unresolved clause
+    memo delete via deleteMemosTx (store/db/sqlite/user_delete.go:366, depth 4) [tx handle]: id in clause ← unresolved clause
+not established:
+  90 other operation(s) reach unresolved calls; they may modify memo through them
+  2 operation(s) write SQL in files named like memo whose table was not read

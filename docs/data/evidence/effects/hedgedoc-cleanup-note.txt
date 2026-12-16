@@ -1,0 +1,14 @@
+operation:http.delete-notes-notealias deletes note:
+  note delete via NoteService.deleteNote (backend/src/notes/note.service.ts:229, depth 1): id = noteId ← context noteId
+  and, in the same operation, related rows (cleanup):
+    media_upload_note (declares a reference to note); cascade from note: declared, enforcement unknown → removed by the application
+      media_upload_note delete via MediaService.removeNoteFromMediaUpload (backend/src/media/media.service.ts:273, depth 1): media_upload_uuid = uuid ← unresolved mediaUpload AND note_id = noteId ← context noteId
+  also deletes, relation to note not established: media_upload
+  if a cleanup statement fails: 3 delete(s) run outside any transaction the code shows (media_upload, media_upload_note, note): a failure part-way leaves the earlier deletes done and the later rows in place; the order is not established
+operation:http.delete-notes-notealias.2 deletes note:
+  note delete via NoteService.deleteNote (backend/src/notes/note.service.ts:229, depth 1): id = noteId ← context noteId
+  and, in the same operation, related rows (cleanup):
+    media_upload_note (declares a reference to note); cascade from note: declared, enforcement unknown → removed by the application
+      media_upload_note delete via MediaService.removeNoteFromMediaUpload (backend/src/media/media.service.ts:273, depth 1): media_upload_uuid = uuid ← unresolved mediaUpload AND note_id = noteId ← context noteId
+  also deletes, relation to note not established: media_upload
+  if a cleanup statement fails: 3 delete(s) run outside any transaction the code shows (media_upload, media_upload_note, note): a failure part-way leaves the earlier deletes done and the later rows in place; the order is not established

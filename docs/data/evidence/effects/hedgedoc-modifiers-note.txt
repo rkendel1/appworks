@@ -1,0 +1,23 @@
+operations that can modify note (10):
+  operation:http.delete-notes-notealias  [delete]
+    note delete via NoteService.deleteNote (backend/src/notes/note.service.ts:229, depth 1): id = noteId ← context noteId
+  operation:http.delete-notes-notealias.2  [delete]
+    note delete via NoteService.deleteNote (backend/src/notes/note.service.ts:229, depth 1): id = noteId ← context noteId
+  operation:http.post-notes  [insert]
+    note insert via NoteService.createNote (backend/src/notes/note.service.ts:101, depth 1) [tx callback]: (insert: no filter); sets owner_id, version, created_at, publicly_visible
+  operation:http.post-notes-newnotealias  [insert]
+    note insert via NoteService.createNote (backend/src/notes/note.service.ts:101, depth 1) [tx callback]: (insert: no filter); sets owner_id, version, created_at, publicly_visible
+  operation:http.post-notes-newnotealias.2  [insert]
+    note insert via NoteService.createNote (backend/src/notes/note.service.ts:101, depth 1) [tx callback]: (insert: no filter); sets owner_id, version, created_at, publicly_visible
+  operation:http.post-notes.2  [insert]
+    note insert via NoteService.createNote (backend/src/notes/note.service.ts:101, depth 1) [tx callback]: (insert: no filter); sets owner_id, version, created_at, publicly_visible
+  operation:http.put-notes-notealias-metadata-permissions-owner  [update]
+    note update via PermissionService.changeOwner (backend/src/permissions/permission.service.ts:378, depth 1): id = noteId ← context noteId; sets owner_id
+  operation:http.put-notes-notealias-metadata-permissions-owner.2  [update]
+    note update via PermissionService.changeOwner (backend/src/permissions/permission.service.ts:378, depth 1): id = noteId ← context noteId; sets owner_id
+  operation:http.put-notes-notealias-metadata-permissions-visibility  [update]
+    note update via PermissionService.changePubliclyVisible (backend/src/permissions/permission.service.ts:397, depth 1): id = noteId ← context noteId; sets publicly_visible
+  operation:http.put-notes-notealias-metadata-permissions-visibility.2  [update]
+    note update via PermissionService.changePubliclyVisible (backend/src/permissions/permission.service.ts:397, depth 1): id = noteId ← context noteId; sets publicly_visible
+not established:
+  72 other operation(s) reach unresolved calls; they may modify note through them

@@ -492,6 +492,25 @@ of that shape (cheerio's `$el.children("h3").first()`) is read as one; a whole-c
 * **Diff.** `diffGraphs(before, after)` (and `appworks-graph diff`) reports the cited files changed, added and removed; nodes and
   edges added, removed and changed in status, per layer; findings new, carried, stale (with reasons), dropped (rejected or
   withdrawn) and contradicted; and unknowns opened and closed. `successor` says whether `after.previous` is `before`.
+  It also compares **record-level effects** (`effects`), which an edge diff cannot see (removing `AND user_id = ?` leaves the
+  `writes` edge as it was): per operation, table, effect and function (lines left out, so a line move is no change), the
+  filter with its conditions in sorted order (`and(a, b)` = `and(b, a)`), value sources, set columns, joins and transaction.
+  `changed`, `added`, `removed`, and, called out, `principalLost` / `principalGained` (an update or delete losing or
+  gaining an unconditional principal filter) and `nowEveryRow` (an update or delete whose filter became none).
+* **Runtime evidence does not outlive its source.** Evidence is joined only at its revision, from the assessment its plan
+  was made from (`RUNTIME_REVISION`, `RUNTIME_ASSESSMENT`), and with the files it speaks for unchanged in the checkout
+  (`RUNTIME_SOURCE_CHANGED`): the handler's file or package and every file a run executed. The runner records them as
+  `sources` (each file's sha256 in the clone that ran, probes aside); evidence recorded before has none, and each file is
+  then compared with the blob git's index holds for it, read as a file (an edit not staged is found, a staged one not
+  committed is not; an unreadable index refuses the evidence). Needed because a working-tree edit keeps the revision and,
+  when the assessment does not cite the edited code, the assessment digest too (seen with Karakeep and HedgeDoc; §4 of
+  `docs/data/operation-effects.md`). In the workspace the pinned checkout's tree digest already refuses any edit.
+* **Data contract.** `dataContract(graph)` (`appworks-graph contract`, `project graph <id> contract`,
+  `appworks.data-contract/1`): a projection of one graph with its own digest, no state of its own: resources (schemas,
+  drift), relationships (ON DELETE, declared and enforced), per operation what it reads, creates, changes and deletes with
+  filter, principal relation and transaction, its principal verdict, guard count, whether runtime evidence covers it and
+  what is not established; lifecycle per table (deleters, declared ON DELETE steps with enforcement, application cleanup
+  and what a failed cleanup leaves); and what is unverified. Same graph, same contract: reproducible from the pinned revision.
 
 ## 6a. In the workspace
 
