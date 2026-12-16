@@ -1,0 +1,860 @@
+{
+  "format": "appworks.investigation/1",
+  "application": {
+    "name": "hedgedoc",
+    "repository": "https://github.com/hedgedoc/hedgedoc",
+    "revision": "389206fce19abb92c8a2490e0ae95c66f1ea0903"
+  },
+  "graph": "sha256:f5b99895e56c188c71deffc48f02afca78011d8be56c254a33d05e2ee9f31cd0",
+  "subject": "operation:http.delete-alias-alias",
+  "question": "Investigate this subject from its entry point to its side effects. Which data does it read and write (name the tables or stores)? What authorization guards it, and where is that decided? Which tests exercise it? Is it a business capability, a transport wrapper, infrastructure or internal? Record every relationship you can cite in the source, and record what you cannot determine as an unknown.",
+  "agent": {
+    "provider": "anthropic",
+    "implementation": "appworks-anthropic@1",
+    "model": "claude-sonnet-5-5"
+  },
+  "investigator": "appworks-investigator@1",
+  "instructions": "sha256:2b3d76c2b7d2dd047b435ca099187bf744d31b38cfa690e1e229cca86dff3e73",
+  "limits": {
+    "maxTurns": 40,
+    "decisionTimeoutMs": 120000,
+    "maxRetries": 2,
+    "maxInvalid": 3,
+    "maxResultChars": 12000,
+    "keepResults": 6
+  },
+  "turns": [
+    {
+      "turn": 1,
+      "decision": {
+        "kind": "action",
+        "action": "source.read@1",
+        "arguments": {
+          "path": "backend/src/api/private/alias/alias.controller.ts",
+          "from": 1,
+          "to": 170
+        },
+        "rationale": "Read the controller handler to cite guards and behavior"
+      },
+      "outcome": {
+        "status": "succeeded",
+        "summary": "backend/src/api/private/alias/alias.controller.ts lines 1-118 of 118"
+      },
+      "usage": {
+        "inputTokens": 6223,
+        "outputTokens": 122
+      }
+    },
+    {
+      "turn": 2,
+      "decision": {
+        "kind": "action",
+        "action": "source.read@1",
+        "arguments": {
+          "path": "backend/src/alias/alias.service.ts",
+          "from": 135,
+          "to": 200
+        },
+        "rationale": "Read removeAlias service to cite table reads/writes"
+      },
+      "outcome": {
+        "status": "succeeded",
+        "summary": "backend/src/alias/alias.service.ts lines 135-200 of 342"
+      },
+      "usage": {
+        "inputTokens": 8576,
+        "outputTokens": 182
+      }
+    },
+    {
+      "turn": 3,
+      "decision": {
+        "kind": "action",
+        "action": "finding.propose@1",
+        "arguments": {
+          "finding": {
+            "id": "writes.alias",
+            "kind": "relationship",
+            "subject": "operation:http.delete-alias-alias",
+            "relation": "writes",
+            "object": "data:table:alias",
+            "statement": "AliasService.removeAlias deletes the non-primary alias row from the alias table inside a transaction.",
+            "citations": [
+              {
+                "path": "backend/src/alias/alias.service.ts",
+                "line": 171,
+                "quote": "await transaction(TableAlias)"
+              },
+              {
+                "path": "backend/src/alias/alias.service.ts",
+                "line": 175,
+                "quote": ".delete();"
+              }
+            ]
+          }
+        },
+        "rationale": "Source lines 171-175 show the delete on the alias table"
+      },
+      "outcome": {
+        "status": "succeeded",
+        "summary": "finding writes.alias holds against the source, the graph and this operation's path (backend/src/alias/alias.service.ts:171 direct in function:backend/src/alias/alias.service.ts:AliasService.removeAlias; backend/src/alias/alias.service.ts:175 direct in function:backend/src/alias/alias.service.ts:AliasService.removeAlias) and is recorded"
+      },
+      "usage": {
+        "inputTokens": 9877,
+        "outputTokens": 471
+      }
+    },
+    {
+      "turn": 4,
+      "decision": {
+        "kind": "action",
+        "action": "finding.propose@1",
+        "arguments": {
+          "finding": {
+            "id": "reads.alias",
+            "kind": "relationship",
+            "subject": "operation:http.delete-alias-alias",
+            "relation": "reads",
+            "object": "data:table:alias",
+            "statement": "AliasService.removeAlias selects the alias row (case-insensitive match) from the alias table before deleting it.",
+            "citations": [
+              {
+                "path": "backend/src/alias/alias.service.ts",
+                "line": 156,
+                "quote": "const aliases = await transaction(TableAlias)"
+              },
+              {
+                "path": "backend/src/alias/alias.service.ts",
+                "line": 159,
+                "quote": ".whereEqualLowercase(FieldNameAlias.alias, alias);"
+              }
+            ]
+          }
+        },
+        "rationale": "Cite the alias lookup in removeAlias for the reads relation"
+      },
+      "outcome": {
+        "status": "succeeded",
+        "summary": "finding reads.alias holds against the source, the graph and this operation's path (backend/src/alias/alias.service.ts:156 direct in function:backend/src/alias/alias.service.ts:AliasService.removeAlias; backend/src/alias/alias.service.ts:159 direct in function:backend/src/alias/alias.service.ts:AliasService.removeAlias) and is recorded"
+      },
+      "usage": {
+        "inputTokens": 10391,
+        "outputTokens": 377
+      }
+    },
+    {
+      "turn": 5,
+      "decision": {
+        "kind": "action",
+        "action": "finding.propose@1",
+        "arguments": {
+          "finding": {
+            "id": "guarded-by.sessionguard",
+            "kind": "relationship",
+            "subject": "operation:http.delete-alias-alias",
+            "relation": "guarded-by",
+            "object": "authority:guard:SessionGuard",
+            "statement": "AliasController is decorated with UseGuards(SessionGuard), so DELETE /alias/:alias requires a session.",
+            "citations": [
+              {
+                "path": "backend/src/api/private/alias/alias.controller.ts",
+                "line": 32,
+                "quote": "@UseGuards(SessionGuard)"
+              },
+              {
+                "path": "backend/src/api/private/alias/alias.controller.ts",
+                "line": 111,
+                "quote": "@Delete(':alias')"
+              }
+            ]
+          }
+        },
+        "rationale": "Controller line 32 was read: class-level SessionGuard applies to removeAlias."
+      },
+      "outcome": {
+        "status": "succeeded",
+        "summary": "finding guarded-by.sessionguard holds against the source, the graph and this operation's path (backend/src/api/private/alias/alias.controller.ts:32 outside-function; backend/src/api/private/alias/alias.controller.ts:111 handler in function:backend/src/api/private/alias/alias.controller.ts:AliasController.removeAlias) and is recorded"
+      },
+      "usage": {
+        "inputTokens": 10935,
+        "outputTokens": 434
+      }
+    },
+    {
+      "turn": 6,
+      "decision": {
+        "kind": "action",
+        "action": "source.read@1",
+        "arguments": {
+          "path": "backend/src/permissions/permission.service.ts",
+          "from": 110,
+          "to": 145
+        },
+        "rationale": "Read isOwner to cite the note table read and the ownership authorization decision"
+      },
+      "outcome": {
+        "status": "succeeded",
+        "summary": "backend/src/permissions/permission.service.ts lines 110-145 of 496"
+      },
+      "usage": {
+        "inputTokens": 11494,
+        "outputTokens": 178
+      }
+    },
+    {
+      "turn": 7,
+      "decision": {
+        "kind": "action",
+        "action": "finding.propose@1",
+        "arguments": {
+          "finding": {
+            "id": "reads.note",
+            "kind": "relationship",
+            "subject": "operation:http.delete-alias-alias",
+            "relation": "reads",
+            "object": "data:table:note",
+            "statement": "The handler calls getNoteIdAndCheckIfUserCanEditAliases, which calls PermissionService.isOwner. isOwner selects the note's owner id from the note table and compares it to the user id.",
+            "citations": [
+              {
+                "path": "backend/src/permissions/permission.service.ts",
+                "line": 127,
+                "quote": "const dbResult = await dbActor(TableNote)"
+              },
+              {
+                "path": "backend/src/permissions/permission.service.ts",
+                "line": 138,
+                "quote": "return dbResult[FieldNameNote.ownerId] === userId;"
+              }
+            ]
+          }
+        },
+        "rationale": "Cite isOwner's read of the note table, which decides the ownership authorization for this route."
+      },
+      "outcome": {
+        "status": "succeeded",
+        "summary": "finding reads.note holds against the source, the graph and this operation's path (backend/src/permissions/permission.service.ts:127 transitive in function:backend/src/permissions/permission.service.ts:PermissionService.isOwner; backend/src/permissions/permission.service.ts:138 transitive in function:backend/src/permissions/permission.service.ts:PermissionService.isOwner) and is recorded"
+      },
+      "usage": {
+        "inputTokens": 12224,
+        "outputTokens": 343
+      }
+    },
+    {
+      "turn": 8,
+      "decision": {
+        "kind": "action",
+        "action": "finding.propose@1",
+        "arguments": {
+          "finding": {
+            "id": "classification.delete-alias",
+            "kind": "classification",
+            "subject": "operation:http.delete-alias-alias",
+            "classification": "business-capability",
+            "statement": "DELETE /api/private/alias/:alias removes a non-primary alias from a note. The logic lives in AliasService.removeAlias, which refuses to delete a primary or unknown alias. The controller only exposes it over HTTP and adds the guards and the owner check.",
+            "citations": [
+              {
+                "path": "backend/src/api/private/alias/alias.controller.ts",
+                "line": 111,
+                "quote": "@Delete(':alias')"
+              },
+              {
+                "path": "backend/src/alias/alias.service.ts",
+                "line": 154,
+                "quote": "async removeAlias(alias: string): Promise<void> {"
+              }
+            ]
+          }
+        },
+        "rationale": "Record the classification: the route deletes a non-primary alias, with its own business rules, so it is a business capability."
+      },
+      "outcome": {
+        "status": "succeeded",
+        "summary": "finding classification.delete-alias holds against the source, the graph and this operation's path (backend/src/api/private/alias/alias.controller.ts:111 handler in function:backend/src/api/private/alias/alias.controller.ts:AliasController.removeAlias; backend/src/alias/alias.service.ts:154 direct in function:backend/src/alias/alias.service.ts:AliasService.removeAlias) and is recorded"
+      },
+      "usage": {
+        "inputTokens": 10639,
+        "outputTokens": 500
+      }
+    },
+    {
+      "turn": 9,
+      "decision": {
+        "kind": "action",
+        "action": "source.read@1",
+        "arguments": {
+          "path": "backend/test/private-api/private-api.alias.e2e-spec.ts",
+          "from": 240,
+          "to": 285
+        },
+        "rationale": "Read the e2e tests before citing them in a covered-by finding"
+      },
+      "outcome": {
+        "status": "succeeded",
+        "summary": "backend/test/private-api/private-api.alias.e2e-spec.ts lines 240-282 of 282"
+      },
+      "usage": {
+        "inputTokens": 10115,
+        "outputTokens": 239
+      }
+    },
+    {
+      "turn": 10,
+      "decision": {
+        "kind": "action",
+        "action": "finding.propose@1",
+        "arguments": {
+          "finding": {
+            "id": "covered-by.primary",
+            "kind": "relationship",
+            "subject": "operation:http.delete-alias-alias",
+            "relation": "covered-by",
+            "object": "test:backend/test/private-api/private-api.alias.e2e-spec.ts#Alias > DELETE ${PRIVATE_API_PREFIX}/alias/:alias > does not delete the alias > if it's primary",
+            "statement": "An e2e test sends DELETE for the note's primary alias as the owner and expects 400.",
+            "citations": [
+              {
+                "path": "backend/test/private-api/private-api.alias.e2e-spec.ts",
+                "line": 273,
+                "quote": "await agentUser1.delete(`${PRIVATE_API_PREFIX}/alias/${noteAlias1}`).expect(400);"
+              }
+            ]
+          }
+        },
+        "rationale": "Tests were read at lines 240-282; record covered-by for the primary-alias rejection test."
+      },
+      "outcome": {
+        "status": "succeeded",
+        "summary": "finding covered-by.primary holds against the source, the graph and this operation's path (backend/test/private-api/private-api.alias.e2e-spec.ts:273 test) and is recorded"
+      },
+      "usage": {
+        "inputTokens": 11182,
+        "outputTokens": 536
+      }
+    },
+    {
+      "turn": 11,
+      "decision": {
+        "kind": "action",
+        "action": "source.read@1",
+        "arguments": {
+          "path": "backend/src/api/private/alias/alias.controller.ts",
+          "from": 28,
+          "to": 118
+        },
+        "rationale": "Re-read the handler to cite the owner check and find where the trail ends for the unresolved calls"
+      },
+      "outcome": {
+        "status": "succeeded",
+        "summary": "backend/src/api/private/alias/alias.controller.ts lines 28-118 of 118"
+      },
+      "usage": {
+        "inputTokens": 11695,
+        "outputTokens": 276
+      }
+    },
+    {
+      "turn": 12,
+      "decision": {
+        "kind": "action",
+        "action": "source.read@1",
+        "arguments": {
+          "path": "backend/src/app.module.ts",
+          "from": 132,
+          "to": 150
+        },
+        "rationale": "Read the global CsrfGuard registration before citing it"
+      },
+      "outcome": {
+        "status": "succeeded",
+        "summary": "backend/src/app.module.ts lines 132-148 of 148"
+      },
+      "usage": {
+        "inputTokens": 13590,
+        "outputTokens": 217
+      }
+    },
+    {
+      "turn": 13,
+      "decision": {
+        "kind": "action",
+        "action": "finding.propose@1",
+        "arguments": {
+          "finding": {
+            "id": "guarded-by.csrfguard",
+            "kind": "relationship",
+            "subject": "operation:http.delete-alias-alias",
+            "relation": "guarded-by",
+            "object": "authority:guard:CsrfGuard",
+            "statement": "CsrfGuard is registered as a global APP_GUARD in AppModule, so it applies to DELETE /alias/:alias.",
+            "citations": [
+              {
+                "path": "backend/src/app.module.ts",
+                "line": 142,
+                "quote": "provide: APP_GUARD,"
+              },
+              {
+                "path": "backend/src/app.module.ts",
+                "line": 143,
+                "quote": "useClass: CsrfGuard,"
+              }
+            ]
+          }
+        },
+        "rationale": "Cite the global CsrfGuard registration read in app.module.ts"
+      },
+      "outcome": {
+        "status": "succeeded",
+        "summary": "finding guarded-by.csrfguard holds against the source, the graph and this operation's path (backend/src/app.module.ts:142 outside-function; backend/src/app.module.ts:143 outside-function) and is recorded"
+      },
+      "usage": {
+        "inputTokens": 13434,
+        "outputTokens": 341
+      }
+    },
+    {
+      "turn": 14,
+      "decision": {
+        "kind": "action",
+        "action": "source.read@1",
+        "arguments": {
+          "path": "backend/src/alias/alias.service.ts",
+          "from": 150,
+          "to": 200
+        },
+        "rationale": "Re-read removeAlias and notifyOthers to find where the unresolved calls end"
+      },
+      "outcome": {
+        "status": "succeeded",
+        "summary": "backend/src/alias/alias.service.ts lines 150-200 of 342"
+      },
+      "usage": {
+        "inputTokens": 13917,
+        "outputTokens": 248
+      }
+    },
+    {
+      "turn": 15,
+      "decision": {
+        "kind": "action",
+        "action": "source.search@1",
+        "arguments": {
+          "text": "notifyOthers",
+          "under": "backend/src/alias/alias.service.ts"
+        },
+        "rationale": "Find notifyOthers definition to locate where the unresolved calls end"
+      },
+      "outcome": {
+        "status": "succeeded",
+        "summary": "4 lines in 1 files contain the text"
+      },
+      "usage": {
+        "inputTokens": 15018,
+        "outputTokens": 168
+      }
+    },
+    {
+      "turn": 16,
+      "decision": {
+        "kind": "action",
+        "action": "source.read@1",
+        "arguments": {
+          "path": "backend/src/alias/alias.service.ts",
+          "from": 55,
+          "to": 90
+        },
+        "rationale": "Read notifyOthers to see where the unresolved calls end"
+      },
+      "outcome": {
+        "status": "succeeded",
+        "summary": "backend/src/alias/alias.service.ts lines 55-90 of 342"
+      },
+      "usage": {
+        "inputTokens": 14480,
+        "outputTokens": 120
+      }
+    },
+    {
+      "turn": 17,
+      "decision": {
+        "kind": "action",
+        "action": "finding.propose@1",
+        "arguments": {
+          "finding": {
+            "id": "unknown.alias-update-event",
+            "kind": "unknown",
+            "subject": "operation:http.delete-alias-alias",
+            "statement": "After deleting the alias, removeAlias calls notifyOthers, which emits NoteEvent.ALIAS_UPDATE through the event emitter. Which listeners handle this event, and what they read or write, is not settled by this call path because the emitter dispatches dynamically.",
+            "question": "Which listeners subscribe to NoteEvent.ALIAS_UPDATE, and what data do they read or write (for example realtime note updates)?",
+            "citations": [
+              {
+                "path": "backend/src/alias/alias.service.ts",
+                "line": 68,
+                "quote": "this.eventEmitter.emit(NoteEvent.ALIAS_UPDATE, noteId, primaryAlias);"
+              },
+              {
+                "path": "backend/src/alias/alias.service.ts",
+                "line": 189,
+                "quote": "this.notifyOthers(noteId);"
+              }
+            ]
+          }
+        },
+        "rationale": "The trail ends at the event emitter, which dispatches dynamically. I read notifyOthers at line 68 and will record this as an unknown."
+      },
+      "outcome": {
+        "status": "succeeded",
+        "summary": "finding unknown.alias-update-event holds against the source, the graph and this operation's path (backend/src/alias/alias.service.ts:68 conditional in function:backend/src/alias/alias.service.ts:AliasService.notifyOthers; backend/src/alias/alias.service.ts:189 direct in function:backend/src/alias/alias.service.ts:AliasService.removeAlias) and is recorded"
+      },
+      "usage": {
+        "inputTokens": 15348,
+        "outputTokens": 571
+      }
+    },
+    {
+      "turn": 18,
+      "decision": {
+        "kind": "action",
+        "action": "source.read@1",
+        "arguments": {
+          "path": "backend/src/api/private/alias/alias.controller.ts",
+          "from": 28,
+          "to": 118
+        },
+        "rationale": "Read the handler to cite the owner check before proposing an authorization finding"
+      },
+      "outcome": {
+        "status": "succeeded",
+        "summary": "backend/src/api/private/alias/alias.controller.ts lines 28-118 of 118"
+      },
+      "usage": {
+        "inputTokens": 14323,
+        "outputTokens": 261
+      }
+    },
+    {
+      "turn": 19,
+      "decision": {
+        "kind": "action",
+        "action": "finding.propose@1",
+        "arguments": {
+          "finding": {
+            "id": "guarded-by.note-owner",
+            "kind": "relationship",
+            "subject": "operation:http.delete-alias-alias",
+            "relation": "guarded-by",
+            "object": {
+              "kind": "authority",
+              "key": "resource:note-owner",
+              "label": "Note ownership required to modify aliases"
+            },
+            "statement": "The handler calls getNoteIdAndCheckIfUserCanEditAliases, which resolves the note by alias and calls PermissionService.isOwner. If the user is not the note owner it throws UnauthorizedException, so ownership is decided in the controller before AliasService.removeAlias runs.",
+            "citations": [
+              {
+                "path": "backend/src/api/private/alias/alias.controller.ts",
+                "line": 59,
+                "quote": "const isUserNoteOwner = await this.permissionsService.isOwner(userId, noteId);"
+              },
+              {
+                "path": "backend/src/api/private/alias/alias.controller.ts",
+                "line": 61,
+                "quote": "throw new UnauthorizedException('Modifying aliases requires note ownership permissions');"
+              },
+              {
+                "path": "backend/src/api/private/alias/alias.controller.ts",
+                "line": 114,
+                "quote": "await this.getNoteIdAndCheckIfUserCanEditAliases(userId, alias);"
+              }
+            ]
+          }
+        },
+        "rationale": "Handler lines 54-64 and 114 were read; record the ownership authorization decided in the controller via PermissionService.isOwner."
+      },
+      "outcome": {
+        "status": "succeeded",
+        "summary": "finding guarded-by.note-owner holds against the source, the graph and this operation's path (backend/src/api/private/alias/alias.controller.ts:59 direct in function:backend/src/api/private/alias/alias.controller.ts:AliasController.getNoteIdAndCheckIfUserCanEditAliases; backend/src/api/private/alias/alias.controller.ts:61 direct in function:backend/src/api/private/alias/alias.controller.ts:AliasController.getNoteIdAndCheckIfUserCanEditAliases; backend/src/api/private/alias/alias.controller.ts:114 handler in function:backend/src/api/private/alias/alias.controller.ts:AliasController.removeAlias) and is recorded"
+      },
+      "usage": {
+        "inputTokens": 15990,
+        "outputTokens": 626
+      }
+    },
+    {
+      "turn": 20,
+      "decision": {
+        "kind": "finish",
+        "outcome": "done",
+        "rationale": "I recorded nine findings for DELETE /api/private/alias/:alias. The checker accepted all of them against the source.\n\n- **Data:** the route reads and writes `table:alias`, because `AliasService.removeAlias` selects the alias case-insensitively and then deletes the non-primary row inside a transaction. It also reads `table:note`, because `PermissionService.isOwner` looks up the note's owner.\n- **Guards:** `SessionGuard` applies at class level (`alias.controller.ts:32`) and `CsrfGuard` is registered globally (`app.module.ts:142`). The ownership rule (`resource:note-owner`) is decided in the controller. `getNoteIdAndCheckIfUserCanEditAliases` calls `isOwner` and throws `UnauthorizedException` if the user is not the note owner.\n- **Tests:** I recorded one covered-by finding, the e2e test where the owner tries to delete the primary alias and gets 400 (`private-api.alias.e2e-spec.ts:273`). The graph links five other tests to this route (unknown alias, forbidden alias, non-owner, not logged in, `testName`), and I did not record them as separate findings.\n- **Classification:** business capability. `removeAlias` holds the rules that refuse a primary or unknown alias, and the controller only adds the HTTP exposure, the guards and the owner check.\n- **Unknown:** after the delete, `notifyOthers` emits `NoteEvent.ALIAS_UPDATE` through the event emitter (`alias.service.ts:68`). The emitter dispatches dynamically, so I could not determine which listeners handle it or what they read or write. I did not search for the listeners.\n\nThe graph reports 2 unresolved calls. I read the handler and `removeAlias` and found only this emitter call as a place where the trail ends. I did not identify the second."
+      },
+      "outcome": {
+        "status": "succeeded",
+        "summary": "finished: done"
+      },
+      "usage": {
+        "inputTokens": 16889,
+        "outputTokens": 762
+      }
+    }
+  ],
+  "outcome": {
+    "kind": "finished",
+    "reason": "done: I recorded nine findings for DELETE /api/private/alias/:alias. The checker accepted all of them against the source.\n\n- **Data:** the route reads and writes `table:alias`, because `AliasService.removeAlias` selects the alias case-insensitively and then deletes the non-primary row inside a transaction. It also reads `table:note`, because `PermissionService.isOwner` looks up the note's owner.\n- **Guards:** `SessionGuard` applies at class level (`alias.controller.ts:32`) and `CsrfGuard` is registered globally (`app.module.ts:142`). The ownership rule (`resource:note-owner`) is decided in the controller. `getNoteIdAndCheckIfUserCanEditAliases` calls `isOwner` and throws `UnauthorizedException` if the user is not the note owner.\n- **Tests:** I recorded one covered-by finding, the e2e test where the owner tries to delete the primary alias and gets 400 (`private-api.alias.e2e-spec.ts:273`). The graph links five other tests to this route (unknown alias, forbidden alias, non-owner, not logged in, `testName`), and I did not record them as separate findings.\n- **Classification:** business capability. `removeAlias` holds the rules that refuse a primary or unknown alias, and the controller only adds the HTTP exposure, the guards and the owner check.\n- **Unknown:** after the delete, `notifyOthers` emits `NoteEvent.ALIAS_UPDATE` through the event emitter (`alias.service.ts:68`). The emitter dispatches dynamically, so I could not determine which listeners handle it or what they read or write. I did not search for the listeners.\n\nThe graph reports 2 unresolved calls. I read the handler and `removeAlias` and found only this emitter call as a place where the trail ends. I did not identify the second."
+  },
+  "proposals": [
+    {
+      "turn": 3,
+      "id": "writes.alias",
+      "accepted": true,
+      "reasons": []
+    },
+    {
+      "turn": 4,
+      "id": "reads.alias",
+      "accepted": true,
+      "reasons": []
+    },
+    {
+      "turn": 5,
+      "id": "guarded-by.sessionguard",
+      "accepted": true,
+      "reasons": []
+    },
+    {
+      "turn": 7,
+      "id": "reads.note",
+      "accepted": true,
+      "reasons": []
+    },
+    {
+      "turn": 8,
+      "id": "classification.delete-alias",
+      "accepted": true,
+      "reasons": []
+    },
+    {
+      "turn": 10,
+      "id": "covered-by.primary",
+      "accepted": true,
+      "reasons": []
+    },
+    {
+      "turn": 13,
+      "id": "guarded-by.csrfguard",
+      "accepted": true,
+      "reasons": []
+    },
+    {
+      "turn": 17,
+      "id": "unknown.alias-update-event",
+      "accepted": true,
+      "reasons": []
+    },
+    {
+      "turn": 19,
+      "id": "guarded-by.note-owner",
+      "accepted": true,
+      "reasons": []
+    }
+  ],
+  "findings": {
+    "format": "appworks.capability-findings/1",
+    "revision": "389206fce19abb92c8a2490e0ae95c66f1ea0903",
+    "producer": {
+      "kind": "agent",
+      "name": "appworks-investigator@1",
+      "model": "claude-sonnet-5-5"
+    },
+    "findings": [
+      {
+        "id": "classification.delete-alias",
+        "kind": "classification",
+        "subject": "operation:http.delete-alias-alias",
+        "classification": "business-capability",
+        "statement": "DELETE /api/private/alias/:alias removes a non-primary alias from a note. The logic lives in AliasService.removeAlias, which refuses to delete a primary or unknown alias. The controller only exposes it over HTTP and adds the guards and the owner check.",
+        "citations": [
+          {
+            "path": "backend/src/api/private/alias/alias.controller.ts",
+            "line": 111,
+            "quote": "@Delete(':alias')"
+          },
+          {
+            "path": "backend/src/alias/alias.service.ts",
+            "line": 154,
+            "quote": "async removeAlias(alias: string): Promise<void> {"
+          }
+        ]
+      },
+      {
+        "id": "covered-by.primary",
+        "kind": "relationship",
+        "subject": "operation:http.delete-alias-alias",
+        "relation": "covered-by",
+        "object": "test:backend/test/private-api/private-api.alias.e2e-spec.ts#Alias > DELETE ${PRIVATE_API_PREFIX}/alias/:alias > does not delete the alias > if it's primary",
+        "statement": "An e2e test sends DELETE for the note's primary alias as the owner and expects 400.",
+        "citations": [
+          {
+            "path": "backend/test/private-api/private-api.alias.e2e-spec.ts",
+            "line": 273,
+            "quote": "await agentUser1.delete(`${PRIVATE_API_PREFIX}/alias/${noteAlias1}`).expect(400);"
+          }
+        ]
+      },
+      {
+        "id": "guarded-by.csrfguard",
+        "kind": "relationship",
+        "subject": "operation:http.delete-alias-alias",
+        "relation": "guarded-by",
+        "object": "authority:guard:CsrfGuard",
+        "statement": "CsrfGuard is registered as a global APP_GUARD in AppModule, so it applies to DELETE /alias/:alias.",
+        "citations": [
+          {
+            "path": "backend/src/app.module.ts",
+            "line": 142,
+            "quote": "provide: APP_GUARD,"
+          },
+          {
+            "path": "backend/src/app.module.ts",
+            "line": 143,
+            "quote": "useClass: CsrfGuard,"
+          }
+        ]
+      },
+      {
+        "id": "guarded-by.note-owner",
+        "kind": "relationship",
+        "subject": "operation:http.delete-alias-alias",
+        "relation": "guarded-by",
+        "object": {
+          "kind": "authority",
+          "key": "resource:note-owner",
+          "label": "Note ownership required to modify aliases"
+        },
+        "statement": "The handler calls getNoteIdAndCheckIfUserCanEditAliases, which resolves the note by alias and calls PermissionService.isOwner. If the user is not the note owner it throws UnauthorizedException, so ownership is decided in the controller before AliasService.removeAlias runs.",
+        "citations": [
+          {
+            "path": "backend/src/api/private/alias/alias.controller.ts",
+            "line": 59,
+            "quote": "const isUserNoteOwner = await this.permissionsService.isOwner(userId, noteId);"
+          },
+          {
+            "path": "backend/src/api/private/alias/alias.controller.ts",
+            "line": 61,
+            "quote": "throw new UnauthorizedException('Modifying aliases requires note ownership permissions');"
+          },
+          {
+            "path": "backend/src/api/private/alias/alias.controller.ts",
+            "line": 114,
+            "quote": "await this.getNoteIdAndCheckIfUserCanEditAliases(userId, alias);"
+          }
+        ]
+      },
+      {
+        "id": "guarded-by.sessionguard",
+        "kind": "relationship",
+        "subject": "operation:http.delete-alias-alias",
+        "relation": "guarded-by",
+        "object": "authority:guard:SessionGuard",
+        "statement": "AliasController is decorated with UseGuards(SessionGuard), so DELETE /alias/:alias requires a session.",
+        "citations": [
+          {
+            "path": "backend/src/api/private/alias/alias.controller.ts",
+            "line": 32,
+            "quote": "@UseGuards(SessionGuard)"
+          },
+          {
+            "path": "backend/src/api/private/alias/alias.controller.ts",
+            "line": 111,
+            "quote": "@Delete(':alias')"
+          }
+        ]
+      },
+      {
+        "id": "reads.alias",
+        "kind": "relationship",
+        "subject": "operation:http.delete-alias-alias",
+        "relation": "reads",
+        "object": "data:table:alias",
+        "statement": "AliasService.removeAlias selects the alias row (case-insensitive match) from the alias table before deleting it.",
+        "citations": [
+          {
+            "path": "backend/src/alias/alias.service.ts",
+            "line": 156,
+            "quote": "const aliases = await transaction(TableAlias)"
+          },
+          {
+            "path": "backend/src/alias/alias.service.ts",
+            "line": 159,
+            "quote": ".whereEqualLowercase(FieldNameAlias.alias, alias);"
+          }
+        ]
+      },
+      {
+        "id": "reads.note",
+        "kind": "relationship",
+        "subject": "operation:http.delete-alias-alias",
+        "relation": "reads",
+        "object": "data:table:note",
+        "statement": "The handler calls getNoteIdAndCheckIfUserCanEditAliases, which calls PermissionService.isOwner. isOwner selects the note's owner id from the note table and compares it to the user id.",
+        "citations": [
+          {
+            "path": "backend/src/permissions/permission.service.ts",
+            "line": 127,
+            "quote": "const dbResult = await dbActor(TableNote)"
+          },
+          {
+            "path": "backend/src/permissions/permission.service.ts",
+            "line": 138,
+            "quote": "return dbResult[FieldNameNote.ownerId] === userId;"
+          }
+        ]
+      },
+      {
+        "id": "unknown.alias-update-event",
+        "kind": "unknown",
+        "subject": "operation:http.delete-alias-alias",
+        "statement": "After deleting the alias, removeAlias calls notifyOthers, which emits NoteEvent.ALIAS_UPDATE through the event emitter. Which listeners handle this event, and what they read or write, is not settled by this call path because the emitter dispatches dynamically.",
+        "question": "Which listeners subscribe to NoteEvent.ALIAS_UPDATE, and what data do they read or write (for example realtime note updates)?",
+        "citations": [
+          {
+            "path": "backend/src/alias/alias.service.ts",
+            "line": 68,
+            "quote": "this.eventEmitter.emit(NoteEvent.ALIAS_UPDATE, noteId, primaryAlias);"
+          },
+          {
+            "path": "backend/src/alias/alias.service.ts",
+            "line": 189,
+            "quote": "this.notifyOthers(noteId);"
+          }
+        ]
+      },
+      {
+        "id": "writes.alias",
+        "kind": "relationship",
+        "subject": "operation:http.delete-alias-alias",
+        "relation": "writes",
+        "object": "data:table:alias",
+        "statement": "AliasService.removeAlias deletes the non-primary alias row from the alias table inside a transaction.",
+        "citations": [
+          {
+            "path": "backend/src/alias/alias.service.ts",
+            "line": 171,
+            "quote": "await transaction(TableAlias)"
+          },
+          {
+            "path": "backend/src/alias/alias.service.ts",
+            "line": 175,
+            "quote": ".delete();"
+          }
+        ]
+      }
+    ]
+  },
+  "usage": {
+    "inputTokens": 246340,
+    "outputTokens": 6972
+  },
+  "scope": {
+    "reads": "pinned-checkout-and-graph",
+    "writes": "none",
+    "executes": "nothing",
+    "network": "the agent's provider only"
+  }
+}

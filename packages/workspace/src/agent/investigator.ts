@@ -12,6 +12,7 @@
 import { lstatSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { readRepositoryFile } from "@appport/assessment";
+import { digestOf } from "@appport/protocol";
 import { checkFinding, explain, explainLines, FINDINGS_FORMAT, type CapabilityGraph, type Finding, type FindingsDocument } from "@appport/capability-graph";
 import { AgentError, redact, REQUEST_FORMAT, validateResponse, type ActionOutcome, type ActionSpec, type AgentAdapter, type AgentDecision, type AgentIdentity, type AgentRequest, type AgentResponse, type HistoryEntry } from "./contract.js";
 
@@ -45,6 +46,12 @@ export interface Investigation {
   question: string;
   agent: AgentIdentity;
   investigator: string;
+  /**
+   * The digest of what the agent was told that does not change from turn to turn: the task, the subject's brief, the
+   * actions and the rules. Two runs with the same instructions, graph and model differ only by the model's variance.
+   * Absent in transcripts made before it was recorded.
+   */
+  instructions?: string;
   limits: InvestigationLimits;
   turns: InvestigationTurn[];
   outcome: { kind: "finished" | "exhausted" | "failed" | "cancelled"; reason: string };
@@ -215,11 +222,14 @@ export async function investigate(options: InvestigateOptions): Promise<Investig
         }
         case "finding.propose@1": {
           const f = a.finding as Finding;
-          const reasons = checkFinding(graph, options.checkout, f);
-          proposals.push({ turn, id: typeof f?.id === "string" ? f.id : "", accepted: reasons.length === 0, reasons });
-          if (reasons.length) return { status: "refused", code: "FINDING_REFUSED", summary: `finding ${String(f?.id)} does not hold: ${reasons.join("; ")}`, class: "none" };
+          const checked = checkFinding(graph, options.checkout, f);
+          const reasons = checked.reasons;
+          proposals.push({ turn, id: typeof f?.id === "string" ? f.id : "", accepted: reasons.length === 0 && checked.uncertain.length === 0, reasons: [...reasons, ...checked.uncertain.map((u) => `uncertain: ${u}`)] });
+          const placed = checked.citations.map((c) => `${c.path}:${c.line} ${c.relation}${c.function ? ` in ${c.function}` : ""}`).join("; ");
+          if (reasons.length) return { status: "refused", code: "FINDING_REFUSED", summary: `finding ${String(f?.id)} does not hold: ${reasons.join("; ")}`, class: "none", ...(placed ? { data: placed } : {}) };
           proposed.set(f.id, f);
-          return { status: "succeeded", summary: `finding ${f.id} holds against the source and the graph and is recorded`, class: "none" };
+          if (checked.uncertain.length) return { status: "succeeded", code: "FINDING_UNCERTAIN", summary: `finding ${f.id} is recorded as uncertain, not established: ${checked.uncertain.join("; ")}. Cite the code on this operation's path that establishes it, under the same id, to replace it.`, class: "none", data: placed };
+          return { status: "succeeded", summary: `finding ${f.id} holds against the source, the graph and this operation's path (${placed}) and is recorded`, class: "none" };
         }
       }
       return { status: "invalid", code: "ACTION_UNKNOWN", summary: `${d.action} is not an investigator action` };
@@ -287,6 +297,10 @@ export async function investigate(options: InvestigateOptions): Promise<Investig
     question,
     agent: adapter.identity,
     investigator: INVESTIGATOR,
+    instructions: (() => {
+      const first = request(1);
+      return digestOf({ task: first.task, subject: first.context.subjectAsTheGraphHasIt, actions: first.actions, rules: first.constraints.rules });
+    })(),
     limits,
     turns,
     outcome,

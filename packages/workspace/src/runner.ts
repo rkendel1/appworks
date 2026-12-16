@@ -11,7 +11,7 @@
 import { spawn, type ChildProcessByStdio } from "node:child_process";
 import type { Readable } from "node:stream";
 import { createHash } from "node:crypto";
-import { existsSync, lstatSync, readFileSync, readdirSync } from "node:fs";
+import { existsSync, lstatSync, mkdirSync, readFileSync, readdirSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
 import { WorkspaceError } from "./model.js";
 
@@ -187,4 +187,91 @@ export function startIntegration(directory: string, input: { timeoutMs?: number 
       fail(new WorkspaceError("INTEGRATION_NOT_STARTED", `the installed integration exited (${code}) before listening: ${output.slice(-2_000)}`));
     });
   });
+}
+
+// ---- approved test runs (runtime evidence) ---------------------------------------------------------------------
+
+/** Where the host's Go keeps modules and builds: shared read-mostly caches, named in the plan so the approver sees them. */
+export async function goCaches(cwd: string): Promise<{ GOMODCACHE: string; GOCACHE: string }> {
+  const env = { PATH: process.env.PATH ?? "", HOME: process.env.HOME ?? cwd, GOTOOLCHAIN: "local", GOTELEMETRY: "off" };
+  const r = await collect(spawn("go", ["env", "GOMODCACHE", "GOCACHE"], { cwd, env, stdio: ["ignore", "pipe", "pipe"] }), { timeoutMs: 30_000 }, "go env");
+  const [GOMODCACHE, GOCACHE] = r.output.trim().split("\n");
+  if (r.exitCode !== 0 || !GOMODCACHE || !GOCACHE) throw new WorkspaceError("RUNNER_FAILED", `go env failed: ${r.output.slice(-500)}`);
+  return { GOMODCACHE, GOCACHE };
+}
+
+/**
+ * The pnpm a TypeScript observation runs (`APPWORKS_PNPM`: a pnpm executable or its `pnpm.cjs`; else `pnpm` on PATH),
+ * as an argv prefix, and its package store: the plan names both, so the install reads only that store.
+ */
+export async function pnpmTool(cwd: string, configured = process.env.APPWORKS_PNPM): Promise<{ argv: string[]; store: string; version: string }> {
+  const argv = configured ? (/\.c?js$/.test(configured) ? [process.execPath, configured] : [configured]) : ["pnpm"];
+  const env = { PATH: process.env.PATH ?? "", HOME: process.env.HOME ?? cwd };
+  const version = await collect(spawn(argv[0]!, [...argv.slice(1), "--version"], { cwd, env, stdio: ["ignore", "pipe", "pipe"] }), { timeoutMs: 60_000 }, "pnpm --version");
+  const store = await collect(spawn(argv[0]!, [...argv.slice(1), "store", "path"], { cwd, env, stdio: ["ignore", "pipe", "pipe"] }), { timeoutMs: 60_000 }, "pnpm store path");
+  if (version.exitCode !== 0 || store.exitCode !== 0) throw new WorkspaceError("RUNNER_FAILED", `pnpm is not usable: ${(version.output + store.output).slice(-500)}`);
+  return { argv, store: store.output.trim().split("\n").pop()!, version: version.output.trim() };
+}
+
+export interface ObservedRun {
+  name: string;
+  argv: string[];
+  startedAt: string;
+  durationMs: number;
+  exitCode: number | null;
+  signal: string | null;
+  timedOut: boolean;
+  output: string;
+  /** The coverage the run wrote: a Go cover profile, or Istanbul's coverage-final.json. */
+  profile?: string;
+  /** The test runner's own result file (jest `--json`). */
+  result?: string;
+}
+
+export interface PreparedStep {
+  name: string;
+  exitCode: number | null;
+  durationMs: number;
+  output: string;
+}
+
+/**
+ * Runs an approved observation plan's commands in `clone` (a fresh clone at the plan's revision the caller owns): its
+ * preparation steps in order, then each test in its package directory. The environment is exactly the plan's, with
+ * `{home}` a fresh directory under `scratch`; nothing else of the host's environment reaches the commands. A preparation
+ * step that fails stops the run: no test runs. Every test runs to its own end or timeout; a failure does not stop the
+ * others.
+ */
+export async function runObservation(
+  plan: { language?: "go" | "typescript"; prepare?: Array<{ name: string; argv: string[] }>; tests: Array<{ name: string; argv: string[]; package?: string }>; environment: Record<string, string>; limits: { timeoutSeconds: number; outputBytes: number } },
+  input: { clone: string; scratch: string; signal?: AbortSignal; now: () => string }
+): Promise<{ toolchain: string; prepared: PreparedStep[]; runs: ObservedRun[] }> {
+  const home = join(input.scratch, "home");
+  mkdirSync(home, { recursive: true });
+  const env = Object.fromEntries(Object.entries(plan.environment).map(([k, v]) => [k, v.replaceAll("{home}", home)]));
+  const typescript = plan.language === "typescript";
+  const version = await collect(spawn(typescript ? "node" : "go", [typescript ? "--version" : "version"], { cwd: input.clone, env, stdio: ["ignore", "pipe", "pipe"] }), { timeoutMs: 120_000, ...(input.signal ? { signal: input.signal } : {}) }, "toolchain version");
+  const toolchain = typescript ? `node ${version.output.trim()}` : version.output.trim();
+  const prepared: PreparedStep[] = [];
+  for (const step of plan.prepare ?? []) {
+    const t0 = Date.now();
+    const r = await collect(spawn(step.argv[0]!, step.argv.slice(1), { cwd: input.clone, env, stdio: ["ignore", "pipe", "pipe"] }), { timeoutMs: plan.limits.timeoutSeconds * 1000, ...(input.signal ? { signal: input.signal } : {}) }, `prepare ${step.name}`);
+    prepared.push({ name: step.name, exitCode: r.exitCode, durationMs: Date.now() - t0, output: r.output.slice(-plan.limits.outputBytes) });
+    if (r.exitCode !== 0 || input.signal?.aborted) return { toolchain, prepared, runs: [] };
+  }
+  const runs: ObservedRun[] = [];
+  for (const [n, test] of plan.tests.entries()) {
+    const profilePath = join(input.scratch, `${n}.cover`);
+    const coverDir = join(input.scratch, `${n}.coverage`);
+    const resultPath = join(input.scratch, `${n}.result.json`);
+    const argv = test.argv.map((a) => a.replaceAll("{coverprofile}", profilePath).replaceAll("{coverdir}", coverDir).replaceAll("{result}", resultPath));
+    const cwd = typescript && test.package ? join(input.clone, test.package) : input.clone;
+    const startedAt = input.now();
+    const t0 = Date.now();
+    const r = await collect(spawn(argv[0]!, argv.slice(1), { cwd, env, stdio: ["ignore", "pipe", "pipe"] }), { timeoutMs: plan.limits.timeoutSeconds * 1000, ...(input.signal ? { signal: input.signal } : {}) }, `test ${test.name}`);
+    const coverage = typescript ? join(coverDir, "coverage-final.json") : profilePath;
+    runs.push({ name: test.name, argv: test.argv, startedAt, durationMs: Date.now() - t0, exitCode: r.exitCode, signal: r.signal, timedOut: r.timedOut, output: r.output.slice(-plan.limits.outputBytes), ...(existsSync(coverage) ? { profile: readFileSync(coverage, "utf8") } : {}), ...(existsSync(resultPath) ? { result: readFileSync(resultPath, "utf8") } : {}) });
+    if (input.signal?.aborted) break;
+  }
+  return { toolchain, prepared, runs };
 }

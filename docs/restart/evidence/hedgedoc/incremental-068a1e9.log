@@ -1,0 +1,67 @@
+impact {
+ "changed": [
+  "backend/src/alias/alias.service.ts",
+  "backend/src/groups/groups.service.ts"
+ ],
+ "missing": [],
+ "nodes": [
+  "data:table:alias",
+  "data:table:group",
+  "function:backend/src/alias/alias.service.ts:AliasService.addAlias",
+  "function:backend/src/alias/alias.service.ts:AliasService.constructor",
+  "function:backend/src/alias/alias.service.ts:AliasService.ensureAliasIsAvailable",
+  "function:backend/src/alias/alias.service.ts:AliasService.generateRandomAlias",
+  "function:backend/src/alias/alias.service.ts:AliasService.getAllAliases",
+  "function:backend/src/alias/alias.service.ts:AliasService.getPrimaryAliasByNoteId",
+  "function:backend/src/alias/alias.service.ts:AliasService.isAliasForbidden",
+  "function:backend/src/alias/alias.service.ts:AliasService.isAliasUsed",
+  "function:backend/src/alias/alias.service.ts:AliasService.makeAliasPrimary",
+  "function:backend/src/alias/alias.service.ts:AliasService.notifyOthers",
+  "function:backend/src/alias/alias.service.ts:AliasService.removeAlias",
+  "function:backend/src/alias/alias.service.ts:AliasService.toAliasDto",
+  "function:backend/src/alias/alias.service.ts:AliasService.toNoteAliasesDto",
+  "function:backend/src/groups/groups.service.ts:GroupsService.constructor",
+  "function:backend/src/groups/groups.service.ts:GroupsService.createGroup",
+  "function:backend/src/groups/groups.service.ts:GroupsService.getGroupIdByName",
+  "function:backend/src/groups/groups.service.ts:GroupsService.getGroupInfoDtoByName",
+  "function:backend/src/groups/groups.service.ts:GroupsService.getGroupsForUser",
+  "function:backend/src/groups/groups.service.ts:GroupsService.getRawGroupByName",
+  "function:backend/src/groups/groups.service.ts:GroupsService.innerGetGroupsForUser"
+ ],
+ "edges": [
+  "calls:function:backend/src/alias/alias.service.ts:AliasService.addAlias->function:backend/src/alias/alias.service.ts:AliasService.notifyOthers",
+  "calls:function:backend/src/alias/alias.service.ts:AliasService.addAlias->function:backend/src/logger/console-logger.service.ts:ConsoleLoggerService.debug",
+  "calls:function:backend/src/alias/alias.service.ts:AliasService.constructor->function:backend/src/logger/console-logger.service.ts:ConsoleLoggerService.setContext",
+  "calls:function:backend/src/alias/alias.service.ts:AliasService.ensureAliasIsAvailable->function:backend/src/alias/alias.service.ts:AliasService.isAliasForbidden",
+  "calls:function:backend/src/alias/alias.service.ts:AliasService.ensureAliasIsAvailable->
+map partial [{"code":"FINDINGS_STALE","message":"4 finding(s) of the previous graph no longer hold at this revision and need investigating again: classification.delete-alias, reads.alias, unknown.alias-update-event, writes.alias","stage":"assessment-completed"}]
+graph sha256:0160246d1e13b0bad5ee4797a4944c6cea7c9fc1ea535265916a21a7618b6532 {"accepted":5,"rejected":0,"uncertain":0,"carried":5,"stale":4,"contradictory":0,"reviewed":0}
+stale [
+ {
+  "id": "classification.delete-alias",
+  "reasons": [
+   "backend/src/alias/alias.service.ts:154: the line does not contain \"async removeAlias(alias: string): Promise<void> {\""
+  ]
+ },
+ {
+  "id": "reads.alias",
+  "reasons": [
+   "backend/src/alias/alias.service.ts:156: the line does not contain \"const aliases = await transaction(TableAlias)\"",
+   "backend/src/alias/alias.service.ts:159: the line does not contain \".whereEqualLowercase(FieldNameAlias.alias, alias);\""
+  ]
+ },
+ {
+  "id": "unknown.alias-update-event",
+  "reasons": [
+   "backend/src/alias/alias.service.ts:189: the line does not contain \"this.notifyOthers(noteId);\""
+  ]
+ },
+ {
+  "id": "writes.alias",
+  "reasons": [
+   "backend/src/alias/alias.service.ts:171: the line does not contain \"await transaction(TableAlias)\"",
+   "backend/src/alias/alias.service.ts:175: the line does not contain \".delete();\""
+  ]
+ }
+]
+carried ["covered-by.primary","guarded-by.csrfguard","guarded-by.note-owner","guarded-by.sessionguard","reads.note"]

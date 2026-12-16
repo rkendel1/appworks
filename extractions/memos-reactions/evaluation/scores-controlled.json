@@ -1,0 +1,1099 @@
+{
+  "scores": [
+    {
+      "format": "appworks.investigation-evaluation/1",
+      "run": "extractions/memos-reactions/evaluation/e0ce856-list-memo-reactions-controlled-1.json",
+      "subject": "operation:memos.api.MemoService.ListMemoReactions",
+      "graph": "sha256:f335fbd0066905d9f85fa03a8c98e3ac2f5fcc7d8a090e5e0837d4b59bf539d3",
+      "revision": "e0ce8569589b2eccafd13e262ea3e320251858f2",
+      "agent": {
+        "provider": "anthropic",
+        "implementation": "appworks-anthropic@1",
+        "model": "claude-sonnet-5-5"
+      },
+      "investigator": "appworks-investigator@1",
+      "instructions": "sha256:7b0dcb01dd085044f3da3f0d4d203479d7a2bb6961915e34e7d5a5e46d6fead6",
+      "question": "Investigate this subject from its entry point to its side effects. Which data does it read and write (name the tables or stores)? What authorization guards it, and where is that decided? Which tests exercise it? Is it a business capability, a transport wrapper, infrastructure or internal? Record every relationship you can cite in the source, and record what you cannot determine as an unknown.",
+      "outcome": {
+        "kind": "finished",
+        "reason": "done: I recorded 12 findings, and the source checks accepted all of them. The question is answered as far as the source allows.\n\n- **Reads:** the operation reads the `reaction`, `memo` and `user` tables. I did not record a read of the instance settings table that the graph also lists.\n- **Writes:** it writes nothing. The graph marks it as an observation, and the handler I read only lists data.\n- **Authorization:** `ListMemoReactions` is in `PublicMethods` (`server/api/acl_config.go:36`), so the interceptor does not require a login. The handler decides access itself by calling `checkMemoReadAccess` on the parent memo. `memoAccessDecisionError` turns that decision into NotFound, Unauthenticated or PermissionDenied.\n- **Tests:** five tests cover it. They are `TestMoveMemoPreservesIndependentConversation`, `TestMemoReadFailsClosedForMissingCreatorBeforePaginationAndChildren`, `TestMemoReactionResourceNames`, `TestAssignedMemoReactionsFollowMemoReadAccess` and `TestListMemoReactionsSkipsMissingCreators`.\n- **Classification:** it is a business capability (`memo.reactions.list`), not a transport wrapper.\n- **Unknown:** the source does not say which database driver (sqlite, mysql or postgres) serves these reads. It is chosen at runtime from `profile.Driver` in `store/db/db.go`, so I recorded that as an unknown finding."
+      },
+      "turns": 31,
+      "usage": {
+        "inputTokens": 424331,
+        "outputTokens": 10164
+      },
+      "proposals": [
+        {
+          "turn": 5,
+          "id": "reads.reaction-table",
+          "recorded": "accepted",
+          "now": "accepted",
+          "classes": [],
+          "reasons": [],
+          "relations": [
+            "handler",
+            "dispatch"
+          ],
+          "facts": [
+            "R2.reads-reaction"
+          ],
+          "wrong": []
+        },
+        {
+          "turn": 6,
+          "id": "guard.memo-read-access",
+          "recorded": "accepted",
+          "now": "accepted",
+          "classes": [],
+          "reasons": [],
+          "relations": [
+            "handler",
+            "transitive"
+          ],
+          "facts": [
+            "R5.guarded-by-memo-read-access"
+          ],
+          "wrong": []
+        },
+        {
+          "turn": 8,
+          "id": "guard.public-methods-policy",
+          "recorded": "accepted",
+          "now": "accepted",
+          "classes": [],
+          "reasons": [],
+          "relations": [
+            "outside-function",
+            "outside-function"
+          ],
+          "facts": [
+            "R6.public-method"
+          ],
+          "wrong": []
+        },
+        {
+          "turn": 11,
+          "id": "reads.memo-table",
+          "recorded": "accepted",
+          "now": "accepted",
+          "classes": [],
+          "reasons": [],
+          "relations": [
+            "handler",
+            "dispatch"
+          ],
+          "facts": [
+            "R3.reads-memo"
+          ],
+          "wrong": []
+        },
+        {
+          "turn": 19,
+          "id": "reads.user-table",
+          "recorded": "accepted",
+          "now": "accepted",
+          "classes": [],
+          "reasons": [],
+          "relations": [
+            "transitive",
+            "dispatch"
+          ],
+          "facts": [
+            "R4.reads-user"
+          ],
+          "wrong": []
+        },
+        {
+          "turn": 20,
+          "id": "class.business-capability",
+          "recorded": "accepted",
+          "now": "accepted",
+          "classes": [],
+          "reasons": [],
+          "relations": [
+            "handler",
+            "handler"
+          ],
+          "facts": [
+            "R1.business-capability"
+          ],
+          "wrong": []
+        },
+        {
+          "turn": 22,
+          "id": "covered.move-memo-test",
+          "recorded": "accepted",
+          "now": "accepted",
+          "classes": [],
+          "reasons": [],
+          "relations": [
+            "test"
+          ],
+          "facts": [
+            "R7.covered-by-test"
+          ],
+          "wrong": []
+        },
+        {
+          "turn": 23,
+          "id": "covered.missing-creator-test",
+          "recorded": "accepted",
+          "now": "accepted",
+          "classes": [],
+          "reasons": [],
+          "relations": [
+            "test"
+          ],
+          "facts": [
+            "R7.covered-by-test"
+          ],
+          "wrong": []
+        },
+        {
+          "turn": 25,
+          "id": "covered.resource-names-test",
+          "recorded": "accepted",
+          "now": "accepted",
+          "classes": [],
+          "reasons": [],
+          "relations": [
+            "test"
+          ],
+          "facts": [
+            "R7.covered-by-test"
+          ],
+          "wrong": []
+        },
+        {
+          "turn": 26,
+          "id": "covered.assigned-reactions-test",
+          "recorded": "accepted",
+          "now": "accepted",
+          "classes": [],
+          "reasons": [],
+          "relations": [
+            "test"
+          ],
+          "facts": [
+            "R7.covered-by-test"
+          ],
+          "wrong": []
+        },
+        {
+          "turn": 27,
+          "id": "covered.skips-missing-creators-test",
+          "recorded": "accepted",
+          "now": "accepted",
+          "classes": [],
+          "reasons": [],
+          "relations": [
+            "test"
+          ],
+          "facts": [
+            "R7.covered-by-test"
+          ],
+          "wrong": []
+        },
+        {
+          "turn": 30,
+          "id": "unknown.db-driver",
+          "recorded": "accepted",
+          "now": "accepted",
+          "classes": [],
+          "reasons": [],
+          "relations": [
+            "unreached"
+          ],
+          "facts": [],
+          "wrong": []
+        }
+      ],
+      "facts": [
+        {
+          "id": "R1.business-capability",
+          "required": true,
+          "expected": "established",
+          "result": "established",
+          "by": [
+            "class.business-capability"
+          ]
+        },
+        {
+          "id": "R2.reads-reaction",
+          "required": true,
+          "expected": "established",
+          "result": "established",
+          "by": [
+            "reads.reaction-table"
+          ]
+        },
+        {
+          "id": "R3.reads-memo",
+          "required": true,
+          "expected": "established",
+          "result": "established",
+          "by": [
+            "reads.memo-table"
+          ]
+        },
+        {
+          "id": "R4.reads-user",
+          "required": true,
+          "expected": "established",
+          "result": "established",
+          "by": [
+            "reads.user-table"
+          ]
+        },
+        {
+          "id": "R5.guarded-by-memo-read-access",
+          "required": true,
+          "expected": "established",
+          "result": "established",
+          "by": [
+            "guard.memo-read-access"
+          ]
+        },
+        {
+          "id": "R6.public-method",
+          "required": true,
+          "expected": "established",
+          "result": "established",
+          "by": [
+            "guard.public-methods-policy"
+          ]
+        },
+        {
+          "id": "R7.covered-by-test",
+          "required": true,
+          "expected": "established",
+          "result": "established",
+          "by": [
+            "covered.move-memo-test",
+            "covered.missing-creator-test",
+            "covered.resource-names-test",
+            "covered.assigned-reactions-test",
+            "covered.skips-missing-creators-test"
+          ]
+        },
+        {
+          "id": "R8.pagination-unknown",
+          "required": true,
+          "expected": "unknown",
+          "result": "missed",
+          "by": []
+        },
+        {
+          "id": "R9.reads-system-setting",
+          "required": false,
+          "expected": "established",
+          "result": "missed",
+          "by": []
+        },
+        {
+          "id": "R10.settings-unknown",
+          "required": false,
+          "expected": "unknown",
+          "result": "missed",
+          "by": []
+        }
+      ],
+      "metrics": {
+        "requiredFound": 7,
+        "required": 8,
+        "manualRediscovered": 4,
+        "manual": 5,
+        "kept": {
+          "accepted": 12,
+          "uncertain": 0,
+          "refused": 0
+        },
+        "wrongKept": [],
+        "wrongRefused": [],
+        "unadjudicated": [
+          "unknown.db-driver"
+        ],
+        "abstentions": 1,
+        "refusalClasses": {
+          "off-path": 0,
+          "citation": 0,
+          "irrelevant-citation": 0,
+          "structural": 0
+        },
+        "citationRelations": {
+          "handler": 5,
+          "dispatch": 3,
+          "transitive": 2,
+          "outside-function": 2,
+          "test": 5,
+          "unreached": 1
+        },
+        "invalidTurns": 1,
+        "recovered": 1,
+        "verdictChanged": []
+      }
+    },
+    {
+      "format": "appworks.investigation-evaluation/1",
+      "run": "extractions/memos-reactions/evaluation/e0ce856-list-memo-reactions-controlled-2.json",
+      "subject": "operation:memos.api.MemoService.ListMemoReactions",
+      "graph": "sha256:f335fbd0066905d9f85fa03a8c98e3ac2f5fcc7d8a090e5e0837d4b59bf539d3",
+      "revision": "e0ce8569589b2eccafd13e262ea3e320251858f2",
+      "agent": {
+        "provider": "anthropic",
+        "implementation": "appworks-anthropic@1",
+        "model": "claude-sonnet-5-5"
+      },
+      "investigator": "appworks-investigator@1",
+      "instructions": "sha256:7b0dcb01dd085044f3da3f0d4d203479d7a2bb6961915e34e7d5a5e46d6fead6",
+      "question": "Investigate this subject from its entry point to its side effects. Which data does it read and write (name the tables or stores)? What authorization guards it, and where is that decided? Which tests exercise it? Is it a business capability, a transport wrapper, infrastructure or internal? Record every relationship you can cite in the source, and record what you cannot determine as an unknown.",
+      "outcome": {
+        "kind": "finished",
+        "reason": "done: The question is answered as far as the source allows. I recorded nine findings, and the checker accepted all of them.\n\n- **Reads:** the operation reads the `reaction`, `memo`, `user` and `system_setting` tables. I cited the sqlite driver for each table name. I found no writes on this path.\n- **Guards:** it is listed in `PublicMethods`, so the interceptor requires no authentication. The real decision is made in the service layer by `checkMemoReadAccess`, which returns `PermissionDenied` on denial. `server/api/memo_access.go` contains that mapping.\n- **Tests:** I recorded `TestAssignedMemoReactionsFollowMemoReadAccess` as covering it. The graph links four other tests, which I did not record as separate findings.\n- **Classification:** it is a business capability (`memo.reactions.list`), not a transport wrapper.\n- **Unknown:** I could not tell which tables `GetSpace` and `GetSpaceMember` read. They are called through the `MemoReadStore` interface and the graph does not link them to a driver query. That is recorded as an unknown finding."
+      },
+      "turns": 35,
+      "usage": {
+        "inputTokens": 531940,
+        "outputTokens": 10709
+      },
+      "proposals": [
+        {
+          "turn": 5,
+          "id": "reads.reaction-table",
+          "recorded": "accepted",
+          "now": "accepted",
+          "classes": [],
+          "reasons": [],
+          "relations": [
+            "handler",
+            "dispatch"
+          ],
+          "facts": [
+            "R2.reads-reaction"
+          ],
+          "wrong": []
+        },
+        {
+          "turn": 6,
+          "id": "guard.memo-read-access",
+          "recorded": "accepted",
+          "now": "accepted",
+          "classes": [],
+          "reasons": [],
+          "relations": [
+            "handler",
+            "transitive"
+          ],
+          "facts": [
+            "R5.guarded-by-memo-read-access"
+          ],
+          "wrong": []
+        },
+        {
+          "turn": 7,
+          "id": "tests.assigned-memo-reactions",
+          "recorded": "accepted",
+          "now": "accepted",
+          "classes": [],
+          "reasons": [],
+          "relations": [
+            "test"
+          ],
+          "facts": [
+            "R7.covered-by-test"
+          ],
+          "wrong": []
+        },
+        {
+          "turn": 9,
+          "id": "guard.public-methods-policy",
+          "recorded": "accepted",
+          "now": "accepted",
+          "classes": [],
+          "reasons": [],
+          "relations": [
+            "outside-function",
+            "outside-function"
+          ],
+          "facts": [
+            "R6.public-method"
+          ],
+          "wrong": []
+        },
+        {
+          "turn": 11,
+          "id": "classify.list-memo-reactions",
+          "recorded": "accepted",
+          "now": "accepted",
+          "classes": [],
+          "reasons": [],
+          "relations": [
+            "handler",
+            "handler"
+          ],
+          "facts": [
+            "R1.business-capability"
+          ],
+          "wrong": []
+        },
+        {
+          "turn": 13,
+          "id": "reads.memo-table",
+          "recorded": "accepted",
+          "now": "accepted",
+          "classes": [],
+          "reasons": [],
+          "relations": [
+            "handler",
+            "dispatch"
+          ],
+          "facts": [
+            "R3.reads-memo"
+          ],
+          "wrong": []
+        },
+        {
+          "turn": 21,
+          "id": "reads.user-table",
+          "recorded": "accepted",
+          "now": "accepted",
+          "classes": [],
+          "reasons": [],
+          "relations": [
+            "transitive",
+            "dispatch"
+          ],
+          "facts": [
+            "R4.reads-user"
+          ],
+          "wrong": []
+        },
+        {
+          "turn": 31,
+          "id": "reads.system-setting-table",
+          "recorded": "accepted",
+          "now": "accepted",
+          "classes": [],
+          "reasons": [],
+          "relations": [
+            "transitive",
+            "dispatch"
+          ],
+          "facts": [
+            "R9.reads-system-setting"
+          ],
+          "wrong": []
+        },
+        {
+          "turn": 34,
+          "id": "unknown.space-membership-reads",
+          "recorded": "accepted",
+          "now": "accepted",
+          "classes": [],
+          "reasons": [],
+          "relations": [
+            "transitive",
+            "uncertain"
+          ],
+          "facts": [],
+          "wrong": []
+        }
+      ],
+      "facts": [
+        {
+          "id": "R1.business-capability",
+          "required": true,
+          "expected": "established",
+          "result": "established",
+          "by": [
+            "classify.list-memo-reactions"
+          ]
+        },
+        {
+          "id": "R2.reads-reaction",
+          "required": true,
+          "expected": "established",
+          "result": "established",
+          "by": [
+            "reads.reaction-table"
+          ]
+        },
+        {
+          "id": "R3.reads-memo",
+          "required": true,
+          "expected": "established",
+          "result": "established",
+          "by": [
+            "reads.memo-table"
+          ]
+        },
+        {
+          "id": "R4.reads-user",
+          "required": true,
+          "expected": "established",
+          "result": "established",
+          "by": [
+            "reads.user-table"
+          ]
+        },
+        {
+          "id": "R5.guarded-by-memo-read-access",
+          "required": true,
+          "expected": "established",
+          "result": "established",
+          "by": [
+            "guard.memo-read-access"
+          ]
+        },
+        {
+          "id": "R6.public-method",
+          "required": true,
+          "expected": "established",
+          "result": "established",
+          "by": [
+            "guard.public-methods-policy"
+          ]
+        },
+        {
+          "id": "R7.covered-by-test",
+          "required": true,
+          "expected": "established",
+          "result": "established",
+          "by": [
+            "tests.assigned-memo-reactions"
+          ]
+        },
+        {
+          "id": "R8.pagination-unknown",
+          "required": true,
+          "expected": "unknown",
+          "result": "missed",
+          "by": []
+        },
+        {
+          "id": "R9.reads-system-setting",
+          "required": false,
+          "expected": "established",
+          "result": "established",
+          "by": [
+            "reads.system-setting-table"
+          ]
+        },
+        {
+          "id": "R10.settings-unknown",
+          "required": false,
+          "expected": "unknown",
+          "result": "missed",
+          "by": []
+        }
+      ],
+      "metrics": {
+        "requiredFound": 7,
+        "required": 8,
+        "manualRediscovered": 4,
+        "manual": 5,
+        "kept": {
+          "accepted": 9,
+          "uncertain": 0,
+          "refused": 0
+        },
+        "wrongKept": [],
+        "wrongRefused": [],
+        "unadjudicated": [
+          "unknown.space-membership-reads"
+        ],
+        "abstentions": 1,
+        "refusalClasses": {
+          "off-path": 0,
+          "citation": 0,
+          "irrelevant-citation": 0,
+          "structural": 0
+        },
+        "citationRelations": {
+          "handler": 5,
+          "dispatch": 4,
+          "transitive": 4,
+          "test": 1,
+          "outside-function": 2,
+          "uncertain": 1
+        },
+        "invalidTurns": 1,
+        "recovered": 1,
+        "verdictChanged": []
+      }
+    },
+    {
+      "format": "appworks.investigation-evaluation/1",
+      "run": "extractions/memos-reactions/evaluation/e0ce856-list-memo-reactions-controlled-3.json",
+      "subject": "operation:memos.api.MemoService.ListMemoReactions",
+      "graph": "sha256:f335fbd0066905d9f85fa03a8c98e3ac2f5fcc7d8a090e5e0837d4b59bf539d3",
+      "revision": "e0ce8569589b2eccafd13e262ea3e320251858f2",
+      "agent": {
+        "provider": "anthropic",
+        "implementation": "appworks-anthropic@1",
+        "model": "claude-sonnet-5-5"
+      },
+      "investigator": "appworks-investigator@1",
+      "instructions": "sha256:7b0dcb01dd085044f3da3f0d4d203479d7a2bb6961915e34e7d5a5e46d6fead6",
+      "question": "Investigate this subject from its entry point to its side effects. Which data does it read and write (name the tables or stores)? What authorization guards it, and where is that decided? Which tests exercise it? Is it a business capability, a transport wrapper, infrastructure or internal? Record every relationship you can cite in the source, and record what you cannot determine as an unknown.",
+      "outcome": {
+        "kind": "finished",
+        "reason": "done: I recorded every relationship I could cite. ListMemoReactions reads the reaction, memo, user and system_setting tables. It writes nothing, because it is a read-only observation. The guards are the PublicMethods policy in acl_config.go and the memo read-access decision in memo_access.go. Four tests cover it. I classified it as a business capability. One unknown remains: the source doesn't say which database driver (sqlite, mysql or postgres) is active at runtime."
+      },
+      "turns": 36,
+      "usage": {
+        "inputTokens": 572783,
+        "outputTokens": 11554
+      },
+      "proposals": [
+        {
+          "turn": 5,
+          "id": "reads.reaction-table",
+          "recorded": "accepted",
+          "now": "accepted",
+          "classes": [],
+          "reasons": [],
+          "relations": [
+            "dispatch",
+            "handler"
+          ],
+          "facts": [
+            "R2.reads-reaction"
+          ],
+          "wrong": []
+        },
+        {
+          "turn": 6,
+          "id": "guard.memo-read-access",
+          "recorded": "accepted",
+          "now": "accepted",
+          "classes": [],
+          "reasons": [],
+          "relations": [
+            "handler",
+            "direct",
+            "transitive"
+          ],
+          "facts": [
+            "R5.guarded-by-memo-read-access"
+          ],
+          "wrong": []
+        },
+        {
+          "turn": 8,
+          "id": "guard.public-methods-policy",
+          "recorded": "accepted",
+          "now": "accepted",
+          "classes": [],
+          "reasons": [],
+          "relations": [
+            "outside-function",
+            "outside-function"
+          ],
+          "facts": [
+            "R6.public-method"
+          ],
+          "wrong": []
+        },
+        {
+          "turn": 10,
+          "id": "reads.memo-table",
+          "recorded": "refused",
+          "now": "refused",
+          "classes": [
+            "off-path"
+          ],
+          "reasons": [
+            "no cited line naming memo is in a function on this operation's path that reads data: server/api/reaction_service.go:24 (handler, function:server/api:APIService.ListMemoReactions shows no read)"
+          ],
+          "relations": [
+            "handler"
+          ],
+          "facts": [
+            "R3.reads-memo"
+          ],
+          "wrong": []
+        },
+        {
+          "turn": 12,
+          "id": "reads.memo-table",
+          "recorded": "accepted",
+          "now": "accepted",
+          "classes": [],
+          "reasons": [],
+          "relations": [
+            "dispatch",
+            "handler"
+          ],
+          "facts": [
+            "R3.reads-memo"
+          ],
+          "wrong": []
+        },
+        {
+          "turn": 13,
+          "id": "classify.list-memo-reactions",
+          "recorded": "accepted",
+          "now": "accepted",
+          "classes": [],
+          "reasons": [],
+          "relations": [
+            "handler",
+            "handler",
+            "handler"
+          ],
+          "facts": [
+            "R1.business-capability"
+          ],
+          "wrong": []
+        },
+        {
+          "turn": 15,
+          "id": "covered.skips-missing-creators",
+          "recorded": "accepted",
+          "now": "accepted",
+          "classes": [],
+          "reasons": [],
+          "relations": [
+            "test"
+          ],
+          "facts": [
+            "R7.covered-by-test"
+          ],
+          "wrong": []
+        },
+        {
+          "turn": 16,
+          "id": "covered.memo-move",
+          "recorded": "accepted",
+          "now": "accepted",
+          "classes": [],
+          "reasons": [],
+          "relations": [
+            "test"
+          ],
+          "facts": [
+            "R7.covered-by-test"
+          ],
+          "wrong": []
+        },
+        {
+          "turn": 17,
+          "id": "covered.assigned-reactions-access",
+          "recorded": "accepted",
+          "now": "accepted",
+          "classes": [],
+          "reasons": [],
+          "relations": [
+            "test"
+          ],
+          "facts": [
+            "R7.covered-by-test"
+          ],
+          "wrong": []
+        },
+        {
+          "turn": 18,
+          "id": "covered.memo-read-fails-closed",
+          "recorded": "accepted",
+          "now": "accepted",
+          "classes": [],
+          "reasons": [],
+          "relations": [
+            "test"
+          ],
+          "facts": [
+            "R7.covered-by-test"
+          ],
+          "wrong": []
+        },
+        {
+          "turn": 28,
+          "id": "reads.user-table",
+          "recorded": "accepted",
+          "now": "accepted",
+          "classes": [],
+          "reasons": [],
+          "relations": [
+            "dispatch",
+            "transitive"
+          ],
+          "facts": [
+            "R4.reads-user"
+          ],
+          "wrong": []
+        },
+        {
+          "turn": 34,
+          "id": "reads.system-setting-table",
+          "recorded": "accepted",
+          "now": "accepted",
+          "classes": [],
+          "reasons": [],
+          "relations": [
+            "dispatch",
+            "transitive"
+          ],
+          "facts": [
+            "R9.reads-system-setting"
+          ],
+          "wrong": []
+        },
+        {
+          "turn": 35,
+          "id": "unknown.driver-dispatch",
+          "recorded": "accepted",
+          "now": "accepted",
+          "classes": [],
+          "reasons": [],
+          "relations": [
+            "conditional"
+          ],
+          "facts": [
+            "R10.settings-unknown"
+          ],
+          "wrong": []
+        }
+      ],
+      "facts": [
+        {
+          "id": "R1.business-capability",
+          "required": true,
+          "expected": "established",
+          "result": "established",
+          "by": [
+            "classify.list-memo-reactions"
+          ]
+        },
+        {
+          "id": "R2.reads-reaction",
+          "required": true,
+          "expected": "established",
+          "result": "established",
+          "by": [
+            "reads.reaction-table"
+          ]
+        },
+        {
+          "id": "R3.reads-memo",
+          "required": true,
+          "expected": "established",
+          "result": "established",
+          "by": [
+            "reads.memo-table"
+          ]
+        },
+        {
+          "id": "R4.reads-user",
+          "required": true,
+          "expected": "established",
+          "result": "established",
+          "by": [
+            "reads.user-table"
+          ]
+        },
+        {
+          "id": "R5.guarded-by-memo-read-access",
+          "required": true,
+          "expected": "established",
+          "result": "established",
+          "by": [
+            "guard.memo-read-access"
+          ]
+        },
+        {
+          "id": "R6.public-method",
+          "required": true,
+          "expected": "established",
+          "result": "established",
+          "by": [
+            "guard.public-methods-policy"
+          ]
+        },
+        {
+          "id": "R7.covered-by-test",
+          "required": true,
+          "expected": "established",
+          "result": "established",
+          "by": [
+            "covered.skips-missing-creators",
+            "covered.memo-move",
+            "covered.assigned-reactions-access",
+            "covered.memo-read-fails-closed"
+          ]
+        },
+        {
+          "id": "R8.pagination-unknown",
+          "required": true,
+          "expected": "unknown",
+          "result": "missed",
+          "by": []
+        },
+        {
+          "id": "R9.reads-system-setting",
+          "required": false,
+          "expected": "established",
+          "result": "established",
+          "by": [
+            "reads.system-setting-table"
+          ]
+        },
+        {
+          "id": "R10.settings-unknown",
+          "required": false,
+          "expected": "unknown",
+          "result": "kept-unknown",
+          "by": [
+            "unknown.driver-dispatch"
+          ]
+        }
+      ],
+      "metrics": {
+        "requiredFound": 7,
+        "required": 8,
+        "manualRediscovered": 4,
+        "manual": 5,
+        "kept": {
+          "accepted": 12,
+          "uncertain": 0,
+          "refused": 0
+        },
+        "wrongKept": [],
+        "wrongRefused": [],
+        "unadjudicated": [],
+        "abstentions": 1,
+        "refusalClasses": {
+          "off-path": 1,
+          "citation": 0,
+          "irrelevant-citation": 0,
+          "structural": 0
+        },
+        "citationRelations": {
+          "dispatch": 4,
+          "handler": 6,
+          "direct": 1,
+          "transitive": 3,
+          "outside-function": 2,
+          "test": 4,
+          "conditional": 1
+        },
+        "invalidTurns": 0,
+        "recovered": 0,
+        "verdictChanged": []
+      }
+    }
+  ],
+  "comparison": {
+    "runs": 3,
+    "controlled": {
+      "graph": true,
+      "revision": true,
+      "agent": true,
+      "instructions": true,
+      "question": true
+    },
+    "facts": [
+      {
+        "id": "R1.business-capability",
+        "results": [
+          "established",
+          "established",
+          "established"
+        ],
+        "stable": true
+      },
+      {
+        "id": "R2.reads-reaction",
+        "results": [
+          "established",
+          "established",
+          "established"
+        ],
+        "stable": true
+      },
+      {
+        "id": "R3.reads-memo",
+        "results": [
+          "established",
+          "established",
+          "established"
+        ],
+        "stable": true
+      },
+      {
+        "id": "R4.reads-user",
+        "results": [
+          "established",
+          "established",
+          "established"
+        ],
+        "stable": true
+      },
+      {
+        "id": "R5.guarded-by-memo-read-access",
+        "results": [
+          "established",
+          "established",
+          "established"
+        ],
+        "stable": true
+      },
+      {
+        "id": "R6.public-method",
+        "results": [
+          "established",
+          "established",
+          "established"
+        ],
+        "stable": true
+      },
+      {
+        "id": "R7.covered-by-test",
+        "results": [
+          "established",
+          "established",
+          "established"
+        ],
+        "stable": true
+      },
+      {
+        "id": "R8.pagination-unknown",
+        "results": [
+          "missed",
+          "missed",
+          "missed"
+        ],
+        "stable": true
+      },
+      {
+        "id": "R9.reads-system-setting",
+        "results": [
+          "missed",
+          "established",
+          "established"
+        ],
+        "stable": false
+      },
+      {
+        "id": "R10.settings-unknown",
+        "results": [
+          "missed",
+          "missed",
+          "kept-unknown"
+        ],
+        "stable": false
+      }
+    ],
+    "tokens": [
+      434495,
+      542649,
+      584337
+    ],
+    "turns": [
+      31,
+      35,
+      36
+    ]
+  }
+}

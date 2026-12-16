@@ -135,7 +135,82 @@ const uniqueSorted = (values: Iterable<string>) => [...new Set(values)].sort(ord
 const dirOf = (path: string) => posix.dirname(path);
 
 /** Assesses the repository at `path`. Throws `RepositoryError` for a path that is not a readable directory. */
+/**
+ * A call site in a function some operation reaches that the static resolver could not resolve: a builtin, a closure, a
+ * method on a local value, a function value, an interface with no implementation in the repository. The artifact
+ * counts these per operation (`unknown.calls`) but, to keep scanner 1's output byte for byte, does not record them;
+ * `assessRepositoryWithCallSites` returns them beside the identical artifact.
+ */
+export interface UnresolvedCallSite {
+  path: string;
+  line: number;
+  /** The enclosing function, as `dir:Recv.Name` (the symbol the artifact uses). */
+  caller: string;
+  /** The called expression, e.g. `reaction.ToProto` or `len`. */
+  callee: string;
+  /** The interface method it names, when the callee is an interface method with no implementation found. */
+  interface?: string;
+}
+
+/**
+ * A resolved call site in a function some operation reaches, with every target it may call. The artifact records a call
+ * link only the first time an operation's walk meets a callee, so a second route to the same function is not in it;
+ * these are every site.
+ */
+export interface ResolvedCallSite {
+  path: string;
+  line: number;
+  caller: string;
+  callee: string;
+  targets: string[];
+  via: "direct" | "interface";
+}
+
+type CallSite = ({ resolved: false } & UnresolvedCallSite) | ({ resolved: true } & ResolvedCallSite);
+
+/** A non-test Go function or method declared in the repository, whether or not any operation reaches it. */
+export interface DeclaredFunction {
+  symbol: string;
+  path: string;
+  startLine: number;
+  endLine: number;
+}
+
+interface Observer {
+  call(site: CallSite): void;
+  declared(fn: DeclaredFunction): void;
+}
+
+/** The assessment, unchanged, and every call site in reached functions: the unresolved ones behind `unknown.calls`, and all resolved ones. */
+export function assessRepositoryWithCallSites(
+  path: string,
+  options: AssessOptions = {}
+): { assessment: ApplicationAssessment; unresolvedCalls: UnresolvedCallSite[]; resolvedCalls: ResolvedCallSite[]; functions: DeclaredFunction[] } {
+  const unresolved = new Map<string, UnresolvedCallSite>();
+  const resolved = new Map<string, ResolvedCallSite>();
+  const functions = new Map<string, DeclaredFunction>();
+  const assessment = assess(path, options, {
+    call: ({ resolved: isResolved, ...site }) => {
+      const key = `${site.path}\0${site.line}\0${site.callee}`;
+      if (isResolved) resolved.set(key, site as ResolvedCallSite);
+      else unresolved.set(key, site as UnresolvedCallSite);
+    },
+    declared: (fn) => void (functions.has(fn.symbol) || functions.set(fn.symbol, fn))
+  });
+  const bySite = (a: { path: string; line: number; callee: string }, b: { path: string; line: number; callee: string }) => order(a.path, b.path) || a.line - b.line || order(a.callee, b.callee);
+  return {
+    assessment,
+    unresolvedCalls: [...unresolved.values()].sort(bySite),
+    resolvedCalls: [...resolved.values()].sort(bySite),
+    functions: [...functions.values()].sort((a, b) => order(a.path, b.path) || a.startLine - b.startLine)
+  };
+}
+
 export function assessRepository(path: string, options: AssessOptions = {}): ApplicationAssessment {
+  return assess(path, options, { call: () => undefined, declared: () => undefined });
+}
+
+function assess(path: string, options: AssessOptions, observer: Observer): ApplicationAssessment {
   const root = repositoryRoot(path);
   const scanner = options.scanner ?? 1;
   const supported = scanner === 2 ? SUPPORTED_2 : SUPPORTED;
@@ -293,6 +368,7 @@ export function assessRepository(path: string, options: AssessOptions = {}): App
       const key = `${dir}#${local}`;
       // A duplicate key (build-tagged variants) keeps the first in path order; both are real declarations.
       if (!pkg.functions.has(local)) pkg.functions.set(local, { key, dir, path, symbol: `${dir}:${local}`, fn, file });
+      if (fn.body) observer.declared({ symbol: `${dir}:${local}`, path, startLine: fn.startLine, endLine: fn.endLine });
     }
     for (const type of file.types) if (!pkg.types.has(type.name)) pkg.types.set(type.name, { type, path });
   }
@@ -650,9 +726,11 @@ export function assessRepository(path: string, options: AssessOptions = {}): App
             }
             if (r.kind === "unresolved") {
               unresolvedCalls++;
+              observer.call({ resolved: false, path: ref.path, line: call.line, caller: ref.symbol, callee: call.chain.join("."), ...(r.interface ? { interface: r.interface } : {}) });
               if (r.interface) interfaceGaps.add(r.interface);
               continue;
             }
+            observer.call({ resolved: true, path: ref.path, line: call.line, caller: ref.symbol, callee: call.chain.join("."), targets: r.targets.map((t) => t.symbol).sort(order), via: r.via });
             for (const target of r.targets) {
               if (seen.has(target.key)) continue;
               if (depth + 1 > configuration.maxCallDepth || seen.size >= configuration.maxReachableFunctions) {

@@ -3,7 +3,7 @@
  */
 import { createHash } from "node:crypto";
 import { readRepositoryFile } from "@appport/assessment";
-import { layerOf, type CapabilityGraph, type EdgeLayer, type GraphEdge, type GraphEvidence, type GraphNode, type RejectedFinding, type Status } from "./model.js";
+import { layerOf, type CapabilityGraph, type EdgeLayer, type Finding, type Producer, type GraphEdge, type GraphEvidence, type GraphNode, type RejectedFinding, type Status } from "./model.js";
 
 export interface Explanation {
   node: GraphNode;
@@ -101,7 +101,7 @@ export interface Summary {
   operations: { total: number; byReadiness: Record<string, number>; readOnly: number; writes: number };
   capabilities: Array<{ id: string; status: Status; realizedBy: string[]; relationships: Array<{ kind: string; to: string; status: Status }> }>;
   unknowns: number;
-  findings: { accepted: number; rejected: number; carried: number; stale: number; contradictory: number; reviewed: number };
+  findings: { accepted: number; rejected: number; uncertain: number; carried: number; stale: number; contradictory: number; reviewed: number };
   layers: Record<EdgeLayer, number>;
 }
 
@@ -126,7 +126,7 @@ export function summarize(graph: CapabilityGraph): Summary {
         relationships: graph.edges.filter((e) => e.from === c.id).map((e) => ({ kind: e.kind, to: e.to, status: e.status }))
       })),
     unknowns: graph.unknowns.length,
-    findings: { accepted: graph.findings.accepted.length, rejected: graph.findings.rejected.length, carried: graph.findings.carried.length, stale: graph.findings.stale.length, contradictory: graph.findings.contradictory?.length ?? 0, reviewed: graph.findings.reviews?.length ?? 0 },
+    findings: { accepted: graph.findings.accepted.length, rejected: graph.findings.rejected.length, uncertain: graph.findings.uncertain?.length ?? 0, carried: graph.findings.carried.length, stale: graph.findings.stale.length, contradictory: graph.findings.contradictory?.length ?? 0, reviewed: graph.findings.reviews?.length ?? 0 },
     layers: { capability: graph.edges.filter((e) => (e.layer ?? layerOf(e.kind)) === "capability").length, "call-graph": graph.edges.filter((e) => (e.layer ?? layerOf(e.kind)) === "call-graph").length }
   };
 }
@@ -252,5 +252,59 @@ export function diffLines(d: GraphDiff): string[] {
   list("unknowns opened", d.unknowns.opened);
   list("unknowns closed", d.unknowns.closed);
   if (lines.length === 1) lines.push("no change");
+  return lines;
+}
+
+/**
+ * Why the graph says what it says about an operation, traced to evidence: each accepted (or uncertain) finding with its
+ * citations placed on the operation's path, the tests covering it and how their approved runs went, and what is unknown.
+ * Statuses are kept apart: a citation that is on the path and executed is still a finding an agent made, not a fact.
+ */
+export function traceLines(graph: CapabilityGraph, operation: string): string[] {
+  const op = graph.nodes.find((n) => n.id === operation);
+  if (!op) return [`${operation} is not a node of this graph`];
+  const lines = [`${op.id}  [${op.status}]  at ${graph.application.revision ?? "?"}  (graph ${graph.digest})`];
+  const handler = graph.edges.find((e) => e.kind === "reaches" && e.from === op.id && e.attributes.role === "handler");
+  if (handler) {
+    const fn = graph.nodes.find((n) => n.id === handler.to);
+    const loc = fn?.attributes.location as { path: string; startLine: number; endLine: number } | undefined;
+    lines.push(`handler: ${handler.to}${loc ? ` (${loc.path}:${loc.startLine}-${loc.endLine})` : ""}${(fn?.attributes.executedBy as string[] | undefined)?.length ? `  executed by ${(fn!.attributes.executedBy as string[]).join(", ")}` : "  not executed in any approved run"}`);
+  }
+  // A test-file line: the test function it is in, and how that test's last approved run went.
+  const testRun = (path: string, line: number) => {
+    const decl = graph.evidence.find((e) => e.kind === "go.test-function" && e.location?.path === path && e.location.startLine <= line && line <= e.location.endLine);
+    const t = decl ? graph.nodes.find((n) => n.id === `test:${path}#${decl.subject}`) : undefined;
+    const last = t?.attributes.lastRun as { outcome: string } | undefined;
+    return decl ? `; in ${decl.subject}, ${last ? `which ${last.outcome} in an approved run` : "not run"}` : "";
+  };
+  const describe = (f: Finding & { producer?: Producer }, state: string, reasons?: string[]) => {
+    lines.push(`  ${f.id}  [${state}${f.producer ? `, by ${f.producer.kind} ${f.producer.name}` : ""}]  ${f.statement}`);
+    for (const c of graph.findings.citations?.[f.id] ?? [])
+      lines.push(`      ${c.path}:${c.line}  ${c.relation}${c.function ? ` in ${c.function}` : ""}${c.hops?.[0] ? ` via ${c.hops[0].map((h) => `${h.path}:${h.line}${h.dispatch === "interface" ? " (interface)" : ""}${h.nested ? " (nested)" : ""}`).join(" → ")}` : ""}${c.relation === "test" ? testRun(c.path, c.line) : c.relation === "outside-function" ? "" : c.executedBy?.length ? `; executed by ${c.executedBy.join(", ")}` : "; not executed in any approved run"}`);
+    for (const r of reasons ?? []) lines.push(`      ${r}`);
+  };
+  const accepted = graph.findings.accepted.filter((f) => f.subject === op.id);
+  const uncertain = (graph.findings.uncertain ?? []).filter((u) => graph.findings.citations?.[u.id]?.length && graph.evidence.some((e) => e.id === `finding:${u.id}` && e.subject === op.id));
+  lines.push(`findings (${accepted.length} accepted${uncertain.length ? `, ${uncertain.length} uncertain` : ""}):`);
+  for (const f of accepted) describe(f, graph.findings.contradictory.includes(f.id) ? "contradictory" : "agent");
+  for (const u of uncertain) lines.push(`  ${u.id}  [uncertain]  ${u.reasons.join("; ")}`);
+  const tests = graph.edges.filter((e) => e.kind === "covered-by" && e.from === op.id);
+  lines.push(`tests (${tests.length}):`);
+  for (const t of tests) {
+    const node = graph.nodes.find((n) => n.id === t.to);
+    const last = node?.attributes.lastRun as { outcome: string } | undefined;
+    lines.push(`  ${t.to}  [${t.status}]${t.attributes.exercised ? "  passed and executed the handler in an approved run" : last ? `  ran: ${last.outcome}` : "  not run"}`);
+  }
+  for (const r of (op.attributes.runtime as Array<{ runtime: string; runs: Array<Record<string, unknown>> }> | undefined) ?? []) {
+    lines.push(`runtime ${r.runtime}:`);
+    for (const run of r.runs) lines.push(`  ${String(run.test)}: ${String(run.outcome)}; handler ${run.handlerExecuted ? "executed" : "not executed"}; ${String(run.executedOnPath)} reached functions executed, ${String(run.reachedNotExecuted)} not`);
+  }
+  const unknowns = graph.unknowns.filter((u) => u.subject === op.id).map((u) => graph.evidence.find((e) => e.id === u.evidence)?.statement ?? u.evidence);
+  if (unknowns.length) {
+    lines.push(`unknown (${unknowns.length}):`);
+    for (const u of unknowns.slice(0, 12)) lines.push(`  ${u}`);
+    if (unknowns.length > 12) lines.push(`  ... ${unknowns.length - 12} more`);
+  }
+  lines.push("nothing here proves semantics, authorization correctness or production behavior: coverage shows what ran during tests");
   return lines;
 }

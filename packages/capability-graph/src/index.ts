@@ -1,4 +1,6 @@
 export * from "./model.js";
-export { buildGraph, checkCitation, checkFinding, graphDigest, GraphError, type BuildInput } from "./build.js";
-export { diffGraphs, diffLines, explain, explainLines, impact, summarize, type Explanation, type GraphDiff, type Impact, type Summary } from "./query.js";
+export { buildGraph, checkCitation, checkFinding, goNested, graphDigest, locateCallSites, GraphError, type BuildInput, type CallSites } from "./build.js";
+export { claimProblems, enclosingFunction, isTestPath, operationPath, resolveCitation, type GraphView, type OperationPath } from "./paths.js";
+export { diffGraphs, diffLines, explain, explainLines, impact, summarize, traceLines, type Explanation, type GraphDiff, type Impact, type Summary } from "./query.js";
 export { main } from "./cli.js";
+export * from "./runtime.js";

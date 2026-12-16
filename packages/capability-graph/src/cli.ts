@@ -11,12 +11,12 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { realpathSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { buildGraph } from "./build.js";
+import { buildGraph, locateCallSites } from "./build.js";
 import type { CapabilityGraph } from "./model.js";
 import { diffGraphs, diffLines, explain, explainLines, impact, summarize } from "./query.js";
 
 const USAGE = `usage:
-  appworks-graph build --assessment <file> --repo <checkout> [--extraction <file>]... [--findings <file>]... [--previous <graph>] --output <file> [--force]
+  appworks-graph build --assessment <file> --repo <checkout> [--extraction <file>]... [--findings <file>]... [--previous <graph>] [--no-call-sites] --output <file> [--force]
   appworks-graph summary <graph>
   appworks-graph explain <graph> <node-id>
   appworks-graph impact <graph> --repo <checkout>
@@ -30,7 +30,7 @@ function options(args: string[]) {
   const flags = new Set<string>();
   for (let i = 0; i < args.length; i++) {
     const a = args[i]!;
-    if (a === "--force" || a === "--json") flags.add(a);
+    if (a === "--force" || a === "--json" || a === "--no-call-sites") flags.add(a);
     else if (a.startsWith("--")) (multi[a.slice(2)] ??= []).push(args[++i] ?? "");
     else positional.push(a);
   }
@@ -45,9 +45,13 @@ export function main(argv: string[], out: (s: string) => void = (s) => process.s
       const assessment = o.one("assessment"), repo = o.one("repo"), output = o.one("output");
       if (!assessment || !repo || !output) throw new Error(USAGE);
       if (existsSync(output) && !o.flags.has("--force")) throw new Error(`${output} exists; pass --force to replace it`);
+      const read = json(assessment);
+      const located = o.flags.has("--no-call-sites") ? { reason: "not requested" } : locateCallSites(read, repo);
+      if (located.reason) out(`  unresolved call sites: ${located.reason}; an unreached citation is uncertain wherever calls are unresolved`);
       const graph = buildGraph({
-        assessment: json(assessment),
+        assessment: read,
         repo,
+        ...(located.callSites ? { callSites: located.callSites } : {}),
         extractions: o.many("extraction").map(json),
         findings: o.many("findings").map(json),
         ...(o.one("previous") ? { previous: json(o.one("previous")!) as CapabilityGraph } : {})
@@ -60,8 +64,8 @@ export function main(argv: string[], out: (s: string) => void = (s) => process.s
       out(`  status of nodes and edges: ${JSON.stringify(s.statuses)}`);
       out(`  operations: ${s.operations.total} (${JSON.stringify(s.operations.byReadiness)}); capabilities: ${s.capabilities.length}; unknowns: ${s.unknowns}`);
       out(`  edges by layer: ${s.layers.capability} capability, ${s.layers["call-graph"]} call graph (implementation evidence)`);
-      out(`  findings: ${s.findings.accepted} accepted (${s.findings.carried} carried, ${s.findings.contradictory} contradicted), ${s.findings.rejected} rejected, ${s.findings.stale} stale`);
-      for (const r of [...graph.findings.rejected, ...graph.findings.stale]) out(`    not accepted ${r.id}: ${r.reasons.join("; ")}`);
+      out(`  findings: ${s.findings.accepted} accepted (${s.findings.carried} carried, ${s.findings.contradictory} contradicted), ${s.findings.rejected} rejected, ${s.findings.uncertain} uncertain, ${s.findings.stale} stale`);
+      for (const r of [...graph.findings.rejected, ...graph.findings.uncertain, ...graph.findings.stale]) out(`    not accepted ${r.id}: ${r.reasons.join("; ")}`);
       out(`  nothing was executed, verified or granted; digest: ${graph.digest}`);
       out(`  written: ${output}`);
       return 0;

@@ -1,4 +1,4 @@
-# Capability graph (`appworks.capability-graph/1`)
+# Capability graph (`appworks.capability-graph/2`; reads `/1`)
 
 **Status:** Draft, owned by AppWorks. Reference implementation: `@appport/capability-graph` (private), `appworks-graph` CLI.
 Findings input: `appworks.capability-findings/1` (§5). Neither format is part of the AppPort protocol.
@@ -38,7 +38,7 @@ Every node and edge has one summary `status` and the list of evidence it rests o
 |---|---|
 | `observed` | the source declares it (assessment `observed` evidence; an extraction artifact's own identity) |
 | `inferred` | derived statically from observed evidence (assessment `inferred`, with its `basis`) |
-| `dynamic` | seen while the application ran, outside a test assertion. **Reserved: no source produces it yet** |
+| `dynamic` | seen while the application ran: executed during an approved test run (§5b); a `covered-by` edge whose test passed while executing the handler |
 | `tested` | a recorded behavior **passed against the real application** (extraction verification records) |
 | `agent` | a finding whose citations were checked against the pinned source (§5) |
 | `unknown` | a question the sources leave open; a verification not run, inconclusive, or run against a stub |
@@ -52,7 +52,7 @@ is added to its evidence. Repetition by more agents is not corroboration.
 
 ```
 {
-  "format": "appworks.capability-graph/1",
+  "format": "appworks.capability-graph/2",
   "graph": { "createdAt" },                                    volatile, excluded from the digest
   "tool": { "name", "version" },
   "application": { "name", "repository"?, "revision"? },
@@ -62,8 +62,9 @@ is added to its evidence. Repetition by more agents is not corroboration.
   "edges": [ { "id", "kind", "layer", "from", "to", "status", "evidence": [ref], "attributes" } ],
   "evidence": [ { "id", "status", "kind", "statement", "location"?, "subject"?, "basis"?, "source" } ],
   "unknowns": [ { "subject": nodeId, "evidence": ref } ],
-  "findings": { "accepted": [Finding & { producer }], "rejected": [{id, reasons}], "carried": [id], "stale": [{id, reasons}],
-                "contradictory": [id], "reviews": [FindingReview] },
+  "findings": { "accepted": [Finding & { producer }], "rejected": [{id, reasons}], "uncertain": [{id, reasons}],
+                "carried": [id], "stale": [{id, reasons}], "contradictory": [id], "reviews": [FindingReview],
+                "citations": { "<finding id>": [CitationResolution] } },
   "previous"?: "sha256:…",                                     the graph this one supersedes
   "scope": { "grantsAuthority": false, "verifiesBehavior": false, "modifiesTarget": false },
   "digest": "sha256:…"                                          digestOf (RFC 8785, sha256) without digest and graph
@@ -77,10 +78,11 @@ the evidence it cites is embedded (with inferred evidence's basis, transitively)
 `data-access` (code that issues SQL; tables unknown to static reading), `data` (a named data set, from a finding),
 `package`, `authority` (denial site, policy reference, or requirement), `test`, `contract`, `adapter`, `publication`.
 
-**Edge kinds:** `exposes`, `reaches` (static call graph, `depth`), `reads`, `writes`, `accesses`, `depends-on`, `guarded-by`,
+**Edge kinds:** `exposes`, `reaches` (static call graph, operation → function, `depth`), `calls` (function → function, with
+every call `site`: line, path, `dispatch` direct|interface, `nested` in a branch/loop/closure), `reads`, `writes`, `accesses`, `depends-on`, `guarded-by`,
 `covered-by`, `realized-as` (operation → capability), `conforms-to`, `adapted-by`, `published-as`.
 
-**Two layers, never merged.** Every edge has a `layer`. `reaches` and `depends-on` are `call-graph`: implementation evidence. A
+**Two layers, never merged.** Every edge has a `layer`. `reaches`, `calls` and `depends-on` are `call-graph`: implementation evidence. A
 function being reachable from an operation, or a package being imported, does not make it a business capability or even a
 direct dependency of one. Every other edge is `capability`: what the operation exposes, reads, writes, is guarded by, is covered
 by, and realizes. Queries count call-graph edges separately and show them as evidence, not as relationships. On Memos at
@@ -129,6 +131,140 @@ whose latest review is `rejected` is not applied; it is listed in `rejected` wit
 An accepted review does not raise a finding's status: a person's agreement is recorded, not promoted to an observation. The
 reviews the build applied are kept in `findings.reviews`.
 
+## 5a. Path-aware citations (format `/2`)
+
+A citation that quotes the source correctly is not yet evidence for a claim about an operation: it must sit where the claim
+needs it. Every citation of an accepted or uncertain finding is resolved and kept in `findings.citations`:
+
+```
+CitationResolution = { path, line, quote, revision, fileDigest, function?, range?, relation, hops?, paths?, note? }
+```
+
+`function` is the innermost declared function containing the line. `relation` places it relative to the subject operation:
+
+| relation | meaning |
+|---|---|
+| `handler` | in the operation's handler |
+| `direct` / `transitive` | reached from the handler through unconditional calls by name (1 hop / more) |
+| `conditional` | every shortest path passes a call inside a branch, loop or closure: it may not run for a given request |
+| `dispatch` | every shortest path passes an interface call that may dispatch to this implementation among others |
+| `uncertain` | no resolved path, but the static call graph cannot rule one out (below) |
+| `unreached` | no resolved path, and nothing unresolved on the operation's path could reach it |
+| `test` | a test file: evidence of coverage, never of the operation's own reads, writes or guards |
+| `outside-function` | in no declared function (a declaration, a policy table, configuration) |
+| `no-call-graph` / `not-applicable` | no call graph for the language / the subject is not an operation |
+
+`hops` shows up to three of the shortest paths (each hop with its call line, dispatch and nesting); `paths` counts them (up to
+50). Paths are shortest paths: a longer unconditional route behind a shorter conditional one is reported as `conditional`, which
+errs towards "may not run". None of these says code executes for a request; runtime evidence (§5b) says what ran.
+
+**The call graph the check walks.** `calls` edges come from every resolved call site in every function an operation reaches. The
+assessment artifact records a call link only the first time an operation's walk meets a callee, so `locateCallSites(assessment,
+checkout)` re-runs the assessment's own scanner with its recorded configuration (`assessRepositoryWithCallSites`) and uses what
+it returns — every resolved site, every unresolved site, every declared function — **only if the re-run reproduces the
+assessment's digest**. Scanner 1's artifact is unchanged byte for byte. The build input `callSites` names the assessment digest
+it was located for and is refused for another. `project map` and `appworks-graph build` locate them unless told not to
+(`--no-call-sites`; the workspace reports `CALL_SITES_NOT_LOCATED` if the re-run disagrees). Functions no operation reaches
+become `function` nodes (`reachedByAnOperation: false`, an observed declaration), so a citation in one is placed, not lost.
+
+**`uncertain` versus `unreached`.** A function no resolved path reaches is `uncertain` when (a) an unresolved call site on the
+path names it (`notifier.Notify` → `Mailer.Notify`), (b) a reached function names it as a value and the path has unresolved
+calls (a call through a function value), (c) the operation's call graph was truncated, or (d) the graph was built without the
+located sites (or, for a line in no known function, without the declarations). Otherwise it is `unreached`. A function reached
+only through a function value that is never named on the path, or through reflection, would still be called unreached: the
+known residual risk of a static reading.
+
+**Rules, per claim** (in addition to §5's):
+
+* an `unreached` citation refuses the finding — the claim said that line supports it; an `uncertain` one makes it uncertain;
+* `reads`/`writes` `data:table:T`: some cited line names `T` and lies in an on-path function (`handler`, `direct`, `transitive`,
+  `conditional`, `dispatch`) whose body shows a read (SELECT/FROM/JOIN or a query-builder read) or a write (INSERT/UPDATE/
+  DELETE/… or a builder write) respectively; test lines do not count;
+* `guarded-by`: a cited line on the path, or in a policy declaration outside functions, shows an authorization decision or
+  names the operation;
+* `covered-by`: a test-file line naming the operation;
+* `classification`: a line in the handler, or a declaration line naming the operation;
+* `reaches`/`calls`: the object function is on the path;
+* `unknown` findings assert nothing that depends on the path: their citations need only hold.
+
+An **uncertain** finding is not applied. It is recorded as unknown evidence (`finding:<id>`, kind `finding:<kind>:uncertain`) on
+its subject and listed in `findings.uncertain` with its reasons: the question is kept, the claim is not. An accepted
+relationship whose best citation is `conditional` or `dispatch` gets edge attribute `path: ["conditional"|"dispatch"]`.
+
+On Memos at e0ce856 the live investigator's `reads.user.table` cites `reaction_service.go:171`, in `convertReactionFromStore`,
+which only UpsertMemoReaction reaches; none of the 81 unresolved call sites on ListMemoReactions' path names it, so the finding
+is refused. The corrected citation `memo_service_converter.go:186` (`convertReactionsFromStoreWithCreators`, `direct`) with
+`store/db/sqlite/user.go:223` (`DB.ListUsers`, `dispatch`) is accepted. All five manually adjudicated findings pass.
+
+## 5b. Runtime evidence (`appworks.runtime-evidence/1`)
+
+What an approved test run executed, joined to the graph as `dynamic` evidence. Running application code is never implicit:
+
+1. **Plan** (`appworks.observation-plan/1`, digest-identified): the operation, its handler, the graph's tests linked to it, and
+   for each the exact argv (`go test ./<pkg> -run ^Name$ -count=1 -json -covermode=set -coverpkg=./... -coverprofile=…`); the
+   whole environment (`PATH` and Go switches; `HOME`/`TMPDIR` an empty directory of the run; `GOPROXY=off`; the host's module and
+   build caches named by path); the isolation statement; per-test timeout and output limit; the graph and assessment digests.
+2. **Approval**: `run-tests` of exactly the plan's digest. The approval description shows every command and variable.
+3. **Run**: a fresh clone of the pinned revision (removed afterwards; the pinned checkout's tree hash is re-checked by the next
+   step), one process per test, no inherited variable. Not a sandbox: AppWorks does not isolate the tests' network or user.
+4. **Record**: per test, start time, duration, exit code or signal, the test's own `go test -json` verdict, the outcome
+   (`passed` only for verdict pass and exit 0; `failed`, `skipped`, `not-run` — exit 0 with no verdict —, `timed-out`,
+   `incomplete`), the executed blocks of its cover profile (repository-relative, the profile's digest), the output's digest
+   and tail. Failed and incomplete runs are kept. The artifact names its plan, approval, revision, graph and assessment, and
+   `scope` says it proves neither semantics, authorization correctness nor production behavior.
+
+**In the graph** (`BuildInput.runtime`; refused if not intact, of another revision, or planned from another assessment):
+
+* each run is `dynamic` evidence on its `test` node (`lastRun`);
+* each function containing an executed block gets that evidence and `executedBy` (its status becomes `dynamic`: it ran);
+* the operation's `covered-by` edge to the test rests on it (`dynamic`, `exercised: true`) **only if the test passed and executed
+  the handler**; otherwise the run opens an unknown on the operation ("does not establish that a passing test exercises …");
+* `reaches` edges get `executedDuring` as an attribute, **not** as support: a reached function that ran during a test may have
+  run for setup, not for the request, and one that did not run is not thereby unreachable;
+* citation resolutions carry `executedBy`, so `trace` shows, per claim: the cited line, its place on the path, and whether
+  that code ran in an approved run.
+
+`traceLines(graph, operation)` (`project graph <id> trace <operation>`) answers "why": findings with their producer, citations
+placed on the path and their execution, the tests and how their approved runs went, per-run counts of reached functions
+executed and not, and the open unknowns.
+
+On Memos at e0ce856 (`extractions/memos-reactions/observations/`), the five tests linked to ListMemoReactions passed and executed
+the handler. 45 of 56 statically reached functions ran in at least one; the 11 that never ran include the mysql and postgres
+implementations reached by interface dispatch (the tests use sqlite): the static call graph's over-approximation, made visible.
+
+## 5c. TypeScript programs (`appworks.ts-program/1`, `analyzeTypeScript`)
+
+Scanner 2 reads HTTP routes in JavaScript and TypeScript, with nothing behind the handler. When an assessment's handlers are
+TypeScript, `map` also reads the checkout's TypeScript program (`@appport/assessment` `analyzeTypeScript`, deterministic and
+token-based: no type checker, no build, nothing executed) and the graph records its digest as a `program` source. The program
+gives:
+
+| Fact | How it is read | In the graph |
+|---|---|---|
+| functions | classes' methods (from their first decorator to the closing brace), functions, `const f = () => {}` | `function` nodes with ranges (`ts.function`, observed) |
+| calls | `this.m()`; `this.f.m()` by `f`'s declared type (field or constructor parameter); `X.m()` by class; `f()` by file or import (re-exports followed); an interface or abstract method dispatches to every implementing or extending class; a call inside an arrow function or function expression is nested | `calls` edges with sites (`direct`/`interface`, `nested`), inferred |
+| framework calls | `@UseGuards(G)` and `@UseInterceptors(I)` on the controller or the method, and `APP_GUARD` providers, as calls from the handler to `G.canActivate` / `I.intercept` at the decorator line | `calls` with `interface` dispatch |
+| reachability | breadth-first search over the resolved calls from the handler | `reaches` with depth; `unresolvedCalls`, `unresolvedCallSitesLocated`, `reachabilityComplete` on the operation |
+| unresolved calls | a call it cannot resolve **whose name is the name of a program function**: any other name cannot run program code except through a function passed to it, which §5a's function-value check covers | `unresolvedCallSites` on functions |
+| tables | a module-level string constant (or a string) passed to a call whose result is queried with a Knex-style chain; read or write from the chain's methods | `reads`/`writes` to `data:table:<name>`, inferred; the data node's `names` lists the constants (`TableAlias`) |
+| routes | `RouterModule.register` prefixes for modules declaring the controller, `@Controller` and the method decorator | `route` on the operation |
+| guards and requirements | the decorators above, and method decorators whose names speak of permissions, roles or scopes (`@RequirePermission(...)`) | `guarded-by` to `authority:guard:<G>` / `authority:requirement:<D>(<arg>)`, observed as declared |
+| tests | `it`/`test` blocks under `describe`: a test that calls the handler through a variable typed as the controller, or requests the route's path (string or template whose expressions are module constants) with the route's method | `test` nodes and `covered-by`, inferred |
+
+§5a applies unchanged: the path engine needs function ranges, `calls` with sites, the handler, and the unresolved counts.
+Two rules take TypeScript into account: a line names a table if it names the table **or one of its constants**, and a test
+line exercises an HTTP operation if it names the operation or its handler, or requests the route (its method and last
+literal segment). An operation has a call graph only if its handler is Go or the program read its route; any other
+operation's citations are `no-call-graph`, never `unreached`.
+
+Runtime evidence (§5b) for TypeScript: the plan installs the locked dependencies offline from a named pnpm store without
+install scripts, builds the workspace packages the tests' package depends on (the repository's own build scripts, listed in
+the plan), then runs each test alone with jest (`-t` its full name; only literally named tests can be selected), with
+Istanbul statement coverage and jest's `--json` result as the verdict.
+
+On HedgeDoc 2 at 389206f (`docs/restart/evidence/hedgedoc/`): 919 files, 1,216 functions, 85 routes, 15 tables, 364 tests linked to
+operations.
+
 ## 6. Incremental re-analysis
 
 * **Impact.** `impact(graph, checkout)` re-digests only the files in `files` and reports those changed or missing, the nodes and
@@ -136,8 +272,9 @@ reviews the build applied are kept in `findings.reviews`.
   and capabilities affected through those edges, and the accepted findings that cite them. A shared node (a package many files
   import) does not propagate impact to everything connected to it.
 * **Succession.** `build --previous <graph>` records `previous` and re-checks the previous graph's accepted findings against the
-  new revision: those whose citations still hold are accepted again and listed in `carried`; the rest are `stale`, with the
-  reason, for re-investigation. Nothing is carried on the previous graph's word. A capability is not carried either: its
+  new revision: those whose citations still hold — textually *and* on the operation's path at the new revision — are accepted
+  again and listed in `carried`; the rest (rejected or uncertain) are `stale`, with the reason, for re-investigation. A cited
+  line that did not change can still go stale when the code calling it did. Nothing is carried on the previous graph's word. A capability is not carried either: its
   verification applied to the revision its extraction names, and a new revision needs a new extraction.
 * **Diff.** `diffGraphs(before, after)` (and `appworks-graph diff`) reports the cited files changed, added and removed; nodes and
   edges added, removed and changed in status, per layer; findings new, carried, stale (with reasons), dropped (rejected or
@@ -155,11 +292,20 @@ never replaced: every build is kept, so the history of a repository's understand
 `project graph <id> impact`, run on a new revision's project before mapping, compares the repository's latest graph with that
 checkout and says what must be investigated again.
 
-## 7. Limitations (scanner 1 / Go + protobuf as of this draft)
+## 7. Limitations (Go + protobuf; TypeScript per §5c)
 
 * SQL tables are not identified statically (`data-access` nodes); tables enter through findings.
-* `reaches` is operation → function (with depth), not function → function: the assessment records reachability per candidate.
+* `calls` covers Go (scanner 1) and TypeScript (§5c). JavaScript routes, and TypeScript resolved without a type checker
+  (locals without annotations, call results, generics, DI tokens), are where the call graph stops: §5c lists what is read.
+* TypeScript tables come only from Knex-style chains over string constants; raw SQL, ORMs and query builders assembled
+  across statements are not read. Global interceptors, middleware, pipes and param decorators are not traced.
+* Four-segment interface calls (`s.Store.Cache.Remember`), calls on local values and function values are unresolved by the
+  scanner; §5a says how that bounds `unreached`.
+* Table naming and read/write signs are textual: a table named in a comment inside an on-path function that reads elsewhere
+  would pass. The human review (§5) remains authoritative.
 * No event, message-handler, scheduled-job or outbound-integration edges yet: the assessment does not discover them.
-* No `dynamic` source exists yet (runtime traces).
+* Runtime evidence covers `go test` and jest (pnpm repositories). Tests named by a variable cannot be selected. Coverage is per test process, so a function that ran during a test may have
+  run for the test's setup rather than the request (on Memos, sqlite `DB.ListInstanceSettings` runs in every reaction test,
+  most likely while the test store is initialized).
 * The assessment's digest includes the checkout's `ref`; the same tree checked out on a branch and detached gives two digests,
   so an extraction made on one is refused against the other.

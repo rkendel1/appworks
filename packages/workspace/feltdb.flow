@@ -60,7 +60,7 @@ app appworks_workspace {
   collection Artifact {
     id: text
     projectId: text
-    kind: enum(integration, integration-proposal, integration-install, discovery, assessment, inventory, plan, extraction, verification-log, adoption, promotion, patch, promotion-verification, promotion-log, capability-graph, findings, investigation)
+    kind: enum(integration, integration-proposal, integration-install, discovery, assessment, inventory, plan, extraction, verification-log, adoption, promotion, patch, promotion-verification, promotion-log, capability-graph, findings, investigation, observation-plan, runtime-evidence)
     fileDigest: text
     digest: text?
     format: text?
@@ -77,7 +77,7 @@ app appworks_workspace {
   collection Approval {
     id: text
     projectId: text
-    action: enum(generate-files, adopt-contract, modify-integration, commit, push, pull-request, promote)
+    action: enum(generate-files, adopt-contract, modify-integration, commit, push, pull-request, promote, run-tests)
     subject: text
     subjectDescription: text
     status: enum(requested, granted, consumed, revoked)
@@ -349,5 +349,6 @@ app appworks_workspace {
     action push
     action pull-request
     action promote
+    action run-tests
   }
 }

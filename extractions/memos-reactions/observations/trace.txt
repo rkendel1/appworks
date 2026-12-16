@@ -1,0 +1,58 @@
+# appworks project graph prj_825820f7c7fb4310 trace operation:memos.api.MemoService.ListMemoReactions  (graph artifact prj_825820f7c7fb4310.capability-graph.e263684141cf80b9)
+operation:memos.api.MemoService.ListMemoReactions  [observed]  at e0ce8569589b2eccafd13e262ea3e320251858f2  (graph sha256:fd4ef9976b37baaa1df2dd44cc32a80aef433d3860dfcbeb762f2bcb737fa8d3)
+handler: function:server/api:APIService.ListMemoReactions (server/api/reaction_service.go:18-51)  executed by TestAssignedMemoReactionsFollowMemoReadAccess, TestListMemoReactionsSkipsMissingCreators, TestMemoReactionResourceNames, TestMemoReadFailsClosedForMissingCreatorBeforePaginationAndChildren, TestMoveMemoPreservesIndependentConversation
+findings (8 accepted):
+  classification.list-memo-reactions  [agent, by agent appworks-investigator@1]  ListMemoReactions is a business capability. APIService.ListMemoReactions resolves the memo, enforces memo read access, reads reactions from the store and converts them. The Connect handler only delegates to it.
+      server/api/reaction_service.go:18  handler in function:server/api:APIService.ListMemoReactions; executed by TestAssignedMemoReactionsFollowMemoReadAccess, TestListMemoReactionsSkipsMissingCreators, TestMemoReactionResourceNames, TestMemoReadFailsClosedForMissingCreatorBeforePaginationAndChildren, TestMoveMemoPreservesIndependentConversation
+      server/api/reaction_service.go:32  handler in function:server/api:APIService.ListMemoReactions; executed by TestAssignedMemoReactionsFollowMemoReadAccess, TestListMemoReactionsSkipsMissingCreators, TestMemoReactionResourceNames, TestMemoReadFailsClosedForMissingCreatorBeforePaginationAndChildren, TestMoveMemoPreservesIndependentConversation
+  covered-by.assigned-memo-reactions  [agent, by agent appworks-investigator@1]  TestAssignedMemoReactionsFollowMemoReadAccess calls ListMemoReactions as a member, anonymously, as an outsider and as the owner. This checks that reaction listing follows memo read access.
+      server/api/test/reaction_service_test.go:221  test; in TestAssignedMemoReactionsFollowMemoReadAccess, which passed in an approved run
+      server/api/test/reaction_service_test.go:214  test; in TestAssignedMemoReactionsFollowMemoReadAccess, which passed in an approved run
+  guarded-by.memo-read-access  [agent, by agent appworks-investigator@1]  ListMemoReactions calls checkMemoReadAccess on the parent memo before listing reactions; the decision is made by access.CheckMemoReadContext and mapped to NotFound/Unauthenticated/PermissionDenied in memoAccessDecisionError.
+      server/api/reaction_service.go:32  handler in function:server/api:APIService.ListMemoReactions; executed by TestAssignedMemoReactionsFollowMemoReadAccess, TestListMemoReactionsSkipsMissingCreators, TestMemoReactionResourceNames, TestMemoReadFailsClosedForMissingCreatorBeforePaginationAndChildren, TestMoveMemoPreservesIndependentConversation
+      server/api/memo_access.go:48  direct in function:server/api:APIService.checkMemoReadAccess via server/api/reaction_service.go:32; executed by TestAssignedMemoReactionsFollowMemoReadAccess, TestListMemoReactionsSkipsMissingCreators, TestMemoReactionResourceNames, TestMemoReadFailsClosedForMissingCreatorBeforePaginationAndChildren, TestMoveMemoPreservesIndependentConversation
+  guarded-by.public-method-policy  [agent, by agent appworks-investigator@1]  ListMemoReactions is listed in PublicMethods, so no authentication is required at the interceptor. The comment says visibility filtering is done in the service layer, which is checkMemoReadAccess.
+      server/api/acl_config.go:36  outside-function
+      server/api/acl_config.go:31  outside-function
+  reads.memo.table  [agent, by agent appworks-investigator@1]  ListMemoReactions loads the parent memo with Store.GetMemo, which runs a SELECT on the memo table. The result feeds the access check and the reaction lookup.
+      server/api/reaction_service.go:24  handler in function:server/api:APIService.ListMemoReactions; executed by TestAssignedMemoReactionsFollowMemoReadAccess, TestListMemoReactionsSkipsMissingCreators, TestMemoReactionResourceNames, TestMemoReadFailsClosedForMissingCreatorBeforePaginationAndChildren, TestMoveMemoPreservesIndependentConversation
+      store/db/sqlite/memo.go:222  dispatch in function:store/db/sqlite:DB.ListMemos via server/api/reaction_service.go:24 → store/memo.go:239 → store/memo.go:229 (interface); executed by TestAssignedMemoReactionsFollowMemoReadAccess, TestListMemoReactionsSkipsMissingCreators, TestMemoReactionResourceNames, TestMemoReadFailsClosedForMissingCreatorBeforePaginationAndChildren, TestMoveMemoPreservesIndependentConversation
+  reads.reaction.table  [agent, by agent appworks-investigator@1]  ListMemoReactions reads the reaction table via Store.ListReactions (SELECT ... FROM reaction WHERE memo_id = ?).
+      store/db/sqlite/reaction.go:87  dispatch in function:store/db/sqlite:DB.ListReactions via server/api/reaction_service.go:36 → store/reaction.go:61 (interface); executed by TestAssignedMemoReactionsFollowMemoReadAccess, TestListMemoReactionsSkipsMissingCreators, TestMemoReactionResourceNames, TestMemoReadFailsClosedForMissingCreatorBeforePaginationAndChildren, TestMoveMemoPreservesIndependentConversation
+      server/api/reaction_service.go:36  handler in function:server/api:APIService.ListMemoReactions; executed by TestAssignedMemoReactionsFollowMemoReadAccess, TestListMemoReactionsSkipsMissingCreators, TestMemoReactionResourceNames, TestMemoReadFailsClosedForMissingCreatorBeforePaginationAndChildren, TestMoveMemoPreservesIndependentConversation
+  reads.user.table.corrected  [agent, by person m1-regression]  ListMemoReactions looks up reaction creators through listUsersByIDWithExisting, then listUsersByID, then Store.ListUsers. That runs a SELECT on the user table.
+      server/api/memo_service_converter.go:186  direct in function:server/api:APIService.convertReactionsFromStoreWithCreators via server/api/reaction_service.go:46; executed by TestAssignedMemoReactionsFollowMemoReadAccess, TestListMemoReactionsSkipsMissingCreators, TestMemoReactionResourceNames, TestMemoReadFailsClosedForMissingCreatorBeforePaginationAndChildren, TestMoveMemoPreservesIndependentConversation
+      store/db/sqlite/user.go:223  dispatch in function:store/db/sqlite:DB.ListUsers via server/api/reaction_service.go:46 → server/api/memo_service_converter.go:186 → server/api/memo_service_converter.go:165 → server/api/user_service_stats.go:31 → store/user.go:201 (interface); executed by TestAssignedMemoReactionsFollowMemoReadAccess, TestListMemoReactionsSkipsMissingCreators, TestMemoReactionResourceNames, TestMemoReadFailsClosedForMissingCreatorBeforePaginationAndChildren, TestMoveMemoPreservesIndependentConversation
+  unknown.instance-setting-read  [agent, by agent appworks-investigator@1]  The graph reports a SELECT on instance_setting (DB.ListInstanceSettings) reachable from ListMemoReactions, but I could not trace it in the handler path. memo_access.go has no reference to InstanceSetting. The only source hit for the memo related setting getter is in instance_service.go. It may be reached through an unresolved call in the access check or the memo converter.
+      server/api/reaction_service.go:32  handler in function:server/api:APIService.ListMemoReactions; executed by TestAssignedMemoReactionsFollowMemoReadAccess, TestListMemoReactionsSkipsMissingCreators, TestMemoReactionResourceNames, TestMemoReadFailsClosedForMissingCreatorBeforePaginationAndChildren, TestMoveMemoPreservesIndependentConversation
+      server/api/instance_service.go:121  unreached in function:server/api:APIService.getInstanceSettingByName; not executed in any approved run
+tests (5):
+  test:server/api/test/memo_move_test.go#TestMoveMemoPreservesIndependentConversation  [dynamic]  passed and executed the handler in an approved run
+  test:server/api/test/memo_service_test.go#TestMemoReadFailsClosedForMissingCreatorBeforePaginationAndChildren  [dynamic]  passed and executed the handler in an approved run
+  test:server/api/test/reaction_service_test.go#TestAssignedMemoReactionsFollowMemoReadAccess  [dynamic]  passed and executed the handler in an approved run
+  test:server/api/test/reaction_service_test.go#TestListMemoReactionsSkipsMissingCreators  [dynamic]  passed and executed the handler in an approved run
+  test:server/api/test/reaction_service_test.go#TestMemoReactionResourceNames  [dynamic]  passed and executed the handler in an approved run
+runtime sha256:bbafa2ea1e2d8553eff4637db5b6ed9690f9a57b25b3d91fa467d18d72d638f9:
+  TestAssignedMemoReactionsFollowMemoReadAccess: passed; handler executed; 45 reached functions executed, 11 not
+  TestListMemoReactionsSkipsMissingCreators: passed; handler executed; 44 reached functions executed, 12 not
+  TestMemoReactionResourceNames: passed; handler executed; 44 reached functions executed, 12 not
+  TestMemoReadFailsClosedForMissingCreatorBeforePaginationAndChildren: passed; handler executed; 45 reached functions executed, 11 not
+  TestMoveMemoPreservesIndependentConversation: passed; handler executed; 43 reached functions executed, 13 not
+unknown (3):
+  the permissions a caller of ListMemoReactions must hold are not established by static reading
+  81 call sites in the implementation and its reachable functions could not be resolved statically
+  Which call on the ListMemoReactions path (checkMemoReadAccess, access.CheckMemoReadContext or the reaction converters) reads instance settings via Store.GetInstanceMemoRelatedSetting or ListInstanceSettings, and is the read actually executed? — The graph reports a SELECT on instance_setting (DB.ListInstanceSettings) reachable from ListMemoReactions, but I could not trace it in the handler path. memo_access.go has no reference to InstanceSetting. The only source hit for the memo related setting getter is in instance_service.go. It may be reached through an unresolved call in the access check or the memo converter. [agent appworks-investigator@1, claude-sonnet-5-5; citations server/api/reaction_service.go:32, server/api/instance_service.go:121]
+nothing here proves semantics, authorization correctness or production behavior: coverage shows what ran during tests
+
+# reached statically but executed in none of the 5 approved runs:
+  function:store/db/mysql:DB.ListInstanceSettings
+  function:store/db/mysql:DB.ListMemos
+  function:store/db/mysql:DB.ListReactions
+  function:store/db/mysql:DB.ListUsers
+  function:store/db/mysql:mysqlMemoAccessPredicate
+  function:store/db/postgres:DB.ListInstanceSettings
+  function:store/db/postgres:DB.ListMemos
+  function:store/db/postgres:DB.ListReactions
+  function:store/db/postgres:DB.ListUsers
+  function:store/db/postgres:placeholder
+  function:store/db/postgres:postgresMemoAccessPredicate
