@@ -1,0 +1,598 @@
+{
+  "format": "appworks.investigation/1",
+  "application": {
+    "name": "memos",
+    "repository": "https://github.com/rkendel1/memos",
+    "revision": "e0ce8569589b2eccafd13e262ea3e320251858f2"
+  },
+  "graph": "sha256:cc6ac63a84522f8670b682ca8068b5e76d21ab7bfb8e8127a287b3dee9855133",
+  "subject": "operation:memos.api.MemoService.ListMemoReactions",
+  "question": "Investigate this subject from its entry point to its side effects. Which data does it read and write (name the tables or stores)? What authorization guards it, and where is that decided? Which tests exercise it? Is it a business capability, a transport wrapper, infrastructure or internal? Record every relationship you can cite in the source, and record what you cannot determine as an unknown.",
+  "agent": {
+    "provider": "anthropic",
+    "implementation": "appworks-anthropic@1",
+    "model": "claude-sonnet-5-5"
+  },
+  "investigator": "appworks-investigator@1",
+  "instructions": "sha256:a0db2709ac1037b940dc82b8bb13bde2a3bf8eef9623f432bd53ff14986e751a",
+  "limits": {
+    "maxTurns": 40,
+    "decisionTimeoutMs": 120000,
+    "maxRetries": 2,
+    "maxInvalid": 3,
+    "maxResultChars": 12000,
+    "keepResults": 6
+  },
+  "turns": [
+    {
+      "turn": 1,
+      "decision": {
+        "kind": "action",
+        "action": "graph.node@1",
+        "arguments": {
+          "id": "operation:memos.api.MemoService.ListMemoReactions"
+        },
+        "rationale": "Get the full subject node, including the truncated relationships."
+      },
+      "outcome": {
+        "status": "succeeded",
+        "summary": "explained operation:memos.api.MemoService.ListMemoReactions"
+      },
+      "usage": {
+        "inputTokens": 7339,
+        "outputTokens": 117
+      }
+    },
+    {
+      "turn": 2,
+      "decision": {
+        "kind": "action",
+        "action": "source.read@1",
+        "arguments": {
+          "path": "server/api/reaction_service.go",
+          "from": 1,
+          "to": 80
+        },
+        "rationale": "Read the handler before citing it."
+      },
+      "outcome": {
+        "status": "succeeded",
+        "summary": "server/api/reaction_service.go lines 1-80 of 186"
+      },
+      "usage": {
+        "inputTokens": 12854,
+        "outputTokens": 149
+      }
+    },
+    {
+      "turn": 3,
+      "decision": {
+        "kind": "action",
+        "action": "graph.path@1",
+        "arguments": {
+          "path": "server/api/reaction_service.go",
+          "line": 32
+        },
+        "rationale": "Confirm the access check line is on the operation path before citing it."
+      },
+      "outcome": {
+        "status": "succeeded",
+        "summary": "server/api/reaction_service.go:32 is handler in function:server/api:APIService.ListMemoReactions for operation:memos.api.MemoService.ListMemoReactions"
+      },
+      "usage": {
+        "inputTokens": 14682,
+        "outputTokens": 211
+      }
+    },
+    {
+      "turn": 4,
+      "decision": {
+        "kind": "action",
+        "action": "finding.propose@1",
+        "arguments": {
+          "finding": {
+            "id": "guard.check-memo-read-access",
+            "kind": "relationship",
+            "subject": "operation:memos.api.MemoService.ListMemoReactions",
+            "statement": "ListMemoReactions loads the parent memo and calls checkMemoReadAccess on it before listing reactions; denial is returned as the access error.",
+            "relation": "guarded-by",
+            "object": "authority:denial:server/api/memo_access.go:60",
+            "citations": [
+              {
+                "path": "server/api/reaction_service.go",
+                "line": 32,
+                "quote": "if err := s.checkMemoReadAccess(ctx, memo); err != nil {"
+              }
+            ]
+          }
+        },
+        "rationale": "Handler line 32 is on the path (handler); it decides read access via checkMemoReadAccess before listing reactions."
+      },
+      "outcome": {
+        "status": "succeeded",
+        "summary": "finding guard.check-memo-read-access holds against the source, the graph and this operation's path (server/api/reaction_service.go:32 handler in function:server/api:APIService.ListMemoReactions) and is recorded"
+      },
+      "usage": {
+        "inputTokens": 15002,
+        "outputTokens": 491
+      }
+    },
+    {
+      "turn": 5,
+      "decision": {
+        "kind": "action",
+        "action": "finding.propose@1",
+        "arguments": {
+          "finding": {
+            "id": "reads.table-reaction",
+            "kind": "relationship",
+            "subject": "operation:memos.api.MemoService.ListMemoReactions",
+            "statement": "ListMemoReactions lists the memo's reactions through Store.ListReactions filtered by memo ID, reading the reaction table.",
+            "relation": "reads",
+            "object": {
+              "kind": "data",
+              "key": "table:reaction",
+              "label": "reaction"
+            },
+            "citations": [
+              {
+                "path": "server/api/reaction_service.go",
+                "line": 36,
+                "quote": "reactions, err := s.Store.ListReactions(ctx, &store.FindReaction{"
+              }
+            ]
+          }
+        },
+        "rationale": "Handler line 36 is in the handler body that I read; it lists reactions from the store."
+      },
+      "outcome": {
+        "status": "refused",
+        "summary": "finding reads.table-reaction does not hold: no cited line names the table reaction",
+        "code": "FINDING_REFUSED"
+      },
+      "usage": {
+        "inputTokens": 15491,
+        "outputTokens": 442
+      }
+    },
+    {
+      "turn": 6,
+      "decision": {
+        "kind": "action",
+        "action": "source.read@1",
+        "arguments": {
+          "path": "store/db/sqlite/reaction.go",
+          "from": 60,
+          "to": 110
+        },
+        "rationale": "Find the SQL line naming the reaction table to cite."
+      },
+      "outcome": {
+        "status": "succeeded",
+        "summary": "store/db/sqlite/reaction.go lines 60-110 of 188"
+      },
+      "usage": {
+        "inputTokens": 16019,
+        "outputTokens": 175
+      }
+    },
+    {
+      "turn": 7,
+      "decision": {
+        "kind": "action",
+        "action": "graph.path@1",
+        "arguments": {
+          "path": "store/db/sqlite/reaction.go",
+          "line": 87
+        },
+        "rationale": "Check that the SQL line naming the reaction table is on the operation path before citing it."
+      },
+      "outcome": {
+        "status": "succeeded",
+        "summary": "store/db/sqlite/reaction.go:87 is dispatch in function:store/db/sqlite:DB.ListReactions for operation:memos.api.MemoService.ListMemoReactions"
+      },
+      "usage": {
+        "inputTokens": 17132,
+        "outputTokens": 193
+      }
+    },
+    {
+      "turn": 8,
+      "decision": {
+        "kind": "action",
+        "action": "finding.propose@1",
+        "arguments": {
+          "finding": {
+            "id": "reads.table-reaction",
+            "kind": "relationship",
+            "subject": "operation:memos.api.MemoService.ListMemoReactions",
+            "statement": "ListMemoReactions lists reactions via Store.ListReactions, which the sqlite driver implements as SELECT ... FROM reaction filtered by memo_id, reading the reaction table.",
+            "relation": "reads",
+            "object": {
+              "kind": "data",
+              "key": "table:reaction",
+              "label": "reaction"
+            },
+            "citations": [
+              {
+                "path": "store/db/sqlite/reaction.go",
+                "line": 87,
+                "quote": "FROM reaction"
+              }
+            ]
+          }
+        },
+        "rationale": "Line 87 is on the path (dispatch via Store.ListReactions -> sqlite DB.ListReactions) and names the reaction table."
+      },
+      "outcome": {
+        "status": "succeeded",
+        "summary": "finding reads.table-reaction holds against the source, the graph and this operation's path (store/db/sqlite/reaction.go:87 dispatch in function:store/db/sqlite:DB.ListReactions via server/api/reaction_service.go:36 -> store/reaction.go:61) and is recorded"
+      },
+      "usage": {
+        "inputTokens": 12209,
+        "outputTokens": 319
+      }
+    },
+    {
+      "turn": 9,
+      "decision": {
+        "kind": "action",
+        "action": "graph.inputs@1",
+        "arguments": {},
+        "rationale": "Check whether page_size and page_token are named by any function on the path, to settle or record as unknown."
+      },
+      "outcome": {
+        "status": "succeeded",
+        "summary": "3 declared request field(s); no function on the path names page_size, page_token"
+      },
+      "usage": {
+        "inputTokens": 11064,
+        "outputTokens": 163
+      }
+    },
+    {
+      "turn": 10,
+      "decision": {
+        "kind": "action",
+        "action": "finding.propose@1",
+        "arguments": {
+          "finding": {
+            "id": "unknown.pagination-fields",
+            "kind": "unknown",
+            "subject": "operation:memos.api.MemoService.ListMemoReactions",
+            "statement": "The request declares page_size and page_token, but no function on the operation's path names them. The handler reads only request.Parent.",
+            "question": "Are page_size and page_token ignored by ListMemoReactions, so that all reactions of the memo are returned unpaginated? Or are they read through an unresolved call?",
+            "citations": [
+              {
+                "path": "server/api/reaction_service.go",
+                "line": 20,
+                "quote": "memoUID, err := ExtractMemoUIDFromName(request.Parent)"
+              }
+            ]
+          }
+        },
+        "rationale": "graph.inputs showed page_size and page_token are declared but not named by any function on the path; record as unknown rather than claim pagination."
+      },
+      "outcome": {
+        "status": "succeeded",
+        "summary": "finding unknown.pagination-fields holds against the source, the graph and this operation's path (server/api/reaction_service.go:20 handler in function:server/api:APIService.ListMemoReactions) and is recorded"
+      },
+      "usage": {
+        "inputTokens": 11220,
+        "outputTokens": 525
+      }
+    },
+    {
+      "turn": 11,
+      "decision": {
+        "kind": "action",
+        "action": "source.read@1",
+        "arguments": {
+          "path": "server/api/reaction_service.go",
+          "from": 14,
+          "to": 70
+        },
+        "rationale": "Read the handler body to cite for classification and check for other reads (memo, users)."
+      },
+      "outcome": {
+        "status": "succeeded",
+        "summary": "server/api/reaction_service.go lines 14-70 of 186"
+      },
+      "usage": {
+        "inputTokens": 11710,
+        "outputTokens": 217
+      }
+    },
+    {
+      "turn": 12,
+      "decision": {
+        "kind": "action",
+        "action": "finding.propose@1",
+        "arguments": {
+          "finding": {
+            "id": "classify.list-memo-reactions",
+            "kind": "classification",
+            "subject": "operation:memos.api.MemoService.ListMemoReactions",
+            "statement": "ListMemoReactions is a business capability. It loads the parent memo, enforces memo read access, lists the memo's reactions from the store and converts them for the response. It is more than a transport wrapper.",
+            "classification": "business-capability",
+            "citations": [
+              {
+                "path": "server/api/reaction_service.go",
+                "line": 36,
+                "quote": "reactions, err := s.Store.ListReactions(ctx, &store.FindReaction{"
+              }
+            ]
+          }
+        },
+        "rationale": "Record the classification, citing the handler on the path."
+      },
+      "outcome": {
+        "status": "succeeded",
+        "summary": "finding classify.list-memo-reactions holds against the source, the graph and this operation's path (server/api/reaction_service.go:36 handler in function:server/api:APIService.ListMemoReactions) and is recorded"
+      },
+      "usage": {
+        "inputTokens": 13091,
+        "outputTokens": 438
+      }
+    },
+    {
+      "turn": 13,
+      "decision": {
+        "kind": "action",
+        "action": "source.search@1",
+        "arguments": {
+          "text": "FROM memo",
+          "under": "store/db/sqlite"
+        },
+        "rationale": "Find the SQL naming the memo table for the GetMemo read on the path."
+      },
+      "outcome": {
+        "status": "succeeded",
+        "summary": "28 lines in 12 files contain the text"
+      },
+      "usage": {
+        "inputTokens": 12602,
+        "outputTokens": 269
+      }
+    },
+    {
+      "turn": 14,
+      "decision": {
+        "kind": "action",
+        "action": "source.search@1",
+        "arguments": {
+          "text": "memo`",
+          "under": "store/db/sqlite/memo.go"
+        },
+        "rationale": "Find the SQL naming the memo table in the sqlite ListMemos used by GetMemo."
+      },
+      "outcome": {
+        "status": "succeeded",
+        "summary": "24 lines in 1 files contain the text"
+      },
+      "usage": {
+        "inputTokens": 14326,
+        "outputTokens": 362
+      }
+    },
+    {
+      "turn": 15,
+      "decision": {
+        "kind": "action",
+        "action": "graph.path@1",
+        "arguments": {
+          "path": "store/db/sqlite/memo.go",
+          "line": 222
+        },
+        "rationale": "Check that the memo SELECT line is on the operation path before citing it for a memo table read."
+      },
+      "outcome": {
+        "status": "succeeded",
+        "summary": "store/db/sqlite/memo.go:222 is dispatch in function:store/db/sqlite:DB.ListMemos for operation:memos.api.MemoService.ListMemoReactions"
+      },
+      "usage": {
+        "inputTokens": 15813,
+        "outputTokens": 192
+      }
+    },
+    {
+      "turn": 16,
+      "decision": {
+        "kind": "action",
+        "action": "finding.propose@1",
+        "arguments": {
+          "finding": {
+            "id": "reads.table-memo",
+            "kind": "relationship",
+            "subject": "operation:memos.api.MemoService.ListMemoReactions",
+            "statement": "ListMemoReactions loads the parent memo through Store.GetMemo, which the sqlite driver implements as SELECT ... FROM `memo`, reading the memo table.",
+            "relation": "reads",
+            "object": {
+              "kind": "data",
+              "key": "table:memo",
+              "label": "memo"
+            },
+            "citations": [
+              {
+                "path": "store/db/sqlite/memo.go",
+                "line": 222,
+                "quote": "FROM `memo`"
+              }
+            ]
+          }
+        },
+        "rationale": "Line 222 is on the path (dispatch via Store.GetMemo -> ListMemos) and names the memo table."
+      },
+      "outcome": {
+        "status": "succeeded",
+        "summary": "finding reads.table-memo holds against the source, the graph and this operation's path (store/db/sqlite/memo.go:222 dispatch in function:store/db/sqlite:DB.ListMemos via server/api/reaction_service.go:24 -> store/memo.go:239 -> store/memo.go:229) and is recorded"
+      },
+      "usage": {
+        "inputTokens": 16180,
+        "outputTokens": 405
+      }
+    },
+    {
+      "turn": 17,
+      "decision": {
+        "kind": "finish",
+        "outcome": "done",
+        "rationale": "I recorded five findings and each one held against the source.\n- **Guard:** `checkMemoReadAccess` at `server/api/reaction_service.go:32` decides access.\n- **Reads:** the `reaction` table (`store/db/sqlite/reaction.go:87`) and the `memo` table (`store/db/sqlite/memo.go:222`).\n- **Writes:** I found none on this path. The graph marks the operation as an observation (a read).\n- **Classification:** business capability.\n- **Unknown:** `page_size` and `page_token` are declared on the request, but no function on the path names them.\n- **Tests:** the graph already links five tests that call `ListMemoReactions`. I did not add findings for them.\n- **Not examined:** the creator lookups in `convertReactionsFromStoreWithCreators` (`server/api/reaction_service.go:46`). The graph also reports 81 unresolved calls on the path."
+      },
+      "outcome": {
+        "status": "succeeded",
+        "summary": "finished: done"
+      },
+      "usage": {
+        "inputTokens": 16688,
+        "outputTokens": 533
+      }
+    }
+  ],
+  "outcome": {
+    "kind": "finished",
+    "reason": "done: I recorded five findings and each one held against the source.\n- **Guard:** `checkMemoReadAccess` at `server/api/reaction_service.go:32` decides access.\n- **Reads:** the `reaction` table (`store/db/sqlite/reaction.go:87`) and the `memo` table (`store/db/sqlite/memo.go:222`).\n- **Writes:** I found none on this path. The graph marks the operation as an observation (a read).\n- **Classification:** business capability.\n- **Unknown:** `page_size` and `page_token` are declared on the request, but no function on the path names them.\n- **Tests:** the graph already links five tests that call `ListMemoReactions`. I did not add findings for them.\n- **Not examined:** the creator lookups in `convertReactionsFromStoreWithCreators` (`server/api/reaction_service.go:46`). The graph also reports 81 unresolved calls on the path."
+  },
+  "proposals": [
+    {
+      "turn": 4,
+      "id": "guard.check-memo-read-access",
+      "accepted": true,
+      "reasons": []
+    },
+    {
+      "turn": 5,
+      "id": "reads.table-reaction",
+      "accepted": false,
+      "reasons": [
+        "no cited line names the table reaction"
+      ]
+    },
+    {
+      "turn": 8,
+      "id": "reads.table-reaction",
+      "accepted": true,
+      "reasons": []
+    },
+    {
+      "turn": 10,
+      "id": "unknown.pagination-fields",
+      "accepted": true,
+      "reasons": []
+    },
+    {
+      "turn": 12,
+      "id": "classify.list-memo-reactions",
+      "accepted": true,
+      "reasons": []
+    },
+    {
+      "turn": 16,
+      "id": "reads.table-memo",
+      "accepted": true,
+      "reasons": []
+    }
+  ],
+  "findings": {
+    "format": "appworks.capability-findings/1",
+    "revision": "e0ce8569589b2eccafd13e262ea3e320251858f2",
+    "producer": {
+      "kind": "agent",
+      "name": "appworks-investigator@1",
+      "model": "claude-sonnet-5-5"
+    },
+    "findings": [
+      {
+        "id": "classify.list-memo-reactions",
+        "kind": "classification",
+        "subject": "operation:memos.api.MemoService.ListMemoReactions",
+        "statement": "ListMemoReactions is a business capability. It loads the parent memo, enforces memo read access, lists the memo's reactions from the store and converts them for the response. It is more than a transport wrapper.",
+        "classification": "business-capability",
+        "citations": [
+          {
+            "path": "server/api/reaction_service.go",
+            "line": 36,
+            "quote": "reactions, err := s.Store.ListReactions(ctx, &store.FindReaction{"
+          }
+        ]
+      },
+      {
+        "id": "guard.check-memo-read-access",
+        "kind": "relationship",
+        "subject": "operation:memos.api.MemoService.ListMemoReactions",
+        "statement": "ListMemoReactions loads the parent memo and calls checkMemoReadAccess on it before listing reactions; denial is returned as the access error.",
+        "relation": "guarded-by",
+        "object": "authority:denial:server/api/memo_access.go:60",
+        "citations": [
+          {
+            "path": "server/api/reaction_service.go",
+            "line": 32,
+            "quote": "if err := s.checkMemoReadAccess(ctx, memo); err != nil {"
+          }
+        ]
+      },
+      {
+        "id": "reads.table-memo",
+        "kind": "relationship",
+        "subject": "operation:memos.api.MemoService.ListMemoReactions",
+        "statement": "ListMemoReactions loads the parent memo through Store.GetMemo, which the sqlite driver implements as SELECT ... FROM `memo`, reading the memo table.",
+        "relation": "reads",
+        "object": {
+          "kind": "data",
+          "key": "table:memo",
+          "label": "memo"
+        },
+        "citations": [
+          {
+            "path": "store/db/sqlite/memo.go",
+            "line": 222,
+            "quote": "FROM `memo`"
+          }
+        ]
+      },
+      {
+        "id": "reads.table-reaction",
+        "kind": "relationship",
+        "subject": "operation:memos.api.MemoService.ListMemoReactions",
+        "statement": "ListMemoReactions lists reactions via Store.ListReactions, which the sqlite driver implements as SELECT ... FROM reaction filtered by memo_id, reading the reaction table.",
+        "relation": "reads",
+        "object": {
+          "kind": "data",
+          "key": "table:reaction",
+          "label": "reaction"
+        },
+        "citations": [
+          {
+            "path": "store/db/sqlite/reaction.go",
+            "line": 87,
+            "quote": "FROM reaction"
+          }
+        ]
+      },
+      {
+        "id": "unknown.pagination-fields",
+        "kind": "unknown",
+        "subject": "operation:memos.api.MemoService.ListMemoReactions",
+        "statement": "The request declares page_size and page_token, but no function on the operation's path names them. The handler reads only request.Parent.",
+        "question": "Are page_size and page_token ignored by ListMemoReactions, so that all reactions of the memo are returned unpaginated? Or are they read through an unresolved call?",
+        "citations": [
+          {
+            "path": "server/api/reaction_service.go",
+            "line": 20,
+            "quote": "memoUID, err := ExtractMemoUIDFromName(request.Parent)"
+          }
+        ]
+      }
+    ]
+  },
+  "usage": {
+    "inputTokens": 233422,
+    "outputTokens": 5201
+  },
+  "scope": {
+    "reads": "pinned-checkout-and-graph",
+    "writes": "none",
+    "executes": "nothing",
+    "network": "the agent's provider only"
+  }
+}

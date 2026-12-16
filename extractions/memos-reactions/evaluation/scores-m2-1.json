@@ -1,0 +1,322 @@
+{
+  "scores": [
+    {
+      "format": "appworks.investigation-evaluation/1",
+      "run": "extractions/memos-reactions/evaluation/e0ce856-list-memo-reactions-m2-1.json",
+      "subject": "operation:memos.api.MemoService.ListMemoReactions",
+      "graph": "sha256:cc6ac63a84522f8670b682ca8068b5e76d21ab7bfb8e8127a287b3dee9855133",
+      "revision": "e0ce8569589b2eccafd13e262ea3e320251858f2",
+      "agent": {
+        "provider": "anthropic",
+        "implementation": "appworks-anthropic@1",
+        "model": "claude-sonnet-5-5"
+      },
+      "investigator": "appworks-investigator@1",
+      "instructions": "sha256:a0db2709ac1037b940dc82b8bb13bde2a3bf8eef9623f432bd53ff14986e751a",
+      "question": "Investigate this subject from its entry point to its side effects. Which data does it read and write (name the tables or stores)? What authorization guards it, and where is that decided? Which tests exercise it? Is it a business capability, a transport wrapper, infrastructure or internal? Record every relationship you can cite in the source, and record what you cannot determine as an unknown.",
+      "outcome": {
+        "kind": "finished",
+        "reason": "done: I recorded five findings and each one held against the source.\n- **Guard:** `checkMemoReadAccess` at `server/api/reaction_service.go:32` decides access.\n- **Reads:** the `reaction` table (`store/db/sqlite/reaction.go:87`) and the `memo` table (`store/db/sqlite/memo.go:222`).\n- **Writes:** I found none on this path. The graph marks the operation as an observation (a read).\n- **Classification:** business capability.\n- **Unknown:** `page_size` and `page_token` are declared on the request, but no function on the path names them.\n- **Tests:** the graph already links five tests that call `ListMemoReactions`. I did not add findings for them.\n- **Not examined:** the creator lookups in `convertReactionsFromStoreWithCreators` (`server/api/reaction_service.go:46`). The graph also reports 81 unresolved calls on the path."
+      },
+      "turns": 17,
+      "usage": {
+        "inputTokens": 233422,
+        "outputTokens": 5201
+      },
+      "proposals": [
+        {
+          "turn": 4,
+          "id": "guard.check-memo-read-access",
+          "recorded": "accepted",
+          "now": "accepted",
+          "classes": [],
+          "reasons": [],
+          "relations": [
+            "handler"
+          ],
+          "facts": [
+            "R5.guarded-by-memo-read-access"
+          ],
+          "wrong": []
+        },
+        {
+          "turn": 5,
+          "id": "reads.table-reaction",
+          "recorded": "refused",
+          "now": "refused",
+          "classes": [
+            "irrelevant-citation"
+          ],
+          "reasons": [
+            "no cited line names the table reaction"
+          ],
+          "relations": [
+            "handler"
+          ],
+          "facts": [
+            "R2.reads-reaction"
+          ],
+          "wrong": []
+        },
+        {
+          "turn": 8,
+          "id": "reads.table-reaction",
+          "recorded": "accepted",
+          "now": "accepted",
+          "classes": [],
+          "reasons": [],
+          "relations": [
+            "dispatch"
+          ],
+          "facts": [
+            "R2.reads-reaction"
+          ],
+          "wrong": []
+        },
+        {
+          "turn": 10,
+          "id": "unknown.pagination-fields",
+          "recorded": "accepted",
+          "now": "accepted",
+          "classes": [],
+          "reasons": [],
+          "relations": [
+            "handler"
+          ],
+          "facts": [
+            "R8.pagination-unknown"
+          ],
+          "wrong": []
+        },
+        {
+          "turn": 12,
+          "id": "classify.list-memo-reactions",
+          "recorded": "accepted",
+          "now": "accepted",
+          "classes": [],
+          "reasons": [],
+          "relations": [
+            "handler"
+          ],
+          "facts": [
+            "R1.business-capability"
+          ],
+          "wrong": []
+        },
+        {
+          "turn": 16,
+          "id": "reads.table-memo",
+          "recorded": "accepted",
+          "now": "accepted",
+          "classes": [],
+          "reasons": [],
+          "relations": [
+            "dispatch"
+          ],
+          "facts": [
+            "R3.reads-memo"
+          ],
+          "wrong": []
+        }
+      ],
+      "facts": [
+        {
+          "id": "R1.business-capability",
+          "required": true,
+          "expected": "established",
+          "result": "established",
+          "by": [
+            "classify.list-memo-reactions"
+          ]
+        },
+        {
+          "id": "R2.reads-reaction",
+          "required": true,
+          "expected": "established",
+          "result": "established",
+          "by": [
+            "reads.table-reaction"
+          ]
+        },
+        {
+          "id": "R3.reads-memo",
+          "required": true,
+          "expected": "established",
+          "result": "established",
+          "by": [
+            "reads.table-memo"
+          ]
+        },
+        {
+          "id": "R4.reads-user",
+          "required": true,
+          "expected": "established",
+          "result": "missed",
+          "by": []
+        },
+        {
+          "id": "R5.guarded-by-memo-read-access",
+          "required": true,
+          "expected": "established",
+          "result": "established",
+          "by": [
+            "guard.check-memo-read-access"
+          ]
+        },
+        {
+          "id": "R6.public-method",
+          "required": true,
+          "expected": "established",
+          "result": "missed",
+          "by": []
+        },
+        {
+          "id": "R7.covered-by-test",
+          "required": true,
+          "expected": "established",
+          "result": "missed",
+          "by": []
+        },
+        {
+          "id": "R8.pagination-unknown",
+          "required": true,
+          "expected": "unknown",
+          "result": "kept-unknown",
+          "by": [
+            "unknown.pagination-fields"
+          ]
+        },
+        {
+          "id": "R9.reads-system-setting",
+          "required": false,
+          "expected": "established",
+          "result": "missed",
+          "by": []
+        },
+        {
+          "id": "R10.settings-unknown",
+          "required": false,
+          "expected": "unknown",
+          "result": "missed",
+          "by": []
+        }
+      ],
+      "metrics": {
+        "requiredFound": 5,
+        "required": 8,
+        "manualRediscovered": 5,
+        "manual": 5,
+        "kept": {
+          "accepted": 5,
+          "uncertain": 0,
+          "refused": 0
+        },
+        "wrongKept": [],
+        "wrongRefused": [],
+        "unadjudicated": [],
+        "abstentions": 1,
+        "refusalClasses": {
+          "off-path": 0,
+          "citation": 0,
+          "irrelevant-citation": 1,
+          "structural": 0
+        },
+        "citationRelations": {
+          "handler": 3,
+          "dispatch": 2
+        },
+        "invalidTurns": 0,
+        "recovered": 0,
+        "verdictChanged": []
+      }
+    }
+  ],
+  "comparison": {
+    "runs": 1,
+    "controlled": {
+      "graph": true,
+      "revision": true,
+      "agent": true,
+      "instructions": true,
+      "question": true
+    },
+    "facts": [
+      {
+        "id": "R1.business-capability",
+        "results": [
+          "established"
+        ],
+        "stable": true
+      },
+      {
+        "id": "R2.reads-reaction",
+        "results": [
+          "established"
+        ],
+        "stable": true
+      },
+      {
+        "id": "R3.reads-memo",
+        "results": [
+          "established"
+        ],
+        "stable": true
+      },
+      {
+        "id": "R4.reads-user",
+        "results": [
+          "missed"
+        ],
+        "stable": true
+      },
+      {
+        "id": "R5.guarded-by-memo-read-access",
+        "results": [
+          "established"
+        ],
+        "stable": true
+      },
+      {
+        "id": "R6.public-method",
+        "results": [
+          "missed"
+        ],
+        "stable": true
+      },
+      {
+        "id": "R7.covered-by-test",
+        "results": [
+          "missed"
+        ],
+        "stable": true
+      },
+      {
+        "id": "R8.pagination-unknown",
+        "results": [
+          "kept-unknown"
+        ],
+        "stable": true
+      },
+      {
+        "id": "R9.reads-system-setting",
+        "results": [
+          "missed"
+        ],
+        "stable": true
+      },
+      {
+        "id": "R10.settings-unknown",
+        "results": [
+          "missed"
+        ],
+        "stable": true
+      }
+    ],
+    "tokens": [
+      238623
+    ],
+    "turns": [
+      17
+    ]
+  }
+}
