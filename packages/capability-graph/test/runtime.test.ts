@@ -155,3 +155,11 @@ describe("jest runtime evidence", () => {
     expect(outcomeOf(0, false, jestVerdict(result([])))).toBe("not-run");
   });
 });
+
+describe("state changes a probe prints", () => {
+  it("reads APPWORKS-STATE lines anywhere in the output and skips malformed ones", async () => {
+    const { stateChangesOf } = await import("../src/runtime.js");
+    const out = 'stdout | probe.test.ts > x\nAPPWORKS-STATE {"label":"a","change":{"t":{"removed":1,"added":0}}}\nnoise APPWORKS-STATE {bad\nAPPWORKS-STATE {"label":2,"change":{}}\nAPPWORKS-STATE {"label":"b","change":{}}\n';
+    expect(stateChangesOf(out)).toEqual([{ label: "a", change: { t: { removed: 1, added: 0 } } }, { label: "b", change: {} }]);
+  });
+});

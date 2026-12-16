@@ -92,6 +92,11 @@ export interface TestRun {
   outputTail: string;
   outputDigest: string;
   note?: string;
+  /**
+   * State changes a probe printed as `APPWORKS-STATE {"label", "change"}` lines (per table: rows removed and added), read
+   * from the whole output, so they are kept even when an assertion about them failed.
+   */
+  stateChanges?: Array<{ label: string; change: Record<string, { removed: number; added: number }> }>;
   /** Copied from the plan: a probe's run, and what the test asserts as written. */
   origin?: "probe";
   expects?: Array<{ line: number; text: string; status?: number }>;
@@ -272,4 +277,18 @@ export function executedFunctions(coverage: RunCoverage, functions: Iterable<{ i
     if (blocks?.some(([s]) => f.startLine <= s && s <= f.endLine)) out.push(f.id);
   }
   return out.sort();
+}
+
+/** The `APPWORKS-STATE` lines a probe printed, in order; a malformed line is skipped. */
+export function stateChangesOf(output: string): Array<{ label: string; change: Record<string, { removed: number; added: number }> }> {
+  const out: Array<{ label: string; change: Record<string, { removed: number; added: number }> }> = [];
+  for (const m of output.matchAll(/APPWORKS-STATE (\{.*\})\s*$/gm)) {
+    try {
+      const v = JSON.parse(m[1]!) as { label?: unknown; change?: unknown };
+      if (typeof v.label === "string" && v.change && typeof v.change === "object") out.push({ label: v.label, change: v.change as Record<string, { removed: number; added: number }> });
+    } catch {
+      // not a state line
+    }
+  }
+  return out;
 }
