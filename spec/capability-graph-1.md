@@ -338,7 +338,9 @@ only, offline from the same store (the store must hold it), and says so in its i
 result shape, so the verdict, the per-test assertions and a suite that failed to load are read as for jest, and its
 `coverage-final.json` with the Istanbul reader. A `packageManager` pin of another version of the plan's pnpm major is run by
 the plan's pnpm without switching versions (pnpm 11: `--pm-on-fail=warn`; earlier: `--config.manage-package-manager-versions=false`),
-which the plan's isolation states; a pin of another major or another package manager is refused. The pnpm's own version is
+which the plan's isolation states; a pin of another major or another package manager is refused. The pin is read from
+`packageManager` or, failing that, `devEngines.packageManager` (an object or a list; pnpm 11 enforces it, and HedgeDoc pins
+there); a pin that cannot be read is refused rather than ignored. The pnpm's own version is
 asked outside the repository, where the pin does not make it switch.
 
 On Karakeep at 27bf814 (analysis only, nothing run): 653 files, 1,816 functions, 149 procedures (94 mutations, 55 queries), all
