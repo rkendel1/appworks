@@ -164,6 +164,28 @@ describe("TypeScript program analysis", () => {
     expect(analyzeTypeScript(setup().app.repo).digest).toBe(program.digest);
   });
 
+  it("quotes what each test asserts, and reads an overlay file as part of the program", () => {
+    const { program, app } = setup();
+    const t = program.tests.find((x) => x.name === "Notes > reads a note")!;
+    expect(t.expects).toEqual([{ line: 4, text: "await agent.get(`${API_PREFIX}/notes/${id}`).expect(200);", status: 200 }]);
+    expect(program.tests.find((x) => x.name === "Notes > reads settings")!.expects).toEqual([]);
+    const probe = `import { API_PREFIX } from '../src/app.module';
+describe('Probe', () => {
+  it('deletes a note', async () => {
+    const before = await snapshot();
+    await agent.delete(\`\${API_PREFIX}/notes/\${id}\`).expect(204);
+    expect(diff(before, await snapshot())).toEqual({ note: 1 });
+  });
+});
+`;
+    const withProbe = analyzeTypeScript(app.repo, { overlay: { "test/appworks-probe.e2e-spec.ts": probe } });
+    const p = withProbe.tests.find((x) => x.path === "test/appworks-probe.e2e-spec.ts")!;
+    expect(p.literal).toBe(true);
+    expect(p.requests[0]!.symbols[0]).toMatch(/NotesController\.deleteNote$/);
+    expect(p.expects.map((e) => e.status ?? e.line)).toEqual([204, 6]);
+    expect(withProbe.digest).not.toBe(program.digest);
+  });
+
   it("gives route operations a call graph, tables, guards and tests in the capability graph", () => {
     const { graph } = setup();
     const out = (op: string, kind: string) => graph.edges.filter((e) => e.from === op && e.kind === kind).map((e) => e.to).sort();

@@ -59,7 +59,7 @@ const USAGE = `usage:
   appworks project submit-findings <id> --file <findings.json>
   appworks project review-finding <id> --finding <finding-id> --verdict accepted|rejected [--note <why>]
   appworks project graph <id> [summary | explain <node-id> | trace <operation-id> | findings | history | impact | diff [<from> [<to>]]] [--graph <artifact>] [--json]
-  appworks project plan-observation <id> --operation <operation-id> [--tests <Name,...>] [--timeout <seconds>]
+  appworks project plan-observation <id> --operation <operation-id> [--tests <Name,...>] [--probe <repo path>=<file>,...] [--timeout <seconds>]
   appworks project approve <id> --action run-tests --subject <plan digest>;  appworks project observe <id>;  appworks project map <id>
   appworks agent run <id> [--end-to-end] [--agent <provider>] [--model <model>] [--task <text>] [--max-turns <n>] [--no-wait] [--json]
   appworks agent status <id> [--json]
@@ -408,6 +408,17 @@ export async function main(argv: string[], io: CliIO = { out: (t) => process.std
     }
     if (!ACTIONS.includes(sub)) throw new UsageError(`unknown project subcommand ${sub}`);
     const input: Record<string, unknown> = Object.fromEntries(Object.entries(options).filter(([k]) => !["home", "extractions", "json", "file"].includes(k)).map(([k, v]) => [k, String(v)]));
+    if (sub === "plan-observation" && typeof options["probe"] === "string") {
+      // --probe <repository path>=<local file>[,…]: AppWorks test files to add to the clone; their text goes into the plan.
+      input["probes"] = JSON.stringify(
+        options["probe"].split(",").map((spec) => {
+          const at = spec.indexOf("=");
+          if (at <= 0) throw new UsageError("--probe takes <repository path>=<local file>");
+          return { path: spec.slice(0, at), text: readFileSync(resolve(spec.slice(at + 1)), "utf8") };
+        })
+      );
+      delete input["probe"];
+    }
     if (sub === "submit-findings") {
       if (typeof options["file"] !== "string") throw new UsageError("submit-findings needs --file <findings.json>");
       input["findings"] = readFileSync(resolve(options["file"]), "utf8");
