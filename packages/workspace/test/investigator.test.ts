@@ -8,6 +8,35 @@ const act = (action: string, args: Record<string, unknown>, rationale = "look") 
 const lastResult = (r: AgentRequest) => r.history.at(-1)!.result;
 
 describe("the investigator", () => {
+  it("places a line on the operation's path with its call chain, and lists the declared inputs the path names", async () => {
+    const { mirror } = notesRepository();
+    const ws = await openWorkspace();
+    try {
+      const id = await advanceTo(ws, mirror, "assess");
+      await step(ws, OPERATOR, id, "map");
+      const agent = scriptedAgent([
+        act("graph.path@1", { path: "store/store.go", line: 13 }),
+        (r: AgentRequest) => {
+          const data = lastResult(r).data as { relation: string; function: string; chain: string[] };
+          expect(["direct", "transitive"]).toContain(data.relation);
+          expect(data.function).toMatch(/GetNote$/);
+          expect(data.chain.length).toBeGreaterThan(0);
+          expect(data.chain[0]).toMatch(/direct call at server\/service\.go:\d+/);
+          return act("graph.inputs@1", {});
+        },
+        (r: AgentRequest) => {
+          expect(lastResult(r).status).toBe("succeeded");
+          expect(String(lastResult(r).summary)).toMatch(/declared request field/);
+          return { kind: "finish", outcome: "done", rationale: "placed" };
+        }
+      ]);
+      await (await ws.investigate(OPERATOR, id, { subject: GET_NOTE }, { adapter: agent, secrets: [] })).done;
+      expect(agent.requests).toHaveLength(3);
+    } finally {
+      await ws.close();
+    }
+  });
+
   it("reads the graph and the source, has every proposal checked at once, and hands back only findings that hold", async () => {
     const { mirror } = notesRepository();
     const ws = await openWorkspace();
@@ -41,7 +70,7 @@ describe("the investigator", () => {
       expect(p.stage).toBe("assessment-completed");
 
       // Every request offered read-only actions and the investigator's rules; the subject came as the graph has it.
-      expect(agent.requests[0]!.actions.map((a) => a.id)).toEqual(["graph.node@1", "graph.find@1", "source.read@1", "source.search@1", "finding.propose@1"]);
+      expect(agent.requests[0]!.actions.map((a) => a.id)).toEqual(["graph.node@1", "graph.find@1", "graph.path@1", "graph.inputs@1", "source.read@1", "source.search@1", "finding.propose@1"]);
       expect(agent.requests[0]!.actions.filter((a) => a.id !== "finding.propose@1").every((a) => a.sideEffect === "none")).toBe(true);
       expect(String(agent.requests[0]!.context.subjectAsTheGraphHasIt)).toMatch(/why it exists:/);
       expect(agent.requests[2]!.history.at(-1)!.result.data).toEqual(expect.arrayContaining([expect.stringMatching(/^store\/store\.go:13: .*SELECT body FROM note/)]));

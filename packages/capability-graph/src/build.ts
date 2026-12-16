@@ -208,7 +208,9 @@ function addOperation(b: Builder, app: string, c: Candidate): void {
     reachabilityComplete: reach?.satisfied ?? false,
     unresolvedCalls: c.dependencies.unresolvedCalls,
     truncated: c.dependencies.truncated,
-    proposedCapability: c.exposure.capability?.name ?? null
+    proposedCapability: c.exposure.capability?.name ?? null,
+    // The request as declared (a proto message's fields): what a caller may send, not what the operation reads.
+    ...(c.inputs?.resolved && c.inputs.fields.length ? { inputs: { message: c.inputs.message, fields: c.inputs.fields.map((f) => ({ name: f.name, ...(f.jsonName && f.jsonName !== f.name ? { jsonName: f.jsonName } : {}), type: f.type, ...(f.behaviors?.length ? { behaviors: f.behaviors } : {}) })) } } : {})
   });
   b.edge("exposes", app, op.id, entryRefs);
 

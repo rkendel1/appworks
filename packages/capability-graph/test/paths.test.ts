@@ -5,7 +5,7 @@
  */
 import { beforeAll, describe, expect, it } from "vitest";
 import { assessRepository, type ApplicationAssessment } from "@appport/assessment";
-import { buildGraph, FINDINGS_FORMAT, locateCallSites, type CallSites, type CapabilityGraph, type Finding, type FindingsDocument } from "../src/index.js";
+import { buildGraph, declaredInputs, FINDINGS_FORMAT, locateCallSites, RUNTIME_EVIDENCE_FORMAT, sealRuntime, type CallSites, type CapabilityGraph, type Finding, type FindingsDocument } from "../src/index.js";
 import { FILES, lineOf, notesApp } from "./notes-app.js";
 
 const GET = "operation:notes.api.NoteService.GetNote";
@@ -200,5 +200,42 @@ describe("after the source changes", () => {
     expect(after.findings.stale.map((s) => s.id)).toEqual(["audit"]);
     expect(after.findings.stale[0]!.reasons.join("\n")).toMatch(/RecordAudit, which this operation does not reach/);
     expect(after.edges.some((e) => e.id === `writes:${GET}->data:table:audit`)).toBe(false);
+  });
+});
+
+describe("adversarial claims: declared inputs, declarations and runtime contradictions", () => {
+  it("lists declared request fields and which ones the operation's path names: ListNotes never names page_size", () => {
+    const g = build([]);
+    expect(declaredInputs(g, app.repo, LIST)).toEqual([{ name: "page_size" }]);
+    const get = declaredInputs(g, app.repo, GET)!;
+    expect(get).toHaveLength(1);
+    expect(get[0]).toMatchObject({ name: "name", namedAt: { path: "server/api/service.go", function: expect.stringMatching(/APIService\.GetNote$/) } });
+    expect(get[0]!.namedAt!.text).toMatch(/request\.Name/);
+  });
+
+  it("keeps a claim resting only on the request declaration uncertain: a declared field is not behaviour", () => {
+    const paginates: Finding = { id: "paginates", kind: "relationship", subject: LIST, relation: "reads", object: { kind: "data", key: "input:page_size", label: "page size" }, statement: "ListNotes pages its results by page_size.", citations: [lineOf("proto/api/note_service.proto", "int32 page_size = 1;")] };
+    const g = build([paginates]);
+    expect(verdict(g, "paginates")).toBe("uncertain");
+    expect(reasons(g, "paginates")).toMatch(/every cited line is a declaration outside any function/);
+  });
+
+  it("rejects a covered-by claim that an approved run contradicts, and accepts it once a run passes through the handler", () => {
+    const TEST = "test:server/api/service_test.go#TestGetNote";
+    const covered: Finding = { id: "covered", kind: "relationship", subject: GET, relation: "covered-by", object: TEST, statement: "TestGetNote exercises GetNote.", citations: [lineOf("server/api/service_test.go", "s.GetNote(context.Background()")] };
+    const g0 = build([]);
+    const handler = g0.nodes.find((n) => n.id.endsWith("APIService.GetNote") && n.kind === "function")!;
+    const range = handler.attributes.range as { startLine: number; endLine: number };
+    const runtime = (outcome: "passed" | "failed", executed: Record<string, Array<[number, number]>>) =>
+      sealRuntime({ format: RUNTIME_EVIDENCE_FORMAT, plan: "sha256:plan", approval: "a", application: { repository: "r", revision: app.revision }, graph: g0.digest, assessment: assessment.digest, operation: GET, handler: handler.id, runner: { toolchain: "go", platform: "p" }, runs: [{ node: TEST, name: "TestGetNote", argv: ["go"], startedAt: "t", durationMs: 1, exitCode: outcome === "passed" ? 0 : 1, signal: null, outcome, verdict: outcome === "passed" ? "pass" : "fail", coverage: { mode: "set", profileDigest: "sha256:p", blocks: 4, executedBlocks: 1, executed }, outputTail: "", outputDigest: "sha256:o" }], scope: { provesSemantics: false, provesAuthorization: false, provesProductionBehavior: false } });
+    const withRun = (rt: ReturnType<typeof runtime>) => buildGraph({ assessment, repo: app.repo, callSites, runtime: [rt], findings: [doc(app.revision, [covered])] });
+    const failed = withRun(runtime("failed", { "server/api/service.go": [[range.startLine, range.startLine]] }));
+    expect(verdict(failed, "covered")).toBe("rejected");
+    expect(reasons(failed, "covered")).toMatch(/contradicted by runtime evidence: .* failed/);
+    const missedHandler = withRun(runtime("passed", { "store/store.go": [[1, 2]] }));
+    expect(reasons(missedHandler, "covered")).toMatch(/passed without executing this operation's handler/);
+    expect(verdict(withRun(runtime("passed", { "server/api/service.go": [[range.startLine, range.startLine]] })), "covered")).toBe("accepted");
+    // Without any run, the static claim stands on its citation.
+    expect(verdict(build([covered]), "covered")).toBe("accepted");
   });
 });
