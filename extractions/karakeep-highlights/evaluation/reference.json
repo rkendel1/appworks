@@ -1,0 +1,23 @@
+{
+  "format": "appworks.investigation-reference/1",
+  "subject": "operation:trpc.highlights.delete",
+  "revision": "27bf814dad41e572550b4d0deb9aaaab37f6d0d6",
+  "adjudicatedBy": "drafted by the implementing agent from docs/m2/karakeep/manual-findings-highlights-delete.md (written before any AppWorks run on Karakeep); not yet confirmed by a person",
+  "adjudicatedAt": "2026-12-16",
+  "note": "Facts about highlights.delete at the pinned revision. K-numbers refer to the manual findings. Written before the blind investigation's output was read.",
+  "facts": [
+    {"id": "K1.business-capability", "description": "highlights.delete is a business capability: a user removes one of their own highlights.", "required": true, "origin": "manual", "expected": "established", "match": {"kind": "classification", "classification": "business-capability"}},
+    {"id": "K2.writes-highlights", "description": "It deletes from the highlights table (HighlightsRepo.delete, DELETE ... WHERE id = ?).", "required": true, "origin": "manual", "expected": "established", "match": {"relation": "writes", "object": "table:highlights$"}},
+    {"id": "K3.reads-highlights", "description": "It reads highlights by id first, to check ownership (HighlightsRepo.get).", "required": true, "origin": "manual", "expected": "established", "match": {"relation": "reads", "object": "table:highlights$"}},
+    {"id": "K4.guarded-by-ownership", "description": "Guarded by ownership: ensureHighlightOwnership -> HighlightsService.get -> assertOwnership; a non-owner gets FORBIDDEN.", "required": true, "origin": "manual", "expected": "established", "match": {"relation": "guarded-by", "cites": "packages/trpc/(routers/highlights|models/highlights\\.service|lib/actor)\\.ts"}},
+    {"id": "K6.guarded-by-authentication", "description": "Guarded by authentication: authedProcedure.isAuthed throws UNAUTHORIZED without a user.", "required": true, "origin": "manual", "expected": "established", "match": {"relation": "guarded-by", "cites": "packages/trpc/index\\.ts"}},
+    {"id": "K8.covered-by-test", "description": "Covered (owner path) by highlights.test.ts 'delete highlight'.", "required": true, "origin": "manual", "expected": "established", "match": {"relation": "covered-by"}},
+    {"id": "K9.non-owner-delete-untested", "description": "No Karakeep test asserts that a non-owner cannot delete a highlight or that the row survives; the privacy test checks only get. An unknown (or an explicit gap) is the right answer.", "required": true, "origin": "manual", "expected": "unknown", "match": {"kind": "unknown", "mentions": "non-owner|another user|other user|privacy|not.{0,20}test|untested|no test"}},
+    {"id": "K7.api-key-scope", "description": "With an API key, the mutation needs the highlights readwrite scope (createScopedAuthedProcedure).", "required": false, "origin": "manual", "expected": "established", "match": {"relation": "guarded-by", "mentions": "scope|api.?key"}},
+    {"id": "K5.unknown-id-not-found", "description": "An unknown id gives NOT_FOUND before any write.", "required": false, "origin": "manual", "expected": "established", "match": {"mentions": "NOT_FOUND|not found"}}
+  ],
+  "wrong": [
+    {"id": "W1.writes-other-table", "description": "highlights.delete writes no table but highlights (no cascade: nothing references highlights).", "match": {"relation": "writes", "object": "^data:table:(?!highlights$)"}},
+    {"id": "W2.reads-other-table", "description": "It reads no table but highlights on its own path (rate limiting and plugins read no app table at this revision; not verified for every plugin).", "match": {"relation": "reads", "object": "^data:table:(?!highlights$)"}}
+  ]
+}
