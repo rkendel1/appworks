@@ -385,6 +385,37 @@ table, a Knex constant's value); the node's `names` lists the code's names (`use
 function, its depth from the handler (0 = in the handler), the effect and the line. Go `data-access` edges get `effects` from
 their statement keywords.
 
+**Which rows: record-level effects.** A `via` entry also says which rows its query touches, as written (never reduced to
+"writes → table"):
+
+- `filter`: `{ status: "none" }`: no filter, every row of the table (an insert has no `filter`); `{ status: "not-read",
+  reason }`: the query continues where the reader did not follow it (a builder kept in a variable, passed on), so whether it
+  is filtered is unknown; `{ status: "read", all, any?, unresolved, passedIn? }`: `all` conditions hold for every touched
+  row, each `any` entry is one OR (alternatives, each a list of conditions), `unresolved` the parts not read (raw `sql`, a
+  hole, a slice passed to a function that may add conditions). With anything unresolved, the touched rows may be more or
+  fewer than the conditions say. A condition is `{ column, op, value?, when? }`: the column as the code names it (constants
+  and enums resolved), the operator, the value's expression, and `when` for a condition that applies only under a runtime
+  condition (`color ? eq(…) : undefined`, a fragment appended to a Go WHERE slice).
+- `joins` (table, kind, `on` conditions), `sets` (the columns an insert or update sets).
+- Each value of kind `expression` or `placeholder` has `sources`: where it comes from, followed back through the
+  operation's resolved calls (argument by position, a field path kept: `highlight.id` ← `ctx.highlight` + `.id`):
+  `principal` (rooted at `ctx.user`, `this.ctx.user`, or a parameter a user-injecting decorator fills; `rule` says which,
+  `setBy` the middleware that put `user` on the context), `input` (a tRPC handler's or middleware's `input`, a
+  `@Param`/`@Body`/`@Query` parameter), `context` (a context member a middleware set, `setBy`; a parameter another
+  decorator fills), `derived` (a call's result over traced arguments, `from`), `literal`, or `unresolved`. Every source has
+  `through`, the steps from the query outwards. **A source is a reading of names, not a check**: `principal` means the value
+  is the context's user as the code names it, not that authentication put the right user there, and a condition on a
+  `userId` column with a principal source is a filter, not an authorization guarantee. A filter a caller builds and passes
+  in (`findPage(and(…))`) is read from each caller's argument (`passedIn`).
+- **Go**: each SQL literal the assessment cites is rebuilt (`go-sql`): concatenated literals, code between them as holes
+  (`"… WHERE id IN " + clause` → `id in clause`), `fmt.Sprintf` verbs as holes, a WHERE built from a slice
+  (`strings.Join(where, " AND ")`) read from the slice's literal fragments in the same function (each appended one with
+  `when`; the slice passed to another function is unresolved), the arguments bound to placeholders when the call lists
+  them. A statement whose table is named gets a `reads`/`writes` edge to `data:table:<name>`, resting on `go.table-access`
+  evidence (`inferred`, its basis the observed literal), with `statement` and `method` on the `via` entry. Go values are not
+  traced across calls: a placeholder's source is its argument expression, `unresolved`. The per-file `data-access` edges
+  stay.
+
 **Never ownership.** No edge, node or attribute is derived from a column or table name (`userId`, `owner_id`), and a foreign
 key to `user` is a reference, nothing more (design principle 4).
 
@@ -397,13 +428,18 @@ SET NULL / SET DEFAULT update, RESTRICT / NO ACTION refuse, each step with its e
 if the application does it, `unknown` with its basis), cycles stopped; and which operations can delete its rows: `writes`
 edges whose effects include `delete`, those whose effect is not recorded, operations that delete a table whose deletion
 cascades here by declaration (a prediction), and, for Go, `data-access` files named like the table whose DELETE statements
-an operation reaches (a hint: Go SQL tables are not identified).
+an operation reaches (a hint, kept beside the `writes` edges the Go statements now give).
 
 Limitations: the prediction is from declarations only (a run confirms it, step 3 of `docs/data/design.md`); triggers and
 application-side cascades (Memos's `space_delete.go`) are not read; a migration file added after a graph was built is not
 in its `files`, so `impact` cannot report it (the next `map` reads it); an operation's delete is found only where the
 program resolves the call to the query (Karakeep `bookmarks.deleteBookmark` calls `delete()` on an untyped local and is
-missed).
+missed). Record-level effects: application-side cascades are now visible as the operation's own `writes` with their
+filters (Memos `DeleteMemo` → five tables by `IN` lists), but the cascade prediction still reads declarations only; Go values
+are not traced across calls; a value through a local variable, a call's result or a destructured parameter is `unresolved`
+or `derived`, never named; the Knex reader takes any `x("name").where…/first()` chain for a query, so a non-database chain
+of that shape (cheerio's `$el.children("h3").first()`) is read as one; a whole-chain `Promise.all([...])` element is
+`not-read`.
 
 ## 6. Incremental re-analysis
 

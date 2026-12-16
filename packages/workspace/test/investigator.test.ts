@@ -90,7 +90,10 @@ describe("the investigator", () => {
         ["get-note-reads-note", { kind: "agent", name: "appworks-investigator@1", model: "scripted" }],
         ["who-may-read", { kind: "agent", name: "appworks-investigator@1", model: "scripted" }]
       ]);
-      expect(g.body.edges.find((e) => e.id === `reads:${GET_NOTE}->data:table:note`)).toMatchObject({ status: "agent", layer: "capability" });
+      // The static reading infers the same read from the SELECT on GetNote's path; the finding joins it as agent evidence.
+      const read = g.body.edges.find((e) => e.id === `reads:${GET_NOTE}->data:table:note`)!;
+      expect(read).toMatchObject({ status: "inferred", layer: "capability" });
+      expect(read.evidence).toContain("finding:get-note-reads-note");
     } finally {
       await ws.close();
     }

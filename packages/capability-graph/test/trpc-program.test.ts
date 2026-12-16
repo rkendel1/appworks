@@ -394,6 +394,51 @@ describe("tRPC + Drizzle + vitest program analysis", () => {
     const nest = notesApp({ "package.json": `{ "name": "n" }\n`, "src/a.ts": `export class A {\n  run(): void {\n    this.go();\n  }\n  go(): void {}\n}\n` });
     const p = analyzeTypeScript(nest.repo);
     expect(p.procedures).toEqual([]);
-    expect(p.analyzer).toBe("appworks-ts-program@3");
+    expect(p.analyzer).toBe("appworks-ts-program@4");
+  });
+});
+
+describe("record-level effects: filters and where their values come from", () => {
+  type Via = { function: string; effect: string; filter?: { status: string; all?: Array<{ column: string; op: string; value?: { expression: string; sources?: Array<{ kind: string; expression: string; rule?: string; setBy?: string; through: string[] }> } }> }; sets?: { columns: string[] } };
+  const via = (graph: ReturnType<typeof buildGraph>, op: string, kind: string, table: string) => (graph.edges.find((e) => e.id === `${kind}:${op}->data:table:${table}`)?.attributes.via ?? []) as Via[];
+
+  it("keeps a delete's filter as written and traces its value to the record a middleware loaded, not to the principal", () => {
+    const { graph } = setup();
+    const del = via(graph, DELETE, "writes", "highlights").find((v) => v.effect === "delete")!;
+    expect(del.function).toBe(`${REPO}:HighlightsRepo.delete`);
+    expect(del.filter!.status).toBe("read");
+    expect(del.filter!.all!.map((c) => `${c.column} ${c.op} ${c.value?.expression}`)).toEqual(["highlights.id = id"]);
+    const [source] = del.filter!.all![0]!.value!.sources!;
+    expect(source).toMatchObject({ kind: "context", expression: "ctx.highlight.id", setBy: `${ROUTER}:ensureHighlightOwnership` });
+    expect(source!.through).toEqual(["HighlightsRepo.delete: id", "HighlightsService.delete: highlight.id", "highlightsAppRouter.delete: ctx.highlight.id"]);
+    // The middleware's read of the same table is filtered by the request input.
+    const get = via(graph, DELETE, "reads", "highlights").find((v) => v.function.endsWith("HighlightsRepo.get"))!;
+    expect(get.filter!.all![0]!.value!.sources![0]).toMatchObject({ kind: "input", expression: "opts.input.highlightId", rule: "tRPC middleware opts.input" });
+    // An insert has no filter: it says which columns it sets.
+    const create = via(graph, "operation:trpc.highlights.create", "writes", "highlights")[0]!;
+    expect(create.effect).toBe("insert");
+    expect(create.filter).toBeUndefined();
+    expect(create.sets!.columns).toEqual(["userId", "color"]);
+  });
+
+  it("sees an ownership predicate added to a delete, its value traced to ctx.user, and sees it gone when removed", () => {
+    const withOwner = {
+      ...FILES,
+      [REPO]: FILES[REPO]!.replace('import { eq } from "drizzle-orm";', 'import { and, eq } from "drizzle-orm";').replace("async delete(id: string) {", "async delete(id: string, userId: string) {").replace(".where(eq(highlights.id, id))\n      .returning();", ".where(and(eq(highlights.id, id), eq(highlights.userId, userId)))\n      .returning();"),
+      "packages/trpc/models/highlights.service.ts": FILES["packages/trpc/models/highlights.service.ts"]!.replace("async delete(highlight: { id: string }) {\n    return await this.repo.delete(highlight.id);", "async delete(highlight: { id: string }, userId: string) {\n    return await this.repo.delete(highlight.id, userId);"),
+      [ROUTER]: FILES[ROUTER]!.replace("ctx.highlightsService.delete(ctx.highlight)", "ctx.highlightsService.delete(ctx.highlight, ctx.user.id)")
+    };
+    expect(withOwner[REPO]).not.toBe(FILES[REPO]);
+    const app = notesApp(withOwner);
+    const graph = buildGraph({ assessment: assessRepository(app.repo, { scanner: 2 }), repo: app.repo, program: analyzeTypeScript(app.repo), createdAt: "2026-12-16T00:00:00Z" });
+    const del = via(graph, DELETE, "writes", "highlights").find((v) => v.effect === "delete")!;
+    expect(del.filter!.all!.map((c) => `${c.column} ${c.op} ${c.value?.expression}`)).toEqual(["highlights.id = id", "highlights.userId = userId"]);
+    expect(del.filter!.all![1]!.value!.sources).toEqual([
+      { kind: "principal", expression: "ctx.user.id", rule: "ctx.user (the request context's user)", setBy: "packages/trpc/index.ts:authedProcedure.isAuthed", through: ["HighlightsRepo.delete: userId", "HighlightsService.delete: userId", "highlightsAppRouter.delete: ctx.user.id"] }
+    ]);
+    // The unmodified application: no such predicate, and nothing claims one.
+    const { graph: before } = setup();
+    const plain = via(before, DELETE, "writes", "highlights").find((v) => v.effect === "delete")!;
+    expect(plain.filter!.all!.some((c) => c.column === "highlights.userId")).toBe(false);
   });
 });

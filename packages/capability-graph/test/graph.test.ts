@@ -80,9 +80,13 @@ describe("findings", () => {
   it("accepts a cited finding as agent evidence, never as an observation", () => {
     const g = buildGraph({ assessment, repo, findings: [findings(revision, [readsUserTable])] });
     expect(g.findings.accepted.map((f) => f.id)).toEqual(["get-user-reads-user-table"]);
+    // The static reading already infers the read (the SELECT on GetUser's path); the finding joins it as agent evidence
+    // and neither replaces nor upgrades it.
     const edge = g.edges.find((e) => e.id === `reads:${GET_USER}->data:table:user`)!;
-    expect(edge.status).toBe("agent");
-    expect(g.nodes.find((n) => n.id === "data:table:user")!.status).toBe("agent");
+    expect(edge.evidence).toContain("finding:get-user-reads-user-table");
+    expect(g.evidence.find((e) => e.id === "finding:get-user-reads-user-table")!.status).toBe("agent");
+    expect(edge.status).toBe("inferred");
+    expect(edge.evidence.some((r) => g.evidence.find((e) => e.id === r)!.kind === "go.table-access")).toBe(true);
     expect(explain(g, GET_USER).outgoing.some((o) => o.node.id === "data:table:user")).toBe(true);
   });
 
@@ -102,7 +106,7 @@ describe("findings", () => {
     });
     expect(g.findings.accepted).toEqual([]);
     expect(g.findings.rejected.map((r) => r.id)).toEqual(["escape", "no-subject", "uncited", "wrong-line", "wrong-quote"]);
-    expect(g.nodes.some((n) => n.id === "data:table:user")).toBe(false);
+    expect(g.evidence.some((e) => e.id.startsWith("finding:"))).toBe(false);
   });
 
   it("refuses findings cited against another revision", () => {
@@ -156,7 +160,7 @@ describe("findings", () => {
     const r = buildGraph({ assessment, repo, findings: [findings(revision, [readsUserTable])], reviews: [review] });
     expect(r.findings.accepted).toEqual([]);
     expect(r.findings.rejected).toEqual([{ id: readsUserTable.id, reasons: ["rejected in review by ada at 2026-12-01T00:00:00Z: reads row_status only"] }]);
-    expect(r.edges.find((e) => e.id === `reads:${GET_USER}->data:table:user`)).toBeUndefined();
+    expect(r.edges.find((e) => e.id === `reads:${GET_USER}->data:table:user`)!.evidence).not.toContain(`finding:${readsUserTable.id}`);
     expect(r.evidence.some((e) => e.id === `finding:${readsUserTable.id}`)).toBe(false);
     expect(r.findings.reviews).toEqual([review]);
     // The latest review holds: accepted again later, the finding is applied.
@@ -195,7 +199,8 @@ describe("incremental re-analysis", () => {
     expect(d.successor).toBe(true);
     expect(d.files.changed).toEqual(["store/db/sqlite/user.go"]);
     expect(d.findings.stale.map((s) => s.id)).toEqual(["get-user-reads-user-table"]);
-    expect(d.edges.capability.removed).toContain(`reads:${GET_USER}->data:table:user`);
+    // The read is read again from the source; the stale finding's evidence is not carried onto it.
+    expect(after.edges.find((e) => e.id === `reads:${GET_USER}->data:table:user`)!.evidence).not.toContain(`finding:${readsUserTable.id}`);
     expect(diffLines(d).join("\n")).toMatch(/findings stale \(need investigating again\) \(1\)/);
   });
 

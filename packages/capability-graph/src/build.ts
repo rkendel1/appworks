@@ -10,9 +10,10 @@
 import { createHash } from "node:crypto";
 import { claimProblems, resolveCitation, type GraphView } from "./paths.js";
 import { addDataModel } from "./data.js";
+import { traceScope, traceValue, type TraceScope } from "./filters.js";
 import { executedFunctions, intact, RUNTIME_EVIDENCE_FORMAT, type RuntimeEvidence } from "./runtime.js";
 import { digestOf } from "@appport/protocol";
-import { assessRepositoryWithCallSites, gitIdentity, readRepositoryFile, DATA_MODEL_FORMAT, type ApplicationAssessment, type Candidate, type DataModel, type DeclaredFunction, type Evidence, type ResolvedCallSite, type TsProgram, type UnresolvedCallSite } from "@appport/assessment";
+import { assessRepositoryWithCallSites, gitIdentity, readRepositoryFile, DATA_MODEL_FORMAT, type ApplicationAssessment, type Candidate, type DataModel, type DeclaredFunction, type Evidence, type ResolvedCallSite, type TsProgram, type UnresolvedCallSite, type QueryShape, type FilterCondition, drizzleFilter, tokenize, goSqlStatements } from "@appport/assessment";
 import type { CapabilityExtraction, VerificationRecord } from "@appport/extraction";
 import {
   EDGE_KINDS,
@@ -408,6 +409,105 @@ function addCallGraph(b: Builder, repo: string, callSites?: CallSites): void {
 const short = (text: string) => createHash("sha256").update(text).digest("hex").slice(0, 16);
 
 /**
+ * The rows each Go SQL statement an operation reaches touches. Each statement literal the assessment cites as
+ * persistence evidence is rebuilt around its literal (concatenations, `fmt.Sprintf`, a WHERE slice's fragments; see
+ * go-sql) and read for its table, filter, joins and set columns. A statement whose table is named gets a `reads` or
+ * `writes` edge from the operation to that table, with a `via` entry per statement: the function, its depth from the
+ * handler, the effect, the filter as written. Values are not followed across Go calls: a placeholder's source is its
+ * argument expression, kept as unresolved. Statements whose table is a hole stay only on the per-file data-access edge.
+ */
+function addGoStatements(b: Builder, repo: string, assessment: ApplicationAssessment): void {
+  const read = new Map<string, ReturnType<typeof goSqlStatements>>();
+  const accessOf = new Map<string, Array<Record<string, unknown>>>();
+  for (const c of assessment.candidates) {
+    const op = `operation:${c.id.replace(/^cand-/, "")}`;
+    if (!b.nodes.has(op)) continue;
+    const depthOf = new Map<string, number>(c.dependencies.reachableFunctions.map((f) => [f.symbol, f.depth]));
+    if (c.implementation) depthOf.set(c.implementation.symbol, 0);
+    for (const p of c.sideEffects.persistence) {
+      for (const id of p.evidence) {
+        const e = b.evidence.get(b.cite(id));
+        const path = e?.location?.path;
+        if (!path || !path.endsWith(".go")) continue;
+        if (!read.has(path)) {
+          let text = "";
+          try {
+            text = readRepositoryFile(repo, path);
+          } catch {
+            /* unreadable: no statements */
+          }
+          read.set(path, text ? goSqlStatements(text) : []);
+        }
+        const found = read.get(path)!.find((x) => x.line === e!.location!.startLine);
+        if (!found?.statement.table) continue;
+        const st = found.statement;
+        const dir = path.includes("/") ? path.slice(0, path.lastIndexOf("/")) : ".";
+        const symbol = `${dir}:${found.function}`;
+        const effect = st.kind === "select" ? "read" : st.kind;
+        const table = st.table;
+        if (!table) continue;
+        // That the operation touches the table is inferred: the literal is observed, the reach to it and the reading are not.
+        const ref = b.addEvidence({ id: `table:${short(`${path}\0${found.line}\0${table}`)}`, status: "inferred", kind: "go.table-access", statement: `${found.function} ${st.kind === "select" ? "reads" : st.kind === "insert" ? "inserts into" : st.kind === "update" ? "updates" : "deletes from"} ${table}: ${st.text.replace(/\s+/g, " ").slice(0, 300)}`, location: { path, startLine: found.line, endLine: found.endLine }, subject: table, source: "go-sql", basis: [b.cite(id)] });
+        b.node("data", `table:${table}`, table, [ref], {});
+        const edge = b.edge(st.kind === "select" ? "reads" : "writes", op, `data:table:${table}`, [ref], {});
+        const goCond = (cnd: FilterCondition) => ({ ...cnd, ...(cnd.value ? { value: { ...cnd.value, ...(cnd.value.kind === "placeholder" || cnd.value.kind === "expression" ? { sources: [{ kind: "unresolved", expression: cnd.value.argument ?? cnd.value.expression, through: [`${found.function}: ${cnd.value.argument ?? cnd.value.expression}`, cnd.value.kind === "placeholder" && !cnd.value.argument ? "the call passes its arguments as a spread" : "Go values are not traced across calls"] }] } : {}) } } : {}) });
+        const f = st.filter;
+        const filter = st.kind === "insert" ? undefined : f.status === "read" ? { status: "read", all: f.all.map(goCond), ...(f.any ? { any: f.any.map((or) => or.map((alt) => alt.map(goCond))) } : {}), unresolved: f.unresolved } : f;
+        const list = accessOf.get(edge.id) ?? [];
+        if (!list.some((x) => x.path === path && x.line === found.line)) list.push({ function: symbol, depth: depthOf.get(symbol) ?? null, effect, path, line: found.line, statement: st.text, ...(st.method ? { method: st.method } : {}), ...(filter ? { filter } : {}), ...(st.joins ? { joins: st.joins } : {}), ...(st.sets ? { sets: st.sets } : {}), ...(st.notes ? { notes: st.notes } : {}) });
+        accessOf.set(edge.id, list);
+      }
+    }
+  }
+  for (const [id, list] of accessOf) {
+    const edge = b.edges.get(id)!;
+    const via = list.sort((x, y) => ((x.depth as number | null) ?? 99) - ((y.depth as number | null) ?? 99) || (String(x.path) < String(y.path) ? -1 : String(x.path) > String(y.path) ? 1 : 0) || (x.line as number) - (y.line as number));
+    edge.attributes.effects = [...new Set(via.map((v) => v.effect as string))].sort();
+    edge.attributes.via = via;
+  }
+}
+
+/**
+ * A filter a caller builds and passes in (`findPage(and(eq(highlights.userId, userId), …))`), read as a Drizzle filter
+ * expression with the program's table names, its values traced from the caller. Not read: anything but such an expression.
+ */
+function passedFilter(argument: string, caller: string, scope: TraceScope, tables: Record<string, string>): { filter?: unknown } {
+  let tokens;
+  try {
+    tokens = tokenize(argument);
+  } catch {
+    return {};
+  }
+  const read = drizzleFilter(tokens, [0, tokens.length], { table: (n) => tables[n] });
+  if (!read.all.length && !read.any.length) return {};
+  const cond = (c: FilterCondition) => ({ ...c, ...(c.value ? { value: { ...c.value, ...(c.value.kind === "expression" ? { sources: traceValue(c.value.expression, caller, scope) } : {}) } } : {}) });
+  return { filter: { status: "read", all: read.all.map(cond), ...(read.any.length ? { any: read.any.map((or) => or.map((alt) => alt.map(cond))) } : {}), unresolved: read.unresolved } };
+}
+
+/**
+ * A query's shape for one operation: its filter with each value's sources traced through the operation's calls. An
+ * insert has no filter. A part of the filter the reader did not read that is a parameter (a filter built by a caller and
+ * passed in) keeps what the callers pass, as written.
+ */
+function shapeFor(shape: QueryShape, effect: string, fn: string, scope: TraceScope, tables: Record<string, string>): { filter?: unknown; joins?: unknown; sets?: unknown } {
+  const cond = (c: FilterCondition) => ({ ...c, ...(c.value ? { value: { ...c.value, ...(c.value.kind === "expression" || c.value.kind === "placeholder" ? { sources: traceValue(c.value.argument ?? c.value.expression, fn, scope) } : {}) } } : {}) });
+  let filter: unknown;
+  if (effect !== "insert") {
+    const f = shape.filter;
+    if (f.status === "read") {
+      const params = scope.params.get(fn) ?? [];
+      const passedIn = f.unresolved.flatMap((u) => {
+        const i = params.findIndex((p) => p.name === u.trim());
+        if (i < 0) return [];
+        return [{ part: u, callers: (scope.callers.get(fn) ?? []).map((c) => ({ function: c.caller.slice("function:".length), argument: c.args[i] ?? null, ...(c.args[i] ? passedFilter(c.args[i]!, c.caller, scope, tables) : {}) })) }];
+      });
+      filter = { status: "read", all: f.all.map(cond), ...(f.any ? { any: f.any.map((or) => or.map((alt) => alt.map(cond))) } : {}), unresolved: f.unresolved, ...(passedIn.length ? { passedIn } : {}) };
+    } else filter = f;
+  }
+  return { ...(filter ? { filter } : {}), ...(shape.joins ? { joins: shape.joins } : {}), ...(shape.sets ? { sets: shape.sets } : {}) };
+}
+
+/**
  * A TypeScript program's facts, for the operations whose handler it declares. Functions are declared (`observed`); calls,
  * reachability, the tables a reached function queries, and the tests that request a route are `inferred`: read from the
  * source by name and declared type, not run. A guard is `observed` as declared on the handler; that it decides correctly
@@ -475,7 +575,7 @@ function addProgram(b: Builder, program: TsProgram): void {
   const handlers = [...b.edges.values()].filter((e) => e.kind === "reaches" && e.attributes.role === "handler" && (routeOf.has(e.to) || procedureOf.has(e.to)));
   const namesOf = new Map<string, Set<string>>();
   // Per reads/writes edge: what each access does (`effect`) and where (`via`: the function, its depth from the handler).
-  const accessOf = new Map<string, Array<{ function: string; depth: number; effect: string; path: string; line: number }>>();
+  const accessOf = new Map<string, Array<{ function: string; depth: number; effect: string; path: string; line: number; filter?: unknown; joins?: unknown; sets?: unknown }>>();
   for (const h of handlers) {
     const op = b.nodes.get(h.from)!;
     const route = routeOf.get(h.to);
@@ -492,6 +592,7 @@ function addProgram(b: Builder, program: TsProgram): void {
       }
     }
     let unresolved = 0;
+    const scope = traceScope(program, new Set(depth.keys()), h.to, procedure?.ctx);
     for (const [fn, d] of depth) {
       unresolved += unresolvedBy.get(fn)?.length ?? 0;
       if (fn !== h.to) {
@@ -506,7 +607,7 @@ function addProgram(b: Builder, program: TsProgram): void {
         b.node("data", `table:${t.table}`, t.table, [ref], {});
         const edge = b.edge(t.operation === "write" ? "writes" : "reads", op.id, `data:table:${t.table}`, [ref], t.operation === "unknown" ? { operationKnown: false } : {});
         const list = accessOf.get(edge.id) ?? [];
-        const access = { function: fn.slice("function:".length), depth: d.depth, effect: effectOfChain(t.operation, t.methods), path: t.path, line: t.line };
+        const access = { function: fn.slice("function:".length), depth: d.depth, effect: effectOfChain(t.operation, t.methods), path: t.path, line: t.line, ...(t.shape ? shapeFor(t.shape, effectOfChain(t.operation, t.methods), fn, scope, program.tableNames) : {}) };
         if (!list.some((x) => x.function === access.function && x.line === access.line && x.effect === access.effect)) list.push(access);
         accessOf.set(edge.id, list);
       }
@@ -806,6 +907,7 @@ export function buildGraph(input: BuildInput): CapabilityGraph {
   if (input.callSites && input.callSites.assessment !== assessment.digest)
     throw new GraphError("CALL_SITES_MISMATCH", `the call sites were located for assessment ${input.callSites.assessment}, not ${assessment.digest}`);
   addCallGraph(b, repo, input.callSites);
+  addGoStatements(b, repo, assessment);
   if (input.program) addProgram(b, input.program);
   if (input.dataModel) {
     if (input.dataModel.format !== DATA_MODEL_FORMAT) throw new GraphError("DATA_MODEL_FORMAT", `a data model must be ${DATA_MODEL_FORMAT}`);
