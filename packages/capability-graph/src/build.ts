@@ -9,9 +9,10 @@
  */
 import { createHash } from "node:crypto";
 import { claimProblems, resolveCitation, type GraphView } from "./paths.js";
+import { addDataModel } from "./data.js";
 import { executedFunctions, intact, RUNTIME_EVIDENCE_FORMAT, type RuntimeEvidence } from "./runtime.js";
 import { digestOf } from "@appport/protocol";
-import { assessRepositoryWithCallSites, gitIdentity, readRepositoryFile, type ApplicationAssessment, type Candidate, type DeclaredFunction, type Evidence, type ResolvedCallSite, type TsProgram, type UnresolvedCallSite } from "@appport/assessment";
+import { assessRepositoryWithCallSites, gitIdentity, readRepositoryFile, DATA_MODEL_FORMAT, type ApplicationAssessment, type Candidate, type DataModel, type DeclaredFunction, type Evidence, type ResolvedCallSite, type TsProgram, type UnresolvedCallSite } from "@appport/assessment";
 import type { CapabilityExtraction, VerificationRecord } from "@appport/extraction";
 import {
   EDGE_KINDS,
@@ -79,6 +80,11 @@ export interface BuildInput {
    * tests that request a route. Gives the operations of a route assessment (scanner 2) a call graph.
    */
   program?: TsProgram;
+  /**
+   * The data model read at this revision (`analyzeDataModel`, `appworks.data-model/1`): tables with their declared
+   * structure, foreign keys with their enforcement, ORM relations, and the engines the schemas and connections show.
+   */
+  dataModel?: DataModel;
   createdAt?: string;
 }
 
@@ -196,6 +202,16 @@ class Builder {
   }
 }
 
+/** What a SQL statement keyword or a query chain does to rows: `delete`, `insert`, `update`, `read`, or `unknown`. */
+export function effectOfStatement(statement: string): string {
+  const s = statement.toLowerCase();
+  return /^(delete|del|truncate)$/.test(s) ? "delete" : /^(insert|upsert|replace)$/.test(s) ? "insert" : /^(update|merge|increment|decrement)$/.test(s) ? "update" : /^(select|with|first|pluck)$/.test(s) ? "read" : "unknown";
+}
+const effectOfChain = (operation: string, methods: string[]): string => {
+  for (const kind of ["delete", "insert", "update"]) if (methods.some((m) => effectOfStatement(m) === kind)) return kind;
+  return operation === "read" ? "read" : "unknown";
+};
+
 function addOperation(b: Builder, app: string, c: Candidate): void {
   const entryRefs = c.entryPoints.flatMap((e) => e.evidence).map((id) => b.cite(id));
   const reach = c.readiness.criteria.find((r) => r.criterion === "reachability-complete");
@@ -233,7 +249,9 @@ function addOperation(b: Builder, app: string, c: Candidate): void {
       const e = b.evidence.get(b.cite(id))!;
       const path = e.location?.path ?? "unknown";
       const access = b.node("data-access", path, `SQL in ${path}`, [id], { tablesKnown: false });
-      b.edge(p.operation === "write" ? "writes" : p.operation === "read" ? "reads" : "reads", op.id, access.id, [id], { statement: p.statement, ...(p.operation === "unknown" ? { operationKnown: false } : {}) });
+      const edge = b.edge(p.operation === "write" ? "writes" : p.operation === "read" ? "reads" : "reads", op.id, access.id, [id], { statement: p.statement, ...(p.operation === "unknown" ? { operationKnown: false } : {}) });
+      // Every statement kind the edge rests on (`statement` keeps the last one, as before): DELETE, INSERT, SELECT, …
+      edge.attributes.effects = [...new Set([...((edge.attributes.effects as string[] | undefined) ?? []), effectOfStatement(p.statement)])].sort();
     }
   }
   for (const id of [...c.authorization.denials, ...c.authorization.policyReferences]) {
@@ -456,6 +474,8 @@ function addProgram(b: Builder, program: TsProgram): void {
   }
   const handlers = [...b.edges.values()].filter((e) => e.kind === "reaches" && e.attributes.role === "handler" && (routeOf.has(e.to) || procedureOf.has(e.to)));
   const namesOf = new Map<string, Set<string>>();
+  // Per reads/writes edge: what each access does (`effect`) and where (`via`: the function, its depth from the handler).
+  const accessOf = new Map<string, Array<{ function: string; depth: number; effect: string; path: string; line: number }>>();
   for (const h of handlers) {
     const op = b.nodes.get(h.from)!;
     const route = routeOf.get(h.to);
@@ -484,7 +504,11 @@ function addProgram(b: Builder, program: TsProgram): void {
         names.add(t.name);
         namesOf.set(t.table, names);
         b.node("data", `table:${t.table}`, t.table, [ref], {});
-        b.edge(t.operation === "write" ? "writes" : "reads", op.id, `data:table:${t.table}`, [ref], t.operation === "unknown" ? { operationKnown: false } : {});
+        const edge = b.edge(t.operation === "write" ? "writes" : "reads", op.id, `data:table:${t.table}`, [ref], t.operation === "unknown" ? { operationKnown: false } : {});
+        const list = accessOf.get(edge.id) ?? [];
+        const access = { function: fn.slice("function:".length), depth: d.depth, effect: effectOfChain(t.operation, t.methods), path: t.path, line: t.line };
+        if (!list.some((x) => x.function === access.function && x.line === access.line && x.effect === access.effect)) list.push(access);
+        accessOf.set(edge.id, list);
       }
     }
     op.attributes.unresolvedCalls = unresolved;
@@ -519,6 +543,12 @@ function addProgram(b: Builder, program: TsProgram): void {
     }
   }
   for (const [table, names] of namesOf) b.nodes.get(`data:table:${table}`)!.attributes.names = [...names].sort();
+  for (const [id, list] of accessOf) {
+    const edge = b.edges.get(id)!;
+    const via = list.sort((x, y) => x.depth - y.depth || (x.function < y.function ? -1 : x.function > y.function ? 1 : 0) || x.line - y.line);
+    edge.attributes.effects = [...new Set(via.map((v) => v.effect))].sort();
+    edge.attributes.via = via;
+  }
 }
 
 /**
@@ -777,9 +807,14 @@ export function buildGraph(input: BuildInput): CapabilityGraph {
     throw new GraphError("CALL_SITES_MISMATCH", `the call sites were located for assessment ${input.callSites.assessment}, not ${assessment.digest}`);
   addCallGraph(b, repo, input.callSites);
   if (input.program) addProgram(b, input.program);
+  if (input.dataModel) {
+    if (input.dataModel.format !== DATA_MODEL_FORMAT) throw new GraphError("DATA_MODEL_FORMAT", `a data model must be ${DATA_MODEL_FORMAT}`);
+    addDataModel(b, input.dataModel);
+  }
 
   const sources: CapabilityGraph["sources"] = [{ kind: "assessment", format: assessment.format, digest: assessment.digest }];
   if (input.program) sources.push({ kind: "program", format: input.program.format, digest: input.program.digest, name: input.program.analyzer });
+  if (input.dataModel) sources.push({ kind: "data-model", format: input.dataModel.format, digest: input.dataModel.digest, name: input.dataModel.analyzer });
   for (const x of [...(input.extractions ?? [])].sort((p, q) => (p.identity.name < q.identity.name ? -1 : 1))) {
     if (x.source.revision !== assessment.target.revision) throw new GraphError("EXTRACTION_REVISION", `extraction ${x.identity.name} is of ${x.source.revision}, the assessment of ${assessment.target.revision}`);
     if (x.assessment.digest !== assessment.digest) throw new GraphError("EXTRACTION_ASSESSMENT", `extraction ${x.identity.name} was made from assessment ${x.assessment.digest}, not ${assessment.digest}`);
@@ -859,13 +894,16 @@ export function buildGraph(input: BuildInput): CapabilityGraph {
   }
 
   // Every file any evidence cites, by content digest: the basis of `impact`.
+  // The data model's own sources (every migration of a set, every schema file) are digested too: the applied schema of a
+  // table depends on all of its set's files, not only those that name it.
   const files: Record<string, string> = {};
-  for (const e of b.evidence.values())
-    if (e.location && !(e.location.path in files)) {
+  const cited = [...[...b.evidence.values()].flatMap((e) => (e.location ? [e.location.path] : [])), ...(input.dataModel?.sources.map((s) => s.path) ?? [])];
+  for (const path of cited)
+    if (!(path in files)) {
       try {
-        files[e.location.path] = `sha256:${sha256(readRepositoryFile(repo, e.location.path))}`;
+        files[path] = `sha256:${sha256(readRepositoryFile(repo, path))}`;
       } catch {
-        files[e.location.path] = "missing";
+        files[path] = "missing";
       }
     }
 

@@ -1,0 +1,45 @@
+data model of graph sha256:5a2a2eb930d543f71ff349d2520779043305c110ba427e22723f2b83707f9689 at 27bf814dad41 (data model sha256:75a816a94686ef5a9ccbbc6d19277b5fba8df9de5f5e2af19a8d7ac2b9d37e8b)
+system data:system:sqlite: 34 table(s) stored in it by schema; schemas drizzle:packages/db/drizzle.config.ts, packages/db/drizzle; connections packages/db/drizzle.ts:37 (in-memory, foreign_keys not-set), packages/db/sqlite.ts:17 (application, foreign_keys on)
+34 tables (34 declared), 51 foreign keys (ON DELETE {"cascade":45,"set null":6}; enforcement {"database":51}), 0 ORM-only reference(s), 6 declared-vs-applied difference(s)
+table  fields  references (ON DELETE, enforcement)  referenced-by  applied  operations reading/writing
+  account (code: accounts)  13  user(userId) cascade [database]  0  matches  1/3
+  apiKey (code: apiKeys)  8  user(userId) cascade [database]  0  differs  4/5
+      CONTRADICTORY apiKey: drizzle:packages/db/drizzle.config.ts and the applied schema of packages/db/drizzle disagree: column scopes: default declared (none), applied '["fullaccess"]' (declared at packages/db/schema.ts:225; applied from packages/db/drizzle/0083_add_api_key_scopes.sql:1)
+  assets (code: assets)  7  bookmarks(bookmarkId) cascade [database]; user(userId) cascade [database]  1  matches  10/4
+  backups (code: backupsTable)  8  assets(assetId) cascade [database]; user(userId) cascade [database]  0  matches  3/1
+  bookmarkAssets (code: bookmarkAssets)  7  bookmarks(id) cascade [database]  0  matches  8/2
+  bookmarkLinks (code: bookmarkLinks)  20  bookmarks(id) cascade [database]  0  matches  15/3
+  bookmarkLists (code: bookmarkLists)  11  bookmarkLists(parentId) set null [database]; user(userId) cascade [database]  6  differs  25/1
+      CONTRADICTORY bookmarkLists: drizzle:packages/db/drizzle.config.ts and the applied schema of packages/db/drizzle disagree: column type: default declared (none), applied "manual" (declared at packages/db/schema.ts:575; applied from packages/db/drizzle/0037_daily_smiling_tiger.sql:1)
+  bookmarkTags (code: bookmarkTags)  5  user(userId) cascade [database]  3  matches  12/4
+  bookmarkTexts (code: bookmarkTexts)  3  bookmarks(id) cascade [database]  0  matches  7/2
+  bookmarks (code: bookmarks)  15  user(userId) cascade [database]  11  differs  44/7
+      CONTRADICTORY bookmarks: drizzle:packages/db/drizzle.config.ts and the applied schema of packages/db/drizzle disagree: column lastSavedAt: default declared (none), applied 0 (declared at packages/db/schema.ts:252; applied from packages/db/drizzle/0092_add_last_saved_at.sql:5)
+      CONTRADICTORY bookmarks: drizzle:packages/db/drizzle.config.ts and the applied schema of packages/db/drizzle disagree: column type: default declared (none), applied "text" (declared at packages/db/schema.ts:273; applied from packages/db/drizzle/0025_aspiring_skaar.sql:1)
+  bookmarksInLists (code: bookmarksInLists)  4  bookmarkLists(listId) cascade [database]; bookmarks(bookmarkId) cascade [database]; listCollaborators(listMembershipId) cascade [database]  0  matches  24/0
+  chatMessages  6  chatSessions(chatId) cascade [database]  0  matches  0/0
+  chatSessions  5  user(userId) cascade [database]  1  matches  0/0
+  config  2  -  0  matches  0/0
+  customPrompts (code: customPrompts)  6  user(userId) cascade [database]  0  matches  4/3
+  highlights (code: highlights)  11  bookmarks(bookmarkId) cascade [database]; user(userId) cascade [database]  0  matches  8/3
+  importSessionBookmarks  4  bookmarks(bookmarkId) cascade [database]; importSessions(importSessionId) cascade [database]  0  matches  0/0
+  importSessions (code: importSessions)  15  bookmarkLists(rootListId) set null [database]; user(userId) cascade [database]  2  matches  8/5
+  importStagingBookmarks (code: importStagingBookmarks)  18  bookmarks(resultBookmarkId) set null [database]; importSessions(importSessionId) cascade [database]  0  matches  3/1
+  inAppSubscriptions (code: inAppSubscriptions)  12  user(userId) cascade [database]  0  matches  7/2
+  invites (code: invites)  6  user(invitedBy) cascade [database]  0  matches  6/4
+  listCollaborators (code: listCollaborators)  6  bookmarkLists(listId) cascade [database]; user(addedBy) set null [database]; user(userId) cascade [database]  1  matches  41/0
+  listInvitations (code: listInvitations)  8  bookmarkLists(listId) cascade [database]; user(invitedBy) set null [database]; user(userId) cascade [database]  0  matches  4/0
+  rssFeedImports (code: rssFeedImportsTable)  5  bookmarks(bookmarkId) set null [database]; rssFeeds(rssFeedId) cascade [database]  0  matches  4/0
+  rssFeeds (code: rssFeedsTable)  10  user(userId) cascade [database]  1  matches  8/3
+  ruleEngineActions (code: ruleEngineActionsTable)  6  bookmarkLists(userId,listId) cascade [database]; bookmarkTags(userId,tagId) cascade [database]; ruleEngineRules(ruleId) cascade [database]; user(userId) cascade [database]  0  matches  0/1
+  ruleEngineRules (code: ruleEngineRulesTable)  8  bookmarkTags(userId,tagId) cascade [database]; user(userId) cascade [database]  1  matches  7/1
+  session (code: sessions)  8  user(userId) cascade [database]  0  matches  0/1
+  subscriptions (code: subscriptions)  12  user(userId) cascade [database]  0  matches  9/4
+  tagsOnBookmarks (code: tagsOnBookmarks)  4  bookmarkTags(tagId) cascade [database]; bookmarks(bookmarkId) cascade [database]  0  differs  6/2
+      CONTRADICTORY tagsOnBookmarks: drizzle:packages/db/drizzle.config.ts and the applied schema of packages/db/drizzle disagree: column attachedAt: type declared integer, applied TEXT (declared at packages/db/schema.ts:549; applied from packages/db/drizzle/0000_luxuriant_johnny_blaze.sql:65)
+      CONTRADICTORY tagsOnBookmarks: drizzle:packages/db/drizzle.config.ts and the applied schema of packages/db/drizzle disagree: column attachedBy: declared NOT NULL, applied nullable (declared at packages/db/schema.ts:552; applied from packages/db/drizzle/0000_luxuriant_johnny_blaze.sql:66)
+  user (code: users)  26  -  22  matches  32/10
+  userReadingProgress (code: userReadingProgress)  7  bookmarks(bookmarkId) cascade [database]; user(userId) cascade [database]  0  matches  1/1
+  verificationToken  6  -  0  matches  0/0
+  webhooks (code: webhooksTable)  6  user(userId) cascade [database]  0  matches  4/3
+foreign keys are structure: no ownership is derived from them or from column names

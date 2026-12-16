@@ -1,0 +1,24 @@
+data:table:memo  [observed]  (graph sha256:698d8c9f323eeb3255e9a712c7365281290df1def73e2ce8f70dd0e5afd7a410)
+schema store/migration/mysql (mysql, sql) at store/migration/mysql/LATEST.sql:54; applied: unknown
+  fields: id INT not null pk, uid VARCHAR(256) not null, creator_id INT not null, created_ts TIMESTAMP not null, updated_ts TIMESTAMP not null, row_status VARCHAR(256) not null, content TEXT not null, visibility VARCHAR(256) not null, pinned BOOLEAN not null, payload JSON not null, space_id INT
+  primary key (id); unique (uid); 2 other index(es)
+schema store/migration/postgres (postgres, sql) at store/migration/postgres/LATEST.sql:54; applied: unknown
+  fields: id SERIAL pk, uid TEXT not null, creator_id INTEGER not null, created_ts BIGINT not null, updated_ts BIGINT not null, row_status TEXT not null, content TEXT not null, visibility TEXT not null, pinned BOOLEAN not null, payload JSONB not null, space_id INTEGER
+  primary key (id); unique (uid); 2 other index(es)
+schema store/migration/sqlite (sqlite, sql) at store/migration/sqlite/LATEST.sql:55; applied: matches
+  fields: id INTEGER pk, uid TEXT not null, creator_id INTEGER not null, created_ts BIGINT not null, updated_ts BIGINT not null, row_status TEXT not null, content TEXT not null, visibility TEXT not null, pinned INTEGER not null, payload TEXT not null, space_id INTEGER
+  primary key (id); unique (uid); 2 other index(es); checks row_status IN ('NORMAL', 'ARCHIVED') | visibility IN ('PUBLIC', 'PROTECTED', 'PRIVATE', 'SPACE') | pinned IN (0, 1)
+stored in data:system:mysql (store/migration/mysql)
+stored in data:system:postgres (store/migration/postgres)
+stored in data:system:sqlite (store/migration/sqlite)
+references (0):
+referenced by (1):
+  <- memo_share(memo_id) ON DELETE cascade; differs by schema: mysql store/migration/mysql: unknown; postgres store/migration/postgres: unknown; sqlite store/migration/sqlite: not-enforced
+operations reading (1):
+  operation:memos.api.MemoService.ListMemoReactions [agent] (no access detail recorded)
+operations writing (0):
+deleting one row of this table: STATIC PREDICTION from declared foreign keys, not observed behaviour (a run confirms or contradicts it):
+  memo_share rows whose (memo_id) reference it would be deleted (ON DELETE CASCADE)  [differs by schema: mysql store/migration/mysql: unknown; postgres store/migration/postgres: unknown; sqlite store/migration/sqlite: not-enforced]
+operations that can delete rows of this table:
+  none found by static reading
+structure only: no ownership is derived from foreign keys or column names

@@ -17,7 +17,7 @@ import { createHash, randomUUID } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { delimiter, dirname, join } from "node:path";
-import { analyzeTypeScript, assessRepository, gitIdentity, verifyAssessment, type ApplicationAssessment } from "@appport/assessment";
+import { analyzeDataModel, analyzeTypeScript, assessRepository, gitIdentity, verifyAssessment, type ApplicationAssessment } from "@appport/assessment";
 import { createExtraction, ExtractionRefused, observeCheckout, readPlan, verifyExtractionAt, type CapabilityExtraction } from "@appport/extraction";
 import { digestOf, type AppPortManifest } from "@appport/protocol";
 import { requireAllowed, parseCredentialReference, type Authority, type CredentialResolver } from "./authority.js";
@@ -37,7 +37,7 @@ import { sha256, Store, type Collection, type Write } from "./store.js";
 import { investigate, INVESTIGATION_FORMAT, type Investigation, type InvestigationLimits } from "./agent/investigator.js";
 import { scoreInvestigation, type InvestigationReference, type RunScore } from "./agent/evaluate.js";
 import type { AgentAdapter } from "./agent/contract.js";
-import { buildGraph, checkFinding, locateCallSites, diffGraphs, FINDINGS_FORMAT, GRAPH_FORMAT, READABLE_GRAPH_FORMATS, GraphError, impact, summarize, goTestVerdict, intact, jestAssertions, jestSuiteError, jestVerdict, parseIstanbulCoverage, OBSERVATION_PLAN_FORMAT, outcomeOf, parseGoCoverProfile, RUNTIME_EVIDENCE_FORMAT, sealPlan, sealRuntime, type ObservationPlan, type PlannedTest, type RuntimeEvidence, type TestRun, type CapabilityGraph, type GraphNode, type FindingReview, type FindingsDocument, type GraphDiff, type Impact } from "@appport/capability-graph";
+import { buildGraph, checkFinding, locateCallSites, diffGraphs, FINDINGS_FORMAT, GRAPH_FORMAT, READABLE_GRAPH_FORMATS, GraphError, impact, summarize, goTestVerdict, intact, jestAssertions, jestSuiteError, jestVerdict, parseIstanbulCoverage, stateChangesOf, OBSERVATION_PLAN_FORMAT, outcomeOf, parseGoCoverProfile, RUNTIME_EVIDENCE_FORMAT, sealPlan, sealRuntime, type ObservationPlan, type PlannedTest, type RuntimeEvidence, type TestRun, type CapabilityGraph, type GraphNode, type FindingReview, type FindingsDocument, type GraphDiff, type Impact } from "@appport/capability-graph";
 
 export interface WorkspaceOptions {
   /** The workspace home: FeltDB state, artifact bodies and isolated checkouts. */
@@ -1408,7 +1408,7 @@ export class Workspace {
           const unrun = typescript && verdict === "none" ? (jestSuiteError(r.result ?? "") ?? (r.result ? `${runnerName} ran no test by this name` : `${runnerName} wrote no result file`)) : undefined;
           const note = r.timedOut ? `timed out after ${plan.limits.timeoutSeconds}s` : unrun ? (r.profile ? unrun : `${unrun}; no coverage was written`) : !r.profile ? "no coverage was written" : !typescript && !module ? "go.mod names no module: coverage could not be mapped" : undefined;
           const assertions = typescript ? jestAssertions(r.result ?? "") : [];
-          return { node: t.node, name: t.name, argv: t.argv, startedAt: r.startedAt, durationMs: r.durationMs, exitCode: r.exitCode, signal: r.signal, outcome: outcomeOf(r.exitCode, r.timedOut, verdict), verdict, ...(coverage ? { coverage } : {}), ...(r.output.length > 8192 ? { outputHead: r.output.slice(0, 4096) } : {}), outputTail: r.output.slice(-4096), outputDigest: sha(r.output), ...(note ? { note } : {}), ...(t.origin ? { origin: t.origin } : {}), ...(t.expects?.length ? { expects: t.expects } : {}), ...(assertions.length ? { assertions } : {}) };
+          return { node: t.node, name: t.name, argv: t.argv, startedAt: r.startedAt, durationMs: r.durationMs, exitCode: r.exitCode, signal: r.signal, outcome: outcomeOf(r.exitCode, r.timedOut, verdict), verdict, ...(coverage ? { coverage } : {}), ...(r.output.length > 8192 ? { outputHead: r.output.slice(0, 4096) } : {}), outputTail: r.output.slice(-4096), outputDigest: sha(r.output), ...(note ? { note } : {}), ...(t.origin ? { origin: t.origin } : {}), ...(t.expects?.length ? { expects: t.expects } : {}), ...(assertions.length ? { assertions } : {}), ...(t.origin === "probe" && stateChangesOf(r.output).length ? { stateChanges: stateChangesOf(r.output) } : {}) };
         });
         evidence = sealRuntime({ format: RUNTIME_EVIDENCE_FORMAT, plan: plan.digest, approval: approval.id, application: plan.application, graph: plan.graph, assessment: plan.assessment, operation: plan.operation, handler: plan.handler, runner: { toolchain: observed.toolchain, platform: `${process.platform}-${process.arch}` }, ...(observed.prepared.length ? { prepared: observed.prepared.map((x) => ({ name: x.name, exitCode: x.exitCode, durationMs: x.durationMs, ...(x.output.length > 8192 ? { outputHead: x.output.slice(0, 4096) } : {}), outputTail: x.output.slice(-4096), outputDigest: sha(x.output) })) } : {}), runs, scope: { provesSemantics: false, provesAuthorization: false, provesProductionBehavior: false } });
       } finally {
@@ -1454,7 +1454,11 @@ export class Workspace {
         const typescript = assessment.body.candidates.some((c) => /\.[cm]?ts$/.test(c.implementation?.location.path ?? "")) || dependsOnTrpc(checkout);
         const program = typescript ? analyzeTypeScript(checkout) : undefined;
         if (program?.files.skipped.length) partial.push({ code: "PROGRAM_FILES_SKIPPED", message: `${program.files.skipped.length} TypeScript file(s) could not be read: ${program.files.skipped.slice(0, 5).map((f) => f.path).join(", ")}` });
-        graph = buildGraph({ assessment: assessment.body, repo: checkout, extractions, findings, runtime, reviews: await this.reviews(id), ...(located.callSites ? { callSites: located.callSites } : {}), ...(program ? { program } : {}), ...(previous ? { previous } : {}), createdAt: this.iso() });
+        // The data model: schemas read from DDL, Drizzle and Knex files, and the repository's SQLite SQL migrations applied to
+        // an empty in-memory database to read back what they produce. No application code runs; only SQL text, in :memory:.
+        const dataModel = analyzeDataModel(checkout, { apply: true });
+        if (dataModel.failures.length || dataModel.refused.length) partial.push({ code: "DATA_MODEL_PARTIAL", message: `the data model's applied schema refused ${dataModel.refused.length} and failed ${dataModel.failures.length} statement(s): ${[...dataModel.refused, ...dataModel.failures].slice(0, 3).map((f) => `${f.path}:${f.line}`).join(", ")}` });
+        graph = buildGraph({ assessment: assessment.body, repo: checkout, extractions, findings, runtime, reviews: await this.reviews(id), ...(located.callSites ? { callSites: located.callSites } : {}), ...(program ? { program } : {}), ...(dataModel.schemas.length || dataModel.connections.length ? { dataModel } : {}), ...(previous ? { previous } : {}), createdAt: this.iso() });
       } catch (error) {
         if (error instanceof GraphError) throw new WorkspaceError(error.code, error.message);
         throw error;
@@ -1464,7 +1468,7 @@ export class Workspace {
       if (graph.findings.contradictory.length) partial.push({ code: "FINDINGS_CONTRADICTED", message: `deterministic evidence contradicts ${graph.findings.contradictory.join(", ")}` });
       const summary = { assessment: assessment.body.digest, previous: graph.previous ?? null, nodes: s.nodes, layers: s.layers, statuses: s.statuses, unknowns: s.unknowns, findings: s.findings };
       const { record, writes } = await this.existingOrWrite(p, "capability-graph", graph, run, { digest: graph.digest, format: GRAPH_FORMAT, summary, partial: partial.map((r) => r.code) });
-      return { writes, evidence: [record.id], partial, note: `mapped ${s.operations.total} operations, ${s.layers.capability} capability and ${s.layers["call-graph"]} call-graph relationships; findings ${s.findings.accepted} accepted (${s.findings.carried} carried), ${s.findings.rejected} rejected, ${s.findings.stale} stale` };
+      return { writes, evidence: [record.id], partial, note: `mapped ${s.operations.total} operations, ${s.layers.capability} capability, ${s.layers["call-graph"]} call-graph and ${s.layers.data} data relationships; findings ${s.findings.accepted} accepted (${s.findings.carried} carried), ${s.findings.rejected} rejected, ${s.findings.stale} stale` };
     });
   }
 

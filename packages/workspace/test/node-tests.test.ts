@@ -91,7 +91,7 @@ describe("how a TypeScript observation runs a package's tests", () => {
     expect(testArgv({ runner: "vitest", bin: runnerBin("vitest", "packages/trpc", true), rel: "routers/highlights.test.ts", pattern, provider: "v8" })).toEqual([
       "node", "../../node_modules/vitest/vitest.mjs", "run", "routers/highlights.test.ts", "-t", pattern,
       "--coverage.enabled", "--coverage.provider=v8", "--coverage.reporter=json", "--coverage.reportsDirectory={coverdir}", "--coverage.allowExternal", "--coverage.reportOnFailure",
-      "--reporter=json", "--outputFile={result}"
+      "--reporter=json", "--reporter=default", "--outputFile.json={result}"
     ]);
     expect(testArgv({ runner: "vitest", bin: "b", rel: "r", pattern: "p" })).toContain("--coverage.provider=v8");
     // jest: exactly the argv observation used before vitest existed here (HedgeDoc's approved plans).
@@ -109,6 +109,17 @@ describe("how a TypeScript observation runs a package's tests", () => {
     expect(packageManagerPin(pinned("pnpm@10.30.0"), "10.33.0").flags).toEqual(["--config.manage-package-manager-versions=false"]);
     expect(() => packageManagerPin(pinned("pnpm@10.30.0"), "11.24.0")).toThrow(/another major/);
     expect(() => packageManagerPin(pinned("yarn@4.1.0"), "11.24.0")).toThrow(/installs with pnpm/);
+    expect(() => packageManagerPin(pinned("pnpm@latest"), "11.24.0")).toThrow(/not interpreted/);
+  });
+
+  it("reads devEngines.packageManager, where HedgeDoc pins pnpm, and refuses another major", () => {
+    const engines = (packageManager: unknown) => repo({ "package.json": JSON.stringify({ name: "x", devEngines: { packageManager } }) });
+    const hedgedoc = engines({ name: "pnpm", version: "11.24.0", onFail: "error" });
+    expect(packageManagerPin(hedgedoc, "11.24.0")).toEqual({ flags: [], pin: "pnpm@11.24.0" });
+    // HedgeDoc's observe.6 ran pnpm 10.33.0 past this pin, and its install failed on the pnpm 11 lockfile.
+    expect(() => packageManagerPin(hedgedoc, "10.33.0")).toThrow(/pins pnpm@11\.24\.0; the available pnpm is 10\.33\.0, another major/);
+    expect(packageManagerPin(engines([{ name: "npm", version: "10.0.0" }, { name: "pnpm", version: "11.24.0" }]), "11.24.0").pin).toBe("pnpm@11.24.0");
+    expect(() => packageManagerPin(engines({ version: "11.24.0" }), "11.24.0")).toThrow(/not interpreted/);
   });
 
   it("knows a tRPC repository by a package's dependency on @trpc/server", () => {

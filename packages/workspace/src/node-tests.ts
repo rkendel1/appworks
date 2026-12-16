@@ -10,7 +10,7 @@ export type TestRunner = "jest" | "vitest";
 
 const VITEST_CONFIGS = ["vitest.config.ts", "vitest.config.mts", "vitest.config.cts", "vitest.config.js", "vitest.config.mjs", "vitest.config.cjs"];
 
-function manifest(dir: string): { dependencies?: Record<string, string>; devDependencies?: Record<string, string>; scripts?: Record<string, string>; packageManager?: string } {
+function manifest(dir: string): { dependencies?: Record<string, string>; devDependencies?: Record<string, string>; scripts?: Record<string, string>; packageManager?: unknown; devEngines?: { packageManager?: unknown } } {
   try {
     return JSON.parse(readFileSync(join(dir, "package.json"), "utf8"));
   } catch {
@@ -62,12 +62,13 @@ export function lockedVitest(lock: string, pkg: string, hoisted: boolean): { ver
 /**
  * The argv that runs one test alone, in the package's directory, with Istanbul-format coverage (`coverage-final.json` in
  * `{coverdir}`) and the runner's JSON result in `{result}`. `pattern` matches the test's full name. jest's argv is the one
- * observation has always used.
+ * observation has always used. vitest gets the default reporter too: with only the JSON reporter it prints nothing a test
+ * logs, and probes report the state they observe by logging it.
  */
 export function testArgv(x: { runner: TestRunner; bin: string; rel: string; pattern: string; e2e?: boolean; provider?: "istanbul" | "v8" }): string[] {
   if (x.runner === "jest")
     return ["node", "--experimental-vm-modules", x.bin, ...(x.e2e ? ["--config", "jest-e2e.json"] : []), "--runTestsByPath", x.rel, "-t", x.pattern, "--ci", "--runInBand", "--coverage", "--coverageReporters=json", "--coverageDirectory={coverdir}", "--json", "--outputFile={result}"];
-  return ["node", x.bin, "run", x.rel, "-t", x.pattern, "--coverage.enabled", `--coverage.provider=${x.provider ?? "v8"}`, "--coverage.reporter=json", "--coverage.reportsDirectory={coverdir}", "--coverage.allowExternal", "--coverage.reportOnFailure", "--reporter=json", "--outputFile={result}"];
+  return ["node", x.bin, "run", x.rel, "-t", x.pattern, "--coverage.enabled", `--coverage.provider=${x.provider ?? "v8"}`, "--coverage.reporter=json", "--coverage.reportsDirectory={coverdir}", "--coverage.allowExternal", "--coverage.reportOnFailure", "--reporter=json", "--reporter=default", "--outputFile.json={result}"];
 }
 
 /** The runner's entry point, relative to the package directory: in the package's node_modules, or the root's (hoisted). */
@@ -95,10 +96,18 @@ export function namePattern(runner: TestRunner, parts: string[]): string {
  * manager, or of another pnpm major, is refused: its lockfile and settings may not be this pnpm's.
  */
 export function packageManagerPin(checkout: string, toolVersion: string): { flags: string[]; pin?: string; note?: string } {
-  const pin = manifest(checkout).packageManager;
-  if (!pin) return { flags: [] };
+  const m0 = manifest(checkout);
+  // Corepack's `packageManager` string (`pnpm@11.24.0+sha512.…`), or `devEngines.packageManager` (an object, or a list of
+  // them, `{ "name": "pnpm", "version": "11.24.0", "onFail": "error" }`), which pnpm 11 enforces. HedgeDoc uses the latter.
+  const engines = m0.devEngines?.packageManager;
+  const entry = Array.isArray(engines) ? (engines.find((e) => (e as { name?: unknown })?.name === "pnpm") ?? engines[0]) : engines;
+  const named = entry && typeof entry === "object" ? (entry as { name?: unknown; version?: unknown }) : undefined;
+  const declared = m0.packageManager ?? (named ? (typeof named.name === "string" && typeof named.version === "string" ? `${named.name}@${named.version}` : JSON.stringify(entry)) : entry);
+  if (declared === undefined || declared === null || declared === "") return { flags: [] };
+  const pin = typeof declared === "string" ? declared : JSON.stringify(declared);
   const m = /^(pnpm|npm|yarn|bun)@(\d+)\.(\d+)\.(\d+)/.exec(pin);
-  if (!m) return { flags: [], pin };
+  // A pin that is not read is not ignored: installing past it could run a package manager the repository refuses.
+  if (!m) throw new WorkspaceError("UNSUPPORTED", `package.json pins its package manager as ${pin}, which is not interpreted; name a pnpm that satisfies it in APPWORKS_PNPM once it is`);
   if (m[1] !== "pnpm") throw new WorkspaceError("UNSUPPORTED", `package.json pins ${pin}; runtime observation of TypeScript installs with pnpm`);
   const version = `${m[2]}.${m[3]}.${m[4]}`;
   if (version === toolVersion) return { flags: [], pin };

@@ -1,4 +1,4 @@
-# Capability graph (`appworks.capability-graph/2`; reads `/1`)
+# Capability graph (`appworks.capability-graph/3`; reads `/1` and `/2`)
 
 **Status:** Draft, owned by AppWorks. Reference implementation: `@appport/capability-graph` (private), `appworks-graph` CLI.
 Findings input: `appworks.capability-findings/1` (§5). Neither format is part of the AppPort protocol.
@@ -19,6 +19,7 @@ It answers, from its own records:
 | What does each read, write, call, require? | `reads`/`writes`/`depends-on`/`guarded-by` edges, each with its evidence and status |
 | Why do we believe it? | `explain <node>`: the evidence of the node and of each relationship, with source locations |
 | What is still unknown? | `unknowns`: the assessment's, the extraction's open questions, and an agent's "I don't know" |
+| What is the data, how is it related, what would a delete cascade to? | `data:table` nodes and `references` edges from a data model (§5d); `data [<table>]` |
 | What did a source change affect? | `impact`: cited files whose digest changed → nodes, edges, operations, capabilities, findings |
 
 ## 2. What it is not
@@ -52,11 +53,11 @@ is added to its evidence. Repetition by more agents is not corroboration.
 
 ```
 {
-  "format": "appworks.capability-graph/2",
+  "format": "appworks.capability-graph/3",
   "graph": { "createdAt" },                                    volatile, excluded from the digest
   "tool": { "name", "version" },
   "application": { "name", "repository"?, "revision"? },
-  "sources": [ { "kind": "assessment"|"extraction"|"findings", "format", "digest", "name"?, "producer"? } ],
+  "sources": [ { "kind": "assessment"|"extraction"|"findings"|"runtime"|"program"|"data-model", "format", "digest", "name"?, "producer"? } ],
   "files": { "<path>": "sha256:<hex>" | "missing" },          every file any evidence cites, at the revision
   "nodes": [ { "id", "kind", "label", "status", "evidence": [ref], "attributes" } ],
   "edges": [ { "id", "kind", "layer", "from", "to", "status", "evidence": [ref], "attributes" } ],
@@ -75,18 +76,26 @@ Node ids are `<kind>:<key>`; edge ids are `<kind>:<from>-><to>`. All lists are s
 the evidence it cites is embedded (with inferred evidence's basis, transitively), so it can be explained without its inputs.
 
 **Node kinds:** `application`, `operation` (an assessment candidate: an RPC, HTTP binding or route), `capability`, `function`,
-`data-access` (code that issues SQL; tables unknown to static reading), `data` (a named data set, from a finding),
+`data-access` (code that issues SQL; tables unknown to static reading), `data` (`data:table:<name>`: a table, from a data
+model, a program's queries or a finding; `data:system:<engine>`: a database engine a data model shows),
 `package`, `authority` (denial site, policy reference, or requirement), `test`, `contract`, `adapter`, `publication`.
 
 **Edge kinds:** `exposes`, `reaches` (static call graph, operation → function, `depth`), `calls` (function → function, with
 every call `site`: line, path, `dispatch` direct|interface, `nested` in a branch/loop/closure), `reads`, `writes`, `accesses`, `depends-on`, `guarded-by`,
-`covered-by`, `realized-as` (operation → capability), `conforms-to`, `adapted-by`, `published-as`.
+`covered-by`, `realized-as` (operation → capability), `conforms-to`, `adapted-by`, `published-as`, `references` (data → data: a
+declared foreign key or ORM relation), `stored-in` (table → system).
 
-**Two layers, never merged.** Every edge has a `layer`. `reaches`, `calls` and `depends-on` are `call-graph`: implementation evidence. A
+**Three layers, never merged.** Every edge has a `layer`. `reaches`, `calls` and `depends-on` are `call-graph`: implementation evidence. A
 function being reachable from an operation, or a package being imported, does not make it a business capability or even a
 direct dependency of one. Every other edge is `capability`: what the operation exposes, reads, writes, is guarded by, is covered
-by, and realizes. Queries count call-graph edges separately and show them as evidence, not as relationships. On Memos at
-e0ce856 the call-graph layer has 7,767 edges and the capability layer 2,174.
+by, and realizes, except `references` and `stored-in`, which are `data`: the structure of the data as its schema declares it
+(§5d), which says nothing about who may read, change or own a row. Queries count call-graph edges separately and show them as
+evidence, not as relationships. On Memos at e0ce856 the call-graph layer has 7,767 edges and the capability layer 2,174.
+
+**Format versions.** `/2` added path-aware citations (§5a). `/3` adds the data layer (§5d): the `data-model` source,
+structured `data:table` and `data:system` nodes, `references` and `stored-in` edges, and `effects`/`via` on program
+`reads`/`writes` edges. A `/1` or `/2` graph is still read (as `previous`, by queries and by the workspace); it simply has no
+data layer, and its findings are re-validated under the current rules, never copied.
 
 **An operation is not a capability.** Built from an assessment alone, a graph has operations and no capabilities. An extraction
 adds one `capability` with `realized-as`, `conforms-to`, `adapted-by`, `published-as` and `guarded-by` edges whose status comes
@@ -318,7 +327,9 @@ const's name across the program only when that name is unique.
 
 Runtime evidence for a vitest package (§5b): the plan runs `node <vitest.mjs> run <file> -t <pattern> --coverage.enabled
 --coverage.provider=v8|istanbul --coverage.reporter=json --coverage.reportsDirectory={coverdir} --coverage.allowExternal
---coverage.reportOnFailure --reporter=json --outputFile={result}` in the package's directory (vitest from the package's node_modules, or the root's with
+--coverage.reportOnFailure --reporter=json --reporter=default --outputFile.json={result}` in the package's directory (the default reporter is there because with the
+JSON reporter alone vitest prints nothing a test logs, and a probe's `APPWORKS-STATE` lines are logged: Karakeep's first cascade
+run passed with no state recorded for that reason) (vitest from the package's node_modules, or the root's with
 the hoisted linker). The pattern accepts vitest's ` > ` and older space-joined full names. The coverage provider is the one the
 lockfile lets the package resolve, v8 preferred (istanbul rewrites each module before it runs, and that rewrite breaks
 `vi.hoisted` in a helper module: every Karakeep suite failed to parse under it); when it holds none (Karakeep at 27bf814 holds neither), the plan adds a
@@ -327,7 +338,9 @@ only, offline from the same store (the store must hold it), and says so in its i
 result shape, so the verdict, the per-test assertions and a suite that failed to load are read as for jest, and its
 `coverage-final.json` with the Istanbul reader. A `packageManager` pin of another version of the plan's pnpm major is run by
 the plan's pnpm without switching versions (pnpm 11: `--pm-on-fail=warn`; earlier: `--config.manage-package-manager-versions=false`),
-which the plan's isolation states; a pin of another major or another package manager is refused. The pnpm's own version is
+which the plan's isolation states; a pin of another major or another package manager is refused. The pin is read from
+`packageManager` or, failing that, `devEngines.packageManager` (an object or a list; pnpm 11 enforces it, and HedgeDoc pins
+there); a pin that cannot be read is refused rather than ignored. The pnpm's own version is
 asked outside the repository, where the pin does not make it switch.
 
 On Karakeep at 27bf814 (analysis only, nothing run): 653 files, 1,816 functions, 149 procedures (94 mutations, 55 queries), all
@@ -336,10 +349,59 @@ cheerio code no procedure reaches), 414 tests calling procedures, 118 procedures
 reachability: the rate-limit middleware every authed procedure runs calls `client.checkRateLimit` on a value the analysis does
 not type.
 
+## 5d. Data model (`appworks.data-model/1`, format `/3`)
+
+`map` reads the pinned checkout's data model (`@appport/assessment` `analyzeDataModel(checkout, { apply: true })`, spec
+`data-model-1.md`): DDL, Drizzle schema code and Knex migration code, and the schema the repository's own SQLite SQL
+migrations produce when applied to an empty in-memory database (only SQL text is executed, in `:memory:`; no application code
+runs). The graph records it as a `data-model` source with its digest, and digests every one of its source files into `files`.
+
+| Fact | In the graph |
+|---|---|
+| a table, in each schema that declares it | **one** `data:table:<name>` node per table name. Each schema's declaration is kept whole in `attributes.schemas[]` (`schema`, `kind`, `dialect`, `declaredBy`, `declaredAt`, `fields`, `primaryKey`, `uniques`, `indexes`, `checks`, `applied`); the node also has `declaredBy`, `declaredAt`, `engines`, `fieldNames`, `appliedSchema` (`differs` if any schema differs, else `matches` if any matches, else `unknown`). Evidence: `data.table-declared` (observed, at the declaration) per schema, and `data.table-changed` for each other file the declaration cites (an ALTER, a rebuilt table, an index) |
+| declared vs applied | agreement is `data.applied-matches` (observed); each difference is `data.applied-differs`, **contradictory**, citing the declared line and the migration line that produced the applied column, so the node is `contradictory` with both declarations kept; an applied schema that is unknown for every schema of the table is an unknown of the node |
+| a foreign key | a `references` edge (layer `data`) per pair of tables, status observed (`contradictory` if a declared key is absent from the applied schema). `attributes.foreignKeys[]`: one per column list, `{id, columns, refColumns, onDelete, onUpdate, declaredBy, enforced, declarations[]}`, each declaration with its schema, dialect, written actions, `enforced`, `enforcementBasis`, `enforcementSites`, `applied`, `declaredAt`. An omitted action is `no action`. When the pair has one key, `columns`, `refColumns`, `onDelete`, `onUpdate` are also on the edge; `declaredBy` lists every source, `enforced` is the keys' common value or `mixed` |
+| enforcement | `enforced` is `database`, `not-enforced` or `unknown` per declaration, from the data model's connection sites; its basis is `data.fk-enforcement` evidence at the connection line that decides it (`unknown` status when unknown, and an unknown of the referencing table). A key declared for several engines can differ by engine (Memos: SQLite `not-enforced`, Postgres and MySQL `unknown`, since only SQLite enforcement is read): `mixed` |
+| an ORM relation | `one(T, { fields, references })` becomes a `references` entry in `ormRelations[]` with `declaredBy: "orm-relation"`, `enforced: "application-or-orm"`; never a foreign key. An edge with only ORM relations has `foreignKeys: []`. A relation written on the referenced side of a one-to-one (`one(T, { fields: [this.id], references: [T.id] })` where T's key references this table) is listed, `inverse: true`, on that key's edge rather than creating a reverse reference. `many` and a `one` without fields name no columns and are not read |
+| a system | `data:system:<engine>` for each dialect a schema is written for (`sqlite`, `postgres`, `mysql`) and each engine a connection site opens, with `schemas` and `connections`. `stored-in` (table → system, layer `data`) only from a schema of that dialect that declares the table, citing the declaration; when the schemas declare it for several engines, `alternatives` says which is configuration. A Knex schema's engine is chosen at run time: no `stored-in`. Queues, object stores and search indexes are not in the data model, so not here |
+
+**Identities.** A table is `data:table:<name>`; a field is that node and the field's name; a foreign key is
+`fk:<table>(<columns>)-><table>(<columns>)`. The evidence for a table, foreign key or ORM relation is keyed by what is declared
+(schema, tables, columns or relation name), never by file line, so a declaration that only moves keeps its identity and a
+successor graph shows only its location changed. A second declaration of the same thing in one schema gets its location in
+its identity rather than replacing the first.
+
+**Operations meet the same nodes.** Program `reads`/`writes` edges (§5c) point at the SQL table name (a Drizzle const's
+table, a Knex constant's value); the node's `names` lists the code's names (`users` for `user`). Each such edge now has
+`effects` (`read`, `insert`, `update`, `delete`, `unknown`, from the query chain's methods) and `via`: every access, with the
+function, its depth from the handler (0 = in the handler), the effect and the line. Go `data-access` edges get `effects` from
+their statement keywords.
+
+**Never ownership.** No edge, node or attribute is derived from a column or table name (`userId`, `owner_id`), and a foreign
+key to `user` is a reference, nothing more (design principle 4).
+
+**Queries.** `dataOverview` / `project graph <id> data`: tables with field counts, their foreign keys (ON DELETE,
+enforcement), drift, and how many operations read and write each. `dataTable` / `project graph <id> data <table>` (the
+table's name, or a code name in `names`): each schema's declaration; what it references and what references it (with ON
+DELETE and enforcement); which operations read and write it, directly in the handler or via which function; a **static
+cascade prediction**, labelled as one: for each key that references the table, recursively, CASCADE deletes (and continues),
+SET NULL / SET DEFAULT update, RESTRICT / NO ACTION refuse, each step with its enforcement (`database`, `not-enforced` → only
+if the application does it, `unknown` with its basis), cycles stopped; and which operations can delete its rows: `writes`
+edges whose effects include `delete`, those whose effect is not recorded, operations that delete a table whose deletion
+cascades here by declaration (a prediction), and, for Go, `data-access` files named like the table whose DELETE statements
+an operation reaches (a hint: Go SQL tables are not identified).
+
+Limitations: the prediction is from declarations only (a run confirms it, step 3 of `docs/data/design.md`); triggers and
+application-side cascades (Memos's `space_delete.go`) are not read; a migration file added after a graph was built is not
+in its `files`, so `impact` cannot report it (the next `map` reads it); an operation's delete is found only where the
+program resolves the call to the query (Karakeep `bookmarks.deleteBookmark` calls `delete()` on an untyped local and is
+missed).
+
 ## 6. Incremental re-analysis
 
 * **Impact.** `impact(graph, checkout)` re-digests only the files in `files` and reports those changed or missing, the nodes and
-  edges whose own evidence (or whose evidence's basis) cites them, `reaches` edges to functions declared in them, the operations
+  edges whose own evidence (or whose evidence's basis) cites them (a changed migration reaches the tables it declares or
+  alters, and the references they declare), `reaches` edges to functions declared in them, the operations
   and capabilities affected through those edges, and the accepted findings that cite them. A shared node (a package many files
   import) does not propagate impact to everything connected to it.
 * **Succession.** `build --previous <graph>` records `previous` and re-checks the previous graph's accepted findings against the

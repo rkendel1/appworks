@@ -1,0 +1,20 @@
+data model of graph sha256:698d8c9f323eeb3255e9a712c7365281290df1def73e2ce8f70dd0e5afd7a410 at e0ce8569589b (data model sha256:19bfe48554d91464f943e746e9bf77e97b2fc5b9d1057b172d721223f1a3ed38)
+system data:system:mysql: 13 table(s) stored in it by schema; schemas store/migration/mysql; connections none
+system data:system:postgres: 13 table(s) stored in it by schema; schemas store/migration/postgres; connections none
+system data:system:sqlite: 13 table(s) stored in it by schema; schemas store/migration/sqlite; connections filter/engine_test.go:309 (test, foreign_keys not-set), filter/engine_test.go:628 (test, foreign_keys not-set), filter/engine_test.go:705 (test, foreign_keys not-set), store/db/sqlite/memo_validation_test.go:14 (test, foreign_keys not-set), store/db/sqlite/sqlite.go:61 (application, foreign_keys off)
+13 tables (13 declared), 1 foreign keys (ON DELETE {"cascade":1}; enforcement {"mixed":1}), 0 ORM-only reference(s), 0 declared-vs-applied difference(s)
+table  fields  references (ON DELETE, enforcement)  referenced-by  applied  operations reading/writing
+  attachment  13  -  0  matches  0/0
+  idp  6  -  0  matches  0/0
+  inbox  6  -  0  matches  0/0
+  memo  11  -  1  matches  1/0
+  memo_relation  3  -  0  matches  0/0
+  memo_share  6  memo(memo_id) cascade [mixed]  0  matches  0/0
+  reaction  5  -  0  matches  1/0
+  space  5  -  0  matches  0/0
+  space_member  4  -  0  matches  0/0
+  system_setting  3  -  0  matches  1/0
+  user  11  -  0  matches  1/0
+  user_identity  6  -  0  matches  0/0
+  user_setting  3  -  0  matches  0/0
+foreign keys are structure: no ownership is derived from them or from column names

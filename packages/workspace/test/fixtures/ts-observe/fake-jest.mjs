@@ -16,6 +16,9 @@
  * - `stubborn`: never exits, and a SIGTERM does not end it.
  * - `crash`: dies without a result or coverage.
  *
+ * The selected test's `console.log('…')` lines are printed, as jest prints a test's console output (a probe's
+ * `APPWORKS-STATE` lines among them).
+ *
  * A suite whose workspace dependency was not built (`commons/dist`) fails to load, as jest would. Each call is recorded
  * in `<control>/log.jsonl`: argv, cwd, HOME, TMPDIR, the node it runs on, its exec flags and the environment's names.
  */
@@ -51,6 +54,12 @@ export function run(control) {
   }
 
   if (behavior === "load-error") console.error(`SETUP ERROR: migrations folder not found\n${"warning: tsconfig could not be parsed\n".repeat(250)}`);
+
+  if (selected.length === 1 && behavior !== "load-error") {
+    const body = source.slice(source.indexOf(`'${selected[0].slice(suite.length + 1)}'`));
+    const end = body.indexOf("\n  });");
+    for (const m of body.slice(0, end < 0 ? undefined : end).matchAll(/console\.log\('([^']*)'\)/g)) console.log(m[1]);
+  }
 
   // Istanbul coverage-final.json: one statement per non-empty line of the controller.
   const controller = resolve("src", "notes.controller.ts");
