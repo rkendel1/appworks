@@ -49,7 +49,7 @@
       "argv": [
         "node",
         "--experimental-vm-modules",
-        "node_modules/jest/bin/jest.js",
+        "../node_modules/jest/bin/jest.js",
         "--config",
         "jest-e2e.json",
         "--runTestsByPath",
@@ -73,7 +73,7 @@
       "argv": [
         "node",
         "--experimental-vm-modules",
-        "node_modules/jest/bin/jest.js",
+        "../node_modules/jest/bin/jest.js",
         "--config",
         "jest-e2e.json",
         "--runTestsByPath",
@@ -97,7 +97,7 @@
       "argv": [
         "node",
         "--experimental-vm-modules",
-        "node_modules/jest/bin/jest.js",
+        "../node_modules/jest/bin/jest.js",
         "--config",
         "jest-e2e.json",
         "--runTestsByPath",
@@ -121,7 +121,7 @@
       "argv": [
         "node",
         "--experimental-vm-modules",
-        "node_modules/jest/bin/jest.js",
+        "../node_modules/jest/bin/jest.js",
         "--config",
         "jest-e2e.json",
         "--runTestsByPath",
@@ -145,7 +145,7 @@
       "argv": [
         "node",
         "--experimental-vm-modules",
-        "node_modules/jest/bin/jest.js",
+        "../node_modules/jest/bin/jest.js",
         "--config",
         "jest-e2e.json",
         "--runTestsByPath",
@@ -184,5 +184,5 @@
     "executesApplicationCode": true,
     "network": "not isolated by AppWorks; pnpm --offline"
   },
-  "digest": "sha256:053bafdd38f27cd6f0aca5d1d7629e7df34194b6b258714bb164bf5e25a507cc"
+  "digest": "sha256:84d8aff032a7802d1d7e81356c27c6dd362d43bb4b46802dbd719d6821eec6d9"
 }

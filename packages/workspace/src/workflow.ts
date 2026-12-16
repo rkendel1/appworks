@@ -1229,6 +1229,9 @@ export class Workspace {
     const selectable = x.covering.filter((n) => n.attributes.literalName === true);
     if (!selectable.length) throw new WorkspaceError("NOT_FOUND", `no test linked to ${x.op} has a literal name a runner could select it by`);
     const tool = await pnpmTool(checkout);
+    // With pnpm's hoisted linker, dependencies sit in the workspace root's node_modules, not the package's.
+    const config = ["pnpm-workspace.yaml", ".npmrc"].map((f) => (existsSync(join(checkout, f)) ? readFileSync(join(checkout, f), "utf8") : "")).join("\n");
+    const hoisted = /^\s*(nodeLinker\s*:|node-linker\s*=)\s*["']?hoisted\b/m.test(config);
     const packages = new Set<string>();
     const tests: PlannedTest[] = selectable
       .map((n) => {
@@ -1239,7 +1242,8 @@ export class Workspace {
         const e2e = /\.e2e-spec\.[cm]?ts$/.test(path) && existsSync(join(checkout, pkg, "jest-e2e.json"));
         // jest's full name joins describe and it names with spaces; a template's ${…} matches anything.
         const pattern = `^${(n.attributes.parts as string[]).map((part) => part.split(/\$\{[^}]*\}/).map(escape).join(".*")).join(" ")}$`;
-        return { node: n.id, name: n.label, path, package: pkg, argv: ["node", "--experimental-vm-modules", "node_modules/jest/bin/jest.js", ...(e2e ? ["--config", "jest-e2e.json"] : []), "--runTestsByPath", rel, "-t", pattern, "--ci", "--runInBand", "--coverage", "--coverageReporters=json", "--coverageDirectory={coverdir}", "--json", "--outputFile={result}"] };
+        const jest = hoisted && pkg ? `${pkg.split("/").map(() => "..").join("/")}/node_modules/jest/bin/jest.js` : "node_modules/jest/bin/jest.js";
+        return { node: n.id, name: n.label, path, package: pkg, argv: ["node", "--experimental-vm-modules", jest, ...(e2e ? ["--config", "jest-e2e.json"] : []), "--runTestsByPath", rel, "-t", pattern, "--ci", "--runInBand", "--coverage", "--coverageReporters=json", "--coverageDirectory={coverdir}", "--json", "--outputFile={result}"] };
       })
       .sort((a, b) => (a.node < b.node ? -1 : 1));
     if (packages.size !== 1) throw new WorkspaceError("UNSUPPORTED", `the tests are in ${packages.size} packages; plan them one package at a time with --tests`);
