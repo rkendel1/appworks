@@ -5,3 +5,4 @@ function:api:Service.PurgeMine
 function:api:Service.RemoveMine
 function:api:Service.RemoveAll
 function:api:Service.DetachItem
+function:api:Service.Probe

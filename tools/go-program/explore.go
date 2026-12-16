@@ -359,7 +359,7 @@ func callbackFns(v ssa.Value) []*ssa.Function {
 
 func clone(p []Step) []Step { return append([]Step{}, p...) }
 
-var networkCall = regexp.MustCompile(`^(\(\*net/http\.Client\)\.(Do|Get|Post|PostForm|Head)|net/http\.(Get|Post|PostForm|Head)|net\.Dial|\(\*net\.Dialer\)\.Dial|net/smtp\.|\(\*net/smtp\.Client\))`)
+var networkCall = regexp.MustCompile(`^(\(\*net/http\.Client\)\.(Do|Get|Post|PostForm|Head)|net/http\.(Get|Post|PostForm|Head)|net\.Dial|\(\*net\.Dialer\)\.Dial|net/smtp\.|\(\*net/smtp\.Client\)|crypto/tls\.Dial|\(\*crypto/tls\.Dialer\)\.Dial)`)
 var fsCall = regexp.MustCompile(`^(os\.(WriteFile|Create|CreateTemp|OpenFile|Remove|RemoveAll|Rename|Mkdir|MkdirAll|MkdirTemp|Truncate|Chmod|Chown|Symlink|Link)|\(\*os\.File\)\.(Write|WriteString|WriteAt|Truncate|Sync)|io/ioutil\.WriteFile)`)
 
 func (x *explorer) sink(site ssa.CallInstruction, fns []*ssa.Function, kind string, fn *ssa.Function, c ctx, path []Step, async *AsyncContext) *Effect {

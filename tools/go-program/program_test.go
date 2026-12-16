@@ -131,6 +131,11 @@ func TestFixture(t *testing.T) {
 		}
 	}
 
+	// A TLS dial is a network effect, like a net or net/http call.
+	if p := effect("Service.Probe", "api/probe.go:10"); p.Kind != "network" {
+		t.Errorf("tls dial: %+v", p)
+	}
+
 	// Ids read from the database, split into batches by a generic helper and bound through a generic IN-clause builder:
 	// the delete's values are the rows read, followed through re-slicing and append loops.
 	if purge := effect("Service.PurgeMine", "store/sqlite/sqlite.go:69"); kinds(purge.Spread) != "database" {
