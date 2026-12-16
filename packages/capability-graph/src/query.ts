@@ -462,7 +462,7 @@ export interface DataTableReport {
   names: string[];
   schemas: Array<{ schema: string; dialect: string; declaredBy: string[]; declaredAt: Array<{ path: string; line: number }>; fields: Array<{ name: string; type: string; nullable: boolean; primaryKey?: boolean }>; primaryKey: string[]; uniques: string[][]; indexes: number; checks: string[]; applied: string; differences: string[] }>;
   references: Array<{ to: string } & Omit<Fk, "declarations"> & { enforcement: string; declaredAt: Array<{ path: string; line: number }> }>;
-  /** ORM relations; `withForeignKey` when a declared foreign key makes the same link (the relation adds no constraint). */
+  /** ORM relations; `withForeignKey` when a declared foreign key makes the same link: the relation adds no constraint. */
   ormReferences: Array<{ to: string; name: string; fields: string[]; references: string[]; declaredAt: { path: string; line: number }; withForeignKey: boolean }>;
   referencedBy: Array<{ from: string } & Omit<Fk, "declarations"> & { enforcement: string; declaredAt: Array<{ path: string; line: number }> }>;
   ormReferencedBy: Array<{ from: string; name: string; fields: string[]; withForeignKey: boolean }>;
