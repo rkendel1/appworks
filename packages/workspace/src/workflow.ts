@@ -1255,7 +1255,7 @@ export class Workspace {
       handler: x.handler,
       language: "typescript",
       prepare: [
-        { name: "install", argv: [...tool.argv, "install", "--offline", "--frozen-lockfile", "--ignore-scripts", "--store-dir", tool.store, "--filter", `${name}...`] },
+        { name: "install", argv: [...tool.argv, "install", "--offline", "--frozen-lockfile", "--ignore-scripts", "--store-dir", tool.store, "--cache-dir", tool.cache, "--filter", `${name}...`] },
         { name: "build-dependencies", argv: [...tool.argv, "--filter", `${name}^...`, "run", "--if-present", "build"] }
       ],
       tests,
@@ -1264,7 +1264,7 @@ export class Workspace {
         "a fresh clone of the pinned revision, removed afterwards; the pinned checkout is not touched",
         "no inherited environment variable: only those listed, so no host credential reaches the tests",
         "HOME and TMPDIR are an empty directory of this run",
-        `dependencies only from the listed pnpm store (--offline), as the lockfile pins them; no install scripts run (--ignore-scripts); the build steps run the repository's own build scripts (pnpm ${tool.version})`,
+        `dependencies only from the listed pnpm store and its registry-metadata cache (--offline), as the lockfile pins them; no install scripts run (--ignore-scripts); the build steps run the repository's own build scripts (pnpm ${tool.version})`,
         "not a sandbox: the commands run as the workspace's user and AppWorks does not isolate their network"
       ],
       limits: { timeoutSeconds: x.timeoutSeconds && x.timeoutSeconds > 0 ? x.timeoutSeconds : 900, outputBytes: 256 * 1024 },

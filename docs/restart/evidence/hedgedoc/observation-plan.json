@@ -4,7 +4,7 @@
     "repository": "https://github.com/hedgedoc/hedgedoc",
     "revision": "389206fce19abb92c8a2490e0ae95c66f1ea0903"
   },
-  "graph": "sha256:f5b99895e56c188c71deffc48f02afca78011d8be56c254a33d05e2ee9f31cd0",
+  "graph": "sha256:4335b05c34e92db2aee2f91a32e4d99d5f30d5c0ac0c85f64eb05a1e59f79405",
   "assessment": "sha256:241b321fd138940b6204dfe7ac4b2515456c646398ceb07bfb2b924783b0d102",
   "operation": "operation:http.delete-alias-alias",
   "handler": "function:backend/src/api/private/alias/alias.controller.ts:AliasController.removeAlias",
@@ -21,6 +21,8 @@
         "--ignore-scripts",
         "--store-dir",
         "/root/.local/share/pnpm/store/v11",
+        "--cache-dir",
+        "/root/.cache/pnpm",
         "--filter",
         "@hedgedoc/backend..."
       ]
@@ -171,7 +173,7 @@
     "a fresh clone of the pinned revision, removed afterwards; the pinned checkout is not touched",
     "no inherited environment variable: only those listed, so no host credential reaches the tests",
     "HOME and TMPDIR are an empty directory of this run",
-    "dependencies only from the listed pnpm store (--offline), as the lockfile pins them; no install scripts run (--ignore-scripts); the build steps run the repository's own build scripts (pnpm 11.24.0)",
+    "dependencies only from the listed pnpm store and its registry-metadata cache (--offline), as the lockfile pins them; no install scripts run (--ignore-scripts); the build steps run the repository's own build scripts (pnpm 11.24.0)",
     "not a sandbox: the commands run as the workspace's user and AppWorks does not isolate their network"
   ],
   "limits": {
@@ -182,5 +184,5 @@
     "executesApplicationCode": true,
     "network": "not isolated by AppWorks; pnpm --offline"
   },
-  "digest": "sha256:d07c520d53db60396961952d845f45c73458625d81345aad003a12b3e017b91e"
+  "digest": "sha256:053bafdd38f27cd6f0aca5d1d7629e7df34194b6b258714bb164bf5e25a507cc"
 }

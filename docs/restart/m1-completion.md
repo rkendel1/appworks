@@ -38,9 +38,13 @@ owner check the analyzer does not see.
 
 ## 4. Not done, and why
 
-- **No approved HedgeDoc test run.** The plan is ready (`docs/restart/evidence/hedgedoc/observation-plan.json`, subject
-  `sha256:d07c520d…`). Approving it is a person's decision: the approval is what authorizes running the application's code,
-  and AppWorks did not grant it itself. After approval: `project observe`, then `project map`.
+- **No HedgeDoc test has run yet.** The first plan (`sha256:d07c520d…`) was approved by the user and consumed by
+  `observe.1`. Its install step failed before any test ran: the run's HOME is a fresh directory, so `pnpm --offline` had
+  no registry metadata (`ERR_PNPM_NO_OFFLINE_META`). The failure is kept as runtime evidence
+  (`docs/restart/evidence/hedgedoc/runtime-evidence-1-install-failed.json`; all 5 tests `not-run`). The fix names pnpm's
+  metadata cache in the plan (`--cache-dir`). The same install, run by hand in a scratch clone with scripts off, then
+  finished in 3 s. The new plan (`sha256:053bafdd…`, `observation-plan.json`) needs a new approval, because an approval
+  is bound to one exact plan. After approval: `project observe`, then `project map`.
 - The evaluation reference is not confirmed by a person.
 - One investigation run on HedgeDoc; reliability there is not measured.
 - The FeltKit port (task: after M1, agreed): AppWorks uses `@feltdb/core` 0.27.0 directly, the version `@feltdb/feltkit`
