@@ -1,2 +1,7 @@
 function:api:Service.DeleteItem
 function:api:Service.CreateItem
+function:api:Service.PurgeFiles
+function:api:Service.PurgeMine
+function:api:Service.RemoveMine
+function:api:Service.RemoveAll
+function:api:Service.DetachItem

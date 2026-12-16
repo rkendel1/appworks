@@ -57,7 +57,7 @@ func TestFixture(t *testing.T) {
 
 	// The delete's predicate is the caller's input; the ownership check is a Go branch comparing a database value with
 	// the principal, and it guards the delete.
-	del := effect("Service.DeleteItem", "store/sqlite/sqlite.go:48")
+	del := effect("Service.DeleteItem", "store/sqlite/sqlite.go:49")
 	if del.Kind != "sql" || kinds(del.Args[0]) != "input" || del.Args[0][0].Detail != "req.ID" {
 		t.Errorf("delete predicate: %+v", del.Args)
 	}
@@ -66,7 +66,7 @@ func TestFixture(t *testing.T) {
 	}
 	var owner *Guard
 	for i, g := range del.Guards {
-		if g.At == "store/sqlite/sqlite.go:45" {
+		if g.At == "store/sqlite/sqlite.go:46" {
 			owner = &del.Guards[i]
 		}
 	}
@@ -80,7 +80,7 @@ func TestFixture(t *testing.T) {
 
 	// The insert's owner is the principal, through a struct built in a helper and a lookup by the principal's id; the
 	// constant 0 GetUserID returns when unauthenticated is excluded by `if id == 0 { return }` before the lookup.
-	ins := effect("Service.CreateItem", "store/sqlite/sqlite.go:55")
+	ins := effect("Service.CreateItem", "store/sqlite/sqlite.go:56")
 	if kinds(ins.Args[0]) != "principal" || kinds(ins.Args[1]) != "input" {
 		t.Errorf("insert values: %s / %s", kinds(ins.Args[0]), kinds(ins.Args[1]))
 	}
@@ -107,7 +107,79 @@ func TestFixture(t *testing.T) {
 	if queue == nil || queue.Buffer != "8" || len(queue.Drop) != 1 || !strings.HasPrefix(queue.Storage, "in-process channel") {
 		t.Errorf("queue: %+v", queue)
 	}
-	if g := effect("Service.CreateItem", "api/api.go:54"); g.Kind != "goroutine" {
+	if g := effect("Service.CreateItem", "api/api.go:57"); g.Kind != "goroutine" {
 		t.Errorf("goroutine: %+v", g)
+	}
+
+	// A callback parameter runs the closure its caller passed on this call string, not every closure passed to it
+	// anywhere: PurgeFiles removes files and does not reach AnnounceFiles' HTTP request.
+	for _, e := range doc.Entries {
+		if !strings.HasSuffix(e.Function, "Service.PurgeFiles") {
+			continue
+		}
+		var fs, net int
+		for _, f := range e.Effects {
+			switch f.Kind {
+			case "filesystem":
+				fs++
+			case "network":
+				net++
+			}
+		}
+		if fs != 1 || net != 0 {
+			t.Errorf("PurgeFiles effects: filesystem %d, network %d", fs, net)
+		}
+	}
+
+	// Ids read from the database, split into batches by a generic helper and bound through a generic IN-clause builder:
+	// the delete's values are the rows read, followed through re-slicing and append loops.
+	if purge := effect("Service.PurgeMine", "store/sqlite/sqlite.go:69"); kinds(purge.Spread) != "database" {
+		t.Errorf("purge values: %s", kinds(purge.Spread))
+	}
+
+	// A nil comparison decided on the call string: RemoveMine always sets Owner, so the unscoped delete is not followed,
+	// and the decision is recorded. RemoveAll leaves Owner unset; that is not decided, and both deletes are reported.
+	sqlAt := func(entry string) (map[string]bool, []Pruned) {
+		for _, e := range doc.Entries {
+			if strings.HasSuffix(e.Function, entry) {
+				at := map[string]bool{}
+				for _, f := range e.Effects {
+					if f.Kind == "sql" && strings.HasPrefix(f.At, "store/sqlite/sqlite.go:11") {
+						at[f.At] = true
+					}
+				}
+				return at, e.Pruned
+			}
+		}
+		t.Fatalf("no entry %s", entry)
+		return nil, nil
+	}
+	mine, pruned := sqlAt("Service.RemoveMine")
+	if !mine["store/sqlite/sqlite.go:113"] || mine["store/sqlite/sqlite.go:116"] {
+		t.Errorf("RemoveMine deletes: %v", mine)
+	}
+	found := false
+	for _, p := range pruned {
+		found = found || (p.At == "store/sqlite/sqlite.go:112" && p.Always)
+	}
+	if !found {
+		t.Errorf("RemoveMine pruned: %+v", pruned)
+	}
+	if all, _ := sqlAt("Service.RemoveAll"); !all["store/sqlite/sqlite.go:113"] || !all["store/sqlite/sqlite.go:116"] {
+		t.Errorf("RemoveAll deletes: %v", all)
+	}
+
+	// A field set only under a condition (a nullable column) keeps its nil alternative: the check of it decides nothing
+	// and the update after it is reported.
+	detached := false
+	for _, e := range doc.Entries {
+		if strings.HasSuffix(e.Function, "Service.DetachItem") {
+			for _, f := range e.Effects {
+				detached = detached || (f.Kind == "sql" && f.Method == "ExecContext" && strings.HasPrefix(f.Function, "function:store/sqlite:DB.Detach"))
+			}
+		}
+	}
+	if !detached {
+		t.Errorf("DetachItem: the update after a conditional field's nil check is missing")
 	}
 }

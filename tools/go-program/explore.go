@@ -54,7 +54,11 @@ func (x *explorer) visit(fn *ssa.Function, c ctx, path []Step, async *AsyncConte
 		return
 	}
 	x.visited[a.id(fn)]++
+	live := x.liveBlocks(fn, c)
 	for _, b := range fn.Blocks {
+		if !live[b] {
+			continue
+		}
 		for _, ins := range b.Instrs {
 			switch i := ins.(type) {
 			case ssa.CallInstruction:
@@ -72,10 +76,163 @@ func (x *explorer) visit(fn *ssa.Function, c ctx, path []Step, async *AsyncConte
 	}
 }
 
+// liveBlocks: the blocks of fn that can run on call string c. A branch on whether a pointer, map, slice, function or
+// interface is nil is decided only when every value the operand resolves to on this call string is an address, a made
+// value or a nil constant; then the other successor is not followed from that branch, and the decision is recorded.
+// Anything unresolved, loaded from an object no store sets, or mixed leaves both successors live.
+func (x *explorer) liveBlocks(fn *ssa.Function, c ctx) map[*ssa.BasicBlock]bool {
+	a := x.a
+	live := map[*ssa.BasicBlock]bool{}
+	if len(fn.Blocks) == 0 {
+		return live
+	}
+	work := []*ssa.BasicBlock{fn.Blocks[0]}
+	live[fn.Blocks[0]] = true
+	for len(work) > 0 {
+		b := work[len(work)-1]
+		work = work[:len(work)-1]
+		succs := b.Succs
+		if i, ok := b.Instrs[len(b.Instrs)-1].(*ssa.If); ok && len(succs) == 2 {
+			if outcome, decided := a.nilBranch(i, c); decided && a.decideNil {
+				if outcome {
+					succs = succs[:1]
+				} else {
+					succs = succs[1:]
+				}
+				x.entry.Pruned = appendPruned(x.entry.Pruned, Pruned{At: a.pos(condPos(i)), Function: a.id(fn), Condition: a.line(condPos(i)), Always: outcome})
+			}
+		}
+		for _, s := range succs {
+			if !live[s] {
+				live[s] = true
+				work = append(work, s)
+			}
+		}
+	}
+	return live
+}
+
+// nilBranch decides an if on x == nil or x != nil when every value x can be on this call string is nil, or none is.
+func (a *analysis) nilBranch(i *ssa.If, c ctx) (outcome, decided bool) {
+	bin, ok := i.Cond.(*ssa.BinOp)
+	if !ok || (bin.Op != token.EQL && bin.Op != token.NEQ) {
+		return false, false
+	}
+	isNil := func(v ssa.Value) bool { k, ok := v.(*ssa.Const); return ok && k.IsNil() }
+	var operand ssa.Value
+	switch {
+	case isNil(bin.Y):
+		operand = bin.X
+	case isNil(bin.X):
+		operand = bin.Y
+	default:
+		return false, false
+	}
+	// A field set through a pointer somewhere in the module (p.F = v in a function the object was passed to) may change
+	// after the stores this call string shows: the branch stays undecided unless every such store sets an address.
+	if u, ok := operand.(*ssa.UnOp); ok && u.Op == token.MUL {
+		if fa, ok := u.X.(*ssa.FieldAddr); ok {
+			for _, st := range a.fieldStore[fieldKey(fa)] {
+				if _, fresh := st.Addr.(*ssa.FieldAddr).X.(*ssa.Alloc); fresh {
+					continue
+				}
+				switch st.Val.(type) {
+				case *ssa.FieldAddr, *ssa.IndexAddr, *ssa.Alloc, *ssa.MakeClosure, *ssa.Function, *ssa.MakeMap, *ssa.MakeChan, *ssa.MakeSlice, *ssa.MakeInterface:
+				default:
+					return false, false
+				}
+			}
+		}
+	}
+	// A field keeps its zero value unless a store sets it. Only an object whose field every store sets where the object
+	// is made (a composite literal, &T{F: v}) has no nil alternative the memory model could miss; a store under a
+	// condition, in another function or through a nested path leaves the branch undecided.
+	if u, ok := operand.(*ssa.UnOp); ok && u.Op == token.MUL {
+		if fa, ok := u.X.(*ssa.FieldAddr); ok {
+			a.begin()
+			ts := a.targets(fa.X, c, 0)
+			if len(ts) == 0 {
+				return false, false
+			}
+			for _, t := range ts {
+				al, ok := t.obj.(*ssa.Alloc)
+				if !ok || len(t.path) > 0 {
+					return false, false
+				}
+				stores := 0
+				for _, r := range *al.Referrers() {
+					f, ok := r.(*ssa.FieldAddr)
+					if !ok || f.Field != fa.Field {
+						continue
+					}
+					for _, rr := range *f.Referrers() {
+						if st, ok := rr.(*ssa.Store); ok && st.Addr == f {
+							if st.Block() != al.Block() {
+								return false, false
+							}
+							stores++
+						}
+					}
+				}
+				if stores == 0 {
+					return false, false
+				}
+			}
+		}
+	}
+	a.begin()
+	a.allReturns = true // a callee's returns paired with an error can be what reaches this comparison
+	defs := a.resolve(operand, c, 0)
+	a.allReturns = false
+	if len(defs) == 0 {
+		return false, false
+	}
+	nils, nonNils := 0, 0
+	for _, d := range defs {
+		if len(d.field) > 0 || len(d.through) > 0 && strings.Contains(strings.Join(d.through, "|"), "exhausted") {
+			return false, false
+		}
+		switch v := d.v.(type) {
+		case *ssa.Const:
+			if !v.IsNil() {
+				return false, false
+			}
+			nils++
+		case *ssa.FieldAddr, *ssa.IndexAddr, *ssa.MakeClosure, *ssa.Function, *ssa.MakeMap, *ssa.MakeChan, *ssa.MakeSlice, *ssa.MakeInterface:
+			nonNils++
+		case *ssa.Alloc:
+			// the address of a variable (&x) is never nil; an Alloc standing for a variable's content no store sets is not
+			// established (a global standing for its content is never decided either)
+			if n := len(d.through); n > 0 && (d.through[n-1] == "no store to it found" || strings.HasPrefix(d.through[n-1], "never stored")) {
+				return false, false
+			}
+			nonNils++
+		default:
+			return false, false
+		}
+	}
+	if nils > 0 && nonNils > 0 {
+		return false, false
+	}
+	return (nils > 0) == (bin.Op == token.EQL), true
+}
+
+func appendPruned(xs []Pruned, p Pruned) []Pruned {
+	for _, x := range xs {
+		if x == p {
+			return xs
+		}
+	}
+	return append(xs, p)
+}
+
 func (x *explorer) call(site ssa.CallInstruction, fn *ssa.Function, c ctx, path []Step, async *AsyncContext) {
 	a := x.a
 	cc := site.Common()
 	fns, kind := a.callees(site)
+	if kind == "dynamic" && len(fns) > 1 {
+		fns, kind = a.boundCallees(cc, fns, c)
+	}
 	at := a.pos(site.Pos())
 	_, isGo := site.(*ssa.Go)
 	callee := "?"
@@ -151,6 +308,36 @@ func (x *explorer) call(site ssa.CallInstruction, fn *ssa.Function, c ctx, path 
 	}
 }
 
+// boundCallees narrows a call of a function value to the functions that value can be on this call string: a callback
+// parameter resolves through the callers on the string to the closures they pass. The call graph alone is not
+// context-sensitive: every closure ever passed to the parameter is a candidate. Only when every value it resolves to is
+// a function of the call graph's candidates is the list narrowed; anything unresolved keeps every candidate.
+func (a *analysis) boundCallees(cc *ssa.CallCommon, fns []*ssa.Function, c ctx) ([]*ssa.Function, string) {
+	a.begin()
+	cand := map[*ssa.Function]bool{}
+	for _, f := range fns {
+		cand[f] = true
+	}
+	bound := map[*ssa.Function]bool{}
+	for _, d := range a.resolve(cc.Value, c, 0) {
+		got := callbackFns(d.v)
+		if len(got) != 1 || !cand[got[0]] {
+			return fns, "dynamic"
+		}
+		bound[got[0]] = true
+	}
+	if len(bound) == 0 || len(bound) == len(fns) {
+		return fns, "dynamic"
+	}
+	var out []*ssa.Function
+	for _, f := range fns {
+		if bound[f] {
+			out = append(out, f)
+		}
+	}
+	return out, "dynamic (bound on this call string)"
+}
+
 var asyncCallback = regexp.MustCompile(`errgroup\.Group\)\.Go|sync\.WaitGroup\)\.Go|time\.AfterFunc`)
 
 func callbackFns(v ssa.Value) []*ssa.Function {
@@ -220,7 +407,7 @@ func (x *explorer) sink(site ssa.CallInstruction, fns []*ssa.Function, kind stri
 			if sl, ok := last.(*ssa.Slice); ok {
 				if al, ok := sl.X.(*ssa.Alloc); ok {
 					for _, el := range a.elementsByIndex(al, c) {
-						base.Args = append(base.Args, a.classify(el))
+						base.Args = append(base.Args, settle(a.classify(el)))
 					}
 				} else {
 					a.begin()

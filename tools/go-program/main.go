@@ -38,6 +38,7 @@ func main() {
 	entriesFile := flag.String("entries", "", "file of function ids (function:<dir>:<Recv.Name>), one per line")
 	out := flag.String("out", "", "output file (default stdout)")
 	maxDepth := flag.Int("depth", 14, "deepest call chain followed from an entry")
+	decideNil := flag.Bool("decide-nil", true, "skip a branch on a nil comparison the call string decides (recorded under pruned); false follows every branch")
 	flag.Parse()
 
 	root, err := filepath.Abs(*dir)
@@ -62,6 +63,7 @@ func main() {
 	prog.Build()
 
 	a := newAnalysis(prog, root, module, *maxDepth)
+	a.decideNil = *decideNil
 	for _, p := range ssaPkgs {
 		if p != nil {
 			a.own[p] = true
@@ -154,6 +156,16 @@ type Entry struct {
 	Effects   []*Effect  `json:"effects"`
 	Calls     []CallEdge `json:"calls"`
 	Truncated []string   `json:"truncated,omitempty"`
+	// Pruned: nil comparisons decided on some call string, whose other branch was not followed there.
+	Pruned []Pruned `json:"pruned,omitempty"`
+}
+
+type Pruned struct {
+	At        string `json:"at"`
+	Function  string `json:"function"`
+	Condition string `json:"condition"`
+	// Always: the outcome on every call string that decided it (true: the condition holds).
+	Always bool `json:"always"`
 }
 
 type CallEdge struct {

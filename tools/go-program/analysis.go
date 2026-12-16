@@ -56,6 +56,8 @@ func (c ctx) prefixFor(fn *ssa.Function) (ctx, bool) {
 }
 
 type analysis struct {
+	decideNil  bool // follow only the branch a decided nil comparison takes
+	allReturns bool // keep returns that pair a zero value with an error (deciding nil comparisons needs every return)
 	prog       *ssa.Program
 	root       string
 	module     string
@@ -562,13 +564,13 @@ func (a *analysis) callResult(call *ssa.Call, index int, c ctx, depth int) []def
 		inner := c.push(fn, call)
 		returns := 0
 		for _, b := range fn.Blocks {
-			if r, ok := b.Instrs[len(b.Instrs)-1].(*ssa.Return); ok && index < len(r.Results) && !withError(r, index) {
+			if r, ok := b.Instrs[len(b.Instrs)-1].(*ssa.Return); ok && index < len(r.Results) && (a.allReturns || !withError(r, index)) {
 				returns++
 			}
 		}
 		for _, b := range fn.Blocks {
 			if r, ok := b.Instrs[len(b.Instrs)-1].(*ssa.Return); ok && index < len(r.Results) {
-				if withError(r, index) {
+				if !a.allReturns && withError(r, index) {
 					continue
 				}
 				for _, d := range a.resolve(r.Results[index], inner, depth+1) {
@@ -626,6 +628,12 @@ func (a *analysis) sentOn(ch ssa.Value, c ctx, depth int) []def {
 // sliceElements: the values a slice can hold, from the appends and literals that built it. Nil when it was built
 // some other way.
 func (a *analysis) sliceElements(v ssa.Value, c ctx, depth int) []def {
+	k := fmt.Sprintf("elements|%p|%s", v, c.key())
+	if a.stack[k] || depth > maxResolve {
+		return nil // an append loop: the slice's earlier elements are already being collected
+	}
+	a.stack[k] = true
+	defer delete(a.stack, k)
 	var out []def
 	for _, d := range a.resolve(v, c, depth+1) {
 		switch x := d.v.(type) {
@@ -647,6 +655,9 @@ func (a *analysis) sliceElements(v ssa.Value, c ctx, depth int) []def {
 		case *ssa.Slice:
 			if al, ok := x.X.(*ssa.Alloc); ok {
 				out = append(out, a.elements(al, d.c, depth+1)...)
+			} else {
+				// a re-slice (values[i:j]) holds elements of the slice it was cut from
+				out = append(out, a.sliceElements(x.X, d.c, depth+1)...)
 			}
 		}
 	}
@@ -1084,11 +1095,31 @@ func (a *analysis) queryOf(v ssa.Value, c ctx, depth int) query {
 
 // spreadDefs: the values in a variadic argument slice (args...), built in place or by append.
 func (a *analysis) spreadDefs(v ssa.Value, c ctx, depth int) []def {
+	k := fmt.Sprintf("spread|%p|%s", v, c.key())
+	if a.stack[k] || depth > maxResolve {
+		return nil // an append loop: the slice's earlier elements are already being collected
+	}
+	a.stack[k] = true
+	defer delete(a.stack, k)
 	var out []def
 	for _, d := range a.resolve(v, c, depth+1) {
 		switch x := d.v.(type) {
 		case *ssa.Slice:
-			out = append(out, a.elements(x.X, d.c, depth)...)
+			if _, ok := x.X.(*ssa.Alloc); ok {
+				out = append(out, a.elements(x.X, d.c, depth)...)
+			} else {
+				out = append(out, a.sliceElements(x.X, d.c, depth+1)...)
+			}
+		case *ssa.MakeSlice:
+			if k, ok := x.Len.(*ssa.Const); ok && k.Value != nil && constant.Sign(k.Value) == 0 {
+				continue // make([]T, 0, n): no elements of its own; what is appended to it is collected above
+			}
+			out = append(out, d)
+		case *ssa.Const:
+			if k := x; k.Value == nil {
+				continue // a nil slice: no elements
+			}
+			out = append(out, d)
 		case *ssa.Call:
 			if b, ok := x.Call.Value.(*ssa.Builtin); ok && b.Name() == "append" {
 				out = append(out, a.spreadDefs(x.Call.Args[0], d.c, depth+1)...)
@@ -1182,11 +1213,23 @@ func (a *analysis) origins(v ssa.Value, c ctx) []Origin {
 		return o
 	}
 	a.begin()
-	o := capThrough(a.classify(a.resolve(v, c, 0)))
-	if len(o) == 1 {
-		o[0].Conditional = false // the only value it can be
-	}
+	o := settle(a.classify(a.resolve(v, c, 0)))
 	a.cache[k] = o
+	return o
+}
+
+// settle bounds each origin's trail and, when every alternative is the same value, marks it as the only value it can be.
+func settle(o []Origin) []Origin {
+	o = capThrough(o)
+	same := len(o) > 0
+	for _, x := range o {
+		same = same && x.Kind == o[0].Kind && x.Detail == o[0].Detail
+	}
+	if same {
+		for i := range o {
+			o[i].Conditional = false // every alternative is the same value: the only value it can be
+		}
+	}
 	return o
 }
 

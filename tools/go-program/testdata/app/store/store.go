@@ -21,6 +21,7 @@ type Item struct {
 	ID        int32
 	CreatorID int32
 	Title     string
+	Parent    *int32
 }
 
 type DeleteItem struct {
@@ -32,6 +33,9 @@ type Driver interface {
 	ListUsers(ctx context.Context, find *FindUser) ([]*User, error)
 	DeleteItem(ctx context.Context, d *DeleteItem) error
 	CreateItem(ctx context.Context, item *Item) error
+	PurgeOwned(ctx context.Context, ownerID int32) error
+	RemoveItems(ctx context.Context, r *RemoveItems) error
+	Detach(ctx context.Context, id int32) error
 }
 
 type Store struct {
@@ -68,4 +72,19 @@ func (s *Store) DeleteItem(ctx context.Context, d *DeleteItem) error {
 
 func (s *Store) CreateItem(ctx context.Context, item *Item) error {
 	return s.driver.CreateItem(ctx, item)
+}
+
+func (s *Store) PurgeOwned(ctx context.Context, ownerID int32) error {
+	return s.driver.PurgeOwned(ctx, ownerID)
+}
+
+// RemoveItems removes the owner's items when Owner is set, and every item otherwise.
+type RemoveItems struct{ Owner *int32 }
+
+func (s *Store) RemoveItems(ctx context.Context, r *RemoveItems) error {
+	return s.driver.RemoveItems(ctx, r)
+}
+
+func (s *Store) Detach(ctx context.Context, id int32) error {
+	return s.driver.Detach(ctx, id)
 }
