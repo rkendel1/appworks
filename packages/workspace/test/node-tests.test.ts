@@ -72,9 +72,11 @@ describe("how a TypeScript observation runs a package's tests", () => {
     expect(lockedVitest(lock(), "packages/trpc", false)).toEqual({ version: "4.1.12" });
     // Hoisted: every locked package is in the root's node_modules.
     expect(lockedVitest(lock(), "packages/trpc", true)).toEqual({ version: "4.1.12", provider: "v8" });
-    // The package's own istanbul provider is preferred.
+    // The package's own istanbul provider is used when it is the only one it can resolve; v8 is preferred over it.
+    const both = "      '@vitest/coverage-istanbul':\n        specifier: ^4.1.11\n        version: 4.1.12(vitest@4.1.12)\n      '@vitest/coverage-v8':\n        specifier: ^4.1.11\n        version: 4.1.12(vitest@4.1.12)\n";
+    expect(lockedVitest(lock(both), "packages/trpc", true)).toEqual({ version: "4.1.12", provider: "v8" });
     const own = "      '@vitest/coverage-istanbul':\n        specifier: ^4.1.11\n        version: 4.1.12(vitest@4.1.12)\n";
-    expect(lockedVitest(lock(own), "packages/trpc", true)).toEqual({ version: "4.1.12", provider: "istanbul" });
+    expect(lockedVitest(lock(own), "packages/trpc", false)).toEqual({ version: "4.1.12", provider: "istanbul" });
     expect(lockedVitest(lock(), "packages/none", false)).toEqual({});
   });
 
@@ -91,7 +93,7 @@ describe("how a TypeScript observation runs a package's tests", () => {
       "--coverage.enabled", "--coverage.provider=v8", "--coverage.reporter=json", "--coverage.reportsDirectory={coverdir}", "--coverage.allowExternal", "--coverage.reportOnFailure",
       "--reporter=json", "--outputFile={result}"
     ]);
-    expect(testArgv({ runner: "vitest", bin: "b", rel: "r", pattern: "p" })).toContain("--coverage.provider=istanbul");
+    expect(testArgv({ runner: "vitest", bin: "b", rel: "r", pattern: "p" })).toContain("--coverage.provider=v8");
     // jest: exactly the argv observation used before vitest existed here (HedgeDoc's approved plans).
     expect(namePattern("jest", ["AppWorks probe DELETE alias state", "a denied anonymous request leaves every table unchanged"])).toBe("^AppWorks probe DELETE alias state a denied anonymous request leaves every table unchanged$");
     expect(testArgv({ runner: "jest", bin: runnerBin("jest", "backend", true), rel: "test/a.e2e-spec.ts", pattern: "^x$", e2e: true })).toEqual(["node", "--experimental-vm-modules", "../node_modules/jest/bin/jest.js", "--config", "jest-e2e.json", "--runTestsByPath", "test/a.e2e-spec.ts", "-t", "^x$", "--ci", "--runInBand", "--coverage", "--coverageReporters=json", "--coverageDirectory={coverdir}", "--json", "--outputFile={result}"]);

@@ -317,11 +317,12 @@ tables and tables passed through variables are not read; a table whose relationa
 const's name across the program only when that name is unique.
 
 Runtime evidence for a vitest package (§5b): the plan runs `node <vitest.mjs> run <file> -t <pattern> --coverage.enabled
---coverage.provider=istanbul|v8 --coverage.reporter=json --coverage.reportsDirectory={coverdir} --coverage.allowExternal
---reporter=json --outputFile={result}` in the package's directory (vitest from the package's node_modules, or the root's with
+--coverage.provider=v8|istanbul --coverage.reporter=json --coverage.reportsDirectory={coverdir} --coverage.allowExternal
+--coverage.reportOnFailure --reporter=json --outputFile={result}` in the package's directory (vitest from the package's node_modules, or the root's with
 the hoisted linker). The pattern accepts vitest's ` > ` and older space-joined full names. The coverage provider is the one the
-lockfile lets the package resolve, istanbul preferred; when it holds none (Karakeep at 27bf814 holds neither), the plan adds a
-step, `add-coverage-provider`, that adds `@vitest/coverage-istanbul` at the locked vitest's version to the package in the clone
+lockfile lets the package resolve, v8 preferred (istanbul rewrites each module before it runs, and that rewrite breaks
+`vi.hoisted` in a helper module: every Karakeep suite failed to parse under it); when it holds none (Karakeep at 27bf814 holds neither), the plan adds a
+step, `add-coverage-provider`, that adds `@vitest/coverage-v8` at the locked vitest's version to the package in the clone
 only, offline from the same store (the store must hold it), and says so in its isolation. vitest's JSON reporter writes jest's
 result shape, so the verdict, the per-test assertions and a suite that failed to load are read as for jest, and its
 `coverage-final.json` with the Istanbul reader. A `packageManager` pin of another version of the plan's pnpm major is run by

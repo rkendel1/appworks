@@ -1254,7 +1254,7 @@ export class Workspace {
     if (packages.size !== 1) throw new WorkspaceError("UNSUPPORTED", `the tests are in ${packages.size} packages; plan them one package at a time with --tests`);
     const pkg = [...packages][0]!;
     // jest, or vitest as the package is set up. vitest's coverage comes from a provider the lockfile must hold; without
-    // one, the plan adds @vitest/coverage-istanbul at the locked vitest's version, offline, as a step of its own.
+    // one, the plan adds @vitest/coverage-v8 at the locked vitest's version, offline, as a step of its own.
     const runner = testRunnerOf(checkout, pkg);
     const locked = runner === "vitest" ? lockedVitest(readFileSync(join(checkout, "pnpm-lock.yaml"), "utf8"), pkg, hoisted) : {};
     if (runner === "vitest" && !locked.version) throw new WorkspaceError("UNSUPPORTED", `${pkg || "the root package"} runs vitest, but pnpm-lock.yaml pins no vitest for it`);
@@ -1285,7 +1285,7 @@ export class Workspace {
       language: "typescript",
       prepare: [
         { name: "install", argv: [...pnpm, "install", "--offline", "--frozen-lockfile", "--ignore-scripts", "--store-dir", tool.store, "--cache-dir", tool.cache, "--filter", `${name}...`] },
-        ...(runner === "vitest" && !locked.provider ? [{ name: "add-coverage-provider", argv: [...pnpm, "--filter", name, "add", "--save-dev", `@vitest/coverage-istanbul@${locked.version}`, "--offline", "--ignore-scripts", "--store-dir", tool.store, "--cache-dir", tool.cache] }] : []),
+        ...(runner === "vitest" && !locked.provider ? [{ name: "add-coverage-provider", argv: [...pnpm, "--filter", name, "add", "--save-dev", `@vitest/coverage-v8@${locked.version}`, "--offline", "--ignore-scripts", "--store-dir", tool.store, "--cache-dir", tool.cache] }] : []),
         { name: "build-dependencies", argv: [...pnpm, "--filter", `${name}^...`, "run", "--if-present", "build"] }
       ],
       tests,
@@ -1297,7 +1297,7 @@ export class Workspace {
         "HOME and TMPDIR are an empty directory of this run",
         `dependencies only from the listed pnpm store and its registry-metadata cache (--offline), as the lockfile pins them; no install scripts run (--ignore-scripts); the build steps run the repository's own build scripts (pnpm ${tool.version}); node ${node.version}${nodes.pin ? `, as ${nodes.pinFile} pins ${nodes.pin}` : ""}`,
         ...(tool.pinNote ? [tool.pinNote] : []),
-        ...(runner === "vitest" ? [locked.provider ? `vitest ${locked.version} with the ${locked.provider} coverage provider the lockfile holds` : `the lockfile holds no vitest coverage provider: add-coverage-provider adds @vitest/coverage-istanbul@${locked.version} (vitest's own version) to ${name} in this clone only, from the same store, offline and without scripts; the run's dependencies are otherwise the lockfile's`] : []),
+        ...(runner === "vitest" ? [locked.provider ? `vitest ${locked.version} with the ${locked.provider} coverage provider the lockfile holds` : `the lockfile holds no vitest coverage provider: add-coverage-provider adds @vitest/coverage-v8@${locked.version} (vitest's own version) to ${name} in this clone only, from the same store, offline and without scripts; the run's dependencies are otherwise the lockfile's`] : []),
         "not a sandbox: the commands run as the workspace's user and AppWorks does not isolate their network"
       ],
       limits: { timeoutSeconds: x.timeoutSeconds && x.timeoutSeconds > 0 ? x.timeoutSeconds : 900, outputBytes: 256 * 1024 },

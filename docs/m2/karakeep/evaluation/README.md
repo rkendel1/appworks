@@ -78,7 +78,22 @@ warnings):
 - a run's note gives the runner's reason before the missing coverage;
 - long output keeps its first 4 KB (`outputHead`) as well as its last.
 
-**Run 2:** plan `sha256:38d46ca1…`, the same tests and probe with the fixed runner. Not yet approved.
+**Run 2: approved, executed, incomplete, and this time it says why** (`../evidence/runtime-evidence-2-parse-failure.json`;
+plan `sha256:38d46ca1…`).
+- All 7 runs: "the test suite failed to load, so no test ran: Parse failure … Expected a semicolon … 14: videoWorkerEnqueue:
+  vi.fn()". That is Karakeep's `packages/trpc/testUtils.ts`, inside its top-level `vi.hoisted(() => ({…}))`.
+- **Cause, reproduced without Karakeep's code** (`../repro/`: a helper module with a top-level `vi.hoisted` and a `vi.mock`
+  inside a function, vitest 4.1.12):
+  - with the **istanbul** coverage provider: exit 1, "Parse failure", the same failure;
+  - with **v8**: exit 0, both tests pass, coverage written;
+  - with no coverage: exit 0.
+- Istanbul rewrites each module before vitest's mock hoisting reads it, so the hoisted block no longer looks top-level
+  (the run also printed vitest's warning that `vi.hoisted` "is not at the top level", although in the source it is).
+- AppWorks had chosen istanbul for a lockfile that holds no provider. It now prefers v8 and adds
+  `@vitest/coverage-v8` at vitest's version when the lockfile has none.
+- **Nothing is claimed from run 2** beyond the cause of the failure.
+
+**Run 3:** plan `sha256:6dfd0ba9…`, the same 7 tests with the v8 provider. Not yet approved.
 
 The probe (`../probes/appworks-probe.highlights-delete.test.ts`) snapshots every table of the app's own in-memory
 database before and after each call, for these cases:

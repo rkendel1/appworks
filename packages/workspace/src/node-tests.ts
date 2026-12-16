@@ -46,14 +46,16 @@ function lockedVersion(section: string, name: string): string | undefined {
 /**
  * The vitest a package's lockfile entry pins, and the coverage provider it can load: one locked for the package or the
  * workspace root (which node resolves from the package's directory), or, with the hoisted linker, any package the
- * lockfile holds (it is installed in the root's node_modules). Istanbul is preferred: its statement map is the source's.
+ * lockfile holds (it is installed in the root's node_modules). v8 is preferred: it measures the code as it runs, while
+ * istanbul rewrites each module first, and that rewrite breaks `vi.hoisted` in a helper module (Karakeep's testUtils.ts:
+ * "Parse failure" in every suite that imports it, reproduced on a minimal project with vitest 4.1.12).
  */
 export function lockedVitest(lock: string, pkg: string, hoisted: boolean): { version?: string; provider?: "istanbul" | "v8" } {
   const own = importer(lock, pkg || ".");
   const root = importer(lock, ".");
   const version = lockedVersion(own, "vitest") ?? lockedVersion(root, "vitest");
   const resolvable = (name: string) => lockedVersion(own, name) !== undefined || lockedVersion(root, name) !== undefined || (hoisted && new RegExp(`\\n  '?${escape(name)}@`).test(lock));
-  const provider = resolvable("@vitest/coverage-istanbul") ? "istanbul" : resolvable("@vitest/coverage-v8") ? "v8" : undefined;
+  const provider = resolvable("@vitest/coverage-v8") ? "v8" : resolvable("@vitest/coverage-istanbul") ? "istanbul" : undefined;
   return { ...(version ? { version } : {}), ...(provider ? { provider } : {}) };
 }
 
@@ -65,7 +67,7 @@ export function lockedVitest(lock: string, pkg: string, hoisted: boolean): { ver
 export function testArgv(x: { runner: TestRunner; bin: string; rel: string; pattern: string; e2e?: boolean; provider?: "istanbul" | "v8" }): string[] {
   if (x.runner === "jest")
     return ["node", "--experimental-vm-modules", x.bin, ...(x.e2e ? ["--config", "jest-e2e.json"] : []), "--runTestsByPath", x.rel, "-t", x.pattern, "--ci", "--runInBand", "--coverage", "--coverageReporters=json", "--coverageDirectory={coverdir}", "--json", "--outputFile={result}"];
-  return ["node", x.bin, "run", x.rel, "-t", x.pattern, "--coverage.enabled", `--coverage.provider=${x.provider ?? "istanbul"}`, "--coverage.reporter=json", "--coverage.reportsDirectory={coverdir}", "--coverage.allowExternal", "--coverage.reportOnFailure", "--reporter=json", "--outputFile={result}"];
+  return ["node", x.bin, "run", x.rel, "-t", x.pattern, "--coverage.enabled", `--coverage.provider=${x.provider ?? "v8"}`, "--coverage.reporter=json", "--coverage.reportsDirectory={coverdir}", "--coverage.allowExternal", "--coverage.reportOnFailure", "--reporter=json", "--outputFile={result}"];
 }
 
 /** The runner's entry point, relative to the package directory: in the package's node_modules, or the root's (hoisted). */
