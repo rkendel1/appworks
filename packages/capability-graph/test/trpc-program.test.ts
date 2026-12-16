@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { analyzeTypeScript, assessRepository } from "@appport/assessment";
-import { buildGraph, checkFinding, resolveCitation, type Finding } from "../src/index.js";
+import { buildGraph, checkFinding, cleanupReport, columnDependents, operationEffects, ownershipOf, ownershipReport, resolveCitation, tableModifiers, unverifiedAccess, type Access, type CapabilityGraph, type Finding } from "../src/index.js";
 import { lineOf, notesApp } from "./notes-app.js";
 
 /**
@@ -271,6 +271,16 @@ function setup() {
   return { app, assessment, program, graph };
 }
 
+/** The application with an ownership predicate added to the highlight delete: `and(eq(id), eq(userId, ctx.user.id))`. */
+function ownerPredicate(): Record<string, string> {
+  return {
+    ...FILES,
+    [REPO]: FILES[REPO]!.replace('import { eq } from "drizzle-orm";', 'import { and, eq } from "drizzle-orm";').replace("async delete(id: string) {", "async delete(id: string, userId: string) {").replace(".where(eq(highlights.id, id))\n      .returning();", ".where(and(eq(highlights.id, id), eq(highlights.userId, userId)))\n      .returning();"),
+    "packages/trpc/models/highlights.service.ts": FILES["packages/trpc/models/highlights.service.ts"]!.replace("async delete(highlight: { id: string }) {\n    return await this.repo.delete(highlight.id);", "async delete(highlight: { id: string }, userId: string) {\n    return await this.repo.delete(highlight.id, userId);"),
+    [ROUTER]: FILES[ROUTER]!.replace("ctx.highlightsService.delete(ctx.highlight)", "ctx.highlightsService.delete(ctx.highlight, ctx.user.id)")
+  };
+}
+
 const writes = (subject: string, table: string, citations: Finding["citations"]): Finding =>
   ({ id: `writes.${table}`, kind: "relationship", subject, relation: "writes", object: { kind: "data", key: `table:${table}`, label: table }, statement: `writes ${table}`, citations }) as Finding;
 
@@ -394,7 +404,7 @@ describe("tRPC + Drizzle + vitest program analysis", () => {
     const nest = notesApp({ "package.json": `{ "name": "n" }\n`, "src/a.ts": `export class A {\n  run(): void {\n    this.go();\n  }\n  go(): void {}\n}\n` });
     const p = analyzeTypeScript(nest.repo);
     expect(p.procedures).toEqual([]);
-    expect(p.analyzer).toBe("appworks-ts-program@4");
+    expect(p.analyzer).toBe("appworks-ts-program@5");
   });
 });
 
@@ -422,12 +432,7 @@ describe("record-level effects: filters and where their values come from", () =>
   });
 
   it("sees an ownership predicate added to a delete, its value traced to ctx.user, and sees it gone when removed", () => {
-    const withOwner = {
-      ...FILES,
-      [REPO]: FILES[REPO]!.replace('import { eq } from "drizzle-orm";', 'import { and, eq } from "drizzle-orm";').replace("async delete(id: string) {", "async delete(id: string, userId: string) {").replace(".where(eq(highlights.id, id))\n      .returning();", ".where(and(eq(highlights.id, id), eq(highlights.userId, userId)))\n      .returning();"),
-      "packages/trpc/models/highlights.service.ts": FILES["packages/trpc/models/highlights.service.ts"]!.replace("async delete(highlight: { id: string }) {\n    return await this.repo.delete(highlight.id);", "async delete(highlight: { id: string }, userId: string) {\n    return await this.repo.delete(highlight.id, userId);"),
-      [ROUTER]: FILES[ROUTER]!.replace("ctx.highlightsService.delete(ctx.highlight)", "ctx.highlightsService.delete(ctx.highlight, ctx.user.id)")
-    };
+    const withOwner = ownerPredicate();
     expect(withOwner[REPO]).not.toBe(FILES[REPO]);
     const app = notesApp(withOwner);
     const graph = buildGraph({ assessment: assessRepository(app.repo, { scanner: 2 }), repo: app.repo, program: analyzeTypeScript(app.repo), createdAt: "2026-12-16T00:00:00Z" });
@@ -440,5 +445,72 @@ describe("record-level effects: filters and where their values come from", () =>
     const { graph: before } = setup();
     const plain = via(before, DELETE, "writes", "highlights").find((v) => v.effect === "delete")!;
     expect(plain.filter!.all!.some((c) => c.column === "highlights.userId")).toBe(false);
+  });
+});
+
+describe("impact queries over record-level effects", () => {
+  const owned = () => {
+    const app = notesApp(ownerPredicate());
+    return buildGraph({ assessment: assessRepository(app.repo, { scanner: 2 }), repo: app.repo, program: analyzeTypeScript(app.repo), createdAt: "2026-12-16T00:00:00Z" });
+  };
+
+  it("answers what an operation does to records, and which operations modify a table", () => {
+    const { graph } = setup();
+    const del = operationEffects(graph, DELETE);
+    expect(del.deletes.map((a) => `${a.table} ${a.function.split(":").pop()}`)).toEqual(["highlights HighlightsRepo.delete"]);
+    expect(del.creates).toEqual([]);
+    expect(del.reads.map((a) => a.table)).toContain("highlights");
+    const mods = tableModifiers(graph, "highlights");
+    expect(mods.operations.map((o) => `${o.operation} ${o.effects.join(",")}`)).toEqual(expect.arrayContaining([`${DELETE} delete`, `${UPDATE} update`, "operation:trpc.highlights.create insert"]));
+  });
+
+  it("reports a delete filtered by a middleware-loaded record as not filtered by the principal, and the mutated one as filtered", () => {
+    const { graph } = setup();
+    const before = ownershipReport(graph).operations.find((o) => o.operation === DELETE)!;
+    expect(before.verdict).toBe("no write filtered by the principal");
+    expect(before.guards.length).toBeGreaterThan(0);
+    expect(unverifiedAccess(graph).operations.map((o) => o.operation)).toContain(DELETE);
+
+    const after = owned();
+    const report = ownershipReport(after).operations.find((o) => o.operation === DELETE)!;
+    expect(report.verdict).toBe("every write filtered by the principal");
+    expect(report.writes[0]!.ownership).toMatchObject({ kind: "principal-filter", conditions: [{ column: "highlights.userId" }] });
+    expect(unverifiedAccess(after).operations.map((o) => o.operation)).not.toContain(DELETE);
+    // The column the predicate uses now has a dependent the original did not.
+    const uses = (g: CapabilityGraph) => columnDependents(g, "highlights", "userId").uses.filter((u) => u.access.operation === DELETE && u.access.effect === "delete");
+    expect(uses(graph)).toEqual([]);
+    expect(uses(after).map((u) => u.in)).toEqual([["filter highlights.userId ="]]);
+  });
+
+  const access = (over: Partial<Access>): Access => ({ operation: "operation:x", table: "t", relation: "writes", status: "inferred", effect: "delete", function: "f", depth: 0, path: "a.go", line: 1, ...over });
+  const cond = (column: string, sources: Array<{ kind: string; expression: string }>, extra: object = {}) => ({ column, op: "=", value: { expression: "v", kind: "expression", sources: sources.map((s) => ({ ...s, through: [] })) }, ...extra });
+
+  it("never reads an untraced value as 'not the principal'", () => {
+    expect(ownershipOf(access({ filter: { status: "read", all: [cond("id", [{ kind: "unresolved", expression: "clause" }])], unresolved: [] } })).kind).toBe("unknown");
+    expect(ownershipOf(access({ filter: { status: "read", all: [cond("id", [{ kind: "input", expression: "input.id" }])], unresolved: [] } })).kind).toBe("no-principal-filter");
+    expect(ownershipOf(access({ filter: { status: "read", all: [cond("id", [{ kind: "input", expression: "input.id" }])], unresolved: ["{where}"] } })).kind).toBe("unknown");
+    expect(ownershipOf(access({ filter: { status: "not-read", reason: "built in a variable" } })).kind).toBe("unknown");
+    expect(ownershipOf(access({ filter: { status: "none" } }))).toMatchObject({ kind: "no-principal-filter", filter: "none" });
+    // The principal under a runtime condition, or on one call path of two, is conditional, not established.
+    expect(ownershipOf(access({ filter: { status: "read", all: [cond("user_id", [{ kind: "principal", expression: "ctx.user.id" }], { when: "if (mine)" })], unresolved: [] } })).kind).toBe("conditional-principal-filter");
+    expect(ownershipOf(access({ filter: { status: "read", all: [cond("user_id", [{ kind: "principal", expression: "ctx.user.id" }, { kind: "input", expression: "input.userId" }])], unresolved: [] } })).kind).toBe("conditional-principal-filter");
+  });
+
+  it("separates cleanup the application does from cascades the database enforces, and says what a failed cleanup leaves", () => {
+    const via = (table: string, transaction?: object) => ({ function: "f:deleteAll", depth: 1, effect: "delete", path: "s.ts", line: 1, filter: { status: "read", all: [{ column: table === "memo" || table === "space" ? "id" : "memo_id", op: "=" }], unresolved: [] }, ...(transaction ? { transaction } : {}) });
+    const graph = (transaction?: object) =>
+      ({
+        digest: "g",
+        nodes: [],
+        edges: [
+          ...["memo", "reaction", "memo_share", "space"].map((t) => ({ id: `w${t}`, kind: "writes", from: "operation:del", to: `data:table:${t}`, status: "inferred", attributes: { via: [via(t, transaction)] } })),
+          { id: "r", kind: "references", from: "data:table:memo_share", to: "data:table:memo", status: "observed", attributes: { foreignKeys: [{ onDelete: "cascade", enforced: "database" }] } }
+        ]
+      }) as unknown as CapabilityGraph;
+    const [plain] = cleanupReport(graph(), "memo").operations;
+    expect(plain!.cleanup.map((c) => `${c.table} ${c.relation} ${c.declaredCascade}`)).toEqual(["memo_share declared enforced", "reaction by-name none declared"]);
+    expect(plain!.alsoDeletes).toEqual(["space"]);
+    expect(plain!.ifCleanupFails).toMatch(/outside any transaction/);
+    expect(cleanupReport(graph({ kind: "handle", name: "tx" }), "memo").operations[0]!.ifCleanupFails).toMatch(/^every delete runs in a transaction/);
   });
 });

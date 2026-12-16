@@ -6,7 +6,7 @@
  * value is something this reader can name. What a value can be named:
  *
  * - `principal`: rooted at the request context's user (`ctx.user`, `this.ctx.user`) or at a handler parameter a
- *   user-injecting decorator fills (`@RequestUser() user`). Which rule matched is kept: the rule is a reading of names,
+ *   user-injecting decorator fills (`@RequestUser() user`, `@RequestUserId() userId`). Which rule matched is kept: the rule is a reading of names,
  *   not a check that the context really holds the authenticated user.
  * - `input`: rooted at the request's input (`input` of a tRPC handler, a `@Param`/`@Body`/`@Query` parameter).
  * - `context`: a value a middleware or guard put on the request context (`ctx.highlight`, set by
@@ -47,7 +47,7 @@ export interface TraceScope {
   ctx?: Array<{ member: string; class?: string; setBy: string }>;
 }
 
-const PRINCIPAL_DECORATORS = /^(RequestUser|CurrentUser|AuthUser|SessionUser|AuthenticatedUser)$/;
+const PRINCIPAL_DECORATORS = /^(RequestUser|CurrentUser|AuthUser|SessionUser|AuthenticatedUser)(Id)?$/;
 const INPUT_DECORATORS = /^(Param|Body|Query|Headers|UploadedFile|UploadedFiles)$/;
 const LIMIT = 10;
 

@@ -31,7 +31,7 @@ import { readRepositoryFile, walkRepository } from "./files.js";
 import type { DeclaredFunction, ResolvedCallSite, UnresolvedCallSite } from "./analyze.js";
 
 export const TS_PROGRAM_FORMAT = "appworks.ts-program/1" as const;
-export const TS_PROGRAM_ANALYZER = "appworks-ts-program@4" as const;
+export const TS_PROGRAM_ANALYZER = "appworks-ts-program@5" as const;
 
 export interface TsTableAccess {
   /** The function whose body holds the query. */
@@ -270,6 +270,15 @@ function decorator(tokens: Token[], at: number): { deco: Deco; next: number } {
 /** Parameter and local names with declared types in a token range: `name: Type` after `(`, `,`, `let`, `const`, a modifier. */
 function typedNames(tokens: Token[], from: number, to: number, into: Map<string, string>): void {
   for (let i = from; i < to; i++) {
+    // `const x = [await] new C(…)`: x is a C. `const x = [await] C.m(…)`: x is what C's static method m returns, worked
+    // out when a call through x is resolved (FACTORY marks it).
+    if (isId(tokens[i]) && isP(tokens[i + 1], "=") && (isId(tokens[i - 1], "const") || isId(tokens[i - 1], "let") || isId(tokens[i - 1], "var")) && !into.has(tokens[i]!.value)) {
+      let k = i + 2;
+      if (isId(tokens[k], "await")) k++;
+      if (isId(tokens[k], "new") && isId(tokens[k + 1]) && /^[A-Z]/.test(tokens[k + 1]!.value) && isP(tokens[k + 2], "(")) into.set(tokens[i]!.value, tokens[k + 1]!.value);
+      else if (isId(tokens[k]) && /^[A-Z]/.test(tokens[k]!.value) && isP(tokens[k + 1], ".") && isId(tokens[k + 2]) && isP(tokens[k + 3], "(")) into.set(tokens[i]!.value, `${FACTORY}${tokens[k]!.value}.${tokens[k + 2]!.value}`);
+      continue;
+    }
     if (!isId(tokens[i]) || !isP(tokens[i + 1], ":")) continue;
     const before = tokens[i - 1];
     if (!(isP(before, "(") || isP(before, ",") || isId(before, "let") || isId(before, "const") || isId(before, "var") || (before?.kind === "id" && MODIFIERS.has(before.value)) || isP(before, ")"))) continue;
@@ -277,6 +286,9 @@ function typedNames(tokens: Token[], from: number, to: number, into: Map<string,
     if (type) into.set(tokens[i]!.value, type);
   }
 }
+
+/** Marks a local assigned from a static call `C.m(…)`, whose class is that of what m returns. */
+const FACTORY = "\u0000factory:";
 
 /** The parameters of a list opened at `open`: each one's name (or destructuring pattern, as written) and decorators. */
 function paramsOf(tokens: Token[], open: number): Array<{ name: string; decorators: string[] }> {
@@ -865,6 +877,31 @@ export function analyzeTypeScript(root: string, options: { include?: (path: stri
     }
     return undefined;
   };
+  /**
+   * The class a static call `C.m(…)` returns: every `return` of m (bare `return`, `null` and `undefined` aside) is
+   * `[await] new X(…)` or another such static call, and all name the same class. Anything else, or none: unknown.
+   */
+  const factoryClass = (file: File, call: string, depth = 0): Cls | undefined => {
+    const [owner, name] = call.split(".") as [string, string];
+    const c = classOf(file, owner);
+    const fn = c ? method(c, name)?.fn : undefined;
+    if (!c || !fn || depth > 3) return undefined;
+    const home = files.get(fn.path)!;
+    const t = home.tokens;
+    const found = new Set<Cls>();
+    for (let k = fn.open + 1; k < fn.close; k++) {
+      if (!isId(t[k], "return") || (fn.skip ?? []).some(([a, b]) => k > a && k < b)) continue;
+      let i = k + 1;
+      if (isP(t[i], ";") || isP(t[i], "}") || isId(t[i], "null") || isId(t[i], "undefined")) continue;
+      if (isId(t[i], "await")) i++;
+      let got: Cls | undefined;
+      if (isId(t[i], "new") && isId(t[i + 1]) && isP(t[i + 2], "(")) got = classOf(home, t[i + 1]!.value);
+      else if (isId(t[i]) && isP(t[i + 1], ".") && isId(t[i + 2]) && isP(t[i + 3], "(")) got = factoryClass(home, `${t[i]!.value === "this" ? c.name : t[i]!.value}.${t[i + 2]!.value}`, depth + 1);
+      if (!got) return undefined;
+      found.add(got);
+    }
+    return found.size === 1 ? [...found][0] : undefined;
+  };
   const implementers = (cls: Cls): Cls[] => {
     const out: Cls[] = [];
     for (const list of classesByName.values())
@@ -1215,7 +1252,7 @@ export function analyzeTypeScript(root: string, options: { include?: (path: stri
         }
       } else if (!complex && parts.length === 2) {
         const local = fn.locals.get(parts[0]!);
-        const c = local ? classOf(file, local) : fn.locals.has(parts[0]!) ? undefined : classOf(file, parts[0]!);
+        const c = local?.startsWith(FACTORY) ? factoryClass(file, local.slice(FACTORY.length)) : local ? classOf(file, local) : fn.locals.has(parts[0]!) ? undefined : classOf(file, parts[0]!);
         if (c) hit = targets(c, name);
         else if (local && !functionNames.has(name)) continue;
       }
@@ -1236,7 +1273,8 @@ export function analyzeTypeScript(root: string, options: { include?: (path: stri
     for (let k = fn.open + 1; k < fn.close; k++) {
       if (!isP(t[k], "(") || !isId(t[k - 1]) || !own(k)) continue;
       const end = close(t, k);
-      if (end !== k + 2) continue;
+      // One argument, with or without a trailing comma (`knex(\n  TableNote,\n)` as formatters write it).
+      if (end !== k + 2 && !(end === k + 3 && isP(t[k + 2], ","))) continue;
       const arg = t[k + 1]!;
       let table: string | undefined;
       let named = arg.value;
@@ -1548,7 +1586,7 @@ export function analyzeTypeScript(root: string, options: { include?: (path: stri
   }
 
   const limitations = [
-    "Calls are resolved by declared types, imports and class names, with no type checker: calls through locals without a type annotation, call results, `any`, generics and DI tokens are unresolved; a call by a name no program function has is not counted at all.",
+    "Calls are resolved by declared types, imports and class names, with no type checker; a local assigned `new C(…)` is a C, and one assigned a static call `C.m(…)` is the class every `return` of m constructs (directly or through another such call). Calls through other locals without a type annotation, call results, `any`, generics and DI tokens are unresolved; a call by a name no program function has is not counted at all.",
     "Interface and abstract calls dispatch to every implementing or extending class of the program.",
     "Guards and interceptors are read from @UseGuards/@UseInterceptors on the controller and the method, and from APP_GUARD providers; APP_INTERCEPTOR, middleware, pipes and param decorators (createParamDecorator) are not traced.",
     "A table is a string constant or string passed to a call that is then queried with a Knex-style method chain; raw SQL, query builders built across statements, and ORMs are not read.",

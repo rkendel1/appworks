@@ -161,6 +161,13 @@ export class Notes {
   async all() {
     return await this.knex(TableNote).select();
   }
+  async create(ownerId: number) {
+    return await this.knex.transaction(async (trx: any) => {
+      return await trx(
+        TableNote,
+      ).insert({ [FieldNameNote.ownerId]: ownerId }, [FieldNameNote.id]);
+    });
+  }
   async later(id: number) {
     const q = this.knex(TableNote).select();
     if (id) q.where(FieldNameNote.id, id);
@@ -176,6 +183,9 @@ export class Notes {
     expect(either.any![0]).toHaveLength(2);
     expect(shape("Notes.all").filter).toEqual({ status: "none" });
     expect(shape("Notes.later").filter.status).toBe("not-read");
+    // A table argument with a trailing comma, as formatters write it, is still the table.
+    const create = p.tables.find((t) => t.symbol.endsWith("Notes.create"))!;
+    expect([create.table, create.operation, create.methods.join("."), create.shape!.transaction?.kind, create.shape!.sets?.columns]).toEqual(["note", "write", "insert", "callback", ["owner_id"]]);
   });
 
   it("says when a query runs inside a transaction callback or on a handle passed in", () => {
@@ -221,5 +231,53 @@ export class Repo {
     const f = p.tables.find((t) => t.symbol.endsWith("Repo.list"))!.shape!.filter as { all: unknown[]; unresolved: string[] };
     expect(conds(f as never)).toEqual(["highlights.userId = userId", "highlights.color = color [color]"]);
     expect(f.unresolved).toEqual(["sql `1 = 1`"]);
+  });
+
+  it("resolves a call through a local made by a static factory, and only when every return constructs the same class", () => {
+    const model = (extra: string) => `import { eq } from "drizzle-orm";
+import { bookmarks } from "./schema";
+export class Bookmark {
+  constructor(private ctx: any, private data: { id: string }) {}
+  static fromData(ctx: any, data: { id: string }) {
+    return new Bookmark(ctx, data);
+  }
+  static async fromId(ctx: any, id: string) {
+    const row = await ctx.db.query.bookmarks.findFirst({ where: eq(bookmarks.id, id) });
+    if (!row) return null;
+    return Bookmark.fromData(ctx, row);
+  }
+  static async maybe(ctx: any, id: string) {
+    ${extra}
+    return Bookmark.fromData(ctx, { id });
+  }
+  async delete() {
+    await this.ctx.db.delete(bookmarks).where(eq(bookmarks.id, this.data.id));
+  }
+}
+`;
+    const p = program({
+      "src/schema.ts": `import { sqliteTable, text } from "drizzle-orm/sqlite-core";\nexport const bookmarks = sqliteTable("bookmarks", { id: text("id") });\n`,
+      "src/model.ts": model("if (id === '') return somethingElse(id);"),
+      "src/router.ts": `import { Bookmark } from "./model";
+export async function remove(ctx: any, id: string) {
+  const bookmark = await Bookmark.fromId(ctx, id);
+  await bookmark.delete();
+}
+export async function removeMaybe(ctx: any, id: string) {
+  const b = await Bookmark.maybe(ctx, id);
+  await b.delete();
+}
+export async function removeNew(ctx: any, id: string) {
+  const b = new Bookmark(ctx, { id });
+  await b.delete();
+}
+`
+    });
+    const callsOf = (fn: string) => p.resolved.filter((r) => r.caller === `src/router.ts:${fn}`).flatMap((r) => r.targets);
+    expect(callsOf("remove")).toEqual(["src/model.ts:Bookmark.fromId", "src/model.ts:Bookmark.delete"]);
+    expect(callsOf("removeNew")).toEqual(["src/model.ts:Bookmark.delete"]);
+    // maybe() can return something that is not a Bookmark: the call through its result stays unresolved.
+    expect(callsOf("removeMaybe")).toEqual(["src/model.ts:Bookmark.maybe"]);
+    expect(p.unresolved.some((u) => u.caller === "src/router.ts:removeMaybe" && u.callee === "b.delete")).toBe(true);
   });
 });

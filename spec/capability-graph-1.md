@@ -433,11 +433,44 @@ edges whose effects include `delete`, those whose effect is not recorded, operat
 cascades here by declaration (a prediction), and, for Go, `data-access` files named like the table whose DELETE statements
 an operation reaches (a hint, kept beside the `writes` edges the Go statements now give).
 
+**Effects queries** (`effects.ts`; `appworks-graph effects <graph> <question>`, `project graph <id> effects <question>`),
+answered from the `via` entries and `references` edges, nothing re-read. Every answer lists what it does not establish.
+- `operation <id>`: what the operation creates, changes, deletes and reads, each with its filter, value sources, set columns
+  and transaction; not established: unresolved calls (their effects are not seen), SQL files reached with no table read,
+  writes whose filter is not fully read.
+- `modifiers <table>`: operations with `writes` to the table and their effects; not established: operations reaching
+  unresolved calls (they may modify it), and Go operations writing SQL in a file named like the table whose table was not read.
+- `ownership`: per operation with update/delete writes, each write's relation to the principal: `principal-filter` (a
+  condition, unconditional, whose every source is the principal as named), `conditional-principal-filter` (under a runtime
+  `when`, inside an OR, the principal on some call paths only or through a call over it, or in a filter a caller passes in),
+  `no-principal-filter` (every value's source is established and none is the principal: an id the middleware loaded, the
+  request input), `unknown` (a value not traced, a filter not fully read). **An untraced value is never read as "not the
+  principal"**: Go values are untraced, so every Memos write is `unknown`. The guard/denial sites are listed beside it. A
+  principal filter is a filter, not an authorization guarantee; its absence is not a vulnerability (Karakeep loads the
+  record in an ownership middleware and filters by its id).
+- `user-deletes [<user-table>]`: deletes filtered by the principal; deletes on a column referencing the user table whose
+  value is not traced to the principal; deletes of the user table; other deletes of tables referencing it, with their
+  `ownership` kind; not established: deletes whose binding is unknown, and rows a declared cascade removes (see `data`).
+- `column <table> <column>`: accesses whose filter, join or set columns name it (by name, `owner_id` = `ownerId`; aliases are
+  not resolved), and foreign keys on either side; accesses of the table not fully read "may use" it; SELECT lists are not read.
+- `cleanup <table>`: per operation deleting the table, the other tables it deletes from, related by a declared reference or
+  only by a filter column named after the table (`memo_id`, labelled `by-name`), each with the declared cascade from the
+  table (`enforced` → the database would remove them too; otherwise removed by the application), the rest as "relation not
+  established"; and what a failed cleanup leaves, as the code reads: all deletes in a transaction → rolled back together
+  (not observed), otherwise the earlier deletes stay done (order not established).
+- `unverified`: operations with writes not all principal-filtered, with why (writes without one, guard sites whose decision
+  is not verified statically, passing test runs that cover it, which observe behaviour and do not prove the constraint).
+
+Validated on the three applications (`docs/data/operation-effects.md`): Memos `cleanup memo` for `DeleteMemo` names
+memo_relation, memo_share, reaction (+ attachment, relation not established) in one transaction, the set of tables the
+runtime experiment saw change (inbox unchanged in both).
+
 Limitations: the prediction is from declarations only (a run confirms it, step 3 of `docs/data/design.md`); triggers and
 application-side cascades (Memos's `space_delete.go`) are not read; a migration file added after a graph was built is not
 in its `files`, so `impact` cannot report it (the next `map` reads it); an operation's delete is found only where the
-program resolves the call to the query (Karakeep `bookmarks.deleteBookmark` calls `delete()` on an untyped local and is
-missed). Record-level effects: application-side cascades are now visible as the operation's own `writes` with their
+program resolves the call to the query (a local assigned `new C(…)` or a static factory `C.m(…)` whose every return
+constructs one class is typed; Karakeep `bookmarks.deleteBookmark`'s `bookmark.delete()` is now found that way; other
+untyped locals are not). Record-level effects: application-side cascades are now visible as the operation's own `writes` with their
 filters (Memos `DeleteMemo` → five tables by `IN` lists), but the cascade prediction still reads declarations only; Go values
 are not traced across calls; a value through a local variable, a call's result or a destructured parameter is `unresolved`
 or `derived`, never named; the Knex reader takes any `x("name").where…/first()` chain for a query, so a non-database chain
