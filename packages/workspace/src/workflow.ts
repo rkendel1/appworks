@@ -16,7 +16,7 @@
 import { createHash, randomUUID } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
+import { delimiter, dirname, join } from "node:path";
 import { analyzeTypeScript, assessRepository, gitIdentity, verifyAssessment, type ApplicationAssessment } from "@appport/assessment";
 import { createExtraction, ExtractionRefused, observeCheckout, readPlan, verifyExtractionAt, type CapabilityExtraction } from "@appport/extraction";
 import { digestOf, type AppPortManifest } from "@appport/protocol";
@@ -29,14 +29,14 @@ import { adoptionProblems, proposeAdoption, type ContractAdoption } from "./adop
 import { buildPromotion, patchDigest, promotionProblems, readPromotionPlan, worktreeFileDigests, writePromotionFiles, type Promotion } from "./promotion.js";
 import { reconcile, type ExtractionBinding, type InventoryRecord, type MatchDecision } from "./reconcile.js";
 import { acquireCheckout, commitInfo, commitWorktree, createPromotionWorktree, worktreePatch, worktreeState, type RepositoryProvider } from "./repository.js";
-import { directoryDigest, goCaches, installPackages, pnpmTool, listExtractions, runExtraction, runObservation, runPromotionVerification, startIntegration, type ExtractionEntry, type RunnerResult } from "./runner.js";
+import { directoryDigest, goCaches, installPackages, nodeTool, pnpmTool, listExtractions, runExtraction, runObservation, runPromotionVerification, startIntegration, type ExtractionEntry, type RunnerResult } from "./runner.js";
 import { mergeProposals, routeProposals, verifyProposals } from "./surface.js";
 import { proposeInstallation, type AppPortInstallation } from "./install.js";
 import { sha256, Store, type Collection, type Write } from "./store.js";
 import { investigate, INVESTIGATION_FORMAT, type Investigation, type InvestigationLimits } from "./agent/investigator.js";
 import { scoreInvestigation, type InvestigationReference, type RunScore } from "./agent/evaluate.js";
 import type { AgentAdapter } from "./agent/contract.js";
-import { buildGraph, checkFinding, locateCallSites, diffGraphs, FINDINGS_FORMAT, GRAPH_FORMAT, READABLE_GRAPH_FORMATS, GraphError, impact, summarize, goTestVerdict, intact, jestVerdict, parseIstanbulCoverage, OBSERVATION_PLAN_FORMAT, outcomeOf, parseGoCoverProfile, RUNTIME_EVIDENCE_FORMAT, sealPlan, sealRuntime, type ObservationPlan, type PlannedTest, type RuntimeEvidence, type TestRun, type CapabilityGraph, type GraphNode, type FindingReview, type FindingsDocument, type GraphDiff, type Impact } from "@appport/capability-graph";
+import { buildGraph, checkFinding, locateCallSites, diffGraphs, FINDINGS_FORMAT, GRAPH_FORMAT, READABLE_GRAPH_FORMATS, GraphError, impact, summarize, goTestVerdict, intact, jestSuiteError, jestVerdict, parseIstanbulCoverage, OBSERVATION_PLAN_FORMAT, outcomeOf, parseGoCoverProfile, RUNTIME_EVIDENCE_FORMAT, sealPlan, sealRuntime, type ObservationPlan, type PlannedTest, type RuntimeEvidence, type TestRun, type CapabilityGraph, type GraphNode, type FindingReview, type FindingsDocument, type GraphDiff, type Impact } from "@appport/capability-graph";
 
 export interface WorkspaceOptions {
   /** The workspace home: FeltDB state, artifact bodies and isolated checkouts. */
@@ -1229,6 +1229,9 @@ export class Workspace {
     const selectable = x.covering.filter((n) => n.attributes.literalName === true);
     if (!selectable.length) throw new WorkspaceError("NOT_FOUND", `no test linked to ${x.op} has a literal name a runner could select it by`);
     const tool = await pnpmTool(checkout);
+    // With pnpm's hoisted linker, dependencies sit in the workspace root's node_modules, not the package's.
+    const config = ["pnpm-workspace.yaml", ".npmrc"].map((f) => (existsSync(join(checkout, f)) ? readFileSync(join(checkout, f), "utf8") : "")).join("\n");
+    const hoisted = /^\s*(nodeLinker\s*:|node-linker\s*=)\s*["']?hoisted\b/m.test(config);
     const packages = new Set<string>();
     const tests: PlannedTest[] = selectable
       .map((n) => {
@@ -1239,13 +1242,18 @@ export class Workspace {
         const e2e = /\.e2e-spec\.[cm]?ts$/.test(path) && existsSync(join(checkout, pkg, "jest-e2e.json"));
         // jest's full name joins describe and it names with spaces; a template's ${…} matches anything.
         const pattern = `^${(n.attributes.parts as string[]).map((part) => part.split(/\$\{[^}]*\}/).map(escape).join(".*")).join(" ")}$`;
-        return { node: n.id, name: n.label, path, package: pkg, argv: ["node", "--experimental-vm-modules", "node_modules/jest/bin/jest.js", ...(e2e ? ["--config", "jest-e2e.json"] : []), "--runTestsByPath", rel, "-t", pattern, "--ci", "--runInBand", "--coverage", "--coverageReporters=json", "--coverageDirectory={coverdir}", "--json", "--outputFile={result}"] };
+        const jest = hoisted && pkg ? `${pkg.split("/").map(() => "..").join("/")}/node_modules/jest/bin/jest.js` : "node_modules/jest/bin/jest.js";
+        return { node: n.id, name: n.label, path, package: pkg, argv: ["node", "--experimental-vm-modules", jest, ...(e2e ? ["--config", "jest-e2e.json"] : []), "--runTestsByPath", rel, "-t", pattern, "--ci", "--runInBand", "--coverage", "--coverageReporters=json", "--coverageDirectory={coverdir}", "--json", "--outputFile={result}"] };
       })
       .sort((a, b) => (a.node < b.node ? -1 : 1));
     if (packages.size !== 1) throw new WorkspaceError("UNSUPPORTED", `the tests are in ${packages.size} packages; plan them one package at a time with --tests`);
     const pkg = [...packages][0]!;
     const name = (JSON.parse(readFileSync(join(checkout, pkg, "package.json"), "utf8")) as { name?: string }).name;
     if (!name) throw new WorkspaceError("UNSUPPORTED", `${pkg}/package.json has no name to select it by`);
+    const nodes = await nodeTool(checkout, pkg);
+    if (!nodes.node) throw new WorkspaceError("UNSUPPORTED", `${nodes.pinFile} pins node ${nodes.pin}; no available node satisfies it (same major, at or above the pin): ${nodes.candidates.map((c) => `${c.path} ${c.version}`).join(", ")}. Name one in APPWORKS_NODE`);
+    const node = nodes.node;
+    const pnpm = tool.argv[0] === process.execPath ? [node.path, ...tool.argv.slice(1)] : tool.argv;
     return sealPlan({
       format: OBSERVATION_PLAN_FORMAT,
       application: { repository: x.p.repository.url, revision: x.p.revision!.sha },
@@ -1255,16 +1263,16 @@ export class Workspace {
       handler: x.handler,
       language: "typescript",
       prepare: [
-        { name: "install", argv: [...tool.argv, "install", "--offline", "--frozen-lockfile", "--ignore-scripts", "--store-dir", tool.store, "--filter", `${name}...`] },
-        { name: "build-dependencies", argv: [...tool.argv, "--filter", `${name}^...`, "run", "--if-present", "build"] }
+        { name: "install", argv: [...pnpm, "install", "--offline", "--frozen-lockfile", "--ignore-scripts", "--store-dir", tool.store, "--cache-dir", tool.cache, "--filter", `${name}...`] },
+        { name: "build-dependencies", argv: [...pnpm, "--filter", `${name}^...`, "run", "--if-present", "build"] }
       ],
       tests,
-      environment: { PATH: process.env.PATH ?? "/usr/local/bin:/usr/bin:/bin", HOME: "{home}", TMPDIR: "{home}", CI: "true", NODE_ENV: "test" },
+      environment: { PATH: `${dirname(node.path)}${delimiter}${process.env.PATH ?? "/usr/local/bin:/usr/bin:/bin"}`, HOME: "{home}", TMPDIR: "{home}", CI: "true", NODE_ENV: "test" },
       isolation: [
         "a fresh clone of the pinned revision, removed afterwards; the pinned checkout is not touched",
         "no inherited environment variable: only those listed, so no host credential reaches the tests",
         "HOME and TMPDIR are an empty directory of this run",
-        `dependencies only from the listed pnpm store (--offline), as the lockfile pins them; no install scripts run (--ignore-scripts); the build steps run the repository's own build scripts (pnpm ${tool.version})`,
+        `dependencies only from the listed pnpm store and its registry-metadata cache (--offline), as the lockfile pins them; no install scripts run (--ignore-scripts); the build steps run the repository's own build scripts (pnpm ${tool.version}); node ${node.version}${nodes.pin ? `, as ${nodes.pinFile} pins ${nodes.pin}` : ""}`,
         "not a sandbox: the commands run as the workspace's user and AppWorks does not isolate their network"
       ],
       limits: { timeoutSeconds: x.timeoutSeconds && x.timeoutSeconds > 0 ? x.timeoutSeconds : 900, outputBytes: 256 * 1024 },
@@ -1362,7 +1370,7 @@ export class Workspace {
           if (!r) return { node: t.node, name: t.name, argv: t.argv, startedAt: this.iso(), durationMs: 0, exitCode: null, signal: null, outcome: "not-run", verdict: "none", outputTail: "", outputDigest: sha(""), note: observed.prepared.some((x) => x.exitCode !== 0) ? `preparation step ${observed.prepared.find((x) => x.exitCode !== 0)!.name} failed` : "the run was stopped before this test" };
           const verdict = typescript ? jestVerdict(r.result ?? "") : goTestVerdict(r.output, t.name);
           const coverage = r.profile && typescript ? parseIstanbulCoverage(r.profile, clone, sha(r.profile)) : r.profile && module ? parseGoCoverProfile(r.profile, module, sha(r.profile)) : undefined;
-          const note = r.timedOut ? `timed out after ${plan.limits.timeoutSeconds}s` : !r.profile ? "no coverage was written" : !typescript && !module ? "go.mod names no module: coverage could not be mapped" : typescript && verdict === "none" ? "jest ran no test by this name" : undefined;
+          const note = r.timedOut ? `timed out after ${plan.limits.timeoutSeconds}s` : !r.profile ? "no coverage was written" : !typescript && !module ? "go.mod names no module: coverage could not be mapped" : typescript && verdict === "none" ? (jestSuiteError(r.result ?? "") ?? "jest ran no test by this name") : undefined;
           return { node: t.node, name: t.name, argv: t.argv, startedAt: r.startedAt, durationMs: r.durationMs, exitCode: r.exitCode, signal: r.signal, outcome: outcomeOf(r.exitCode, r.timedOut, verdict), verdict, ...(coverage ? { coverage } : {}), outputTail: r.output.slice(-4096), outputDigest: sha(r.output), ...(note ? { note } : {}) };
         });
         evidence = sealRuntime({ format: RUNTIME_EVIDENCE_FORMAT, plan: plan.digest, approval: approval.id, application: plan.application, graph: plan.graph, assessment: plan.assessment, operation: plan.operation, handler: plan.handler, runner: { toolchain: observed.toolchain, platform: `${process.platform}-${process.arch}` }, ...(observed.prepared.length ? { prepared: observed.prepared.map((x) => ({ name: x.name, exitCode: x.exitCode, durationMs: x.durationMs, outputTail: x.output.slice(-4096), outputDigest: sha(x.output) })) } : {}), runs, scope: { provesSemantics: false, provesAuthorization: false, provesProductionBehavior: false } });

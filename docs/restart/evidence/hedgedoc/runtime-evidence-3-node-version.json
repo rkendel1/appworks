@@ -1,0 +1,226 @@
+{
+  "format": "appworks.runtime-evidence/1",
+  "plan": "sha256:84d8aff032a7802d1d7e81356c27c6dd362d43bb4b46802dbd719d6821eec6d9",
+  "approval": "prj_80e83541e2984afc.approval.run-tests.84d8aff032a7",
+  "application": {
+    "repository": "https://github.com/hedgedoc/hedgedoc",
+    "revision": "389206fce19abb92c8a2490e0ae95c66f1ea0903"
+  },
+  "graph": "sha256:4335b05c34e92db2aee2f91a32e4d99d5f30d5c0ac0c85f64eb05a1e59f79405",
+  "assessment": "sha256:241b321fd138940b6204dfe7ac4b2515456c646398ceb07bfb2b924783b0d102",
+  "operation": "operation:http.delete-alias-alias",
+  "handler": "function:backend/src/api/private/alias/alias.controller.ts:AliasController.removeAlias",
+  "runner": {
+    "toolchain": "node v22.23.5",
+    "platform": "linux-x64"
+  },
+  "prepared": [
+    {
+      "name": "install",
+      "exitCode": 0,
+      "durationMs": 12005,
+      "outputTail": "Scope: 3 of 9 workspace projects\n✓ Lockfile passes supply-chain policies (verified 1h ago)\nLockfile is up to date, resolution step is skipped\n.                                        |    +1859 ++++++++++++++++++++++++++++\nProgress: resolved 0, reused 1, downloaded 0, added 0\nProgress: resolved 0, reused 16, downloaded 0, added 0\nProgress: resolved 0, reused 46, downloaded 0, added 0\nProgress: resolved 0, reused 295, downloaded 0, added 0\nProgress: resolved 0, reused 532, downloaded 0, added 0\nPackages are hard linked from the content-addressable store to the virtual store.\n  Content-addressable store is at: /root/.local/share/pnpm/store/v11\n  Virtual store is at:             node_modules/.pnpm\nProgress: resolved 0, reused 1673, downloaded 0, added 191\nProgress: resolved 0, reused 1673, downloaded 0, added 815\nProgress: resolved 0, reused 1673, downloaded 0, added 1859\nProgress: resolved 0, reused 1673, downloaded 0, added 1859, done\nDone in 11.9s using pnpm v11.24.0\n",
+      "outputDigest": "sha256:e88a85411bd902bc6662c7903a8c3be3ff0561f1fbf59681e136c95a75e0809a"
+    },
+    {
+      "name": "build-dependencies",
+      "exitCode": 0,
+      "durationMs": 5837,
+      "outputTail": "Scope: 2 of 9 workspace projects\ncommons build$ rm -rf dist && tsc --project tsconfig.json\ndatabase build$ ./build.sh\ndatabase build: 🦔 > Clear dist directory..\ndatabase build: 🦔 > Compile to CJS..\ndatabase build: 🦔 > Compile to ESM..\ncommons build: Done\ndatabase build: 🦔 > Fix CJS package.json..\ndatabase build: 🦔 > Fix ESM package.json..\ndatabase build: 🦔 > Done!\ndatabase build: Done\n",
+      "outputDigest": "sha256:d214c3aa742cd9712960bc89131825db50c4ccd3ccc7ce479f9094f7bcdb57f1"
+    }
+  ],
+  "runs": [
+    {
+      "node": "test:backend/test/private-api/private-api.alias.e2e-spec.ts#Alias > DELETE ${PRIVATE_API_PREFIX}/alias/:alias > does not delete the alias > if it's an unknown alias",
+      "name": "Alias > DELETE ${PRIVATE_API_PREFIX}/alias/:alias > does not delete the alias > if it's an unknown alias",
+      "argv": [
+        "node",
+        "--experimental-vm-modules",
+        "../node_modules/jest/bin/jest.js",
+        "--config",
+        "jest-e2e.json",
+        "--runTestsByPath",
+        "test/private-api/private-api.alias.e2e-spec.ts",
+        "-t",
+        "^Alias DELETE .*/alias/:alias does not delete the alias if it's an unknown alias$",
+        "--ci",
+        "--runInBand",
+        "--coverage",
+        "--coverageReporters=json",
+        "--coverageDirectory={coverdir}",
+        "--json",
+        "--outputFile={result}"
+      ],
+      "startedAt": "2026-12-16T00:25:50.209Z",
+      "durationMs": 5908,
+      "exitCode": 1,
+      "signal": null,
+      "outcome": "failed",
+      "verdict": "fail",
+      "coverage": {
+        "mode": "istanbul-statements",
+        "profileDigest": "sha256:ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+        "blocks": 0,
+        "executedBlocks": 0,
+        "executed": {}
+      },
+      "outputTail": "FAIL test/private-api/private-api.alias.e2e-spec.ts\n  ● Test suite failed to run\n\n    Must use import to load ES Module: /tmp/claude-0/s/903454215489/scratchpad/ws-hedgedoc/workspaces/prj_80e83541e2984afc/389206fce19abb92c8a2490e0ae95c66f1ea0903/observe-84d8aff032a7-3/clone/node_modules/base32-encode/index.js\n\n    The file contains ESM syntax (import/export) that could not be executed as CommonJS. Either:\n      - Configure a transform (e.g. babel-jest) that compiles this file to CommonJS (see https://jestjs.io/docs/code-transformation)\n      - If the file is in \"node_modules\", allow it to be transformed by adjusting \"transformIgnorePatterns\" (see https://jestjs.io/docs/configuration#transformignorepatterns-arraystring)\n      - Use Node v24.9+ where Jest supports require(esm) natively (see https://jestjs.io/docs/ecmascript-modules#require-of-esm)\n\n    \u001b[0m \u001b[90m  7 |\u001b[39m \u001b[36mimport\u001b[39m { \u001b[33mFieldNameAlias\u001b[39m\u001b[33m,\u001b[39m \u001b[33mTableAlias\u001b[39m } \u001b[36mfrom\u001b[39m \u001b[32m'@hedgedoc/database'\u001b[39m\u001b[33m;\u001b[39m\n     \u001b[90m  8 |\u001b[39m \u001b[36mimport\u001b[39m { \u001b[33mInject\u001b[39m\u001b[33m,\u001b[39m \u001b[33mInjectable\u001b[39m } \u001b[36mfrom\u001b[39m \u001b[32m'@nestjs/common'\u001b[39m\u001b[33m;\u001b[39m\n    \u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m  9 |\u001b[39m \u001b[36mimport\u001b[39m base32Encode \u001b[36mfrom\u001b[39m \u001b[32m'base32-encode'\u001b[39m\u001b[33m;\u001b[39m\n     \u001b[90m    |\u001b[39m \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n     \u001b[90m 10 |\u001b[39m \u001b[36mimport\u001b[39m { \u001b[33mKnex\u001b[39m } \u001b[36mfrom\u001b[39m \u001b[32m'knex'\u001b[39m\u001b[33m;\u001b[39m\n     \u001b[90m 11 |\u001b[39m \u001b[36mimport\u001b[39m { \u001b[33mInjectConnection\u001b[39m } \u001b[36mfrom\u001b[39m \u001b[32m'nest-knexjs'\u001b[39m\u001b[33m;\u001b[39m\n     \u001b[90m 12 |\u001b[39m \u001b[36mimport\u001b[39m { randomBytes } \u001b[36mfrom\u001b[39m \u001b[32m'node:crypto'\u001b[39m\u001b[33m;\u001b[39m\u001b[0m\n\n      at createRequireEsmError (../node_modules/jest-runtime/build/index.js:452:17)\n      at Object.require (src/alias/alias.service.ts:9:1)\n      at Object.require (src/alias/alias.module.ts:8:1)\n      at Object.require (src/app.module.ts:15:1)\n      at Object.<anonymous> (test/private-api/private-api.alias.e2e-spec.ts:7:1)\n\nTest Suites: 1 failed, 1 total\nTests:       0 total\nSnapshots:   0 total\nTime:        5.598 s\nRan all test suites within paths \"test/private-api/private-api.alias.e2e-spec.ts\".\nTest results written to: ../../scratch/0.result.json\n",
+      "outputDigest": "sha256:b3c26a21c7cf6831b0dcd7a3a4feaa1275521550f013a39b4c24cbae4ee3d471"
+    },
+    {
+      "node": "test:backend/test/private-api/private-api.alias.e2e-spec.ts#Alias > DELETE ${PRIVATE_API_PREFIX}/alias/:alias > does not delete the alias > if it's primary",
+      "name": "Alias > DELETE ${PRIVATE_API_PREFIX}/alias/:alias > does not delete the alias > if it's primary",
+      "argv": [
+        "node",
+        "--experimental-vm-modules",
+        "../node_modules/jest/bin/jest.js",
+        "--config",
+        "jest-e2e.json",
+        "--runTestsByPath",
+        "test/private-api/private-api.alias.e2e-spec.ts",
+        "-t",
+        "^Alias DELETE .*/alias/:alias does not delete the alias if it's primary$",
+        "--ci",
+        "--runInBand",
+        "--coverage",
+        "--coverageReporters=json",
+        "--coverageDirectory={coverdir}",
+        "--json",
+        "--outputFile={result}"
+      ],
+      "startedAt": "2026-12-16T00:25:56.117Z",
+      "durationMs": 4134,
+      "exitCode": 1,
+      "signal": null,
+      "outcome": "failed",
+      "verdict": "fail",
+      "coverage": {
+        "mode": "istanbul-statements",
+        "profileDigest": "sha256:ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+        "blocks": 0,
+        "executedBlocks": 0,
+        "executed": {}
+      },
+      "outputTail": "FAIL test/private-api/private-api.alias.e2e-spec.ts\n  ● Test suite failed to run\n\n    Must use import to load ES Module: /tmp/claude-0/s/903454215489/scratchpad/ws-hedgedoc/workspaces/prj_80e83541e2984afc/389206fce19abb92c8a2490e0ae95c66f1ea0903/observe-84d8aff032a7-3/clone/node_modules/base32-encode/index.js\n\n    The file contains ESM syntax (import/export) that could not be executed as CommonJS. Either:\n      - Configure a transform (e.g. babel-jest) that compiles this file to CommonJS (see https://jestjs.io/docs/code-transformation)\n      - If the file is in \"node_modules\", allow it to be transformed by adjusting \"transformIgnorePatterns\" (see https://jestjs.io/docs/configuration#transformignorepatterns-arraystring)\n      - Use Node v24.9+ where Jest supports require(esm) natively (see https://jestjs.io/docs/ecmascript-modules#require-of-esm)\n\n    \u001b[0m \u001b[90m  7 |\u001b[39m \u001b[36mimport\u001b[39m { \u001b[33mFieldNameAlias\u001b[39m\u001b[33m,\u001b[39m \u001b[33mTableAlias\u001b[39m } \u001b[36mfrom\u001b[39m \u001b[32m'@hedgedoc/database'\u001b[39m\u001b[33m;\u001b[39m\n     \u001b[90m  8 |\u001b[39m \u001b[36mimport\u001b[39m { \u001b[33mInject\u001b[39m\u001b[33m,\u001b[39m \u001b[33mInjectable\u001b[39m } \u001b[36mfrom\u001b[39m \u001b[32m'@nestjs/common'\u001b[39m\u001b[33m;\u001b[39m\n    \u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m  9 |\u001b[39m \u001b[36mimport\u001b[39m base32Encode \u001b[36mfrom\u001b[39m \u001b[32m'base32-encode'\u001b[39m\u001b[33m;\u001b[39m\n     \u001b[90m    |\u001b[39m \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n     \u001b[90m 10 |\u001b[39m \u001b[36mimport\u001b[39m { \u001b[33mKnex\u001b[39m } \u001b[36mfrom\u001b[39m \u001b[32m'knex'\u001b[39m\u001b[33m;\u001b[39m\n     \u001b[90m 11 |\u001b[39m \u001b[36mimport\u001b[39m { \u001b[33mInjectConnection\u001b[39m } \u001b[36mfrom\u001b[39m \u001b[32m'nest-knexjs'\u001b[39m\u001b[33m;\u001b[39m\n     \u001b[90m 12 |\u001b[39m \u001b[36mimport\u001b[39m { randomBytes } \u001b[36mfrom\u001b[39m \u001b[32m'node:crypto'\u001b[39m\u001b[33m;\u001b[39m\u001b[0m\n\n      at createRequireEsmError (../node_modules/jest-runtime/build/index.js:452:17)\n      at Object.require (src/alias/alias.service.ts:9:1)\n      at Object.require (src/alias/alias.module.ts:8:1)\n      at Object.require (src/app.module.ts:15:1)\n      at Object.<anonymous> (test/private-api/private-api.alias.e2e-spec.ts:7:1)\n\nTest Suites: 1 failed, 1 total\nTests:       0 total\nSnapshots:   0 total\nTime:        3.868 s\nRan all test suites within paths \"test/private-api/private-api.alias.e2e-spec.ts\".\nTest results written to: ../../scratch/1.result.json\n",
+      "outputDigest": "sha256:d2b91e6612d66ebcb8afcdaa61f38efa4196c1c4e8c6fd0b4e1165deb6e7adb5"
+    },
+    {
+      "node": "test:backend/test/private-api/private-api.alias.e2e-spec.ts#Alias > DELETE ${PRIVATE_API_PREFIX}/alias/:alias > does not delete the alias > if the alias is forbidden",
+      "name": "Alias > DELETE ${PRIVATE_API_PREFIX}/alias/:alias > does not delete the alias > if the alias is forbidden",
+      "argv": [
+        "node",
+        "--experimental-vm-modules",
+        "../node_modules/jest/bin/jest.js",
+        "--config",
+        "jest-e2e.json",
+        "--runTestsByPath",
+        "test/private-api/private-api.alias.e2e-spec.ts",
+        "-t",
+        "^Alias DELETE .*/alias/:alias does not delete the alias if the alias is forbidden$",
+        "--ci",
+        "--runInBand",
+        "--coverage",
+        "--coverageReporters=json",
+        "--coverageDirectory={coverdir}",
+        "--json",
+        "--outputFile={result}"
+      ],
+      "startedAt": "2026-12-16T00:26:00.251Z",
+      "durationMs": 4302,
+      "exitCode": 1,
+      "signal": null,
+      "outcome": "failed",
+      "verdict": "fail",
+      "coverage": {
+        "mode": "istanbul-statements",
+        "profileDigest": "sha256:ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+        "blocks": 0,
+        "executedBlocks": 0,
+        "executed": {}
+      },
+      "outputTail": "FAIL test/private-api/private-api.alias.e2e-spec.ts\n  ● Test suite failed to run\n\n    Must use import to load ES Module: /tmp/claude-0/s/903454215489/scratchpad/ws-hedgedoc/workspaces/prj_80e83541e2984afc/389206fce19abb92c8a2490e0ae95c66f1ea0903/observe-84d8aff032a7-3/clone/node_modules/base32-encode/index.js\n\n    The file contains ESM syntax (import/export) that could not be executed as CommonJS. Either:\n      - Configure a transform (e.g. babel-jest) that compiles this file to CommonJS (see https://jestjs.io/docs/code-transformation)\n      - If the file is in \"node_modules\", allow it to be transformed by adjusting \"transformIgnorePatterns\" (see https://jestjs.io/docs/configuration#transformignorepatterns-arraystring)\n      - Use Node v24.9+ where Jest supports require(esm) natively (see https://jestjs.io/docs/ecmascript-modules#require-of-esm)\n\n    \u001b[0m \u001b[90m  7 |\u001b[39m \u001b[36mimport\u001b[39m { \u001b[33mFieldNameAlias\u001b[39m\u001b[33m,\u001b[39m \u001b[33mTableAlias\u001b[39m } \u001b[36mfrom\u001b[39m \u001b[32m'@hedgedoc/database'\u001b[39m\u001b[33m;\u001b[39m\n     \u001b[90m  8 |\u001b[39m \u001b[36mimport\u001b[39m { \u001b[33mInject\u001b[39m\u001b[33m,\u001b[39m \u001b[33mInjectable\u001b[39m } \u001b[36mfrom\u001b[39m \u001b[32m'@nestjs/common'\u001b[39m\u001b[33m;\u001b[39m\n    \u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m  9 |\u001b[39m \u001b[36mimport\u001b[39m base32Encode \u001b[36mfrom\u001b[39m \u001b[32m'base32-encode'\u001b[39m\u001b[33m;\u001b[39m\n     \u001b[90m    |\u001b[39m \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n     \u001b[90m 10 |\u001b[39m \u001b[36mimport\u001b[39m { \u001b[33mKnex\u001b[39m } \u001b[36mfrom\u001b[39m \u001b[32m'knex'\u001b[39m\u001b[33m;\u001b[39m\n     \u001b[90m 11 |\u001b[39m \u001b[36mimport\u001b[39m { \u001b[33mInjectConnection\u001b[39m } \u001b[36mfrom\u001b[39m \u001b[32m'nest-knexjs'\u001b[39m\u001b[33m;\u001b[39m\n     \u001b[90m 12 |\u001b[39m \u001b[36mimport\u001b[39m { randomBytes } \u001b[36mfrom\u001b[39m \u001b[32m'node:crypto'\u001b[39m\u001b[33m;\u001b[39m\u001b[0m\n\n      at createRequireEsmError (../node_modules/jest-runtime/build/index.js:452:17)\n      at Object.require (src/alias/alias.service.ts:9:1)\n      at Object.require (src/alias/alias.module.ts:8:1)\n      at Object.require (src/app.module.ts:15:1)\n      at Object.<anonymous> (test/private-api/private-api.alias.e2e-spec.ts:7:1)\n\nTest Suites: 1 failed, 1 total\nTests:       0 total\nSnapshots:   0 total\nTime:        4.03 s\nRan all test suites within paths \"test/private-api/private-api.alias.e2e-spec.ts\".\nTest results written to: ../../scratch/2.result.json\n",
+      "outputDigest": "sha256:31deada1350134fce88ee2d298be8f10a3184efe5ccce97c63086314a9f83693"
+    },
+    {
+      "node": "test:backend/test/private-api/private-api.alias.e2e-spec.ts#Alias > DELETE ${PRIVATE_API_PREFIX}/alias/:alias > does not delete the alias > if the user does not own the note",
+      "name": "Alias > DELETE ${PRIVATE_API_PREFIX}/alias/:alias > does not delete the alias > if the user does not own the note",
+      "argv": [
+        "node",
+        "--experimental-vm-modules",
+        "../node_modules/jest/bin/jest.js",
+        "--config",
+        "jest-e2e.json",
+        "--runTestsByPath",
+        "test/private-api/private-api.alias.e2e-spec.ts",
+        "-t",
+        "^Alias DELETE .*/alias/:alias does not delete the alias if the user does not own the note$",
+        "--ci",
+        "--runInBand",
+        "--coverage",
+        "--coverageReporters=json",
+        "--coverageDirectory={coverdir}",
+        "--json",
+        "--outputFile={result}"
+      ],
+      "startedAt": "2026-12-16T00:26:04.553Z",
+      "durationMs": 4352,
+      "exitCode": 1,
+      "signal": null,
+      "outcome": "failed",
+      "verdict": "fail",
+      "coverage": {
+        "mode": "istanbul-statements",
+        "profileDigest": "sha256:ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+        "blocks": 0,
+        "executedBlocks": 0,
+        "executed": {}
+      },
+      "outputTail": "FAIL test/private-api/private-api.alias.e2e-spec.ts\n  ● Test suite failed to run\n\n    Must use import to load ES Module: /tmp/claude-0/s/903454215489/scratchpad/ws-hedgedoc/workspaces/prj_80e83541e2984afc/389206fce19abb92c8a2490e0ae95c66f1ea0903/observe-84d8aff032a7-3/clone/node_modules/base32-encode/index.js\n\n    The file contains ESM syntax (import/export) that could not be executed as CommonJS. Either:\n      - Configure a transform (e.g. babel-jest) that compiles this file to CommonJS (see https://jestjs.io/docs/code-transformation)\n      - If the file is in \"node_modules\", allow it to be transformed by adjusting \"transformIgnorePatterns\" (see https://jestjs.io/docs/configuration#transformignorepatterns-arraystring)\n      - Use Node v24.9+ where Jest supports require(esm) natively (see https://jestjs.io/docs/ecmascript-modules#require-of-esm)\n\n    \u001b[0m \u001b[90m  7 |\u001b[39m \u001b[36mimport\u001b[39m { \u001b[33mFieldNameAlias\u001b[39m\u001b[33m,\u001b[39m \u001b[33mTableAlias\u001b[39m } \u001b[36mfrom\u001b[39m \u001b[32m'@hedgedoc/database'\u001b[39m\u001b[33m;\u001b[39m\n     \u001b[90m  8 |\u001b[39m \u001b[36mimport\u001b[39m { \u001b[33mInject\u001b[39m\u001b[33m,\u001b[39m \u001b[33mInjectable\u001b[39m } \u001b[36mfrom\u001b[39m \u001b[32m'@nestjs/common'\u001b[39m\u001b[33m;\u001b[39m\n    \u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m  9 |\u001b[39m \u001b[36mimport\u001b[39m base32Encode \u001b[36mfrom\u001b[39m \u001b[32m'base32-encode'\u001b[39m\u001b[33m;\u001b[39m\n     \u001b[90m    |\u001b[39m \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n     \u001b[90m 10 |\u001b[39m \u001b[36mimport\u001b[39m { \u001b[33mKnex\u001b[39m } \u001b[36mfrom\u001b[39m \u001b[32m'knex'\u001b[39m\u001b[33m;\u001b[39m\n     \u001b[90m 11 |\u001b[39m \u001b[36mimport\u001b[39m { \u001b[33mInjectConnection\u001b[39m } \u001b[36mfrom\u001b[39m \u001b[32m'nest-knexjs'\u001b[39m\u001b[33m;\u001b[39m\n     \u001b[90m 12 |\u001b[39m \u001b[36mimport\u001b[39m { randomBytes } \u001b[36mfrom\u001b[39m \u001b[32m'node:crypto'\u001b[39m\u001b[33m;\u001b[39m\u001b[0m\n\n      at createRequireEsmError (../node_modules/jest-runtime/build/index.js:452:17)\n      at Object.require (src/alias/alias.service.ts:9:1)\n      at Object.require (src/alias/alias.module.ts:8:1)\n      at Object.require (src/app.module.ts:15:1)\n      at Object.<anonymous> (test/private-api/private-api.alias.e2e-spec.ts:7:1)\n\nTest Suites: 1 failed, 1 total\nTests:       0 total\nSnapshots:   0 total\nTime:        4.103 s\nRan all test suites within paths \"test/private-api/private-api.alias.e2e-spec.ts\".\nTest results written to: ../../scratch/3.result.json\n",
+      "outputDigest": "sha256:4db9e5bd6b6868d2d30062666eeb1cbe5977c38dbc11b76da53b5a810e32ef8e"
+    },
+    {
+      "node": "test:backend/test/private-api/private-api.alias.e2e-spec.ts#Alias > DELETE ${PRIVATE_API_PREFIX}/alias/:alias > does not delete the alias > if the user is not logged in",
+      "name": "Alias > DELETE ${PRIVATE_API_PREFIX}/alias/:alias > does not delete the alias > if the user is not logged in",
+      "argv": [
+        "node",
+        "--experimental-vm-modules",
+        "../node_modules/jest/bin/jest.js",
+        "--config",
+        "jest-e2e.json",
+        "--runTestsByPath",
+        "test/private-api/private-api.alias.e2e-spec.ts",
+        "-t",
+        "^Alias DELETE .*/alias/:alias does not delete the alias if the user is not logged in$",
+        "--ci",
+        "--runInBand",
+        "--coverage",
+        "--coverageReporters=json",
+        "--coverageDirectory={coverdir}",
+        "--json",
+        "--outputFile={result}"
+      ],
+      "startedAt": "2026-12-16T00:26:08.906Z",
+      "durationMs": 4596,
+      "exitCode": 1,
+      "signal": null,
+      "outcome": "failed",
+      "verdict": "fail",
+      "coverage": {
+        "mode": "istanbul-statements",
+        "profileDigest": "sha256:ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+        "blocks": 0,
+        "executedBlocks": 0,
+        "executed": {}
+      },
+      "outputTail": "FAIL test/private-api/private-api.alias.e2e-spec.ts\n  ● Test suite failed to run\n\n    Must use import to load ES Module: /tmp/claude-0/s/903454215489/scratchpad/ws-hedgedoc/workspaces/prj_80e83541e2984afc/389206fce19abb92c8a2490e0ae95c66f1ea0903/observe-84d8aff032a7-3/clone/node_modules/base32-encode/index.js\n\n    The file contains ESM syntax (import/export) that could not be executed as CommonJS. Either:\n      - Configure a transform (e.g. babel-jest) that compiles this file to CommonJS (see https://jestjs.io/docs/code-transformation)\n      - If the file is in \"node_modules\", allow it to be transformed by adjusting \"transformIgnorePatterns\" (see https://jestjs.io/docs/configuration#transformignorepatterns-arraystring)\n      - Use Node v24.9+ where Jest supports require(esm) natively (see https://jestjs.io/docs/ecmascript-modules#require-of-esm)\n\n    \u001b[0m \u001b[90m  7 |\u001b[39m \u001b[36mimport\u001b[39m { \u001b[33mFieldNameAlias\u001b[39m\u001b[33m,\u001b[39m \u001b[33mTableAlias\u001b[39m } \u001b[36mfrom\u001b[39m \u001b[32m'@hedgedoc/database'\u001b[39m\u001b[33m;\u001b[39m\n     \u001b[90m  8 |\u001b[39m \u001b[36mimport\u001b[39m { \u001b[33mInject\u001b[39m\u001b[33m,\u001b[39m \u001b[33mInjectable\u001b[39m } \u001b[36mfrom\u001b[39m \u001b[32m'@nestjs/common'\u001b[39m\u001b[33m;\u001b[39m\n    \u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m  9 |\u001b[39m \u001b[36mimport\u001b[39m base32Encode \u001b[36mfrom\u001b[39m \u001b[32m'base32-encode'\u001b[39m\u001b[33m;\u001b[39m\n     \u001b[90m    |\u001b[39m \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n     \u001b[90m 10 |\u001b[39m \u001b[36mimport\u001b[39m { \u001b[33mKnex\u001b[39m } \u001b[36mfrom\u001b[39m \u001b[32m'knex'\u001b[39m\u001b[33m;\u001b[39m\n     \u001b[90m 11 |\u001b[39m \u001b[36mimport\u001b[39m { \u001b[33mInjectConnection\u001b[39m } \u001b[36mfrom\u001b[39m \u001b[32m'nest-knexjs'\u001b[39m\u001b[33m;\u001b[39m\n     \u001b[90m 12 |\u001b[39m \u001b[36mimport\u001b[39m { randomBytes } \u001b[36mfrom\u001b[39m \u001b[32m'node:crypto'\u001b[39m\u001b[33m;\u001b[39m\u001b[0m\n\n      at createRequireEsmError (../node_modules/jest-runtime/build/index.js:452:17)\n      at Object.require (src/alias/alias.service.ts:9:1)\n      at Object.require (src/alias/alias.module.ts:8:1)\n      at Object.require (src/app.module.ts:15:1)\n      at Object.<anonymous> (test/private-api/private-api.alias.e2e-spec.ts:7:1)\n\nTest Suites: 1 failed, 1 total\nTests:       0 total\nSnapshots:   0 total\nTime:        4.205 s\nRan all test suites within paths \"test/private-api/private-api.alias.e2e-spec.ts\".\nTest results written to: ../../scratch/4.result.json\n",
+      "outputDigest": "sha256:a0fcf91316b6bc1dc846f4a367a3f27263407faa20951d395dd729334d178119"
+    }
+  ],
+  "scope": {
+    "provesSemantics": false,
+    "provesAuthorization": false,
+    "provesProductionBehavior": false
+  },
+  "digest": "sha256:41d51725cd3f6c031dff67d50146e52747ea7c2fd9438ca124f713fa253e897b"
+}

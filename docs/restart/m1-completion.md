@@ -1,8 +1,8 @@
 # M1 completion: evidence-grounded investigation, runtime proof, a second application
 
-Milestone M1, "an application that can explain itself", is complete on Memos (Go) and HedgeDoc (TypeScript), with one
-exception: no **approved** test run on HedgeDoc. That approval is a person's to grant, and AppWorks did not grant it itself
-(§4). Each claim below is marked **implemented** (code exists), **tested** (an automated test fails if it breaks; mutants
+Milestone M1, "an application that can explain itself", is complete on Memos (Go) and HedgeDoc (TypeScript), including
+approved runtime evidence on both. On HedgeDoc it took four approved runs: the first three failed for reasons in the
+runner, fixed in turn and kept as evidence (§4). Each claim below is marked **implemented** (code exists), **tested** (an automated test fails if it breaks; mutants
 listed) or **demonstrated** (run on a real application, with the artifact committed).
 
 ## 1. What was delivered
@@ -10,7 +10,7 @@ listed) or **demonstrated** (run on a real application, with the artifact commit
 | Part | Implemented | Tested | Demonstrated |
 |---|---|---|---|
 | **A. Path-aware citations** (spec §5a): file, revision, line, enclosing function, relation (handler, direct, transitive, conditional, dispatch, uncertain, unreached, test, outside-function, no-call-graph); off-path refused, uncertain kept as uncertain | yes | 17 adversarial tests (`paths.test.ts`) + TS fixture (`ts-program.test.ts`); mutants caught (unreached-reject, nesting, value-naming, table constants, route literal, per-operation call graph, reach depth) | Memos: `reaction_service.go:171` refused (off-path), `memo_service_converter.go:186` + dispatch accepted; HedgeDoc: on-path accepted, `addAlias` refused |
-| **B. Approved runtime evidence** (spec §5b): plan → `run-tests` approval of its digest → fresh clone, listed environment only → immutable digest-identified artifact; failures kept; "tests passed" separate from "code exercised"; `dynamic` status | yes, Go and jest | `observe.test.ts` (approval required, subject mismatch, consumed, no env inheritance, clone removed, failing run kept, covered-by only when passed and handler ran); `runtime.test.ts` (profiles, Istanbul, verdicts) | Memos: 5 approved tests passed and executed the handler (`extractions/memos-reactions/observations/`); HedgeDoc: **plan only** |
+| **B. Approved runtime evidence** (spec §5b): plan → `run-tests` approval of its digest → fresh clone, listed environment only → immutable digest-identified artifact; failures kept; "tests passed" separate from "code exercised"; `dynamic` status | yes, Go and jest | `observe.test.ts` (approval required, subject mismatch, consumed, no env inheritance, clone removed, failing run kept, covered-by only when passed and handler ran); `runtime.test.ts` (profiles, Istanbul, verdicts) | Memos: 5 approved tests passed and executed the handler (`extractions/memos-reactions/observations/`); HedgeDoc: 5 approved tests passed on Node 24.22.3 and executed the handler; per test, 13–19 of the 19 reached functions executed (`docs/restart/evidence/hedgedoc/runtime-evidence-4-passed.json`, `trace-delete-alias.txt`) |
 | **C. Investigator evaluation** (workspace spec §8c) | yes | `evaluate.test.ts` (6 tests, 4 mutants caught) | 3 controlled runs + live 1 re-scored (`extractions/memos-reactions/evaluation/`) |
 | **D. Second application** (spec §5c) | TS program analyzer, graph join, TS runtime plan | `ts-program.test.ts` (NestJS fixture: routes and prefixes, DI calls, interface dispatch, nesting, tables, guards, tests, path checks) | HedgeDoc: map, graph, live investigation, incremental re-analysis (`docs/restart/evidence/hedgedoc/`) |
 | Provenance semantics | statuses (observed, inferred, dynamic, tested, agent, unknown, contradictory) per evidence record; the graph keeps static, test, runtime, agent and human-reviewed evidence apart | `graph.test.ts`, `runtime.test.ts` | both apps |
@@ -38,13 +38,49 @@ owner check the analyzer does not see.
 
 ## 4. Not done, and why
 
-- **No approved HedgeDoc test run.** The plan is ready (`docs/restart/evidence/hedgedoc/observation-plan.json`, subject
-  `sha256:d07c520d…`). Approving it is a person's decision: the approval is what authorizes running the application's code,
-  and AppWorks did not grant it itself. After approval: `project observe`, then `project map`.
+- **HedgeDoc runtime took four approved runs.** The first three failed for reasons in AppWorks's TypeScript runner, not in
+  HedgeDoc. Each failure is kept as runtime evidence in `docs/restart/evidence/hedgedoc/`:
+  1. Plan `sha256:d07c520d…`: the install failed (`ERR_PNPM_NO_OFFLINE_META`). The run's fresh HOME had no pnpm metadata
+     cache (`runtime-evidence-1-install-failed.json`). Fix: the plan names the cache (`--cache-dir`).
+  2. Plan `sha256:053bafdd…`: install and dependency builds passed. Each test then failed in 26 ms because jest was not in
+     `backend/node_modules`: HedgeDoc uses `nodeLinker: hoisted` (`runtime-evidence-2-jest-path.json`). Fix: under a
+     hoisted linker, the plan runs jest from the workspace root's `node_modules`.
+
+  3. Plan `sha256:84d8aff0…`: all 5 runs started, and each suite failed to load (`Must use import to load ES Module:
+     base32-encode`). The plan ran Node 22, while HedgeDoc's `.nvmrc` pins 24.20.0 (`runtime-evidence-3-node-version.json`).
+     That run recorded the tests as `failed`, which was wrong: no test ran. Two fixes. A suite that fails to load is now
+     `incomplete`, with jest's reason in the note (`jestSuiteError`); only a failed assertion is `failed`. And the plan
+     now runs the node the repository pins (`nodeTool`: same major, at or above the pin, from `APPWORKS_NODE` or the node
+     running AppWorks). With no such node, the plan is refused rather than run on another version.
+
+  4. Plan `sha256:8e8262aa…` (Node 24.22.3): install 5 s, dependency builds 9 s. All 5 tests passed, each selecting
+     exactly its one test (the other 26 in the file are skipped), with Istanbul coverage (`runtime-evidence-4-passed.json`,
+     runtime `sha256:2cb4b684…`). Per test, the trace names the reached functions that executed. Only "if it's primary"
+     gets past the ownership check and executes all 19, including `AliasService.removeAlias`'s body. "Not logged in"
+     executes 13 and never reaches `getNoteIdAndCheckIfUserCanEditAliases`. As everywhere, coverage proves code ran,
+     not that the authorization is correct.
+
+  These defects were found by real runs. Node selection and the suite-load verdict now have unit tests; the TypeScript
+  plan builder as a whole still has none.
 - The evaluation reference is not confirmed by a person.
 - One investigation run on HedgeDoc; reliability there is not measured.
-- The FeltKit port (task: after M1, agreed): AppWorks uses `@feltdb/core` 0.27.0 directly, the version `@feltdb/feltkit`
-  0.6.7 requires; migrating the workspace onto FeltKit is the next milestone.
+- **The FeltKit port was attempted and not made.** FeltKit 0.6.7 is an app framework that owns one FeltDB instance. It
+  does not fit what AppWorks keeps on `@feltdb/core` without changing behavior that must be kept. Observed in a probe:
+  - a running FeltKit holds the state directory exclusively, so a second process opening it `shared` (as the CLI next to
+    `serve`, and the recipe workers, do) gets `STATE_LOCKED`;
+  - FeltKit rejects the existing collection names (`Project`: "must start with a lowercase letter").
+
+  Read in its code:
+  - `insert` always generates the id, while AppWorks's ids are deterministic and carry meaning (an approval id from its
+    subject digest; a create-once run id per attempt; numbered stage events);
+  - FeltKit's approvals are an agent-proposal review with a 24-hour expiry, not an approval bound to one exact digest;
+  - it brings `@appport/core`, `@appport/services` and a second HTTP server, which the boundary rule for
+    `@appport/workspace` forbids (`boundary:check` fails);
+  - it declares `engines.node >=26`, while this repository runs Node 22.
+
+  `@feltdb/core` is already 0.27.0, the latest, and inside FeltKit's range, so nothing was changed. A port would need
+  upstream FeltKit changes first: a shared multi-process access mode, a create-only insert with a caller's id, and the
+  existing collection names or an explicit migration. It would also need a deliberate change to the boundary rule.
 
 ## 5. Prioritized gaps
 

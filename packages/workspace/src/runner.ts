@@ -12,7 +12,7 @@ import { spawn, type ChildProcessByStdio } from "node:child_process";
 import type { Readable } from "node:stream";
 import { createHash } from "node:crypto";
 import { existsSync, lstatSync, mkdirSync, readFileSync, readdirSync } from "node:fs";
-import { join, relative, resolve } from "node:path";
+import { delimiter, join, relative, resolve } from "node:path";
 import { WorkspaceError } from "./model.js";
 
 export interface ExtractionEntry {
@@ -202,15 +202,55 @@ export async function goCaches(cwd: string): Promise<{ GOMODCACHE: string; GOCAC
 
 /**
  * The pnpm a TypeScript observation runs (`APPWORKS_PNPM`: a pnpm executable or its `pnpm.cjs`; else `pnpm` on PATH),
- * as an argv prefix, and its package store: the plan names both, so the install reads only that store.
+ * as an argv prefix, its package store and its registry-metadata cache: the plan names all three, so the install reads only
+ * that store, and `--offline` can resolve from that cache although the run's HOME is a fresh, empty directory.
  */
-export async function pnpmTool(cwd: string, configured = process.env.APPWORKS_PNPM): Promise<{ argv: string[]; store: string; version: string }> {
+export async function pnpmTool(cwd: string, configured = process.env.APPWORKS_PNPM): Promise<{ argv: string[]; store: string; cache: string; version: string }> {
   const argv = configured ? (/\.c?js$/.test(configured) ? [process.execPath, configured] : [configured]) : ["pnpm"];
   const env = { PATH: process.env.PATH ?? "", HOME: process.env.HOME ?? cwd };
   const version = await collect(spawn(argv[0]!, [...argv.slice(1), "--version"], { cwd, env, stdio: ["ignore", "pipe", "pipe"] }), { timeoutMs: 60_000 }, "pnpm --version");
   const store = await collect(spawn(argv[0]!, [...argv.slice(1), "store", "path"], { cwd, env, stdio: ["ignore", "pipe", "pipe"] }), { timeoutMs: 60_000 }, "pnpm store path");
+  const cacheDir = await collect(spawn(argv[0]!, [...argv.slice(1), "config", "get", "cache-dir"], { cwd, env, stdio: ["ignore", "pipe", "pipe"] }), { timeoutMs: 60_000 }, "pnpm config get cache-dir");
   if (version.exitCode !== 0 || store.exitCode !== 0) throw new WorkspaceError("RUNNER_FAILED", `pnpm is not usable: ${(version.output + store.output).slice(-500)}`);
-  return { argv, store: store.output.trim().split("\n").pop()!, version: version.output.trim() };
+  // pnpm's default when unset: $XDG_CACHE_HOME/pnpm, else ~/.cache/pnpm.
+  const configuredCache = cacheDir.exitCode === 0 ? cacheDir.output.trim().split("\n").pop()! : "";
+  const cache = configuredCache && configuredCache !== "undefined" ? configuredCache : join(process.env.XDG_CACHE_HOME || join(env.HOME, ".cache"), "pnpm");
+  return { argv, store: store.output.trim().split("\n").pop()!, cache, version: version.output.trim() };
+}
+
+/**
+ * The node a TypeScript observation runs, chosen by the repository's own pin (`.nvmrc` or `.node-version`, in the package
+ * directory or the root): the first candidate of the same major version, at or above the pin. Candidates: the node
+ * executables in `APPWORKS_NODE` (separated like PATH), then the node running AppWorks. Without a pin, the latter.
+ * Undefined `node` means no candidate satisfies the pin; the plan must not run on a node the repository does not ask for.
+ */
+export async function nodeTool(root: string, pkg: string, configured = process.env.APPWORKS_NODE): Promise<{ pin?: string; pinFile?: string; node?: { path: string; version: string }; candidates: Array<{ path: string; version: string }> }> {
+  let pin: string | undefined;
+  let pinFile: string | undefined;
+  for (const dir of pkg ? [pkg, ""] : [""]) {
+    for (const f of [".nvmrc", ".node-version"]) {
+      const file = join(root, dir, f);
+      if (!pin && existsSync(file)) {
+        pin = readFileSync(file, "utf8").trim().replace(/^v/, "");
+        pinFile = dir ? `${dir}/${f}` : f;
+      }
+    }
+  }
+  const paths = [...(configured ? configured.split(delimiter).filter(Boolean) : []), process.execPath];
+  const candidates: Array<{ path: string; version: string }> = [];
+  for (const path of [...new Set(paths)]) {
+    const r = await collect(spawn(path, ["--version"], { cwd: root, env: { PATH: process.env.PATH ?? "" }, stdio: ["ignore", "pipe", "pipe"] }), { timeoutMs: 60_000 }, "node --version").catch(() => undefined);
+    if (r?.exitCode === 0) candidates.push({ path, version: r.output.trim().replace(/^v/, "") });
+  }
+  const parts = (v: string) => v.split(".").map((x) => Number.parseInt(x, 10) || 0);
+  const satisfies = (v: string, want: string) => {
+    const [a, b] = [parts(v), parts(want)];
+    if (a[0] !== b[0]) return false;
+    for (let i = 1; i < 3; i++) if ((a[i] ?? 0) !== (b[i] ?? 0)) return (a[i] ?? 0) > (b[i] ?? 0);
+    return true;
+  };
+  const node = pin && /^\d/.test(pin) ? candidates.find((c) => satisfies(c.version, pin!)) : candidates.find((c) => c.path === process.execPath);
+  return { ...(pin ? { pin } : {}), ...(pinFile ? { pinFile } : {}), ...(node ? { node } : {}), candidates };
 }
 
 export interface ObservedRun {
