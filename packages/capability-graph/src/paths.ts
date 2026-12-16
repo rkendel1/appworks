@@ -157,6 +157,47 @@ function unreachedOrUncertain(g: GraphView, operation: string, fn: string, reach
   return { relation: "unreached", note: `no resolved call path from the handler of ${operation} reaches ${fn}, and none of the ${unresolved.length} unresolved call sites on its path names ${name}${reachedElsewhere}` };
 }
 
+export interface DeclaredInput {
+  name: string;
+  /** Where a function on the operation's path names the field (first such line), or nothing: declared, never named. */
+  namedAt?: { path: string; line: number; function: string; text: string };
+}
+
+/**
+ * The operation's declared request fields, and for each the first line of a function on its path (the handler and every
+ * function it reaches) that names it: `page_size`, `pageSize`, `PageSize`, `GetPageSize()`. A name is not data flow: a
+ * named field may still be ignored, but a field no function on the path names is not read by this operation's code as
+ * the call graph has it (unresolved calls may still read it). Undefined when the graph records no declared request.
+ */
+export function declaredInputs(g: GraphView, repo: string, operation: string): DeclaredInput[] | undefined {
+  const ix = indexOf(g);
+  const inputs = ix.node.get(operation)?.attributes.inputs as { fields: Array<{ name: string; jsonName?: string }> } | undefined;
+  if (!inputs?.fields.length) return undefined;
+  const handler = ix.handler.get(operation);
+  const reached = [...new Set([...(handler ? [handler] : []), ...g.edges.filter((e) => e.kind === "reaches" && e.from === operation).map((e) => e.to)])];
+  const bodies = reached.flatMap((id) => {
+    const n = ix.node.get(id);
+    const r = n?.attributes.range as { startLine: number; endLine: number } | undefined;
+    const path = n?.attributes.path as string | undefined;
+    if (!r || !path) return [];
+    try {
+      return [{ id, path, start: r.startLine, lines: readRepositoryFile(repo, path).split("\n").slice(r.startLine - 1, r.endLine) }];
+    } catch {
+      return [];
+    }
+  });
+  const pascal = (x: string) => x.split(/[_-]/).map((w) => (w ? w[0]!.toUpperCase() + w.slice(1) : w)).join("");
+  return inputs.fields.map((f) => {
+    const camel = f.jsonName ?? pascal(f.name).replace(/^./, (c) => c.toLowerCase());
+    const forms = [...new Set([f.name, camel, pascal(f.name)])].map((x) => x.replace(/[$]/g, "\\$"));
+    const re = new RegExp(`(^|[^A-Za-z0-9_])(Get)?(${forms.join("|")})([^A-Za-z0-9_]|$)`);
+    for (const b of bodies)
+      for (let i = 0; i < b.lines.length; i++)
+        if (re.test(b.lines[i]!) && !/^\s*(\/\/|\*|\/\*)/.test(b.lines[i]!)) return { name: f.name, namedAt: { path: b.path, line: b.start + i, function: b.id, text: b.lines[i]!.trim().slice(0, 200) } };
+    return { name: f.name };
+  });
+}
+
 const sha = (text: string) => `sha256:${createHash("sha256").update(text).digest("hex")}`;
 
 /** Resolves a citation that already holds textually: its file, revision, enclosing function and place on the subject's path. */
@@ -262,6 +303,10 @@ export function claimProblems(g: GraphView, repo: string, f: Finding, rs: Citati
     const testPath = testNode?.attributes.path as string | undefined;
     const exercises = rs.filter((r) => r.relation === "test" && (!testPath || r.path === testPath) && callsOperation(g, f.subject, opName, lineOf(repo, r.path, r.line)));
     if (!exercises.length) reject.push(`no cited line of ${testPath ?? "the test"} calls ${opName} (or its handler, or requests its route)`);
+    // Contradicted by runtime evidence: the test ran in an approved run and no run of it passed while executing the handler.
+    const lastRun = testNode?.attributes.lastRun as { outcome: string; runtime: string } | undefined;
+    const exercised = g.edges.some((e) => e.kind === "covered-by" && e.from === f.subject && e.to === testNode?.id && e.attributes.exercised);
+    if (testNode && lastRun && !exercised) reject.push(`contradicted by runtime evidence: ${testNode.id} ran in an approved run (${lastRun.runtime}) and ${lastRun.outcome === "passed" ? "passed without executing this operation's handler" : lastRun.outcome}`);
   }
   if (f.relation === "reaches" || f.relation === "calls") {
     const target = typeof f.object === "string" ? f.object : undefined;
@@ -271,6 +316,10 @@ export function claimProblems(g: GraphView, repo: string, f: Finding, rs: Citati
       if (p.relation === "uncertain") uncertain.push(`${target}: ${p.note}`);
     }
   }
+  // A declaration (a request field, a schema, a constant) shows what a caller may send or what exists, not what this
+  // operation does: a relationship resting on declarations alone is not established.
+  if (!onPath.length && f.relation !== "guarded-by" && f.relation !== "covered-by" && rs.some((r) => r.relation === "outside-function") && !reject.length)
+    uncertain.push("every cited line is a declaration outside any function (a request field, a schema, a constant): it shows what exists, not that this operation uses it; cite the code on this operation's path that does");
   if (!onPath.length && !rs.some((r) => r.relation === "outside-function" || r.relation === "test") && !uncertain.length && !reject.length) reject.push("no citation is on this operation's path");
   return { reject, uncertain };
 }

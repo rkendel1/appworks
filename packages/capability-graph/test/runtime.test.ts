@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { assessRepository, type ApplicationAssessment } from "@appport/assessment";
-import { buildGraph, goTestVerdict, jestSuiteError, jestVerdict, parseIstanbulCoverage, locateCallSites, outcomeOf, parseGoCoverProfile, RUNTIME_EVIDENCE_FORMAT, sealRuntime, traceLines, type CallSites, type RuntimeEvidence, type TestRun } from "../src/index.js";
+import { buildGraph, goTestVerdict, jestAssertions, jestSuiteError, jestVerdict, parseIstanbulCoverage, locateCallSites, outcomeOf, parseGoCoverProfile, RUNTIME_EVIDENCE_FORMAT, sealRuntime, traceLines, type CallSites, type RuntimeEvidence, type TestRun } from "../src/index.js";
 import { notesApp } from "./notes-app.js";
 
 const GET = "operation:notes.api.NoteService.GetNote";
@@ -79,6 +79,44 @@ describe("joining runtime evidence to the graph", () => {
     }
   });
 
+  it("records what a test asserts and whether it held, and keeps a probe's run apart from the application's tests", () => {
+    const h = handlerLines();
+    const ran = { "server/api/service.go": [[h.startLine, h.startLine + 2]] as Array<[number, number]> };
+    const expects = [{ line: 12, text: "await agent.delete(url).expect(404);", status: 404 }];
+    const held = run({ expects, assertions: [{ name: "TestGetNote", status: "passed" }] }, ran);
+    const probe = run({ node: "probe:server/api/probe_test.go#TestProbe", name: "TestProbe", origin: "probe", outcome: "failed", verdict: "fail", exitCode: 1, expects: [{ line: 3, text: "expect(diff).toEqual({})" }], assertions: [{ name: "TestProbe", status: "failed", failure: "Expected: {} Received: {alias: …}" }] }, ran);
+    const g = buildGraph({ assessment, repo: app.repo, callSites, runtime: [evidence([held, probe])] });
+    const kinds = g.evidence.filter((e) => e.subject === GET).map((e) => e.kind);
+    expect(kinds).toContain("runtime.assertions-held");
+    expect(kinds).toContain("runtime.assertion-failed");
+    expect(g.evidence.find((e) => e.kind === "runtime.assertions-held")!.statement).toMatch(/expect\(404\)/);
+    expect(g.evidence.find((e) => e.kind === "runtime.assertion-failed")!.statement).toMatch(/^AppWorks probe TestProbe failed an assertion: Expected: \{\}/);
+    // A probe is not one of the application's tests: no node, no covered-by, even when it executed the handler.
+    expect(g.nodes.some((n) => n.id.startsWith("probe:"))).toBe(false);
+    expect(g.edges.some((e) => e.kind === "covered-by" && e.to.startsWith("probe:"))).toBe(false);
+    expect(g.evidence.find((e) => e.subject === probe.node)!.kind).toBe("runtime.probe-run.failed");
+    const trace = traceLines(g, GET).join("\n");
+    expect(trace).toMatch(/\[AppWorks probe\] TestProbe: failed.*1 assertion\(s\) failed/);
+    expect(trace).toMatch(/\[held\] TestGetNote passed: each assertion it reached held/);
+    // A passing probe that ran the handler is not application coverage either, and is no unknown.
+    const g2 = buildGraph({ assessment, repo: app.repo, callSites, runtime: [evidence([run({ node: "probe:x#P", name: "P", origin: "probe" }, ran)])] });
+    expect(g2.edges.some((e) => e.kind === "covered-by" && e.attributes.exercised)).toBe(false);
+    expect(g2.unknowns.some((u) => u.subject === GET && /AppWorks probe P/.test(g2.evidence.find((e) => e.id === u.evidence)!.statement))).toBe(false);
+  });
+
+  it("gives a test's lastRun from its latest run, whatever the order of the evidence's digests", () => {
+    const h = handlerLines();
+    const earlier = evidence([run({ startedAt: "2026-12-15T00:00:00Z", outcome: "not-run", verdict: "none", exitCode: null, note: "preparation step install failed" }, {})], { approval: "a1" });
+    for (let n = 0; n < 8; n++) {
+      // Later evidence with a digest both below and above the earlier one's.
+      const later = evidence([run({ startedAt: "2026-12-15T01:00:00Z" }, { "server/api/service.go": [[h.startLine, h.startLine]] })], { approval: `a2-${n}` });
+      for (const runtime of [[earlier, later], [later, earlier]]) {
+        const g = buildGraph({ assessment, repo: app.repo, callSites, runtime });
+        expect(g.nodes.find((x) => x.id === TEST)!.attributes.lastRun).toEqual({ outcome: "passed", runtime: later.digest });
+      }
+    }
+  });
+
   it("refuses runtime evidence that is tampered with, of another revision, or of another assessment", () => {
     const good = evidence([run({}, {})]);
     expect(() => buildGraph({ assessment, repo: app.repo, runtime: [{ ...good, runs: [] }] })).toThrow(/intact/);
@@ -110,6 +148,9 @@ describe("jest runtime evidence", () => {
     const loadFailure = JSON.stringify({ testResults: [{ status: "failed", message: "  \u001b[1m● Test suite failed to run\u001b[22m\n\n    Must use import to load ES Module: x.js\n", assertionResults: [] }] });
     expect(jestSuiteError(loadFailure)).toBe("the test suite failed to load, so no test ran: ● Test suite failed to run Must use import to load ES Module: x.js");
     expect(jestSuiteError(result(["passed", "failed"]))).toBeUndefined();
+    const named = JSON.stringify({ testResults: [{ status: "failed", assertionResults: [{ fullName: "A > b", status: "failed", failureMessages: ["\u001b[31mexpected 404\u001b[39m got 500"] }, { fullName: "A > c", status: "pending" }, { fullName: "A > d", status: "passed" }] }] });
+    expect(jestAssertions(named)).toEqual([{ name: "A > b", status: "failed", failure: "expected 404 got 500" }, { name: "A > d", status: "passed" }]);
+    expect(jestAssertions("not json")).toEqual([]);
     expect(jestVerdict("not json")).toBe("none");
     expect(outcomeOf(0, false, jestVerdict(result([])))).toBe("not-run");
   });

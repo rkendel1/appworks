@@ -196,6 +196,27 @@ which only UpsertMemoReaction reaches; none of the 81 unresolved call sites on L
 is refused. The corrected citation `memo_service_converter.go:186` (`convertReactionsFromStoreWithCreators`, `direct`) with
 `store/db/sqlite/user.go:223` (`DB.ListUsers`, `dispatch`) is accepted. All five manually adjudicated findings pass.
 
+
+### 5a.1 Declared inputs, declarations and runtime contradictions (M2)
+
+- **Declared inputs.** An operation built from an assessment candidate whose request message was resolved carries
+  `inputs: {message, fields: [{name, jsonName?, type, behaviors?}]}`. `declaredInputs(graph, repo, op)` gives each field
+  the first line of a function on the operation's path (the handler and every reached function) that names it:
+  `page_size`, `pageSize`, `PageSize`, `GetPageSize`. A name is not data flow. But a field that no function on the path
+  names is not read by the operation's code as the call graph has it; unresolved calls may still read it. On Memos
+  e0ce856, `ListMemoReactions` names neither `page_size` nor `page_token`, and `ListMemos` does not name `show_deleted`.
+  Both proto comments say "currently ignored".
+- **Declarations alone.** A relationship (other than `guarded-by` and `covered-by`) whose citations are only
+  declarations outside any function (a request field, a schema, a constant), with none on the path, is **uncertain**. A
+  declaration shows what exists, not what the operation does.
+- **Runtime contradiction.** A `covered-by` claim is **rejected** when its test ran in an approved run (`lastRun`) and
+  no run of it passed while executing the operation's handler.
+- **Behaviour.** Runtime evidence may carry each test's quoted assertions (`expects`) and the runner's per-test results
+  (`assertions`). A passing test's quoted assertions become `runtime.assertions-held`; a failed assertion becomes
+  `runtime.assertion-failed`. Only what a test asserts is evidence of behaviour; coverage is not. Runs of AppWorks probes
+  (`origin: "probe"`, test files AppWorks wrote and the approval covered) are recorded as `runtime.probe-run.*`. They
+  never become `covered-by` or test nodes.
+
 ## 5b. Runtime evidence (`appworks.runtime-evidence/1`)
 
 What an approved test run executed, joined to the graph as `dynamic` evidence. Running application code is never implicit:

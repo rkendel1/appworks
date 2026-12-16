@@ -36,7 +36,7 @@ import { sha256, Store, type Collection, type Write } from "./store.js";
 import { investigate, INVESTIGATION_FORMAT, type Investigation, type InvestigationLimits } from "./agent/investigator.js";
 import { scoreInvestigation, type InvestigationReference, type RunScore } from "./agent/evaluate.js";
 import type { AgentAdapter } from "./agent/contract.js";
-import { buildGraph, checkFinding, locateCallSites, diffGraphs, FINDINGS_FORMAT, GRAPH_FORMAT, READABLE_GRAPH_FORMATS, GraphError, impact, summarize, goTestVerdict, intact, jestSuiteError, jestVerdict, parseIstanbulCoverage, OBSERVATION_PLAN_FORMAT, outcomeOf, parseGoCoverProfile, RUNTIME_EVIDENCE_FORMAT, sealPlan, sealRuntime, type ObservationPlan, type PlannedTest, type RuntimeEvidence, type TestRun, type CapabilityGraph, type GraphNode, type FindingReview, type FindingsDocument, type GraphDiff, type Impact } from "@appport/capability-graph";
+import { buildGraph, checkFinding, locateCallSites, diffGraphs, FINDINGS_FORMAT, GRAPH_FORMAT, READABLE_GRAPH_FORMATS, GraphError, impact, summarize, goTestVerdict, intact, jestAssertions, jestSuiteError, jestVerdict, parseIstanbulCoverage, OBSERVATION_PLAN_FORMAT, outcomeOf, parseGoCoverProfile, RUNTIME_EVIDENCE_FORMAT, sealPlan, sealRuntime, type ObservationPlan, type PlannedTest, type RuntimeEvidence, type TestRun, type CapabilityGraph, type GraphNode, type FindingReview, type FindingsDocument, type GraphDiff, type Impact } from "@appport/capability-graph";
 
 export interface WorkspaceOptions {
   /** The workspace home: FeltDB state, artifact bodies and isolated checkouts. */
@@ -736,7 +736,7 @@ export class Workspace {
     }
     if (action === "run-tests") {
       const plan = (await this.body<ObservationPlan>(p.current.observationPlan, "observation plan")).body;
-      return { subject: plan.digest, description: `Run ${plan.tests.length} test(s) of ${p.repository.owner}/${p.repository.name} at ${plan.application.revision.slice(0, 12)} to observe ${plan.operation}, executing the application's code: ${plan.prepare?.length ? `first ${plan.prepare.map((x) => `${x.name}: ${x.argv.join(" ")}`).join(" ; ")}; then ` : ""}${plan.tests.map((t) => `${t.package && plan.language === "typescript" ? `(in ${t.package}) ` : ""}${t.argv.join(" ")}`).join(" ; ")}. Environment, in full: ${Object.entries(plan.environment).map(([k, v]) => `${k}=${v}`).join(" ")}. ${plan.isolation.join("; ")}. Each test is limited to ${plan.limits.timeoutSeconds}s. Coverage shows what ran, not that it is correct.` };
+      return { subject: plan.digest, description: `Run ${plan.tests.length} test(s) of ${p.repository.owner}/${p.repository.name} at ${plan.application.revision.slice(0, 12)} to observe ${plan.operation}, executing the application's code${plan.probes?.length ? ` and ${plan.probes.length} test file(s) AppWorks wrote (${plan.probes.map((x) => `${x.path} ${x.digest}`).join(", ")}; their full text is in the plan)` : ""}: ${plan.prepare?.length ? `first ${plan.prepare.map((x) => `${x.name}: ${x.argv.join(" ")}`).join(" ; ")}; then ` : ""}${plan.tests.map((t) => `${t.package && plan.language === "typescript" ? `(in ${t.package}) ` : ""}${t.argv.join(" ")}`).join(" ; ")}. Environment, in full: ${Object.entries(plan.environment).map(([k, v]) => `${k}=${v}`).join(" ")}. ${plan.isolation.join("; ")}. Each test is limited to ${plan.limits.timeoutSeconds}s. Coverage shows what ran, not that it is correct.` };
     }
     const x = p.current.extraction ? await this.body<CapabilityExtraction>(p.current.extraction, "extraction") : undefined;
     if (action === "promote") return { subject: digestOf({ action, verification: p.current.verification, extraction: x?.body.digest }), description: `Promote the verified extraction ${x ? `${x.body.identity.name} revision ${x.body.identity.revision} (${x.body.digest})` : ""} to a deployment.` };
@@ -1060,7 +1060,7 @@ export class Workspace {
       case "map":
         return this.map(principal, id, { ...(s("previous") ? { previous: s("previous")! } : {}) }, resuming);
       case "plan-observation":
-        return this.planObservation(principal, id, { operation: s("operation") ?? "", ...(s("tests") ? { tests: s("tests")!.split(",").map((t) => t.trim()).filter(Boolean) } : {}), ...(s("timeout") ? { timeoutSeconds: Number(s("timeout")) } : {}) }, resuming);
+        return this.planObservation(principal, id, { operation: s("operation") ?? "", ...(s("probes") ? { probes: JSON.parse(s("probes")!) as Array<{ path: string; text: string }> } : {}), ...(s("tests") ? { tests: s("tests")!.split(",").map((t) => t.trim()).filter(Boolean) } : {}), ...(s("timeout") ? { timeoutSeconds: Number(s("timeout")) } : {}) }, resuming);
       case "observe":
         return this.observe(principal, id, resuming);
       default:
@@ -1217,7 +1217,7 @@ export class Workspace {
    * workspace packages the tests' package depends on, then each test alone (`-t` its full name), with Istanbul coverage
    * and jest's own result. Only tests whose names are literal can be selected; the others are left out, and say so.
    */
-  private async typescriptPlan(checkout: string, x: { p: Project; g: CapabilityGraph; assessment: string; op: string; handler: string; covering: GraphNode[]; timeoutSeconds?: number | undefined }): Promise<ObservationPlan> {
+  private async typescriptPlan(checkout: string, x: { p: Project; g: CapabilityGraph; assessment: string; op: string; handler: string; covering: GraphNode[]; timeoutSeconds?: number | undefined; probes?: Array<{ path: string; text: string }> }): Promise<ObservationPlan> {
     if (!existsSync(join(checkout, "pnpm-lock.yaml"))) throw new WorkspaceError("UNSUPPORTED", "runtime observation of TypeScript installs with pnpm from a pnpm-lock.yaml; this repository has none");
     const packageOf = (path: string) => {
       for (let dir = dirname(path); ; dir = dirname(dir)) {
@@ -1232,8 +1232,26 @@ export class Workspace {
     // With pnpm's hoisted linker, dependencies sit in the workspace root's node_modules, not the package's.
     const config = ["pnpm-workspace.yaml", ".npmrc"].map((f) => (existsSync(join(checkout, f)) ? readFileSync(join(checkout, f), "utf8") : "")).join("\n");
     const hoisted = /^\s*(nodeLinker\s*:|node-linker\s*=)\s*["']?hoisted\b/m.test(config);
+    // Probes: AppWorks's own test files. Each must be new to the repository, and each test the plan takes from one must be
+    // literal and request (or call) this operation's handler, read by the same program analysis as the application's tests.
+    const probes = (x.probes ?? []).map((pr) => {
+      const path = pr.path.replace(/^\.\//, "");
+      if (!path || path.startsWith("/") || path.split("/").includes("..") || !/\.[cm]?ts$/.test(path)) throw new WorkspaceError("UNSUPPORTED", `probe path ${pr.path} must be a relative .ts path inside the repository`);
+      if (existsSync(join(checkout, path))) throw new WorkspaceError("UNSUPPORTED", `probe path ${path} exists in the repository: a probe adds a file, it never replaces one`);
+      return { path, text: pr.text, digest: `sha256:${sha256(pr.text)}`, author: "appworks" };
+    });
+    const probeNodes: GraphNode[] = [];
+    if (probes.length) {
+      const program = analyzeTypeScript(checkout, { overlay: Object.fromEntries(probes.map((pr) => [pr.path, pr.text])) });
+      const handlerSymbol = x.handler.slice("function:".length);
+      for (const pr of probes) {
+        const found = program.tests.filter((t) => t.path === pr.path && t.literal && (t.calls.some((c) => c.symbol === handlerSymbol) || t.requests.some((r) => r.symbols.includes(handlerSymbol))));
+        if (!found.length) throw new WorkspaceError("NOT_FOUND", `probe ${pr.path} has no literally named test that requests or calls ${x.handler}`);
+        for (const t of found) probeNodes.push({ id: `probe:${t.path}#${t.name}`, kind: "test", label: t.name, status: "inferred", evidence: [], attributes: { path: t.path, parts: t.name.split(" > "), literalName: true, origin: "probe", ...(t.expects.length ? { assertions: t.expects } : {}) } } as unknown as GraphNode);
+      }
+    }
     const packages = new Set<string>();
-    const tests: PlannedTest[] = selectable
+    const tests: PlannedTest[] = [...selectable, ...probeNodes]
       .map((n) => {
         const path = n.attributes.path as string;
         const pkg = packageOf(path);
@@ -1243,7 +1261,8 @@ export class Workspace {
         // jest's full name joins describe and it names with spaces; a template's ${…} matches anything.
         const pattern = `^${(n.attributes.parts as string[]).map((part) => part.split(/\$\{[^}]*\}/).map(escape).join(".*")).join(" ")}$`;
         const jest = hoisted && pkg ? `${pkg.split("/").map(() => "..").join("/")}/node_modules/jest/bin/jest.js` : "node_modules/jest/bin/jest.js";
-        return { node: n.id, name: n.label, path, package: pkg, argv: ["node", "--experimental-vm-modules", jest, ...(e2e ? ["--config", "jest-e2e.json"] : []), "--runTestsByPath", rel, "-t", pattern, "--ci", "--runInBand", "--coverage", "--coverageReporters=json", "--coverageDirectory={coverdir}", "--json", "--outputFile={result}"] };
+        const expects = n.attributes.assertions as PlannedTest["expects"] | undefined;
+        return { node: n.id, name: n.label, path, package: pkg, argv: ["node", "--experimental-vm-modules", jest, ...(e2e ? ["--config", "jest-e2e.json"] : []), "--runTestsByPath", rel, "-t", pattern, "--ci", "--runInBand", "--coverage", "--coverageReporters=json", "--coverageDirectory={coverdir}", "--json", "--outputFile={result}"], ...(n.attributes.origin === "probe" ? { origin: "probe" as const } : {}), ...(expects?.length ? { expects } : {}) };
       })
       .sort((a, b) => (a.node < b.node ? -1 : 1));
     if (packages.size !== 1) throw new WorkspaceError("UNSUPPORTED", `the tests are in ${packages.size} packages; plan them one package at a time with --tests`);
@@ -1251,6 +1270,7 @@ export class Workspace {
     const name = (JSON.parse(readFileSync(join(checkout, pkg, "package.json"), "utf8")) as { name?: string }).name;
     if (!name) throw new WorkspaceError("UNSUPPORTED", `${pkg}/package.json has no name to select it by`);
     const nodes = await nodeTool(checkout, pkg);
+    if (nodes.uninterpreted) throw new WorkspaceError("UNSUPPORTED", `${nodes.pinFile} pins node "${nodes.pin}", which is not a version number; AppWorks does not guess which node that means. Plan from a revision that pins a version, such as 24 or 24.11.0`);
     if (!nodes.node) throw new WorkspaceError("UNSUPPORTED", `${nodes.pinFile} pins node ${nodes.pin}; no available node satisfies it (same major, at or above the pin): ${nodes.candidates.map((c) => `${c.path} ${c.version}`).join(", ")}. Name one in APPWORKS_NODE`);
     const node = nodes.node;
     const pnpm = tool.argv[0] === process.execPath ? [node.path, ...tool.argv.slice(1)] : tool.argv;
@@ -1267,6 +1287,7 @@ export class Workspace {
         { name: "build-dependencies", argv: [...pnpm, "--filter", `${name}^...`, "run", "--if-present", "build"] }
       ],
       tests,
+      ...(probes.length ? { probes } : {}),
       environment: { PATH: `${dirname(node.path)}${delimiter}${process.env.PATH ?? "/usr/local/bin:/usr/bin:/bin"}`, HOME: "{home}", TMPDIR: "{home}", CI: "true", NODE_ENV: "test" },
       isolation: [
         "a fresh clone of the pinned revision, removed afterwards; the pinned checkout is not touched",
@@ -1285,7 +1306,7 @@ export class Workspace {
    * test with coverage, in a fresh clone at the pinned revision, with an environment that is listed in full. Executes no
    * application code; `observe` does, and only under a `run-tests` approval of this plan's digest.
    */
-  planObservation(principal: Principal, id: string, input: { operation: string; tests?: string[]; timeoutSeconds?: number }, resuming = false): Promise<Started> {
+  planObservation(principal: Principal, id: string, input: { operation: string; tests?: string[]; timeoutSeconds?: number; probes?: Array<{ path: string; text: string }> }, resuming = false): Promise<Started> {
     const from = STAGES.slice(STAGES.indexOf("assessment-completed"));
     return this.begin(principal, id, "plan-observation", { stage: { from }, input, resuming }, async ({ project: p, run }) => {
       this.assertRevision(p);
@@ -1301,8 +1322,9 @@ export class Workspace {
       if (!handlerPath.endsWith(".go") && !typescript) throw new WorkspaceError("UNSUPPORTED", `runtime observation runs Go tests, and jest tests of TypeScript routes the program analysis read; ${op.id}'s handler is ${handlerPath}`);
       const covering = g.body.edges.filter((e) => e.kind === "covered-by" && e.from === op.id).map((e) => g.body.nodes.find((n) => n.id === e.to)!).filter((n) => n && (!input.tests?.length || input.tests.includes(n.id.split("#").at(-1)!)));
       if (!covering.length) throw new WorkspaceError("NOT_FOUND", `no test the graph links to ${op.id}${input.tests?.length ? ` is named ${input.tests.join(", ")}` : ""}`);
+      if (input.probes?.length && !typescript) throw new WorkspaceError("UNSUPPORTED", "probes are jest test files: they apply to TypeScript operations only");
       if (typescript) {
-        const plan = await this.typescriptPlan(this.assertRevision(p), { p, g: g.body, assessment: assessment.body.digest, op: op.id, handler: handler.to, covering, timeoutSeconds: input.timeoutSeconds });
+        const plan = await this.typescriptPlan(this.assertRevision(p), { p, g: g.body, assessment: assessment.body.digest, op: op.id, handler: handler.to, covering, timeoutSeconds: input.timeoutSeconds, probes: input.probes ?? [] });
         const { record, writes } = await this.existingOrWrite(p, "observation-plan", plan, run, { digest: plan.digest, format: OBSERVATION_PLAN_FORMAT, summary: { operation: op.id, tests: plan.tests.map((t) => t.name), graph: g.body.digest } });
         return { writes, current: { observationPlan: record.id }, evidence: [record.id, plan.digest], note: `planned ${plan.prepare?.length ?? 0} preparation step(s) and ${plan.tests.length} test run(s) of ${op.id} (${plan.digest}); nothing ran. Approve run-tests of ${plan.digest} to run them` };
       }
@@ -1362,6 +1384,12 @@ export class Workspace {
         await createPromotionWorktree({ destination: clone, pinnedCheckout: checkout, canonicalUrl: p.repository.url, sha: p.revision!.sha });
         if ((await worktreeState(clone)).head !== plan.application.revision) throw new WorkspaceError("DESTINATION_DIRTY", `the observation clone is not at ${plan.application.revision}`);
         const module = /^module\s+(\S+)/m.exec(existsSync(join(clone, "go.mod")) ? readFileSync(join(clone, "go.mod"), "utf8") : "")?.[1];
+        for (const pr of plan.probes ?? []) {
+          if (`sha256:${sha256(pr.text)}` !== pr.digest || pr.path.split("/").includes("..") || pr.path.startsWith("/")) throw new WorkspaceError("EVIDENCE_INVALID", `probe ${pr.path} does not match its digest or leaves the repository`);
+          if (existsSync(join(clone, pr.path))) throw new WorkspaceError("DESTINATION_DIRTY", `probe path ${pr.path} exists in the clone`);
+          mkdirSync(dirname(join(clone, pr.path)), { recursive: true });
+          writeFileSync(join(clone, pr.path), pr.text);
+        }
         const observed = await runObservation(plan, { clone, scratch, signal, now: () => this.iso() });
         const sha = (text: string) => `sha256:${createHash("sha256").update(text).digest("hex")}`;
         const typescript = plan.language === "typescript";
@@ -1371,7 +1399,8 @@ export class Workspace {
           const verdict = typescript ? jestVerdict(r.result ?? "") : goTestVerdict(r.output, t.name);
           const coverage = r.profile && typescript ? parseIstanbulCoverage(r.profile, clone, sha(r.profile)) : r.profile && module ? parseGoCoverProfile(r.profile, module, sha(r.profile)) : undefined;
           const note = r.timedOut ? `timed out after ${plan.limits.timeoutSeconds}s` : !r.profile ? "no coverage was written" : !typescript && !module ? "go.mod names no module: coverage could not be mapped" : typescript && verdict === "none" ? (jestSuiteError(r.result ?? "") ?? "jest ran no test by this name") : undefined;
-          return { node: t.node, name: t.name, argv: t.argv, startedAt: r.startedAt, durationMs: r.durationMs, exitCode: r.exitCode, signal: r.signal, outcome: outcomeOf(r.exitCode, r.timedOut, verdict), verdict, ...(coverage ? { coverage } : {}), outputTail: r.output.slice(-4096), outputDigest: sha(r.output), ...(note ? { note } : {}) };
+          const assertions = typescript ? jestAssertions(r.result ?? "") : [];
+          return { node: t.node, name: t.name, argv: t.argv, startedAt: r.startedAt, durationMs: r.durationMs, exitCode: r.exitCode, signal: r.signal, outcome: outcomeOf(r.exitCode, r.timedOut, verdict), verdict, ...(coverage ? { coverage } : {}), outputTail: r.output.slice(-4096), outputDigest: sha(r.output), ...(note ? { note } : {}), ...(t.origin ? { origin: t.origin } : {}), ...(t.expects?.length ? { expects: t.expects } : {}), ...(assertions.length ? { assertions } : {}) };
         });
         evidence = sealRuntime({ format: RUNTIME_EVIDENCE_FORMAT, plan: plan.digest, approval: approval.id, application: plan.application, graph: plan.graph, assessment: plan.assessment, operation: plan.operation, handler: plan.handler, runner: { toolchain: observed.toolchain, platform: `${process.platform}-${process.arch}` }, ...(observed.prepared.length ? { prepared: observed.prepared.map((x) => ({ name: x.name, exitCode: x.exitCode, durationMs: x.durationMs, outputTail: x.output.slice(-4096), outputDigest: sha(x.output) })) } : {}), runs, scope: { provesSemantics: false, provesAuthorization: false, provesProductionBehavior: false } });
       } finally {

@@ -13,7 +13,7 @@ import { lstatSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { readRepositoryFile } from "@appport/assessment";
 import { digestOf } from "@appport/protocol";
-import { checkFinding, explain, explainLines, FINDINGS_FORMAT, type CapabilityGraph, type Finding, type FindingsDocument } from "@appport/capability-graph";
+import { checkFinding, declaredInputs, explain, explainLines, FINDINGS_FORMAT, resolveCitation, type CapabilityGraph, type Finding, type FindingsDocument } from "@appport/capability-graph";
 import { AgentError, redact, REQUEST_FORMAT, validateResponse, type ActionOutcome, type ActionSpec, type AgentAdapter, type AgentDecision, type AgentIdentity, type AgentRequest, type AgentResponse, type HistoryEntry } from "./contract.js";
 
 export const INVESTIGATION_FORMAT = "appworks.investigation/1";
@@ -86,6 +86,8 @@ const RULES = [
   "The graph has two layers. Call-graph edges (reaches, depends-on) say which functions are reachable; reachable does not mean the subject depends on them or that they are part of a capability. Capability edges (exposes, reads, writes, guarded-by, covered-by, ...) are what you are establishing.",
   "Before proposing a finding, read the lines you will cite. A citation is {path, line, quote}: the quote must appear on that line of the pinned file, exactly. A finding whose citation does not hold is refused, and you are told why.",
   "Propose one finding per action. Relationship findings name the subject node, a relation (an edge kind) and an existing node id or a new node {kind, key, label}: data sets are {kind: 'data', key: 'table:<name>'}, authority rules {kind: 'authority', key: 'resource:<rule>'}.",
+  "A line that names a symbol is not evidence that the subject runs it. Before citing code for an operation, ask graph.path@1 where that line sits: on the path (handler, direct, transitive, conditional, dispatch), not reached, or uncertain, and through which calls. Cite code on the path; a declaration (a request field, a schema) shows what may be sent, not what the operation does.",
+  "For an operation, graph.inputs@1 lists the declared request fields and whether any function on its path names each one. A declared field no function on the path names is a question to settle (is it ignored? read through an unresolved call?), not a behaviour to claim.",
   "Do not guess. If the source does not settle a question (dynamic dispatch, configuration, code outside the repository), propose an 'unknown' finding with the question and cite where the trail ends.",
   "Finding ids are lower-case tokens (a-z, 0-9, '.', '_', '-'), unique within the investigation. Proposing an id again replaces your earlier proposal.",
   "No person is available during an investigation. Finish with outcome 'done' when the question is answered as far as the source allows, or 'blocked' if you cannot proceed."
@@ -101,6 +103,8 @@ export function investigatorActions(): ActionSpec[] {
   return [
     { id: "graph.node@1", description: "Explain one node of the capability graph: its evidence with source locations, its capability relationships, and a sample of its call-graph edges.", input: { type: "object", properties: { id: { type: "string" } }, required: ["id"], additionalProperties: false }, sideEffect: "none" },
     { id: "graph.find@1", description: "Find graph nodes whose id or label contains the text (case-insensitive). Up to 40.", input: { type: "object", properties: { text: { type: "string", minLength: 2 } }, required: ["text"], additionalProperties: false }, sideEffect: "none" },
+    { id: "graph.path@1", description: "Where a source line sits relative to the investigated operation: the enclosing function, its relation to the operation's path (handler, direct, transitive, conditional, dispatch, unreached, uncertain, outside-function, test), the call chain from the handler with call-site lines, and the approved test runs that executed it.", input: { type: "object", properties: { path: { type: "string" }, line: { type: "integer", minimum: 1 } }, required: ["path", "line"], additionalProperties: false }, sideEffect: "none" },
+    { id: "graph.inputs@1", description: "The investigated operation's declared request fields (from the request message), and for each the first line of a function on its path that names it, or none. Deterministic; a name is not data flow.", input: { type: "object", properties: {}, additionalProperties: false }, sideEffect: "none" },
     { id: "source.read@1", description: "Read lines of a file of the pinned checkout, numbered. At most 200 lines per read.", input: { type: "object", properties: { path: { type: "string" }, from: { type: "integer", minimum: 1 }, to: { type: "integer", minimum: 1 } }, required: ["path"], additionalProperties: false }, sideEffect: "none" },
     { id: "source.search@1", description: "Search the pinned checkout for a literal text (case-sensitive), optionally under a directory. Returns up to 40 matching lines as path:line: text.", input: { type: "object", properties: { text: { type: "string", minLength: 2 }, under: { type: "string" } }, required: ["text"], additionalProperties: false }, sideEffect: "none" },
     {
@@ -212,6 +216,21 @@ export async function investigate(options: InvestigateOptions): Promise<Investig
           const found = graph.nodes.filter((n) => n.id.toLowerCase().includes(t) || n.label.toLowerCase().includes(t));
           return { status: "succeeded", summary: `${found.length} nodes match ${String(a.text)}`, class: "workspace-read", data: found.slice(0, 40).map((n) => `${n.id}  [${n.kind}, ${n.status}]  ${n.label}`) };
         }
+        case "graph.path@1": {
+          const path = String(a.path);
+          const line = Number(a.line);
+          const text = source.read(path, line, line);
+          const quote = text.split("\n")[1]?.replace(/^\d+: /, "").trim() ?? "";
+          const r = resolveCitation(graph, options.checkout, { path, line, quote }, options.subject);
+          const chain = (r.hops?.[0] ?? []).map((h) => `${h.from} -> ${h.to} (${h.dispatch}${h.nested ? ", nested" : ""} call at ${h.path}:${h.line})`);
+          return { status: "succeeded", summary: `${path}:${line} is ${r.relation}${r.function ? ` in ${r.function}` : ""} for ${options.subject}`, class: "workspace-read", data: { relation: r.relation, function: r.function ?? null, line: quote, chain, paths: r.paths ?? 0, note: r.note ?? null, executedBy: r.executedBy ?? [] } };
+        }
+        case "graph.inputs@1": {
+          const inputs = declaredInputs(graph, options.checkout, options.subject);
+          if (!inputs) return { status: "succeeded", summary: `the graph records no declared request for ${options.subject}`, class: "workspace-read", data: [] };
+          const unnamed = inputs.filter((i) => !i.namedAt).map((i) => i.name);
+          return { status: "succeeded", summary: `${inputs.length} declared request field(s); ${unnamed.length ? `no function on the path names ${unnamed.join(", ")}` : "each is named on the path"}`, class: "workspace-read", data: inputs.map((i) => (i.namedAt ? `${i.name}: named at ${i.namedAt.path}:${i.namedAt.line} in ${i.namedAt.function}: ${i.namedAt.text}` : `${i.name}: declared; no function on this operation's path names it`)) };
+        }
         case "source.read@1": {
           const text = source.read(String(a.path), typeof a.from === "number" ? a.from : 1, typeof a.to === "number" ? a.to : undefined);
           return { status: "succeeded", summary: text.split("\n")[0]!, class: "source-observation", data: truncate(text, limits.maxResultChars) };
@@ -225,7 +244,8 @@ export async function investigate(options: InvestigateOptions): Promise<Investig
           const checked = checkFinding(graph, options.checkout, f);
           const reasons = checked.reasons;
           proposals.push({ turn, id: typeof f?.id === "string" ? f.id : "", accepted: reasons.length === 0 && checked.uncertain.length === 0, reasons: [...reasons, ...checked.uncertain.map((u) => `uncertain: ${u}`)] });
-          const placed = checked.citations.map((c) => `${c.path}:${c.line} ${c.relation}${c.function ? ` in ${c.function}` : ""}`).join("; ");
+          // Why the finding holds (or not): each citation's place, and the first call chain from the handler to it.
+          const placed = checked.citations.map((c) => `${c.path}:${c.line} ${c.relation}${c.function ? ` in ${c.function}` : ""}${c.hops?.[0]?.length ? ` via ${c.hops[0].map((h) => `${h.path}:${h.line}`).join(" -> ")}` : ""}`).join("; ");
           if (reasons.length) return { status: "refused", code: "FINDING_REFUSED", summary: `finding ${String(f?.id)} does not hold: ${reasons.join("; ")}`, class: "none", ...(placed ? { data: placed } : {}) };
           proposed.set(f.id, f);
           if (checked.uncertain.length) return { status: "succeeded", code: "FINDING_UNCERTAIN", summary: `finding ${f.id} is recorded as uncertain, not established: ${checked.uncertain.join("; ")}. Cite the code on this operation's path that establishes it, under the same id, to replace it.`, class: "none", data: placed };

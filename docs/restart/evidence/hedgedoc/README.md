@@ -46,3 +46,42 @@ APPWORKS_PNPM=<pnpm.cjs> appworks project plan-observation <id> --operation oper
 appworks project approval-subject <id> --action run-tests      # a person reads it, then:
 appworks project approve <id> --action run-tests --subject <digest>; appworks project observe <id>; appworks project map <id>
 ```
+
+## M2: behavioural evidence for DELETE alias (`runtime-evidence-5-behaviour.json`)
+
+Coverage shows that code ran. It does not show what the operation did. HedgeDoc's own five "does not delete" tests assert
+only an HTTP status. Its two "correctly deletes" tests check that the alias is gone, but not that nothing else changed,
+and their names are built by `describe.each`, so no runner can select them one at a time. AppWorks therefore added a
+**probe** (`probes/appworks-probe.alias-delete.e2e-spec.ts`): a test file that AppWorks wrote, not HedgeDoc. It
+snapshots every table of the application's own database before and after each request: HedgeDoc's test setup, in-memory
+SQLite, the app's connection taken from the Nest module.
+
+- **The plan** (`observation-plan-behaviour.json`, `sha256:c82feaa4…`) holds the probe's full text (`sha256:1d5007f1…`).
+  The person who approved it approved exactly that code.
+- **The run** (runtime `sha256:143b5d8d…`, Node 24.22.3): all 11 test runs passed, the 5 HedgeDoc tests and the 6 probe
+  tests.
+
+| Case | Who | Expected response (asserted) | State after (asserted by the probe) | Result |
+|---|---|---|---|---|
+| unknown alias | owner | 404 | every table unchanged | held |
+| forbidden alias (`forbidden`, from the mock note config) | owner | 403 | every table unchanged | held |
+| alias of a note the user does not own | user 2 | 401 | every table unchanged | held |
+| primary alias | owner | 400 | every table unchanged | held |
+| not logged in | anonymous | 401 | every table unchanged | held |
+| non-primary alias | owner | 204 | exactly one `alias` row removed (the one found before); no other table changed; the note still resolves by its primary alias | held |
+
+**Why "unchanged" is not trivial.** The success case first asserts that the snapshot contains exactly one row for the
+alias. It then sees exactly that row disappear. So the snapshots read the database the requests changed: an unchanged
+diff in the denial cases is not two reads of an empty database.
+
+**What this proves, and what it does not:**
+- These six requests, under HedgeDoc's test configuration (in-memory SQLite, mock configs, fixture users and notes), gave
+  these responses and these state changes at 389206f.
+- It is not proof of authorization correctness in general. It does not cover other users, roles, groups or permissions;
+  PostgreSQL or MariaDB; concurrency; or production configuration.
+- One observation, not a judgement: an authenticated non-owner gets **401**, where 403 is more usual. HedgeDoc's own test
+  asserts 401, so the behaviour is intended.
+- The probe is an AppWorks hypothesis. The graph records it as `runtime.probe-run.*` and `runtime.assertions-held` on the
+  operation. It never records a probe as HedgeDoc's test coverage (no `covered-by`).
+
+Earlier runs, including the three failed ones, stay as they were.

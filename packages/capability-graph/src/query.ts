@@ -294,10 +294,16 @@ export function traceLines(graph: CapabilityGraph, operation: string): string[] 
     const node = graph.nodes.find((n) => n.id === t.to);
     const last = node?.attributes.lastRun as { outcome: string } | undefined;
     lines.push(`  ${t.to}  [${t.status}]${t.attributes.exercised ? "  passed and executed the handler in an approved run" : last ? `  ran: ${last.outcome}` : "  not run"}`);
+    for (const a of (node?.attributes.assertions as Array<{ line: number; text: string; status?: number }> | undefined) ?? []) lines.push(`      asserts (line ${a.line})${a.status !== undefined ? ` HTTP ${a.status}` : ""}: ${a.text}`);
   }
   for (const r of (op.attributes.runtime as Array<{ runtime: string; runs: Array<Record<string, unknown>> }> | undefined) ?? []) {
     lines.push(`runtime ${r.runtime}:`);
-    for (const run of r.runs) lines.push(`  ${String(run.test)}: ${String(run.outcome)}; handler ${run.handlerExecuted ? "executed" : "not executed"}; ${String(run.executedOnPath)} reached functions executed, ${String(run.reachedNotExecuted)} not`);
+    for (const run of r.runs) lines.push(`  ${run.origin === "probe" ? "[AppWorks probe] " : ""}${String(run.test)}: ${String(run.outcome)}; handler ${run.handlerExecuted ? "executed" : "not executed"}; ${String(run.executedOnPath)} reached functions executed, ${String(run.reachedNotExecuted)} not${run.failedAssertions ? `; ${String(run.failedAssertions)} assertion(s) failed` : ""}`);
+  }
+  const behaviour = graph.evidence.filter((e) => e.subject === op.id && (e.kind === "runtime.assertions-held" || e.kind === "runtime.assertion-failed"));
+  if (behaviour.length) {
+    lines.push(`behaviour asserted at run time (${behaviour.length}; what a test asserts and the runner saw hold or fail, nothing more):`);
+    for (const e of behaviour) lines.push(`  [${e.kind === "runtime.assertions-held" ? "held" : "FAILED"}] ${e.statement}`);
   }
   const unknowns = graph.unknowns.filter((u) => u.subject === op.id).map((u) => graph.evidence.find((e) => e.id === u.evidence)?.statement ?? u.evidence);
   if (unknowns.length) {

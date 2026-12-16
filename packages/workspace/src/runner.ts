@@ -110,18 +110,26 @@ function collect(child: ChildProcessByStdio<null, Readable, Readable>, input: { 
     child.stdout.on("data", keep);
     child.stderr.on("data", keep);
     let timedOut = false;
+    // SIGTERM first; a process that outlives it (a shutdown hook that never finishes) is killed 5s later.
+    let escalation: NodeJS.Timeout | undefined;
+    const stop = () => {
+      child.kill("SIGTERM");
+      escalation ??= setTimeout(() => child.kill("SIGKILL"), 5_000);
+    };
     const timer = setTimeout(() => {
       timedOut = true;
-      child.kill("SIGTERM");
+      stop();
     }, input.timeoutMs);
-    const abort = () => child.kill("SIGTERM");
+    const abort = () => stop();
     input.signal?.addEventListener("abort", abort, { once: true });
     child.on("error", (error) => {
       clearTimeout(timer);
+      clearTimeout(escalation);
       fail(new WorkspaceError("RUNNER_FAILED", `${what} could not start: ${error.message}`));
     });
     child.on("close", (exitCode, signal) => {
       clearTimeout(timer);
+      clearTimeout(escalation);
       input.signal?.removeEventListener("abort", abort);
       done({ exitCode, signal, output: chunks.join(""), timedOut });
     });
@@ -223,16 +231,18 @@ export async function pnpmTool(cwd: string, configured = process.env.APPWORKS_PN
  * directory or the root): the first candidate of the same major version, at or above the pin. Candidates: the node
  * executables in `APPWORKS_NODE` (separated like PATH), then the node running AppWorks. Without a pin, the latter.
  * Undefined `node` means no candidate satisfies the pin; the plan must not run on a node the repository does not ask for.
+ * A pin that is not a version number (`lts/jod`, `>=24`, `node`) is not interpreted: `node` is undefined and
+ * `uninterpreted` is set, so the plan refuses rather than guess which node the repository meant.
  */
-export async function nodeTool(root: string, pkg: string, configured = process.env.APPWORKS_NODE): Promise<{ pin?: string; pinFile?: string; node?: { path: string; version: string }; candidates: Array<{ path: string; version: string }> }> {
+export async function nodeTool(root: string, pkg: string, configured = process.env.APPWORKS_NODE): Promise<{ pin?: string; pinFile?: string; uninterpreted?: true; node?: { path: string; version: string }; candidates: Array<{ path: string; version: string }> }> {
   let pin: string | undefined;
   let pinFile: string | undefined;
   for (const dir of pkg ? [pkg, ""] : [""]) {
     for (const f of [".nvmrc", ".node-version"]) {
       const file = join(root, dir, f);
       if (!pin && existsSync(file)) {
-        pin = readFileSync(file, "utf8").trim().replace(/^v/, "");
-        pinFile = dir ? `${dir}/${f}` : f;
+        pin = readFileSync(file, "utf8").trim().replace(/^v/, "") || undefined;
+        if (pin) pinFile = dir ? `${dir}/${f}` : f;
       }
     }
   }
@@ -249,8 +259,9 @@ export async function nodeTool(root: string, pkg: string, configured = process.e
     for (let i = 1; i < 3; i++) if ((a[i] ?? 0) !== (b[i] ?? 0)) return (a[i] ?? 0) > (b[i] ?? 0);
     return true;
   };
-  const node = pin && /^\d/.test(pin) ? candidates.find((c) => satisfies(c.version, pin!)) : candidates.find((c) => c.path === process.execPath);
-  return { ...(pin ? { pin } : {}), ...(pinFile ? { pinFile } : {}), ...(node ? { node } : {}), candidates };
+  const numeric = pin !== undefined && /^\d+(\.\d+){0,2}$/.test(pin);
+  const node = pin === undefined ? candidates.find((c) => c.path === process.execPath) : numeric ? candidates.find((c) => satisfies(c.version, pin!)) : undefined;
+  return { ...(pin !== undefined ? { pin } : {}), ...(pinFile ? { pinFile } : {}), ...(pin !== undefined && !numeric ? { uninterpreted: true as const } : {}), ...(node ? { node } : {}), candidates };
 }
 
 export interface ObservedRun {

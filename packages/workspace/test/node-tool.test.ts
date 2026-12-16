@@ -43,6 +43,14 @@ describe("the node a TypeScript observation runs", () => {
     expect(t.candidates.map((c) => c.version)).toContain("24.22.3");
   });
 
+  it("does not interpret a pin that is not a version number", async () => {
+    for (const pin of ["lts/jod", ">=24", "node", "24.x"]) {
+      const t = await nodeTool(repo({ ".nvmrc": `${pin}\n` }), "", configured);
+      expect(t).toMatchObject({ pin, uninterpreted: true });
+      expect(t.node).toBeUndefined();
+    }
+  });
+
   it("without a pin, runs the node running AppWorks", async () => {
     const t = await nodeTool(repo({}), "", configured);
     expect(t.pin).toBeUndefined();

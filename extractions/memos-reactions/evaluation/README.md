@@ -77,6 +77,40 @@ tokens.
 - **Not comparable with live 1 as a repetition:** live run 1 saw graph /1 (`sha256:2cd34d49…`) and its instructions
   digest was not recorded then; it is re-scored here under today's checks for reference only.
 
+## M2: one run with the path and input actions
+
+M2 gave the investigator two deterministic actions: `graph.path@1`, which shows how a cited line is reached from the
+handler, and `graph.inputs@1`, which lists the declared request fields and the first line on the path that names each.
+It also added two rules to the instructions. One run was made with them: `investigate.4`, not mapped, on the same clean
+project.
+
+| | Controlled 1–3 | M2 run 1 |
+|---|---|---|
+| Graph | `sha256:f335fbd0…` | `sha256:cc6ac63a…` (re-mapped, so operations carry declared `inputs`) |
+| Instructions | `sha256:7b0dcb01…` | `sha256:a0db2709…` (new actions and rules) |
+| Required facts | 7/8 each | **5/8** |
+| R8 pagination ignored | missed ×3 | **kept as unknown** (`unknown.pagination-fields`, after `graph.inputs@1`) |
+| R4 reads `user`, R6 `PublicMethods`, R7 covered | established ×3 | **missed** |
+| Findings kept / wrong kept | 9–12 / 0 | 5 / 0 |
+| Turns; tokens in / out | 31–36; 424k–573k / 10–12k | 17; 233,422 / 5,201 |
+
+What this shows:
+
+- **The systematic miss is gone in this run, and the reason is visible.** The agent called `graph.inputs@1` at turn 9.
+  The action reported that `page_size` and `page_token` are named on no line of the path, and the agent recorded that
+  as an unknown. That answer comes from the analyzer, not the model: `docs/m2/evidence/memos-declared-inputs.txt`
+  shows the same result with no model involved.
+- **Overall recall fell, and one run cannot say why.** The agent stopped after 17 turns, about half as many as before.
+  It said it did not add tests because "the graph already links five tests that call `ListMemoReactions`". It did not
+  look at `PublicMethods` or at the creator lookups (the `user` table); its summary lists the lookups as "Not
+  examined". Two inputs changed at once, the graph and the instructions, so the drop cannot be attributed to either.
+  R7 is a fact the graph already holds from code. The scorer counts it only when the agent proposes it, which is a
+  question about how to score, not a wrong claim.
+- **No wrong claims were kept.** One proposal was refused during the run as an irrelevant citation.
+- **Not shown:** that M2 improves the investigator. This needs repeated runs with one input changed at a time.
+
+Files: `e0ce856-list-memo-reactions-m2-1.json` (the transcript) and `scores-m2-1.{json,txt}`.
+
 ## Files
 
 - `reference.json`: the adjudicated facts and wrong claims (`appworks.investigation-reference/1`).

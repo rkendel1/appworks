@@ -208,7 +208,9 @@ function addOperation(b: Builder, app: string, c: Candidate): void {
     reachabilityComplete: reach?.satisfied ?? false,
     unresolvedCalls: c.dependencies.unresolvedCalls,
     truncated: c.dependencies.truncated,
-    proposedCapability: c.exposure.capability?.name ?? null
+    proposedCapability: c.exposure.capability?.name ?? null,
+    // The request as declared (a proto message's fields): what a caller may send, not what the operation reads.
+    ...(c.inputs?.resolved && c.inputs.fields.length ? { inputs: { message: c.inputs.message, fields: c.inputs.fields.map((f) => ({ name: f.name, ...(f.jsonName && f.jsonName !== f.name ? { jsonName: f.jsonName } : {}), type: f.type, ...(f.behaviors?.length ? { behaviors: f.behaviors } : {}) })) } } : {})
   });
   b.edge("exposes", app, op.id, entryRefs);
 
@@ -475,7 +477,7 @@ function addProgram(b: Builder, program: TsProgram): void {
       const hits = [...t.calls.filter((c) => `function:${c.symbol}` === h.to).map((c) => ({ line: c.line, how: "calls the handler" })), ...t.requests.filter((r) => r.symbols.some((x) => `function:${x}` === h.to)).map((r) => ({ line: r.line, how: `requests ${r.method} ${r.url}` }))];
       if (!hits.length) continue;
       const refs = hits.map((x) => b.addEvidence({ id: `test-call:${short(`${t.path}\0${x.line}\0${h.to}`)}`, status: "inferred", kind: "ts.test-request", statement: `${t.name} ${x.how}`, location: { path: t.path, startLine: x.line, endLine: x.line }, subject: h.to.slice("function:".length), source: src }));
-      const test = b.node("test", `${t.path}#${t.name}`, t.name, refs, { path: t.path, location: { path: t.path, startLine: t.line, endLine: t.endLine }, parts: t.name.split(" > "), literalName: t.literal });
+      const test = b.node("test", `${t.path}#${t.name}`, t.name, refs, { path: t.path, location: { path: t.path, startLine: t.line, endLine: t.endLine }, parts: t.name.split(" > "), literalName: t.literal, ...(t.expects?.length ? { assertions: t.expects } : {}) });
       b.edge("covered-by", op.id, test.id, refs);
     }
   }
@@ -489,7 +491,7 @@ function addProgram(b: Builder, program: TsProgram): void {
  * opens an unknown on the operation instead. `reaches` edges get `executedDuring` as an attribute, not as support: a
  * function that ran during a test may have run for the test's setup, not for the operation's request.
  */
-function addRuntime(b: Builder, rt: RuntimeEvidence): void {
+function addRuntime(b: Builder, rt: RuntimeEvidence, latest: Map<string, { startedAt: string; runtime: string }>): void {
   const op = b.nodes.get(rt.operation);
   if (op?.kind !== "operation") throw new GraphError("RUNTIME_OPERATION", `runtime evidence ${rt.digest} observes ${rt.operation}, which is not an operation of this graph`);
   const functions = [...b.nodes.values()].flatMap((n) => {
@@ -501,32 +503,49 @@ function addRuntime(b: Builder, rt: RuntimeEvidence): void {
   const reached = new Set(reaches.map((e) => e.to));
   const summary: Array<Record<string, unknown>> = [];
   for (const run of [...rt.runs].sort((x, y) => (x.name < y.name ? -1 : 1))) {
+    const probe = run.origin === "probe";
+    const who = probe ? `AppWorks probe ${run.name}` : run.name;
     const executed = run.coverage ? executedFunctions(run.coverage, functions) : [];
     const handlerRan = executed.includes(rt.handler);
     const covered = run.coverage ? `${run.coverage.executedBlocks} of ${run.coverage.blocks} blocks and ${executed.length} functions executed, ${handlerRan ? "including" : "not including"} the handler` : "no coverage was recorded";
     const ref = b.addEvidence({
       id: `runtime:${rt.digest.slice(7, 23)}:${run.name}`,
       status: "dynamic",
-      kind: `runtime.test-run.${run.outcome}`,
-      statement: `${run.name} ${run.outcome} at ${rt.application.revision} (exit ${run.exitCode ?? run.signal ?? "none"}, ${run.durationMs} ms); ${covered}. It shows what ran during the test, not that it is correct.`,
+      kind: probe ? `runtime.probe-run.${run.outcome}` : `runtime.test-run.${run.outcome}`,
+      statement: `${who} ${run.outcome} at ${rt.application.revision} (exit ${run.exitCode ?? run.signal ?? "none"}, ${run.durationMs} ms); ${covered}. It shows what ran during the test, not that it is correct.`,
       subject: run.node,
       source: `runtime:${rt.digest}`
     });
-    if (b.nodes.has(run.node)) b.node("test", run.node.slice("test:".length), b.nodes.get(run.node)!.label, [ref], { lastRun: { outcome: run.outcome, runtime: rt.digest } });
+    if (!probe && b.nodes.has(run.node)) b.node("test", run.node.slice("test:".length), b.nodes.get(run.node)!.label, [ref], latest.get(run.node)?.runtime === rt.digest ? { lastRun: { outcome: run.outcome, runtime: rt.digest } } : {});
     for (const id of executed) {
       const n = b.nodes.get(id)!;
       const by = [...new Set([...((n.attributes.executedBy as string[] | undefined) ?? []), run.name])].sort();
       b.node("function", id.slice("function:".length), n.label, [ref], { executedBy: by });
     }
     for (const e of reaches) if (executed.includes(e.to)) e.attributes.executedDuring = [...new Set([...((e.attributes.executedDuring as string[] | undefined) ?? []), run.name])].sort();
+    // Behaviour: what the test asserts, as written, and whether the runner saw it hold. A passing test held every
+    // assertion it reached; a failing one names the assertion that did not hold. Only what is asserted is evidence.
+    const failed = (run.assertions ?? []).filter((a) => a.status === "failed");
+    if (run.expects?.length && (run.outcome === "passed" || failed.length)) {
+      const quoted = run.expects.map((x) => `"${x.text}" (line ${x.line})`).join("; ");
+      b.addEvidence({
+        id: `${ref}:assertions`,
+        status: "dynamic",
+        kind: run.outcome === "passed" ? "runtime.assertions-held" : "runtime.assertion-failed",
+        statement: run.outcome === "passed" ? `${who} passed: each assertion it reached held: ${quoted}` : `${who} failed an assertion: ${failed.map((a) => a.failure ?? a.name).join(" | ").slice(0, 600)}. It asserts: ${quoted}`,
+        subject: op.id,
+        basis: [ref],
+        source: `runtime:${rt.digest}`
+      });
+    }
     const establishes = run.outcome === "passed" && handlerRan;
-    if (establishes && b.nodes.has(run.node)) b.edge("covered-by", op.id, run.node, [ref], { exercised: true });
-    else
+    if (establishes && !probe && b.nodes.has(run.node)) b.edge("covered-by", op.id, run.node, [ref], { exercised: true });
+    else if (!establishes)
       b.unknowns.push({
         subject: op.id,
-        evidence: b.addEvidence({ id: `${ref}:not-established`, status: "unknown", kind: "runtime.coverage-not-established", statement: `${run.name} does not establish that a passing test exercises ${op.id}: it ${run.outcome}${run.outcome === "passed" ? " without executing the handler" : ""}${run.note ? ` (${run.note})` : ""}`, subject: op.id, basis: [ref], source: `runtime:${rt.digest}` })
+        evidence: b.addEvidence({ id: `${ref}:not-established`, status: "unknown", kind: "runtime.coverage-not-established", statement: `${who} does not establish that a passing test exercises ${op.id}: it ${run.outcome}${run.outcome === "passed" ? " without executing the handler" : ""}${run.note ? ` (${run.note})` : ""}`, subject: op.id, basis: [ref], source: `runtime:${rt.digest}` })
       });
-    summary.push({ evidence: ref, test: run.name, outcome: run.outcome, handlerExecuted: handlerRan, executedOnPath: executed.filter((f) => reached.has(f)).length, reachedNotExecuted: [...reached].filter((f) => !executed.includes(f)).length });
+    summary.push({ evidence: ref, test: run.name, ...(probe ? { origin: "probe" } : {}), outcome: run.outcome, handlerExecuted: handlerRan, executedOnPath: executed.filter((f) => reached.has(f)).length, reachedNotExecuted: [...reached].filter((f) => !executed.includes(f)).length, ...(run.expects?.length ? { asserts: run.expects.map((x) => x.status ?? x.text) } : {}), ...(failed.length ? { failedAssertions: failed.length } : {}) });
   }
   op.attributes.runtime = [...((op.attributes.runtime as unknown[] | undefined) ?? []), { runtime: rt.digest, plan: rt.plan, runs: summary }];
 }
@@ -731,11 +750,18 @@ export function buildGraph(input: BuildInput): CapabilityGraph {
     sources.push({ kind: "extraction", format: x.format, digest: x.digest, name: `${x.identity.name}@${x.identity.revision}` });
   }
 
+  // A test's lastRun is its latest run by start time; the evidence itself is joined in digest order, for a stable graph.
+  const latest = new Map<string, { startedAt: string; runtime: string }>();
+  for (const rt of input.runtime ?? [])
+    for (const run of rt.runs) {
+      const seen = latest.get(run.node);
+      if (!seen || run.startedAt > seen.startedAt || (run.startedAt === seen.startedAt && rt.digest > seen.runtime)) latest.set(run.node, { startedAt: run.startedAt, runtime: rt.digest });
+    }
   for (const rt of [...(input.runtime ?? [])].sort((x, y) => (x.digest < y.digest ? -1 : 1))) {
     if (rt.format !== RUNTIME_EVIDENCE_FORMAT || !intact(rt)) throw new GraphError("RUNTIME_INVALID", `runtime evidence ${rt.digest} is not an intact ${RUNTIME_EVIDENCE_FORMAT}`);
     if (rt.application.revision !== assessment.target.revision) throw new GraphError("RUNTIME_REVISION", `runtime evidence ${rt.digest} ran at ${rt.application.revision}, the assessment is of ${assessment.target.revision}`);
     if (rt.assessment !== assessment.digest) throw new GraphError("RUNTIME_ASSESSMENT", `runtime evidence ${rt.digest} was planned from assessment ${rt.assessment}, not ${assessment.digest}`);
-    addRuntime(b, rt);
+    addRuntime(b, rt, latest);
     sources.push({ kind: "runtime", format: rt.format, digest: rt.digest, name: `${rt.operation} (${rt.runs.length} test run(s))` });
   }
 

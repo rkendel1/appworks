@@ -278,7 +278,24 @@ enter the graph re-checked; nothing an investigator says is trusted on its word.
 failed or cancelled leaves `INVESTIGATION_*` as a visible gap. It executes nothing: running tests to observe behavior is
 runtime evidence, a separate approved step.
 
+M2 actions:
+- `graph.path@1 {path, line}`: where a line sits relative to the investigated operation (handler, direct, transitive,
+  conditional, dispatch, unreached, uncertain, outside-function, test), the call chain from the handler with call-site
+  lines, and the approved runs that executed it. It separates a line that names a symbol from code the operation runs.
+- `graph.inputs@1`: the operation's declared request fields, and where on its path each is named (capability-graph
+  §5a.1).
+- An accepted or uncertain proposal is answered with each citation's place and first call chain, so the investigator
+  knows why a finding holds.
+
+Adding these changed the instructions digest. Evaluations made with the earlier instructions are a different condition
+(§8c).
+
 ### 8b. Runtime observation (`plan-observation`, `observe`; approval `run-tests`)
+
+Probes (M2): `plan-observation --probe <repo path>=<file>` adds a test file AppWorks wrote. Its full text and digest are
+in the plan, so the `run-tests` approval covers exactly that code. It is written into the clone at a path that must not
+exist there, before anything runs. The plan takes only its literally named tests that request or call the operation's
+handler, as the program analysis reads them.
 
 `project plan-observation <id> --operation <op> [--tests A,B] [--timeout s]` writes an `observation-plan` artifact from the
 current graph (which must be of the current assessment) and executes nothing but `go env` for the cache paths. `observe` runs

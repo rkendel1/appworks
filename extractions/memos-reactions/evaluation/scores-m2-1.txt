@@ -1,0 +1,16 @@
+run extractions/memos-reactions/evaluation/e0ce856-list-memo-reactions-m2-1.json: finished in 17 turns; tokens in 233422 out 5201
+  graph sha256:cc6ac63a8452… revision e0ce8569589b agent anthropic/claude-sonnet-5-5 instructions sha256:a0db2709ac10…
+  required facts 5/8; manual rediscovered 5/5; abstentions 1
+  findings kept: 5 accepted, 0 uncertain, 0 refused by today's checks
+  wrong kept []; wrong refused []; unadjudicated []
+  refusals {"off-path":0,"citation":0,"irrelevant-citation":1,"structural":0}; citation relations {"handler":3,"dispatch":2}; invalid turns 0 (recovered 0)
+  required R1.business-capability: established (classify.list-memo-reactions)
+  required R2.reads-reaction: established (reads.table-reaction)
+  required R3.reads-memo: established (reads.table-memo)
+  required R4.reads-user: missed
+  required R5.guarded-by-memo-read-access: established (guard.check-memo-read-access)
+  required R6.public-method: missed
+  required R7.covered-by-test: missed
+  required R8.pagination-unknown: kept-unknown (unknown.pagination-fields)
+  optional R9.reads-system-setting: missed
+  optional R10.settings-unknown: missed

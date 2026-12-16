@@ -24,6 +24,10 @@ export interface PlannedTest {
    * `{coverdir}` and `{result}` are replaced by paths the runner owns.
    */
   argv: string[];
+  /** "probe": the test is in a file AppWorks wrote (`ObservationPlan.probes`), not one of the application's. */
+  origin?: "probe";
+  /** What the test asserts, read from its source at plan time (the program analysis' `expects`). */
+  expects?: Array<{ line: number; text: string; status?: number }>;
 }
 
 export interface ObservationPlan {
@@ -42,6 +46,12 @@ export interface ObservationPlan {
    */
   prepare?: Array<{ name: string; argv: string[] }>;
   tests: PlannedTest[];
+  /**
+   * Test files AppWorks wrote to check behaviour the application's own tests do not assert, such as state left unchanged
+   * by a denied request. They are written into the clone, at paths that must not exist there, before anything runs. Their
+   * text is part of the plan, so the approval covers exactly this code. They are hypotheses, not the application's tests.
+   */
+  probes?: Array<{ path: string; text: string; digest: string; author: string }>;
   /**
    * The whole environment the tests see: these variables, nothing inherited but `PATH`'s value. Values are paths and
    * switches, never credentials; the plan is shown verbatim to whoever approves it.
@@ -81,6 +91,11 @@ export interface TestRun {
   outputTail: string;
   outputDigest: string;
   note?: string;
+  /** Copied from the plan: a probe's run, and what the test asserts as written. */
+  origin?: "probe";
+  expects?: Array<{ line: number; text: string; status?: number }>;
+  /** Each test the runner reported running in this run (skipped ones left out), with its status and first failure. */
+  assertions?: Array<{ name: string; status: string; failure?: string }>;
 }
 
 export interface RuntimeEvidence {
@@ -188,6 +203,24 @@ export function jestVerdict(resultJson: string): "pass" | "fail" | "skip" | "non
   if (all.some((a) => a.status === "passed")) return "pass";
   if (all.length) return "skip";
   return "none";
+}
+
+/** The tests jest reports running (not skipped or pending), from its `--json` result: name, status and first failure. */
+export function jestAssertions(resultJson: string): Array<{ name: string; status: string; failure?: string }> {
+  let r: { testResults?: Array<{ assertionResults?: Array<{ fullName?: string; title?: string; status: string; failureMessages?: string[] }> }> };
+  try {
+    r = JSON.parse(resultJson);
+  } catch {
+    return [];
+  }
+  return (r.testResults ?? [])
+    .flatMap((t) => t.assertionResults ?? [])
+    .filter((a) => a.status !== "pending" && a.status !== "skipped" && a.status !== "todo" && a.status !== "disabled")
+    .map((a) => {
+      // eslint-disable-next-line no-control-regex
+      const failure = (a.failureMessages ?? [])[0]?.replace(/\u001b\[[0-9;]*m/g, "").trim().slice(0, 800);
+      return { name: a.fullName ?? a.title ?? "?", status: a.status, ...(failure ? { failure } : {}) };
+    });
 }
 
 /** Why jest could not run a suite (it failed to load, so no test ran), from its `--json` result; undefined otherwise. */

@@ -1,0 +1,11 @@
+Memos e0ce8569589b2eccafd13e262ea3e320251858f2: declaredInputs (deterministic; graph re-mapped in the clean project)
+ListMemoReactions ["parent @server/api/reaction_service.go:20","page_size (NOT NAMED)","page_token (NOT NAMED)"]
+ListMemos ["page_size @server/api/memo_service.go:139","page_token @server/api/memo_service.go:131","filter @server/api/memo_service.go:123","order_by @server/api/memo_service.go:114","show_deleted (NOT NAMED)","state @server/api/memo_service.go:100"]
+GetMemo ["name @server/api/memo_service.go:240"]
+
+Cross-check against the source (read by hand):
+- proto/api/memo_service.proto:621-623: "Optional. The maximum number of reactions to return. The service may return fewer.
+  Currently ignored; all reactions are returned." (page_size of ListMemoReactionsRequest)
+- proto/api/memo_service.proto:342-344: "Whether to include deleted memos. Currently ignored by the server." (show_deleted)
+  grep ShowDeleted / show_deleted over server/ and store/ Go code: no hit.
+This is the pagination fact (reference R8) that all three controlled M1 investigator runs and the live run missed.

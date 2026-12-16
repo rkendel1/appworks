@@ -23,7 +23,7 @@ import { readRepositoryFile, walkRepository } from "./files.js";
 import type { DeclaredFunction, ResolvedCallSite, UnresolvedCallSite } from "./analyze.js";
 
 export const TS_PROGRAM_FORMAT = "appworks.ts-program/1" as const;
-export const TS_PROGRAM_ANALYZER = "appworks-ts-program@1" as const;
+export const TS_PROGRAM_ANALYZER = "appworks-ts-program@2" as const;
 
 export interface TsTableAccess {
   /** The function whose body holds the query. */
@@ -71,6 +71,11 @@ export interface TsTest {
   /** Handlers the test calls directly, and routes it requests: each with the line. */
   calls: Array<{ symbol: string; line: number }>;
   requests: Array<{ method: string; url: string; line: number; symbols: string[] }>;
+  /**
+   * What the test asserts, as written: each line with an `expect(…)` or a supertest `.expect(…)`, quoted. `status` is the
+   * HTTP status a `.expect(<number>)` asserts. Read, not executed: whether an assertion held is runtime evidence.
+   */
+  expects: Array<{ line: number; text: string; status?: number }>;
 }
 
 export interface TsProgram {
@@ -131,6 +136,8 @@ interface File {
   functions: Map<string, Fn>;
   consts: Map<string, string>;
   test: boolean;
+  /** Source lines, kept for test files only (their assertions are quoted). */
+  lines?: string[];
 }
 
 const isP = (t: Token | undefined, v: string) => t?.kind === "p" && t.value === v;
@@ -218,6 +225,7 @@ function typedNames(tokens: Token[], from: number, to: number, into: Map<string,
 function readFile(path: string, text: string): File {
   const tokens = tokenize(text);
   const file: File = { path, tokens, imports: new Map(), classes: new Map(), functions: new Map(), consts: new Map(), test: /\.(spec|test|e2e-spec)\.[cm]?ts$/.test(path) || /(^|\/)(test|tests|__tests__|__mocks__)\//.test(path) };
+  if (file.test) file.lines = text.split("\n");
   let pending: Deco[] = [];
   // Declarations are read at the top level; any other block is skipped whole (at the end of the loop).
   for (let i = 0; i < tokens.length; i++) {
@@ -522,7 +530,11 @@ function resolveModule(from: string, module: string, files: Map<string, File>, p
   return undefined;
 }
 
-export function analyzeTypeScript(root: string, options: { include?: (path: string) => boolean } = {}): TsProgram {
+/**
+ * `overlay`: files read as if they were in the repository at these paths (an AppWorks probe the plan will add to the
+ * clone), replacing a file of the same path. They are part of the program's digest.
+ */
+export function analyzeTypeScript(root: string, options: { include?: (path: string) => boolean; overlay?: Record<string, string> } = {}): TsProgram {
   const walk = walkRepository(root);
   const files = new Map<string, File>();
   const skipped: Array<{ path: string; reason: string }> = [];
@@ -543,6 +555,7 @@ export function analyzeTypeScript(root: string, options: { include?: (path: stri
       skipped.push({ path: f.path, reason: (error as Error).message });
     }
   }
+  for (const [path, text] of Object.entries(options.overlay ?? {}).sort(([a], [b]) => (a < b ? -1 : 1))) files.set(path, readFile(path, text));
   // Re-exports (`export * from './x'`, `export { A } from './x'`) are followed when resolving an imported name.
   const reexports = new Map<string, string[]>();
   for (const file of files.values()) {
@@ -862,7 +875,15 @@ export function analyzeTypeScript(root: string, options: { include?: (path: stri
         else {
           const calls: TsTest["calls"] = [];
           const requests: TsTest["requests"] = [];
+          const expects: TsTest["expects"] = [];
           for (let k = i + 2; k < end; k++) {
+            if (isId(t[k], "expect") && isP(t[k + 1], "(")) {
+              const line = t[k]!.line;
+              const status = isP(t[k - 1], ".") && t[k + 2]?.kind === "num" && isP(t[k + 3], ")") ? Number(t[k + 2]!.value) : undefined;
+              const seen = expects.find((e) => e.line === line);
+              if (!seen) expects.push({ line, text: (file.lines?.[line - 1] ?? "").trim().slice(0, 240), ...(status !== undefined ? { status } : {}) });
+              else if (status !== undefined && seen.status === undefined) seen.status = status;
+            }
             if (!isP(t[k], "(") || !isId(t[k - 1])) continue;
             const name = t[k - 1]!.value;
             if (isP(t[k - 2], ".") && isId(t[k - 3])) {
@@ -882,7 +903,7 @@ export function analyzeTypeScript(root: string, options: { include?: (path: stri
               requests.push({ method: name.toUpperCase(), url, line: t[k]!.line, symbols });
             }
           }
-          tests.push({ path: file.path, name: [...names, label].join(" > "), literal: isLiteral, line: t[i]!.line, endLine: t[end]!.line, calls, requests });
+          tests.push({ path: file.path, name: [...names, label].join(" > "), literal: isLiteral, line: t[i]!.line, endLine: t[end]!.line, calls, requests, expects });
         }
         i = end;
       }
