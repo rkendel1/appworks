@@ -57,7 +57,7 @@ What this shows, and what it does not:
 
 ## Runtime evidence
 
-Plan `sha256:b4d151333add…` (pending approval): Karakeep's own "delete highlight" test plus an AppWorks probe
+Plan `sha256:31c9cc944e1b…` (pending approval; it supersedes `b4d15133…`, whose probe wrongly expected foreign keys off) runs Karakeep's own "delete highlight" test plus an AppWorks probe
 (`docs/m2/karakeep/probes/appworks-probe.highlights-delete.test.ts`). The probe snapshots every table of the app's own
 in-memory database before and after each call, for these cases:
 
@@ -65,7 +65,8 @@ in-memory database before and after each call, for these cases:
 - another user deletes;
 - an unknown id;
 - an unauthenticated caller;
-- an API key with only `highlights:read`.
+- an API key with only `highlights:read`;
+- whether the test database enforces foreign keys (expected on: better-sqlite3 is built with `SQLITE_DEFAULT_FOREIGN_KEYS=1`).
 
 ## Files
 

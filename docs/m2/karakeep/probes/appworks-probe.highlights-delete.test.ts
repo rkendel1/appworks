@@ -50,12 +50,21 @@ async function seed(callers: CustomTestContext["apiCallers"]) {
 describe("AppWorks probe: highlights.delete", () => {
   test<CustomTestContext>("owner deletes exactly one highlights row", async ({ apiCallers, unauthedAPICaller, db }) => {
     const { own } = await seed(apiCallers);
-    const foreignKeys = (await db.all(sql`pragma foreign_keys`)) as { foreign_keys: number }[];
-    expect(foreignKeys[0]?.foreign_keys).toBe(0);
     const before = await snapshot(db);
     const deleted = await apiCallers[0].highlights.delete({ highlightId: own.id });
     expect(deleted.id).toBe(own.id);
     expect(diff(before, await snapshot(db))).toEqual({ highlights: { removed: 1, added: 0 } });
+  });
+
+  // Karakeep's test database (packages/db/drizzle.ts getInMemoryDB) does not set PRAGMA foreign_keys; production does
+  // (packages/db/sqlite.ts). better-sqlite3's build defines SQLITE_DEFAULT_FOREIGN_KEYS=1 (deps/defines.gypi), so the
+  // expectation is that the test database enforces foreign keys anyway. This case checks that, on the connection the
+  // other cases use, after the same delete.
+  test<CustomTestContext>("the test database enforces foreign keys while deleting", async ({ apiCallers, unauthedAPICaller, db }) => {
+    const { own } = await seed(apiCallers);
+    await apiCallers[0].highlights.delete({ highlightId: own.id });
+    const foreignKeys = (await db.all(sql`pragma foreign_keys`)) as { foreign_keys: number }[];
+    expect(foreignKeys[0]?.foreign_keys).toBe(1);
   });
 
   test<CustomTestContext>("another user cannot delete it and nothing changes", async ({ apiCallers, unauthedAPICaller, db }) => {
