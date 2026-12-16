@@ -97,6 +97,38 @@ func (d *DB) ListNotes(ctx context.Context, find *FindNote) ([]*Note, error) {
     expect(conds(tx.filter as never)).toEqual(["id in clause"]);
   });
 
+  it("says when a statement runs in a transaction: one the function opens, or a handle named tx", () => {
+    const src = `package store
+
+func (d *DB) Delete(ctx context.Context, id int32) error {
+	tx, err := d.db.BeginTx(ctx, nil)
+	if err != nil {
+		return err
+	}
+	if _, err := tx.ExecContext(ctx, "DELETE FROM note WHERE id = ?", id); err != nil {
+		return err
+	}
+	return tx.Commit()
+}
+
+func deleteTags(ctx context.Context, tx dbExecutor, id int32) error {
+	_, err := tx.ExecContext(ctx, "DELETE FROM tag WHERE note_id = ?", id)
+	return err
+}
+
+func (d *DB) Plain(ctx context.Context, id int32) error {
+	_, err := d.db.ExecContext(ctx, "DELETE FROM pin WHERE id = ?", id)
+	return err
+}
+`;
+    const all = goSqlStatements(src);
+    expect(all.map((s) => [s.function, s.statement.receiver, s.statement.transaction])).toEqual([
+      ["DB.Delete", "tx", { kind: "opened-here", line: 4 }],
+      ["deleteTags", "tx", { kind: "handle", name: "tx" }],
+      ["DB.Plain", "d", undefined]
+    ]);
+  });
+
   it("reads a WHERE slice's fragments, each appended one conditional, and flags the slice passed elsewhere", () => {
     const list = goSqlStatements(GO).find((s) => s.function === "DB.ListNotes")!.statement;
     expect(conds(list.filter as never)).toEqual(["note.creator_id = *v [appended to where at line 29]", 'note.visibility in strings.Join(find.Visibilities, ",") [appended to where at line 31]']);
@@ -144,6 +176,33 @@ export class Notes {
     expect(either.any![0]).toHaveLength(2);
     expect(shape("Notes.all").filter).toEqual({ status: "none" });
     expect(shape("Notes.later").filter.status).toBe("not-read");
+  });
+
+  it("says when a query runs inside a transaction callback or on a handle passed in", () => {
+    const p = program({
+      "src/schema.ts": `import { sqliteTable, text } from "drizzle-orm/sqlite-core";\nexport const notes = sqliteTable("notes", { id: text("id") });\n`,
+      "src/repo.ts": `import { eq } from "drizzle-orm";
+import { notes } from "./schema";
+export class Repo {
+  constructor(private db: any) {}
+  async inside(id: string) {
+    await this.db.transaction(async (tx) => {
+      await tx.delete(notes).where(eq(notes.id, id));
+    });
+  }
+  async given(tx: any, id: string) {
+    await tx.delete(notes).where(eq(notes.id, id));
+  }
+  async outside(id: string) {
+    await this.db.delete(notes).where(eq(notes.id, id));
+  }
+}
+`
+    });
+    const tx = (s: string) => p.tables.find((t) => t.symbol.endsWith(s))!.shape!.transaction;
+    expect(tx("Repo.inside")).toEqual({ kind: "callback", line: 6 });
+    expect(tx("Repo.given")).toEqual({ kind: "handle", name: "tx" });
+    expect(tx("Repo.outside")).toBeUndefined();
   });
 
   it("reads Drizzle conditions, a conditional one as conditional, and a raw sql fragment as unresolved", () => {

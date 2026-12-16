@@ -52,6 +52,8 @@ export interface QueryJoin {
 
 export interface QueryShape {
   filter: QueryFilter;
+  /** The query runs in a transaction: inside a `.transaction(…)` callback, or on a handle passed in (by its name). */
+  transaction?: { kind: "callback"; line: number } | { kind: "handle"; name: string } | { kind: "opened-here"; line: number };
   joins?: QueryJoin[];
   /** Columns an insert or update sets; `["?"]`-style unknowns are kept as unresolved. */
   sets?: { columns: string[]; unresolved?: string };
@@ -191,6 +193,15 @@ export function chainFrom(t: Token[], from: number, limit: number): { calls: Cha
  * `"other"` (an argument, a property, …).
  */
 export function chainUse(t: Token[], at: number): "awaited" | "assigned" | "other" {
+  const i = chainStart(t, at);
+  const before = t[i - 1];
+  if (isId(before, "await") || isId(before, "return") || isP(before, "=>")) return "awaited";
+  if (isP(before, "=")) return "assigned";
+  return "other";
+}
+
+/** The index of the first token of the chain that reaches `at` (`this` of `this.knex(T)…`, `tx` of `tx.insert(t)`). */
+export function chainStart(t: Token[], at: number): number {
   let i = at;
   for (;;) {
     const prev = t[i - 1];
@@ -210,10 +221,23 @@ export function chainUse(t: Token[], at: number): "awaited" | "assigned" | "othe
     }
     break;
   }
-  const before = t[i - 1];
-  if (isId(before, "await") || isId(before, "return") || isP(before, "=>")) return "awaited";
-  if (isP(before, "=")) return "assigned";
-  return "other";
+  return i;
+}
+
+/**
+ * Whether the query whose chain starts at `start` runs in a transaction, by what the code says: inside the callback of a
+ * `.transaction(…)` call (`db.transaction(async (tx) => …)`, `knex.transaction(…)`) within [from, to), or on a handle a
+ * function was given, by its name (`tx`, `trx`). A reading of the code, not of the driver's behaviour.
+ */
+export function transactionOf(t: Token[], start: number, from: number, to: number, params: string[]): { kind: "callback"; line: number } | { kind: "handle"; name: string } | undefined {
+  for (let i = from; i < to; i++) {
+    if (!(isId(t[i], "transaction") && isP(t[i + 1], "(") && (isP(t[i - 1], ".") || isP(t[i - 1], "?.")))) continue;
+    const c = closeOf(t, i + 1);
+    if (c > start && i + 1 < start) return { kind: "callback", line: t[i]!.line };
+  }
+  const root = t[start];
+  if (isId(root) && /^(tx|trx|txn|transaction)$/.test(root!.value) && params.includes(root!.value)) return { kind: "handle", name: root!.value };
+  return undefined;
 }
 
 // ---- Drizzle ----

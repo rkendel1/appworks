@@ -396,7 +396,10 @@ their statement keywords.
   fewer than the conditions say. A condition is `{ column, op, value?, when? }`: the column as the code names it (constants
   and enums resolved), the operator, the value's expression, and `when` for a condition that applies only under a runtime
   condition (`color ? eq(…) : undefined`, a fragment appended to a Go WHERE slice).
-- `joins` (table, kind, `on` conditions), `sets` (the columns an insert or update sets).
+- `joins` (table, kind, `on` conditions), `sets` (the columns an insert or update sets), and `transaction` when the code
+  says the query runs in one: `callback` (inside a `.transaction(…)` callback, its line), `handle` (on a handle passed in,
+  by its name: `tx`, `trx`), `opened-here` (Go: the function calls `BeginTx`). By name and shape, not by the driver: a
+  `transaction` is what the code says, and its absence is not proof of none.
 - Each value of kind `expression` or `placeholder` has `sources`: where it comes from, followed back through the
   operation's resolved calls (argument by position, a field path kept: `highlight.id` ← `ctx.highlight` + `.id`):
   `principal` (rooted at `ctx.user`, `this.ctx.user`, or a parameter a user-injecting decorator fills; `rule` says which,

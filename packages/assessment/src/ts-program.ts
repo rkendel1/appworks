@@ -26,7 +26,7 @@
  */
 import { createHash } from "node:crypto";
 import { tokenize, type Token } from "./js.js";
-import { argsOf, chainFrom, chainUse, drizzleQueryOptions, drizzleShape, knexShape, textOf, type QueryShape } from "./query-filter.js";
+import { argsOf, chainFrom, chainStart, chainUse, drizzleQueryOptions, transactionOf, drizzleShape, knexShape, textOf, type QueryShape } from "./query-filter.js";
 import { readRepositoryFile, walkRepository } from "./files.js";
 import type { DeclaredFunction, ResolvedCallSite, UnresolvedCallSite } from "./analyze.js";
 
@@ -1253,6 +1253,8 @@ export function analyzeTypeScript(root: string, options: { include?: (path: stri
       if (!methods.length || !QUERY.test(methods[0]!) || !methods.some((m) => QUERY_ONLY.test(m))) continue;
       const operation = methods.some((m) => WRITES.test(m)) ? "write" : methods.some((m) => READS.test(m) || /^where|^orWhere|^andWhere|^join/.test(m)) ? "read" : "unknown";
       const shape = knexShape(t, chain, { resolve: (e) => resolveName(file, e) }, chainUse(t, k - 1));
+      const tx = transactionOf(t, chainStart(t, k - 1), fn.open, fn.close, (fn.params ?? []).map((p) => p.name));
+      if (tx) shape.transaction = tx;
       tables.push({ symbol: fn.symbol, path: fn.path, line: arg.line, table, name: named, operation, methods, shape });
       tableNames[named] = table;
     }
@@ -1286,7 +1288,11 @@ export function analyzeTypeScript(root: string, options: { include?: (path: stri
           methods = [m, ...chainAfter(close(t, k + 2) + 1)];
           operation = /^(insert|update|delete)$/.test(m) ? "write" : "read";
           // The filter belongs to the table the query starts from (`from`, or the one written to), not to a joined one.
-          if (!/join$/i.test(m)) shape = drizzleShape(t, chainFrom(t, close(t, k + 2) + 1, fn.close).calls, dnames, chainUse(t, k));
+          if (!/join$/i.test(m)) {
+            shape = drizzleShape(t, chainFrom(t, close(t, k + 2) + 1, fn.close).calls, dnames, chainUse(t, k));
+            const tx = transactionOf(t, chainStart(t, k), fn.open, fn.close, (fn.params ?? []).map((p) => p.name));
+            if (tx) shape.transaction = tx;
+          }
         } else if (m === "query" && isP(t[k + 2], ".") && isId(t[k + 3]) && isP(t[k + 4], ".") && /^(findFirst|findMany)$/.test(t[k + 5]?.value ?? "") && isP(t[k + 6], "(")) {
           // The relational query API names the table by its key in the schema: the const's name.
           name = t[k + 3]!.value;

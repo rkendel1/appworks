@@ -21,6 +21,10 @@ export interface GoSqlStatement extends SqlStatement {
   args?: string[];
   /** Where the arguments are a spread (`args...`), its expression. */
   spread?: string;
+  /** The root of the value the method is called on (`tx`, `d`). */
+  receiver?: string;
+  /** The statement runs in a transaction, by what the function says: it opens one (`BeginTx`), or a handle named `tx`. */
+  transaction?: { kind: "opened-here"; line: number } | { kind: "handle"; name: string };
 }
 
 const isP = (t: Token | undefined, v: string) => t?.kind === "punct" && t.value === v;
@@ -131,7 +135,7 @@ function build(t: Token[], i: number, limit: number): Built {
 }
 
 /** The call the expression at [s, …) is an argument of: its method, the argument's position and the call's arguments. */
-function enclosingCall(t: Token[], s: number, from: number): { method: string; position: number; list: Array<[number, number]> } | undefined {
+function enclosingCall(t: Token[], s: number, from: number): { method: string; position: number; list: Array<[number, number]>; receiver?: string } | undefined {
   let d = 0;
   for (let i = s - 1; i >= from; i--) {
     const x = t[i]!;
@@ -142,7 +146,10 @@ function enclosingCall(t: Token[], s: number, from: number): { method: string; p
         if (x.value !== "(" || t[i - 1]?.kind !== "ident") return undefined;
         const list = args(t, i);
         const position = list.findIndex(([a, b]) => a <= s && s < b);
-        return { method: t[i - 1]!.value, position, list };
+        // The receiver's root (`tx` of `tx.ExecContext`, `d` of `d.db.QueryContext`).
+        let r = i - 1;
+        while (isP(t[r - 1], ".") && t[r - 2]?.kind === "ident") r -= 2;
+        return { method: t[i - 1]!.value, position, list, ...(r < i - 1 ? { receiver: t[r]!.value } : {}) };
       }
       d--;
     } else if (d === 0 && (x.value === ";" || x.value === ":=" || x.value === "=")) return undefined;
@@ -277,8 +284,10 @@ export function goSqlStatement(t: Token[], i: number, from: number, to: number):
   const call = enclosingCall(t, sprintfStart(t, i), from);
   let bound: { args?: string[]; spread?: string } = {};
   let method: string | undefined;
+  let receiver: string | undefined;
   if (call && SQL_METHODS.test(call.method) && call.position >= 0) {
     method = call.method;
+    receiver = call.receiver;
     bound = bind(t, call);
   } else {
     const name = assignedTo(t, sprintfStart(t, i));
@@ -288,6 +297,7 @@ export function goSqlStatement(t: Token[], i: number, from: number, to: number):
         const c = enclosingCall(t, k, from);
         if (c && SQL_METHODS.test(c.method) && c.list[c.position]?.[0] === k && c.list[c.position]?.[1] === k + 1) {
           method = c.method;
+          receiver = c.receiver;
           bound = bind(t, c);
           break;
         }
@@ -297,7 +307,10 @@ export function goSqlStatement(t: Token[], i: number, from: number, to: number):
   const st = readSqlStatement(built.sql, built.holes, bound.args);
   const filter = expand(st.filter, t, from, to);
   const shown = built.sql.replace(/\u0001(\d+)\u0001/g, (_, n) => `{${built.holes[Number(n)]}}`);
-  return { ...st, filter, text: shown, ...(method ? { method } : {}), ...(bound.args ? { args: bound.args } : {}), ...(bound.spread ? { spread: bound.spread } : {}) };
+  let transaction: GoSqlStatement["transaction"];
+  for (let k = from; k < to && !transaction; k++) if (isP(t[k], ".") && /^(BeginTx|Begin|BeginTxx|Beginx)$/.test(t[k + 1]?.value ?? "") && isP(t[k + 2], "(")) transaction = { kind: "opened-here", line: t[k]!.line };
+  if (!transaction && receiver && /^(tx|trx|txn)$/.test(receiver)) transaction = { kind: "handle", name: receiver };
+  return { ...st, filter, text: shown, ...(method ? { method } : {}), ...(receiver ? { receiver } : {}), ...(transaction ? { transaction } : {}), ...(bound.args ? { args: bound.args } : {}), ...(bound.spread ? { spread: bound.spread } : {}) };
 }
 
 function sprintfStart(t: Token[], i: number): number {

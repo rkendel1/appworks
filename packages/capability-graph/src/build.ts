@@ -454,7 +454,7 @@ function addGoStatements(b: Builder, repo: string, assessment: ApplicationAssess
         const f = st.filter;
         const filter = st.kind === "insert" ? undefined : f.status === "read" ? { status: "read", all: f.all.map(goCond), ...(f.any ? { any: f.any.map((or) => or.map((alt) => alt.map(goCond))) } : {}), unresolved: f.unresolved } : f;
         const list = accessOf.get(edge.id) ?? [];
-        if (!list.some((x) => x.path === path && x.line === found.line)) list.push({ function: symbol, depth: depthOf.get(symbol) ?? null, effect, path, line: found.line, statement: st.text, ...(st.method ? { method: st.method } : {}), ...(filter ? { filter } : {}), ...(st.joins ? { joins: st.joins } : {}), ...(st.sets ? { sets: st.sets } : {}), ...(st.notes ? { notes: st.notes } : {}) });
+        if (!list.some((x) => x.path === path && x.line === found.line)) list.push({ function: symbol, depth: depthOf.get(symbol) ?? null, effect, path, line: found.line, statement: st.text, ...(st.method ? { method: st.method } : {}), ...(filter ? { filter } : {}), ...(st.joins ? { joins: st.joins } : {}), ...(st.sets ? { sets: st.sets } : {}), ...(st.notes ? { notes: st.notes } : {}), ...(st.transaction ? { transaction: st.transaction } : {}) });
         accessOf.set(edge.id, list);
       }
     }
@@ -504,7 +504,7 @@ function shapeFor(shape: QueryShape, effect: string, fn: string, scope: TraceSco
       filter = { status: "read", all: f.all.map(cond), ...(f.any ? { any: f.any.map((or) => or.map((alt) => alt.map(cond))) } : {}), unresolved: f.unresolved, ...(passedIn.length ? { passedIn } : {}) };
     } else filter = f;
   }
-  return { ...(filter ? { filter } : {}), ...(shape.joins ? { joins: shape.joins } : {}), ...(shape.sets ? { sets: shape.sets } : {}) };
+  return { ...(filter ? { filter } : {}), ...(shape.joins ? { joins: shape.joins } : {}), ...(shape.sets ? { sets: shape.sets } : {}), ...(shape.transaction ? { transaction: shape.transaction } : {}) };
 }
 
 /**
