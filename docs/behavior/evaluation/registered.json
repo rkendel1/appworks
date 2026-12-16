@@ -1,0 +1,106 @@
+{
+  "format": "appworks.behavior-evaluation/1",
+  "registered": "2026-12-16",
+  "note": "Written by reading the Memos source by hand, before any Go dataflow analysis exists. Expectations are not to be edited after the analysis runs; a wrong expectation found later is recorded as such in the report, not silently corrected.",
+  "application": { "repository": "usememos/memos (local copy)", "revision": "e0ce8569589b2eccafd13e262ea3e320251858f2", "driverUnderTest": "store/db/sqlite (mysql and postgres implement the same Driver interface; dispatch among them depends on configuration)" },
+  "originKinds": {
+    "principal": "the authenticated identity: auth.GetUserID(ctx), a context value set by the auth layer (server/auth/context.go:56, :94), or a field of the user row loaded by that id (fetchCurrentUser, server/api/auth_service_session.go:271)",
+    "input": "a field of the RPC request",
+    "constant": "a literal or package constant",
+    "generated": "produced by the application (uuid, clock)",
+    "database": "read from the database by the operation",
+    "unresolved": "the analysis cannot establish it"
+  },
+  "cases": [
+    {
+      "id": "C1",
+      "title": "Decline a space invitation: a user-scoped delete",
+      "entry": "server/api/space_service.go:551 APIService.DeclineSpaceInvitation",
+      "path": ["APIService.DeclineSpaceInvitation", "APIService.requireCurrentSpaceUser", "APIService.fetchCurrentUser", "Store.DeclineSpaceInvitation", "Driver.DeclineSpaceInvitation (interface)", "sqlite DB.DeclineSpaceInvitation"],
+      "effect": { "table": "space_member", "kind": "delete", "at": "store/db/sqlite/space.go:329" },
+      "columns": { "space_id": "database (invitation.SpaceID, loaded by resolveSpaceInvitationResource from request.Name)", "user_id": "principal (currentUser.ID)", "status": "constant (store.SpaceMemberStatusInvited)" },
+      "guards": ["targetUser.ID != currentUser.ID -> PermissionDenied (server/api/space_service.go:560; database vs principal)", "decline.UserID != actorUserID -> ErrSpacePermissionDenied (store/space.go:328; principal vs principal)", "decline.UserID != actorUserID (store/db/sqlite/space.go:318)", "requireSQLiteActiveUser error -> return (store/db/sqlite/space.go:326)"],
+      "transaction": "BeginTx at store/db/sqlite/space.go:321, deferred Rollback, Commit at :340; whether a failure rolls back is not established by this structure",
+      "dispatch": "Store.driver is the Driver interface: sqlite, mysql and postgres implementations are all candidates; must be reported as ambiguous, not as one target",
+      "authorization": "the user_id predicate is principal-derived, which scopes the rows; that is not a claim that authorization is correct"
+    },
+    {
+      "id": "C2",
+      "title": "Delete a reaction: the predicate is caller input, the ownership check is a Go branch",
+      "entry": "server/api/reaction_service.go:105 APIService.DeleteMemoReaction",
+      "path": ["APIService.DeleteMemoReaction", "Store.DeleteReaction", "Driver.DeleteReaction (interface)", "sqlite DB.DeleteReaction", "sqlite DB.deleteReactionAsCreator"],
+      "effect": { "table": "reaction", "kind": "delete", "at": "store/db/sqlite/reaction.go:180" },
+      "columns": { "id": "input (reactionID from request.Name via ExtractMemoReactionIDFromName)" },
+      "reads": [{ "table": "reaction", "at": "store/db/sqlite/reaction.go:170", "columns": { "id": "input" } }],
+      "guards": ["reaction.CreatorID != user.ID && !IsInstanceAdmin(user) -> PermissionDenied (server/api/reaction_service.go:131; database vs principal)", "(creatorID != *delete.ActorUserID && !actorIsAdmin) || ... -> ErrReactionPermissionDenied (store/db/sqlite/reaction.go:177; database vs principal), dominating the delete"],
+      "transaction": "BeginTx store/db/sqlite/reaction.go:151, deferred Rollback, Commit",
+      "branch": "sqlite DB.DeleteReaction takes deleteReactionAsCreator only when delete.ActorUserID != nil; the API always sets it (principal), so the other branch (WHERE built from optional id/memo_id) is not on this operation's path",
+      "authorization": "the delete's predicate has no principal column: an analysis must not report it as principal-scoped, and must report the code-level comparison separately as a guard, not as authorization correctness"
+    },
+    {
+      "id": "C3",
+      "title": "Add a reaction: insert with ownership from the principal",
+      "entry": "server/api/reaction_service.go:53 APIService.UpsertMemoReaction",
+      "path": ["APIService.UpsertMemoReaction", "Store.UpsertReaction", "Driver.UpsertReaction (interface)", "sqlite DB.UpsertReaction", "upsertSQLiteReaction"],
+      "effect": { "table": "reaction", "kind": "insert", "at": "store/db/sqlite/reaction.go:40" },
+      "columns": { "creator_id": "principal (user.ID)", "memo_id": "database (SELECT memo.id FROM memo WHERE memo.id = ?, the ? being memo.ID loaded from request.Parent)", "reaction_type": "input (request.Reaction.ReactionType)" },
+      "transaction": "conditional: only when upsert.Policy != nil (store/db/sqlite/reaction.go:14); the API passes reactionWritePolicy(user.ID), non-nil, so on this path the insert is inside BeginTx/Commit"
+    },
+    {
+      "id": "C4",
+      "title": "Create a memo: ownership through several helpers and a struct",
+      "entry": "server/api/memo_service.go:25 APIService.CreateMemo",
+      "path": ["APIService.CreateMemo", "APIService.prepareMemoCreate", "APIService.createMemoWithMutation", "Store.ApplyMemoMutation", "Driver.ApplyMemoMutation (interface)", "sqlite DB.ApplyMemoMutation", "insertSQLiteMemo"],
+      "effect": { "table": "memo", "kind": "insert", "at": "store/db/sqlite/memo.go:59 (statement built by concatenation at :59, arguments at :45)" },
+      "columns": { "creator_id": "principal (user.ID -> store.Memo.CreatorID at server/api/memo_create_helpers.go:44)", "uid": "input or generated (ValidateAndGenerateUID: request.MemoId, or shortuuid.New() when empty)", "content": "input (request.Memo.Content)" },
+      "guards": ["create.CreatorID != user.ID -> error (server/api/memo_attachment_service.go:165; principal vs principal)"],
+      "async": "DispatchMemoCreatedWebhook enqueues to the in-process webhook queue (see A1)"
+    },
+    {
+      "id": "C5",
+      "title": "Delete a memo: authorization by a row loaded in the transaction",
+      "entry": "server/api/memo_service.go:489 APIService.DeleteMemo",
+      "path": ["APIService.DeleteMemo", "Store.DeleteMemoWithPolicy", "Driver.DeleteMemoWithPolicy (interface)", "sqlite DB.DeleteMemoWithPolicy", "deleteSQLiteMemoSetTx"],
+      "effect": { "table": "memo", "kind": "delete", "note": "ids from listSQLiteCommentSubtreeMemoIDs (database), rooted at memo.ID (database, loaded by UID from request.Name)" },
+      "columns": { "id": "database (comment subtree of a memo loaded from input)" },
+      "guards": ["!access.CanManageMemo(user, memo) -> PermissionDenied (server/api/memo_service.go:511)", "creatorID != delete.ActorUserID && !actor.Admin -> ErrMemoPermissionDenied (store/db/sqlite/memo_delete_policy.go:33; database vs principal)"],
+      "transaction": "BeginTx store/db/sqlite/memo_delete_policy.go:13, deferred Rollback, Commit :63",
+      "failure": "attachment storage cleanup runs after the commit (server/api/memo_service.go cleanupDeletedAttachmentStorage); its failure returns an error with the rows already deleted: a partial-state path, by reading, not observed"
+    },
+    {
+      "id": "A1",
+      "title": "Webhook delivery: fire-and-forget through an in-process queue",
+      "entry": "APIService.dispatchMemoRelatedWebhook -> webhook.PostAsync (internal/webhook/webhook.go:205)",
+      "facts": {
+        "schedules": "webhook.PostAsync sends on asyncPostQueue (make(chan *Request, 128), internal/webhook/webhook.go:38)",
+        "worker": "4 goroutines started in the package init (internal/webhook/webhook.go:41-54) range over the channel and call Post (HTTP)",
+        "data": "the *Request: URL, label, payload built before enqueueing",
+        "identity": "no context or principal is passed; the payload is built under the caller's (or, for comments, the receiver's) identity before enqueueing",
+        "full queue": "select default: the request is dropped with a log line (internal/webhook/webhook.go:212)",
+        "failure": "Post's error is logged (slog.Warn); no retry appears in internal/webhook/webhook.go",
+        "durability": "an in-process Go channel: lost on process exit. This is a structural fact of the code read, not inferred from a name; it is not observed at runtime"
+      }
+    },
+    {
+      "id": "U1",
+      "title": "Unresolved and conditional values",
+      "facts": {
+        "sqlite DB.DeleteReaction non-actor branch": "WHERE is built by appending optional conditions (store/db/sqlite/reaction.go:135-146); with neither set it returns without deleting; the analysis must report conditional conditions, not a fixed predicate",
+        "driver dispatch": "every Store -> driver call has three candidate implementations"
+      }
+    }
+  ],
+  "mutations": [
+    { "id": "M1", "kind": "remove a user predicate", "file": "store/db/sqlite/space.go", "line": 329, "change": "DELETE ... WHERE space_id = ? AND status = ? (drop AND user_id = ? and decline.UserID)", "expect": "C1: the user_id condition is gone; the principal-derived condition is lost; guards unchanged" },
+    { "id": "M2", "kind": "replace the principal with input", "file": "server/api/reaction_service.go", "line": 144, "change": "ActorUserID: &user.ID -> ActorUserID: &reactionID", "expect": "C2: the actor value compared at store/db/sqlite/reaction.go:177 becomes input; that guard is no longer a database-vs-principal comparison; the delete predicate (input) is unchanged" },
+    { "id": "M3", "kind": "redirect a call", "file": "server/api/space_service.go", "line": 563, "change": "s.Store.DeclineSpaceInvitation(ctx, &store.DeclineSpaceInvitation{...}, currentUser.ID) -> s.Store.RevokeSpaceInvitation(ctx, &store.RevokeSpaceInvitation{SpaceID: invitation.SpaceID, UserID: currentUser.ID}, currentUser.ID)", "expect": "C1: the path goes through RevokeSpaceInvitation; the effect is the statement at store/db/sqlite/space.go:352; the decline guards (space.go:328, sqlite space.go:318) leave the path and authorizeSQLiteSpaceAdmin enters it" },
+    { "id": "M4", "kind": "add a database mutation in a helper", "file": "store/db/sqlite/space.go", "line": 486, "change": "requireSQLiteActiveUser also runs tx.ExecContext(ctx, \"UPDATE user SET updated_ts = 0 WHERE id = ?\", userID)", "expect": "C1 (and every operation reaching requireSQLiteActiveUser) gains an update of user with id = principal for C1" },
+    { "id": "M5", "kind": "introduce async work", "file": "server/api/space_service.go", "line": 566, "change": "s.deleteSpaceInvitationNotifications(...) -> go s.deleteSpaceInvitationNotifications(...)", "expect": "C1: the notification cleanup's effects are reported as asynchronous (a goroutine), started by the operation, with the context and principal value captured; not as part of the request's synchronous effects" },
+    { "id": "M6", "kind": "move a mutation outside the transaction", "file": "store/db/sqlite/space.go", "line": 329, "change": "tx.ExecContext -> d.db.ExecContext", "expect": "C1: the delete is no longer executed on the transaction" },
+    { "id": "M7", "kind": "remove an error path", "file": "store/db/sqlite/reaction.go", "line": 177, "change": "delete the if-block returning store.ErrReactionPermissionDenied", "expect": "C2: the database-vs-principal guard dominating the delete at the sqlite layer is gone (the API-level guard at reaction_service.go:131 remains)" },
+    { "id": "M7b", "kind": "remove an error path", "file": "store/db/sqlite/space.go", "line": 326, "change": "requireSQLiteActiveUser(ctx, tx, decline.UserID) result ignored (no return on error)", "expect": "C1: the helper's failure no longer stops the delete" },
+    { "id": "K1", "kind": "control", "file": "store/db/sqlite/space.go", "line": 329, "change": "add a comment line above the statement", "expect": "no change other than line numbers" },
+    { "id": "K2", "kind": "control", "file": "server/api/space_service.go", "line": 552, "change": "rename local currentUser -> actor in DeclineSpaceInvitation", "expect": "no change in origins, guards or effects" }
+  ],
+  "measures": ["per expected fact: found / missed (false negative) / contradicted", "per reported fact on these cases: supported by the source / not (false positive)", "unresolved: facts the analysis reports as unknown", "incorrect confidence: a fact reported as established that is wrong, or reported observed when only read"]
+}

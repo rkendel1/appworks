@@ -150,6 +150,10 @@ source diffs are in `evidence/mutations/source-*.diff` and the graph diffs in `d
     have joined runtime evidence recorded on the clean tree.
   - Now the files a run executed, plus the handler's, must be unchanged: by the `sources` digests the runner records, or
     by git's index, read as a file, for older evidence (`RUNTIME_SOURCE_CHANGED`).
+  - *Superseded (Application Behavior Completeness, Phase 1):* both of those were weaker than the executed tree (an
+    untracked or staged file, or an edit to a file no run executed, passed them). Evidence now binds to the exact source
+    tree (spec, "Runtime evidence binds to the exact source tree it executed"), and evidence without it, including the
+    Karakeep and Memos evidence below, is refused as `RUNTIME_PROVENANCE_INSUFFICIENT` until observed again.
   - Directly observed, Karakeep `deleteBookmark` evidence: attached to the clean tree; refused on the mutated one, naming
     `auth.ts`, `bookmarks.ts`, `apiKeys.ts` and `prompts.ts`. `tags.ts` also changed but was not executed by those runs, so
     it is not named.

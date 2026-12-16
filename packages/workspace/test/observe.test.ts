@@ -178,10 +178,12 @@ describe.skipIf(!hasGo)("observing an operation's tests under approval", () => {
       expect(passed.outputTail).toMatch(/secret=\[\] home=\[[^\]]*observe-[^\]]*\/scratch\/home\]/);
       expect(JSON.stringify(evidence)).not.toMatch(/s3cr3t/);
       expect(passed.coverage!.executed["store/store.go"]!.length).toBeGreaterThan(0);
-      // The files the evidence speaks for, as they ran: each executed file and the handler's package, by content digest.
-      // (Mapping below joins this evidence to a graph of the pinned checkout, which it does only when the digests match.)
-      expect(evidence.sources!["store/store.go"]).toMatch(/^sha256:[0-9a-f]{64}$/);
-      expect(Object.keys(evidence.sources!).every((p) => !p.includes("_probe_"))).toBe(true);
+      // The exact source tree the runs executed: every file of the clone before a probe or a step, by mode and content.
+      // (Mapping below joins this evidence to a graph of the pinned checkout only because its tree is this tree.)
+      expect(evidence.tree!.files["store/store.go"]).toMatch(/^100644 sha256:[0-9a-f]{64}$/);
+      expect(evidence.tree!.digest).toMatch(/^sha256:[0-9a-f]{64}$/);
+      expect(Object.keys(evidence.tree!.files).every((p) => !p.includes("_probe_") && !p.startsWith(".git/") && p !== ".git")).toBe(true);
+      expect((evidence as unknown as Record<string, unknown>).sources).toBeUndefined();
       expect(evidence.runs.find((r) => r.name === "TestGetNoteMissing")).toMatchObject({ outcome: "failed", verdict: "fail" });
       // The clone the tests ran in is gone. The pinned checkout was not touched: the next map re-checks its tree hash
       // (content, modes and mtimes, .git included) and would refuse it.
@@ -259,8 +261,10 @@ func TestAppWorksProbeReadsNote(t *testing.T) {
       expect(probeTest).toMatchObject({ node: `probe:${path}#TestAppWorksProbeReadsNote`, argv: ["go", "test", "./server", "-run", "^TestAppWorksProbeReadsNote$", "-count=1", "-json", "-covermode=set", "-coverpkg=./...", "-coverprofile={coverprofile}"] });
       const probeRun = first.evidence.runs.find((r) => r.origin === "probe")!;
       expect(probeRun).toMatchObject({ outcome: "passed", verdict: "pass" });
-      // The probe ran, but it is not a file of the checkout: it is not among the files the evidence speaks for.
-      expect(Object.keys(first.evidence.sources ?? {})).not.toContain(path);
+      // The probe ran, but it is not a file of the checkout: it is not in the source tree the evidence binds to, nor
+      // among the files the run generated.
+      expect(Object.keys(first.evidence.tree!.files)).not.toContain(path);
+      expect(first.evidence.generated?.added ?? []).not.toContain(path);
       // The state line is read from go's JSON events; the malformed one is skipped.
       expect(probeRun.stateChanges).toEqual([{ label: "read", change: {} }]);
       expect(first.evidence.runs.find((r) => r.name === "TestGetNote")).toMatchObject({ outcome: "passed" });

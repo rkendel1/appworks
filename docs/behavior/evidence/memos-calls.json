@@ -1,0 +1,594 @@
+{
+ "program": "sha256:99d0618c4aba1b7888f8c0c6fd02dec851bc2c723576bb1fd65b67808da40f3b",
+ "module": {
+  "sites": 1819,
+  "byDispatchAndClass": {
+   "external/data": 383,
+   "external/filesystem": 2,
+   "external/logging": 49,
+   "external/network": 25,
+   "external/none-known": 1175,
+   "external/unknown": 111,
+   "unresolved/data": 40,
+   "unresolved/network": 2,
+   "unresolved/unknown": 32
+  },
+  "noTarget": [
+   {
+    "at": "filter/engine.go:68",
+    "callee": "?",
+    "class": "unknown"
+   },
+   {
+    "at": "filter/schema.go:267",
+    "callee": "?",
+    "class": "unknown"
+   },
+   {
+    "at": "internal/email/client.go:164",
+    "callee": "io.WriteCloser.Write",
+    "class": "unknown"
+   },
+   {
+    "at": "internal/email/client.go:168",
+    "callee": "io.WriteCloser.Close",
+    "class": "unknown"
+   },
+   {
+    "at": "internal/email/client.go:90",
+    "callee": "net.Conn.Close",
+    "class": "network"
+   },
+   {
+    "at": "internal/email/client.go:91",
+    "callee": "net.Conn.SetDeadline",
+    "class": "network"
+   },
+   {
+    "at": "internal/ratelimit/ratelimit.go:237",
+    "callee": "?",
+    "class": "unknown"
+   },
+   {
+    "at": "internal/webhook/webhook.go:164",
+    "callee": "hash.Hash.Write",
+    "class": "unknown"
+   },
+   {
+    "at": "internal/webhook/webhook.go:165",
+    "callee": "hash.Hash.Write",
+    "class": "unknown"
+   },
+   {
+    "at": "internal/webhook/webhook.go:166",
+    "callee": "hash.Hash.Sum",
+    "class": "unknown"
+   },
+   {
+    "at": "internal/webhook/webhook.go:177",
+    "callee": "io.ReadCloser.Close",
+    "class": "unknown"
+   },
+   {
+    "at": "markdown/link_reference.go:56",
+    "callee": "github.com/yuin/goldmark/text.BlockReader.SkipSpaces",
+    "class": "unknown"
+   },
+   {
+    "at": "markdown/link_reference.go:57",
+    "callee": "github.com/yuin/goldmark/text.BlockReader.Peek",
+    "class": "unknown"
+   },
+   {
+    "at": "markdown/link_reference.go:61",
+    "callee": "github.com/yuin/goldmark/text.BlockReader.Advance",
+    "class": "unknown"
+   },
+   {
+    "at": "markdown/link_reference.go:63",
+    "callee": "github.com/yuin/goldmark/text.BlockReader.FindClosure",
+    "class": "unknown"
+   },
+   {
+    "at": "markdown/link_reference.go:63",
+    "callee": "github.com/yuin/goldmark/text.BlockReader.Peek",
+    "class": "unknown"
+   },
+   {
+    "at": "markdown/link_reference.go:67",
+    "callee": "github.com/yuin/goldmark/text.BlockReader.Position",
+    "class": "unknown"
+   },
+   {
+    "at": "markdown/link_reference.go:73",
+    "callee": "github.com/yuin/goldmark/text.BlockReader.Advance",
+    "class": "unknown"
+   },
+   {
+    "at": "markdown/link_reference.go:74",
+    "callee": "github.com/yuin/goldmark/text.BlockReader.SkipSpaces",
+    "class": "unknown"
+   },
+   {
+    "at": "markdown/link_reference.go:75",
+    "callee": "github.com/yuin/goldmark/text.BlockReader.Peek",
+    "class": "unknown"
+   },
+   {
+    "at": "markdown/markdown.go:128",
+    "callee": "github.com/yuin/goldmark.Markdown.Parser",
+    "class": "unknown"
+   },
+   {
+    "at": "markdown/markdown.go:128",
+    "callee": "github.com/yuin/goldmark/parser.Parser.Parse",
+    "class": "unknown"
+   },
+   {
+    "at": "markdown/markdown.go:130",
+    "callee": "github.com/yuin/goldmark.Markdown.Parser",
+    "class": "unknown"
+   },
+   {
+    "at": "markdown/markdown.go:130",
+    "callee": "github.com/yuin/goldmark/parser.Parser.Parse",
+    "class": "unknown"
+   },
+   {
+    "at": "markdown/markdown.go:136",
+    "callee": "github.com/yuin/goldmark/ast.Node.Parent",
+    "class": "unknown"
+   },
+   {
+    "at": "markdown/markdown.go:198",
+    "callee": "github.com/yuin/goldmark/ast.Node.FirstChild",
+    "class": "unknown"
+   },
+   {
+    "at": "markdown/markdown.go:198",
+    "callee": "github.com/yuin/goldmark/ast.Node.NextSibling",
+    "class": "unknown"
+   },
+   {
+    "at": "markdown/markdown.go:218",
+    "callee": "github.com/yuin/goldmark/ast.Node.FirstChild",
+    "class": "unknown"
+   },
+   {
+    "at": "markdown/markdown.go:218",
+    "callee": "github.com/yuin/goldmark/ast.Node.NextSibling",
+    "class": "unknown"
+   },
+   {
+    "at": "markdown/markdown.go:436",
+    "callee": "github.com/yuin/goldmark/ast.Node.Parent",
+    "class": "unknown"
+   },
+   {
+    "at": "server/auth/context.go:33",
+    "callee": "context.Context.Value",
+    "class": "unknown"
+   },
+   {
+    "at": "store/attachment.go:403",
+    "callee": "context.Context.Value",
+    "class": "unknown"
+   },
+   {
+    "at": "store/cache/cache.go:140",
+    "callee": "?",
+    "class": "unknown"
+   },
+   {
+    "at": "store/cache/cache.go:305",
+    "callee": "?",
+    "class": "unknown"
+   },
+   {
+    "at": "store/db/mysql/inbox.go:146",
+    "callee": "database/sql.Result.RowsAffected",
+    "class": "data"
+   },
+   {
+    "at": "store/db/mysql/inbox.go:35",
+    "callee": "database/sql.Result.LastInsertId",
+    "class": "data"
+   },
+   {
+    "at": "store/db/mysql/memo.go:67",
+    "callee": "database/sql.Result.LastInsertId",
+    "class": "data"
+   },
+   {
+    "at": "store/db/mysql/memo_attachment.go:124",
+    "callee": "database/sql.Result.RowsAffected",
+    "class": "data"
+   },
+   {
+    "at": "store/db/mysql/memo_attachment.go:232",
+    "callee": "github.com/usememos/memos/store/db/mysql.memoUpdateExecer.ExecContext",
+    "class": "data"
+   },
+   {
+    "at": "store/db/mysql/reaction.go:39",
+    "callee": "database/sql.Result.RowsAffected",
+    "class": "data"
+   },
+   {
+    "at": "store/db/mysql/reaction.go:47",
+    "callee": "database/sql.Result.LastInsertId",
+    "class": "data"
+   },
+   {
+    "at": "store/db/mysql/space.go:320",
+    "callee": "database/sql.Result.RowsAffected",
+    "class": "data"
+   },
+   {
+    "at": "store/db/mysql/space.go:463",
+    "callee": "github.com/usememos/memos/store/db/mysql.mysqlRowScanner.Scan",
+    "class": "data"
+   },
+   {
+    "at": "store/db/postgres/inbox.go:147",
+    "callee": "database/sql.Result.RowsAffected",
+    "class": "data"
+   },
+   {
+    "at": "store/db/postgres/memo_attachment.go:122",
+    "callee": "database/sql.Result.RowsAffected",
+    "class": "data"
+   },
+   {
+    "at": "store/db/postgres/memo_attachment.go:235",
+    "callee": "github.com/usememos/memos/store/db/postgres.memoUpdateExecer.ExecContext",
+    "class": "data"
+   },
+   {
+    "at": "store/db/postgres/reaction.go:40",
+    "callee": "github.com/usememos/memos/store/db/postgres.postgresReactionUpsertQuerier.QueryRowContext",
+    "class": "data"
+   },
+   {
+    "at": "store/db/postgres/space.go:356",
+    "callee": "database/sql.Result.RowsAffected",
+    "class": "data"
+   },
+   {
+    "at": "store/db/sqlite/inbox.go:137",
+    "callee": "database/sql.Result.RowsAffected",
+    "class": "data"
+   },
+   {
+    "at": "store/db/sqlite/memo.go:105",
+    "callee": "github.com/usememos/memos/store/db/sqlite.dbExecutor.QueryRowContext",
+    "class": "data"
+   },
+   {
+    "at": "store/db/sqlite/memo.go:60",
+    "callee": "github.com/usememos/memos/store/db/sqlite.dbExecutor.QueryRowContext",
+    "class": "data"
+   },
+   {
+    "at": "store/db/sqlite/memo_attachment.go:120",
+    "callee": "database/sql.Result.RowsAffected",
+    "class": "data"
+   },
+   {
+    "at": "store/db/sqlite/memo_attachment.go:169",
+    "callee": "github.com/usememos/memos/store/db/sqlite.memoUpdateExecer.ExecContext",
+    "class": "data"
+   },
+   {
+    "at": "store/db/sqlite/memo_attachment.go:176",
+    "callee": "github.com/usememos/memos/store/db/sqlite.memoUpdateExecer.ExecContext",
+    "class": "data"
+   },
+   {
+    "at": "store/db/sqlite/memo_attachment.go:230",
+    "callee": "github.com/usememos/memos/store/db/sqlite.memoUpdateExecer.ExecContext",
+    "class": "data"
+   },
+   {
+    "at": "store/db/sqlite/memo_comment.go:32",
+    "callee": "github.com/usememos/memos/store/db/sqlite.dbExecutor.QueryRowContext",
+    "class": "data"
+   },
+   {
+    "at": "store/db/sqlite/memo_comment.go:42",
+    "callee": "github.com/usememos/memos/store/db/sqlite.dbExecutor.QueryRowContext",
+    "class": "data"
+   },
+   {
+    "at": "store/db/sqlite/memo_delete_policy.go:81",
+    "callee": "github.com/usememos/memos/store/db/sqlite.dbExecutor.QueryContext",
+    "class": "data"
+   },
+   {
+    "at": "store/db/sqlite/memo_policy.go:122",
+    "callee": "github.com/usememos/memos/store/db/sqlite.dbExecutor.QueryRowContext",
+    "class": "data"
+   },
+   {
+    "at": "store/db/sqlite/memo_policy.go:16",
+    "callee": "github.com/usememos/memos/store/db/sqlite.dbExecutor.QueryRowContext",
+    "class": "data"
+   },
+   {
+    "at": "store/db/sqlite/memo_policy.go:52",
+    "callee": "github.com/usememos/memos/store/db/sqlite.dbExecutor.QueryRowContext",
+    "class": "data"
+   },
+   {
+    "at": "store/db/sqlite/memo_policy.go:67",
+    "callee": "github.com/usememos/memos/store/db/sqlite.dbExecutor.QueryRowContext",
+    "class": "data"
+   },
+   {
+    "at": "store/db/sqlite/memo_relation_policy.go:50",
+    "callee": "github.com/usememos/memos/store/db/sqlite.dbExecutor.QueryRowContext",
+    "class": "data"
+   },
+   {
+    "at": "store/db/sqlite/memo_relation_policy.go:71",
+    "callee": "github.com/usememos/memos/store/db/sqlite.dbExecutor.QueryRowContext",
+    "class": "data"
+   },
+   {
+    "at": "store/db/sqlite/reaction.go:40",
+    "callee": "github.com/usememos/memos/store/db/sqlite.sqliteReactionUpsertQuerier.QueryRowContext",
+    "class": "data"
+   },
+   {
+    "at": "store/db/sqlite/reaction_policy.go:43",
+    "callee": "github.com/usememos/memos/store/db/sqlite.dbExecutor.QueryRowContext",
+    "class": "data"
+   },
+   {
+    "at": "store/db/sqlite/space.go:333",
+    "callee": "database/sql.Result.RowsAffected",
+    "class": "data"
+   },
+   {
+    "at": "store/db/sqlite/space.go:488",
+    "callee": "github.com/usememos/memos/store/db/sqlite.dbExecutor.QueryRowContext",
+    "class": "data"
+   },
+   {
+    "at": "store/db/sqlite/space_delete.go:133",
+    "callee": "github.com/usememos/memos/store/db/sqlite.dbExecutor.ExecContext",
+    "class": "data"
+   },
+   {
+    "at": "store/db/sqlite/user_delete.go:205",
+    "callee": "github.com/usememos/memos/store/db/sqlite.dbExecutor.QueryContext",
+    "class": "data"
+   },
+   {
+    "at": "store/db/sqlite/user_delete.go:295",
+    "callee": "github.com/usememos/memos/store/db/sqlite.dbExecutor.ExecContext",
+    "class": "data"
+   },
+   {
+    "at": "store/db/sqlite/user_delete.go:305",
+    "callee": "github.com/usememos/memos/store/db/sqlite.dbExecutor.ExecContext",
+    "class": "data"
+   },
+   {
+    "at": "store/db/sqlite/user_delete.go:356",
+    "callee": "github.com/usememos/memos/store/db/sqlite.dbExecutor.ExecContext",
+    "class": "data"
+   },
+   {
+    "at": "store/db/sqlite/user_delete.go:366",
+    "callee": "github.com/usememos/memos/store/db/sqlite.dbExecutor.ExecContext",
+    "class": "data"
+   }
+  ],
+  "unknownExternalByPackage": {
+   "cmp": 1,
+   "crypto/tls": 2,
+   "github.com/google/cel-go/cel": 33,
+   "github.com/google/cel-go/ext": 1,
+   "github.com/lithammer/shortuuid/v4": 1,
+   "github.com/yuin/goldmark/ast": 8,
+   "github.com/yuin/goldmark/text": 8,
+   "github.com/yuin/goldmark/util": 1,
+   "google.golang.org/genproto/googleapis/api/expr/v1alpha1": 35,
+   "google.golang.org/grpc/internal/status": 6,
+   "net/http": 5,
+   "net/mail": 1,
+   "os": 2,
+   "sync/atomic": 5,
+   "uuid": 2
+  }
+ },
+ "entries": [
+  {
+   "entry": "server/api:APIService.DeclineSpaceInvitation",
+   "calls": 363,
+   "externalOrUnresolved": 256,
+   "byDispatchAndClass": {
+    "external/data": 94,
+    "external/logging": 9,
+    "external/none-known": 137,
+    "external/unknown": 5,
+    "unresolved/data": 8,
+    "unresolved/unknown": 3
+   },
+   "onEffectPaths": {
+    "total": 191,
+    "mayMatter": {
+     "external/data": 91,
+     "unresolved/data": 7
+    }
+   },
+   "noTargetOnEffectPaths": [
+    "store/db/mysql/inbox.go:146 database/sql.Result.RowsAffected [data]",
+    "store/db/mysql/space.go:320 database/sql.Result.RowsAffected [data]",
+    "store/db/postgres/inbox.go:147 database/sql.Result.RowsAffected [data]",
+    "store/db/postgres/space.go:356 database/sql.Result.RowsAffected [data]",
+    "store/db/sqlite/inbox.go:137 database/sql.Result.RowsAffected [data]",
+    "store/db/sqlite/space.go:333 database/sql.Result.RowsAffected [data]",
+    "store/db/sqlite/space.go:488 github.com/usememos/memos/store/db/sqlite.dbExecutor.QueryRowContext [data]"
+   ],
+   "dynamicDispatch": 7
+  },
+  {
+   "entry": "server/api:APIService.DeleteMemoReaction",
+   "calls": 873,
+   "externalOrUnresolved": 550,
+   "byDispatchAndClass": {
+    "external/data": 81,
+    "external/none-known": 395,
+    "external/unknown": 65,
+    "unresolved/data": 4,
+    "unresolved/unknown": 5
+   },
+   "onEffectPaths": {
+    "total": 197,
+    "mayMatter": {
+     "external/data": 78,
+     "unresolved/data": 4
+    }
+   },
+   "noTargetOnEffectPaths": [
+    "store/db/sqlite/memo_comment.go:32 github.com/usememos/memos/store/db/sqlite.dbExecutor.QueryRowContext [data]",
+    "store/db/sqlite/memo_comment.go:42 github.com/usememos/memos/store/db/sqlite.dbExecutor.QueryRowContext [data]",
+    "store/db/sqlite/memo_policy.go:16 github.com/usememos/memos/store/db/sqlite.dbExecutor.QueryRowContext [data]",
+    "store/db/sqlite/reaction_policy.go:43 github.com/usememos/memos/store/db/sqlite.dbExecutor.QueryRowContext [data]"
+   ],
+   "dynamicDispatch": 4
+  },
+  {
+   "entry": "server/api:APIService.UpsertMemoReaction",
+   "calls": 1064,
+   "externalOrUnresolved": 663,
+   "byDispatchAndClass": {
+    "external/data": 106,
+    "external/logging": 8,
+    "external/none-known": 466,
+    "external/unknown": 68,
+    "unresolved/data": 9,
+    "unresolved/unknown": 6
+   },
+   "onEffectPaths": {
+    "total": 237,
+    "mayMatter": {
+     "external/data": 103,
+     "unresolved/data": 8
+    }
+   },
+   "noTargetOnEffectPaths": [
+    "store/db/mysql/reaction.go:39 database/sql.Result.RowsAffected [data]",
+    "store/db/mysql/reaction.go:47 database/sql.Result.LastInsertId [data]",
+    "store/db/postgres/reaction.go:40 github.com/usememos/memos/store/db/postgres.postgresReactionUpsertQuerier.QueryRowContext [data]",
+    "store/db/sqlite/memo_comment.go:32 github.com/usememos/memos/store/db/sqlite.dbExecutor.QueryRowContext [data]",
+    "store/db/sqlite/memo_comment.go:42 github.com/usememos/memos/store/db/sqlite.dbExecutor.QueryRowContext [data]",
+    "store/db/sqlite/memo_policy.go:16 github.com/usememos/memos/store/db/sqlite.dbExecutor.QueryRowContext [data]",
+    "store/db/sqlite/reaction.go:40 github.com/usememos/memos/store/db/sqlite.sqliteReactionUpsertQuerier.QueryRowContext [data]",
+    "store/db/sqlite/reaction_policy.go:43 github.com/usememos/memos/store/db/sqlite.dbExecutor.QueryRowContext [data]"
+   ],
+   "dynamicDispatch": 6
+  },
+  {
+   "entry": "server/api:APIService.CreateMemo",
+   "calls": 2222,
+   "externalOrUnresolved": 1396,
+   "byDispatchAndClass": {
+    "external/data": 247,
+    "external/logging": 31,
+    "external/network": 14,
+    "external/none-known": 941,
+    "external/unknown": 109,
+    "unresolved/data": 21,
+    "unresolved/network": 2,
+    "unresolved/unknown": 31
+   },
+   "onEffectPaths": {
+    "total": 739,
+    "mayMatter": {
+     "external/data": 245,
+     "external/network": 14,
+     "external/unknown": 9,
+     "unresolved/data": 20,
+     "unresolved/network": 2,
+     "unresolved/unknown": 6
+    }
+   },
+   "noTargetOnEffectPaths": [
+    "internal/email/client.go:164 io.WriteCloser.Write [unknown]",
+    "internal/email/client.go:168 io.WriteCloser.Close [unknown]",
+    "internal/email/client.go:90 net.Conn.Close [network]",
+    "internal/email/client.go:91 net.Conn.SetDeadline [network]",
+    "internal/webhook/webhook.go:164 hash.Hash.Write [unknown]",
+    "internal/webhook/webhook.go:165 hash.Hash.Write [unknown]",
+    "internal/webhook/webhook.go:166 hash.Hash.Sum [unknown]",
+    "internal/webhook/webhook.go:177 io.ReadCloser.Close [unknown]",
+    "store/db/mysql/inbox.go:35 database/sql.Result.LastInsertId [data]",
+    "store/db/mysql/memo.go:67 database/sql.Result.LastInsertId [data]",
+    "store/db/mysql/memo_attachment.go:124 database/sql.Result.RowsAffected [data]",
+    "store/db/mysql/memo_attachment.go:232 github.com/usememos/memos/store/db/mysql.memoUpdateExecer.ExecContext [data]",
+    "store/db/postgres/memo_attachment.go:122 database/sql.Result.RowsAffected [data]",
+    "store/db/postgres/memo_attachment.go:235 github.com/usememos/memos/store/db/postgres.memoUpdateExecer.ExecContext [data]",
+    "store/db/sqlite/memo.go:105 github.com/usememos/memos/store/db/sqlite.dbExecutor.QueryRowContext [data]",
+    "store/db/sqlite/memo.go:60 github.com/usememos/memos/store/db/sqlite.dbExecutor.QueryRowContext [data]",
+    "store/db/sqlite/memo_attachment.go:120 database/sql.Result.RowsAffected [data]",
+    "store/db/sqlite/memo_attachment.go:169 github.com/usememos/memos/store/db/sqlite.memoUpdateExecer.ExecContext [data]",
+    "store/db/sqlite/memo_attachment.go:176 github.com/usememos/memos/store/db/sqlite.memoUpdateExecer.ExecContext [data]",
+    "store/db/sqlite/memo_attachment.go:230 github.com/usememos/memos/store/db/sqlite.memoUpdateExecer.ExecContext [data]",
+    "store/db/sqlite/memo_policy.go:122 github.com/usememos/memos/store/db/sqlite.dbExecutor.QueryRowContext [data]",
+    "store/db/sqlite/memo_policy.go:16 github.com/usememos/memos/store/db/sqlite.dbExecutor.QueryRowContext [data]",
+    "store/db/sqlite/memo_policy.go:52 github.com/usememos/memos/store/db/sqlite.dbExecutor.QueryRowContext [data]",
+    "store/db/sqlite/memo_policy.go:67 github.com/usememos/memos/store/db/sqlite.dbExecutor.QueryRowContext [data]",
+    "store/db/sqlite/memo_relation_policy.go:50 github.com/usememos/memos/store/db/sqlite.dbExecutor.QueryRowContext [data]",
+    "store/db/sqlite/memo_relation_policy.go:71 github.com/usememos/memos/store/db/sqlite.dbExecutor.QueryRowContext [data]",
+    "store/db/sqlite/reaction_policy.go:43 github.com/usememos/memos/store/db/sqlite.dbExecutor.QueryRowContext [data]",
+    "store/db/sqlite/user_delete.go:205 github.com/usememos/memos/store/db/sqlite.dbExecutor.QueryContext [data]"
+   ],
+   "dynamicDispatch": 20
+  },
+  {
+   "entry": "server/api:APIService.DeleteMemo",
+   "calls": 1700,
+   "externalOrUnresolved": 1048,
+   "byDispatchAndClass": {
+    "external/data": 211,
+    "external/filesystem": 2,
+    "external/logging": 16,
+    "external/network": 12,
+    "external/none-known": 680,
+    "external/unknown": 94,
+    "unresolved/data": 10,
+    "unresolved/unknown": 23
+   },
+   "onEffectPaths": {
+    "total": 541,
+    "mayMatter": {
+     "external/data": 208,
+     "external/filesystem": 2,
+     "external/network": 1,
+     "external/unknown": 9,
+     "unresolved/data": 9,
+     "unresolved/unknown": 4
+    }
+   },
+   "noTargetOnEffectPaths": [
+    "internal/webhook/webhook.go:164 hash.Hash.Write [unknown]",
+    "internal/webhook/webhook.go:165 hash.Hash.Write [unknown]",
+    "internal/webhook/webhook.go:166 hash.Hash.Sum [unknown]",
+    "internal/webhook/webhook.go:177 io.ReadCloser.Close [unknown]",
+    "store/db/sqlite/memo_delete_policy.go:81 github.com/usememos/memos/store/db/sqlite.dbExecutor.QueryContext [data]",
+    "store/db/sqlite/memo_policy.go:16 github.com/usememos/memos/store/db/sqlite.dbExecutor.QueryRowContext [data]",
+    "store/db/sqlite/reaction_policy.go:43 github.com/usememos/memos/store/db/sqlite.dbExecutor.QueryRowContext [data]",
+    "store/db/sqlite/space_delete.go:133 github.com/usememos/memos/store/db/sqlite.dbExecutor.ExecContext [data]",
+    "store/db/sqlite/user_delete.go:205 github.com/usememos/memos/store/db/sqlite.dbExecutor.QueryContext [data]",
+    "store/db/sqlite/user_delete.go:295 github.com/usememos/memos/store/db/sqlite.dbExecutor.ExecContext [data]",
+    "store/db/sqlite/user_delete.go:305 github.com/usememos/memos/store/db/sqlite.dbExecutor.ExecContext [data]",
+    "store/db/sqlite/user_delete.go:356 github.com/usememos/memos/store/db/sqlite.dbExecutor.ExecContext [data]",
+    "store/db/sqlite/user_delete.go:366 github.com/usememos/memos/store/db/sqlite.dbExecutor.ExecContext [data]"
+   ],
+   "dynamicDispatch": 13
+  }
+ ]
+}

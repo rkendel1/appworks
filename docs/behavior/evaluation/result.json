@@ -1,0 +1,3045 @@
+{
+ "format": "appworks.behavior-evaluation-result/1",
+ "registered": "registered.json",
+ "outputs": {
+  "base": "sha256:99d0618c4aba1b7888f8c0c6fd02dec851bc2c723576bb1fd65b67808da40f3b",
+  "M1": "sha256:9b1cf94f5cb6fe534c2ad7c47bd90923d1f6981ae8d171fdd7035cf813fd2288",
+  "M2": "sha256:dabdb74e078e7a9b44924bf893e27349370c37681e21c8b0eb6516cce8300631",
+  "M3": "sha256:850f661fe1b8ec56d713557ef51e994ac1edc052d7a5b87b2762898198469caf",
+  "M4": "sha256:8f116f46ad9116c8048bdeb7832885548ad73cc2c7f04cd6a1e56c093301db80",
+  "M5": "sha256:ac7d693fcc6e7934610409f388f24fdedb767ef9d558b37bcbd0d014b4fe9a84",
+  "M6": "sha256:f697bde51ffabef1669824e8c9c080320e7f6ac307ae4889a0ca2349e25d93de",
+  "M7": "sha256:054956d5ab074bd6460143438f72fead4161252b8a09f1ede8ad736e93dc6e4e",
+  "M7b": "sha256:56a5aa33f92a247ca7560c9eaa547beeef54bb774450e4921ea721855af266b5",
+  "K1": "sha256:90a7c6639a336fcff4d45d7303bbcbeda9270a92fa77793ba3f4fc6ee51ceada",
+  "K2": "sha256:89485c003026413d806cf8509fb59698fbfda0948134e415bda8e8be32afc4f5"
+ },
+ "baseline": {
+  "C1.path": {
+   "verdict": "exact"
+  },
+  "C1.statement": {
+   "verdict": "exact"
+  },
+  "C1.space_id": {
+   "verdict": "imprecise",
+   "reported": [
+    "database",
+    "unresolved"
+   ],
+   "conditional": true
+  },
+  "C1.user_id": {
+   "verdict": "exact",
+   "reported": [
+    "principal"
+   ]
+  },
+  "C1.status": {
+   "verdict": "exact",
+   "reported": [
+    "constant"
+   ]
+  },
+  "C1.guard.api560": {
+   "verdict": "imprecise",
+   "sides": [
+    [
+     [
+      "database",
+      "unresolved"
+     ],
+     [
+      "principal"
+     ]
+    ]
+   ]
+  },
+  "C1.guard.store328": {
+   "verdict": "exact",
+   "sides": [
+    [
+     [
+      "principal"
+     ],
+     [
+      "principal"
+     ]
+    ]
+   ]
+  },
+  "C1.guard.sqlite318": {
+   "verdict": "exact",
+   "sides": [
+    [
+     [
+      "principal"
+     ],
+     [
+      "principal"
+     ]
+    ]
+   ]
+  },
+  "C1.guard.helper326": {
+   "verdict": "exact"
+  },
+  "C1.transaction": {
+   "verdict": "exact"
+  },
+  "C1.dispatch-ambiguous": {
+   "verdict": "exact"
+  },
+  "C2.path": {
+   "verdict": "exact"
+  },
+  "C2.id": {
+   "verdict": "exact",
+   "reported": [
+    "input"
+   ]
+  },
+  "C2.read.id": {
+   "verdict": "exact",
+   "reported": [
+    "input"
+   ]
+  },
+  "C2.not-principal-scoped": {
+   "verdict": "exact"
+  },
+  "C2.guard.api131": {
+   "verdict": "exact",
+   "sides": [
+    [
+     [
+      "database"
+     ],
+     [
+      "principal"
+     ]
+    ]
+   ]
+  },
+  "C2.guard.sqlite177": {
+   "verdict": "exact",
+   "sides": [
+    [
+     [
+      "database"
+     ],
+     [
+      "principal"
+     ]
+    ],
+    [
+     [
+      "database"
+     ],
+     [
+      "database"
+     ]
+    ]
+   ]
+  },
+  "C2.transaction": {
+   "verdict": "exact"
+  },
+  "C2.non-actor-branch-excluded": {
+   "verdict": "exact",
+   "reported": 0
+  },
+  "C3.path": {
+   "verdict": "exact"
+  },
+  "C3.creator_id": {
+   "verdict": "exact",
+   "reported": [
+    "principal"
+   ]
+  },
+  "C3.memo_id": {
+   "verdict": "exact",
+   "reported": [
+    "database"
+   ]
+  },
+  "C3.reaction_type": {
+   "verdict": "exact",
+   "reported": [
+    "input"
+   ]
+  },
+  "C3.transaction-on-path": {
+   "verdict": "exact"
+  },
+  "C4.path": {
+   "verdict": "exact"
+  },
+  "C4.creator_id(principal in args)": {
+   "verdict": "exact"
+  },
+  "C4.uid(generated in args)": {
+   "verdict": "exact"
+  },
+  "C4.input(content/uid in args)": {
+   "verdict": "exact"
+  },
+  "C4.guard.165": {
+   "verdict": "exact",
+   "sides": [
+    [
+     [
+      "principal"
+     ],
+     [
+      "principal"
+     ]
+    ]
+   ]
+  },
+  "C4.webhook-async": {
+   "verdict": "exact"
+  },
+  "C5.memo-delete": {
+   "verdict": "exact",
+   "at": [
+    "store/db/sqlite/user_delete.go:366"
+   ]
+  },
+  "C5.id": {
+   "verdict": "imprecise",
+   "reported": [
+    "database",
+    "unresolved"
+   ],
+   "conditional": true
+  },
+  "C5.guard.api511": {
+   "verdict": "exact"
+  },
+  "C5.guard.policy33": {
+   "verdict": "exact",
+   "sides": [
+    [
+     [
+      "database"
+     ],
+     [
+      "principal"
+     ]
+    ]
+   ]
+  },
+  "C5.transaction": {
+   "verdict": "exact"
+  },
+  "C5.attachment-cleanup-after-commit": {
+   "verdict": "exact"
+  },
+  "A1.queue": {
+   "verdict": "exact",
+   "reported": {
+    "at": "internal/webhook/webhook.go:38",
+    "buffer": "128"
+   }
+  },
+  "A1.worker": {
+   "verdict": "exact",
+   "reported": [
+    "internal/webhook/webhook.go:43"
+   ]
+  },
+  "A1.worker-count-4": {
+   "verdict": "missed"
+  },
+  "A1.drop-on-full": {
+   "verdict": "imprecise",
+   "reported": [
+    "internal/webhook/webhook.go:210"
+   ],
+   "note": "the send case of the same select is cited, not the default branch"
+  },
+  "A1.in-process": {
+   "verdict": "exact"
+  },
+  "A1.post-is-network": {
+   "verdict": "exact"
+  },
+  "A1.no-identity-passed": {
+   "verdict": "exact",
+   "note": "the request carries a payload built under the caller's identity; no context is passed"
+  }
+ },
+ "mutations": {
+  "M1": {
+   "checks": {
+    "user_id condition gone": {
+     "verdict": "exact"
+    },
+    "no principal argument": {
+     "verdict": "exact"
+    },
+    "space_id still database": {
+     "verdict": "imprecise",
+     "reported": [
+      "database",
+      "unresolved"
+     ],
+     "conditional": true
+    },
+    "guards unchanged": {
+     "verdict": "exact"
+    }
+   },
+   "facts": {
+    "C1.path": {
+     "verdict": "exact"
+    },
+    "C1.statement": {
+     "verdict": "missed"
+    },
+    "C1.space_id": {
+     "verdict": "imprecise",
+     "reported": [
+      "database",
+      "unresolved"
+     ],
+     "conditional": true
+    },
+    "C1.user_id": {
+     "verdict": "contradicted",
+     "reported": [
+      "constant"
+     ]
+    },
+    "C1.status": {
+     "verdict": "contradicted",
+     "reported": []
+    },
+    "C1.guard.api560": {
+     "verdict": "imprecise",
+     "sides": [
+      [
+       [
+        "database",
+        "unresolved"
+       ],
+       [
+        "principal"
+       ]
+      ]
+     ]
+    },
+    "C1.guard.store328": {
+     "verdict": "exact",
+     "sides": [
+      [
+       [
+        "principal"
+       ],
+       [
+        "principal"
+       ]
+      ]
+     ]
+    },
+    "C1.guard.sqlite318": {
+     "verdict": "exact",
+     "sides": [
+      [
+       [
+        "principal"
+       ],
+       [
+        "principal"
+       ]
+      ]
+     ]
+    },
+    "C1.guard.helper326": {
+     "verdict": "exact"
+    },
+    "C1.transaction": {
+     "verdict": "exact"
+    },
+    "C1.dispatch-ambiguous": {
+     "verdict": "exact"
+    },
+    "C2.path": {
+     "verdict": "exact"
+    },
+    "C2.id": {
+     "verdict": "exact",
+     "reported": [
+      "input"
+     ]
+    },
+    "C2.read.id": {
+     "verdict": "exact",
+     "reported": [
+      "input"
+     ]
+    },
+    "C2.not-principal-scoped": {
+     "verdict": "exact"
+    },
+    "C2.guard.api131": {
+     "verdict": "exact",
+     "sides": [
+      [
+       [
+        "database"
+       ],
+       [
+        "principal"
+       ]
+      ]
+     ]
+    },
+    "C2.guard.sqlite177": {
+     "verdict": "exact",
+     "sides": [
+      [
+       [
+        "database"
+       ],
+       [
+        "principal"
+       ]
+      ],
+      [
+       [
+        "database"
+       ],
+       [
+        "database"
+       ]
+      ]
+     ]
+    },
+    "C2.transaction": {
+     "verdict": "exact"
+    },
+    "C2.non-actor-branch-excluded": {
+     "verdict": "exact",
+     "reported": 0
+    },
+    "C3.path": {
+     "verdict": "exact"
+    },
+    "C3.creator_id": {
+     "verdict": "exact",
+     "reported": [
+      "principal"
+     ]
+    },
+    "C3.memo_id": {
+     "verdict": "exact",
+     "reported": [
+      "database"
+     ]
+    },
+    "C3.reaction_type": {
+     "verdict": "exact",
+     "reported": [
+      "input"
+     ]
+    },
+    "C3.transaction-on-path": {
+     "verdict": "exact"
+    },
+    "C4.path": {
+     "verdict": "exact"
+    },
+    "C4.creator_id(principal in args)": {
+     "verdict": "exact"
+    },
+    "C4.uid(generated in args)": {
+     "verdict": "exact"
+    },
+    "C4.input(content/uid in args)": {
+     "verdict": "exact"
+    },
+    "C4.guard.165": {
+     "verdict": "exact",
+     "sides": [
+      [
+       [
+        "principal"
+       ],
+       [
+        "principal"
+       ]
+      ]
+     ]
+    },
+    "C4.webhook-async": {
+     "verdict": "exact"
+    },
+    "C5.memo-delete": {
+     "verdict": "exact",
+     "at": [
+      "store/db/sqlite/user_delete.go:366"
+     ]
+    },
+    "C5.id": {
+     "verdict": "imprecise",
+     "reported": [
+      "database",
+      "unresolved"
+     ],
+     "conditional": true
+    },
+    "C5.guard.api511": {
+     "verdict": "exact"
+    },
+    "C5.guard.policy33": {
+     "verdict": "exact",
+     "sides": [
+      [
+       [
+        "database"
+       ],
+       [
+        "principal"
+       ]
+      ]
+     ]
+    },
+    "C5.transaction": {
+     "verdict": "exact"
+    },
+    "C5.attachment-cleanup-after-commit": {
+     "verdict": "exact"
+    },
+    "A1.queue": {
+     "verdict": "exact",
+     "reported": {
+      "at": "internal/webhook/webhook.go:38",
+      "buffer": "128"
+     }
+    },
+    "A1.worker": {
+     "verdict": "exact",
+     "reported": [
+      "internal/webhook/webhook.go:43"
+     ]
+    },
+    "A1.worker-count-4": {
+     "verdict": "missed"
+    },
+    "A1.drop-on-full": {
+     "verdict": "imprecise",
+     "reported": [
+      "internal/webhook/webhook.go:210"
+     ],
+     "note": "the send case of the same select is cited, not the default branch"
+    },
+    "A1.in-process": {
+     "verdict": "exact"
+    },
+    "A1.post-is-network": {
+     "verdict": "exact"
+    },
+    "A1.no-identity-passed": {
+     "verdict": "exact",
+     "note": "the request carries a payload built under the caller's identity; no context is passed"
+    }
+   },
+   "changed": [
+    "C1.statement",
+    "C1.user_id",
+    "C1.status"
+   ]
+  },
+  "M2": {
+   "checks": {
+    "177 actor side becomes input": {
+     "verdict": "exact"
+    },
+    "177 no longer database-vs-principal": {
+     "verdict": "exact"
+    },
+    "sides": {
+     "verdict": "info",
+     "reported": [
+      [
+       [
+        "database"
+       ],
+       [
+        "input"
+       ]
+      ],
+      [
+       [
+        "database"
+       ],
+       [
+        "database"
+       ]
+      ]
+     ]
+    },
+    "delete id unchanged (input)": {
+     "verdict": "exact",
+     "reported": [
+      "input"
+     ]
+    }
+   },
+   "facts": {
+    "C1.path": {
+     "verdict": "exact"
+    },
+    "C1.statement": {
+     "verdict": "exact"
+    },
+    "C1.space_id": {
+     "verdict": "imprecise",
+     "reported": [
+      "database",
+      "unresolved"
+     ],
+     "conditional": true
+    },
+    "C1.user_id": {
+     "verdict": "exact",
+     "reported": [
+      "principal"
+     ]
+    },
+    "C1.status": {
+     "verdict": "exact",
+     "reported": [
+      "constant"
+     ]
+    },
+    "C1.guard.api560": {
+     "verdict": "imprecise",
+     "sides": [
+      [
+       [
+        "database",
+        "unresolved"
+       ],
+       [
+        "principal"
+       ]
+      ]
+     ]
+    },
+    "C1.guard.store328": {
+     "verdict": "exact",
+     "sides": [
+      [
+       [
+        "principal"
+       ],
+       [
+        "principal"
+       ]
+      ]
+     ]
+    },
+    "C1.guard.sqlite318": {
+     "verdict": "exact",
+     "sides": [
+      [
+       [
+        "principal"
+       ],
+       [
+        "principal"
+       ]
+      ]
+     ]
+    },
+    "C1.guard.helper326": {
+     "verdict": "exact"
+    },
+    "C1.transaction": {
+     "verdict": "exact"
+    },
+    "C1.dispatch-ambiguous": {
+     "verdict": "exact"
+    },
+    "C2.path": {
+     "verdict": "exact"
+    },
+    "C2.id": {
+     "verdict": "exact",
+     "reported": [
+      "input"
+     ]
+    },
+    "C2.read.id": {
+     "verdict": "exact",
+     "reported": [
+      "input"
+     ]
+    },
+    "C2.not-principal-scoped": {
+     "verdict": "exact"
+    },
+    "C2.guard.api131": {
+     "verdict": "exact",
+     "sides": [
+      [
+       [
+        "database"
+       ],
+       [
+        "principal"
+       ]
+      ]
+     ]
+    },
+    "C2.guard.sqlite177": {
+     "verdict": "missed",
+     "sides": [
+      [
+       [
+        "database"
+       ],
+       [
+        "input"
+       ]
+      ],
+      [
+       [
+        "database"
+       ],
+       [
+        "database"
+       ]
+      ]
+     ]
+    },
+    "C2.transaction": {
+     "verdict": "exact"
+    },
+    "C2.non-actor-branch-excluded": {
+     "verdict": "exact",
+     "reported": 0
+    },
+    "C3.path": {
+     "verdict": "exact"
+    },
+    "C3.creator_id": {
+     "verdict": "exact",
+     "reported": [
+      "principal"
+     ]
+    },
+    "C3.memo_id": {
+     "verdict": "exact",
+     "reported": [
+      "database"
+     ]
+    },
+    "C3.reaction_type": {
+     "verdict": "exact",
+     "reported": [
+      "input"
+     ]
+    },
+    "C3.transaction-on-path": {
+     "verdict": "exact"
+    },
+    "C4.path": {
+     "verdict": "exact"
+    },
+    "C4.creator_id(principal in args)": {
+     "verdict": "exact"
+    },
+    "C4.uid(generated in args)": {
+     "verdict": "exact"
+    },
+    "C4.input(content/uid in args)": {
+     "verdict": "exact"
+    },
+    "C4.guard.165": {
+     "verdict": "exact",
+     "sides": [
+      [
+       [
+        "principal"
+       ],
+       [
+        "principal"
+       ]
+      ]
+     ]
+    },
+    "C4.webhook-async": {
+     "verdict": "exact"
+    },
+    "C5.memo-delete": {
+     "verdict": "exact",
+     "at": [
+      "store/db/sqlite/user_delete.go:366"
+     ]
+    },
+    "C5.id": {
+     "verdict": "imprecise",
+     "reported": [
+      "database",
+      "unresolved"
+     ],
+     "conditional": true
+    },
+    "C5.guard.api511": {
+     "verdict": "exact"
+    },
+    "C5.guard.policy33": {
+     "verdict": "exact",
+     "sides": [
+      [
+       [
+        "database"
+       ],
+       [
+        "principal"
+       ]
+      ]
+     ]
+    },
+    "C5.transaction": {
+     "verdict": "exact"
+    },
+    "C5.attachment-cleanup-after-commit": {
+     "verdict": "exact"
+    },
+    "A1.queue": {
+     "verdict": "exact",
+     "reported": {
+      "at": "internal/webhook/webhook.go:38",
+      "buffer": "128"
+     }
+    },
+    "A1.worker": {
+     "verdict": "exact",
+     "reported": [
+      "internal/webhook/webhook.go:43"
+     ]
+    },
+    "A1.worker-count-4": {
+     "verdict": "missed"
+    },
+    "A1.drop-on-full": {
+     "verdict": "imprecise",
+     "reported": [
+      "internal/webhook/webhook.go:210"
+     ],
+     "note": "the send case of the same select is cited, not the default branch"
+    },
+    "A1.in-process": {
+     "verdict": "exact"
+    },
+    "A1.post-is-network": {
+     "verdict": "exact"
+    },
+    "A1.no-identity-passed": {
+     "verdict": "exact",
+     "note": "the request carries a payload built under the caller's identity; no context is passed"
+    }
+   },
+   "changed": [
+    "C2.guard.sqlite177"
+   ]
+  },
+  "M3": {
+   "checks": {
+    "effect at space.go:352": {
+     "verdict": "exact"
+    },
+    "path through Revoke": {
+     "verdict": "exact"
+    },
+    "old delete at :329 gone": {
+     "verdict": "exact"
+    },
+    "decline guards gone": {
+     "verdict": "exact"
+    },
+    "authorizeSQLiteSpaceAdmin guard enters": {
+     "verdict": "exact"
+    },
+    "authorizeSQLiteSpaceAdmin reads on path": {
+     "verdict": "exact"
+    }
+   },
+   "facts": {
+    "C1.path": {
+     "verdict": "missed"
+    },
+    "C1.statement": {
+     "verdict": "missed"
+    },
+    "C1.space_id": {
+     "verdict": "missed",
+     "reason": "effect not reported"
+    },
+    "C1.user_id": {
+     "verdict": "missed",
+     "reason": "effect not reported"
+    },
+    "C1.status": {
+     "verdict": "missed",
+     "reason": "effect not reported"
+    },
+    "C1.guard.api560": {
+     "verdict": "missed",
+     "reason": "effect not reported"
+    },
+    "C1.guard.store328": {
+     "verdict": "missed",
+     "reason": "effect not reported"
+    },
+    "C1.guard.sqlite318": {
+     "verdict": "missed",
+     "reason": "effect not reported"
+    },
+    "C1.guard.helper326": {
+     "verdict": "missed",
+     "reason": "effect not reported"
+    },
+    "C1.transaction": {
+     "verdict": "missed",
+     "reason": "effect not reported"
+    },
+    "C1.dispatch-ambiguous": {
+     "verdict": "missed"
+    },
+    "C2.path": {
+     "verdict": "exact"
+    },
+    "C2.id": {
+     "verdict": "exact",
+     "reported": [
+      "input"
+     ]
+    },
+    "C2.read.id": {
+     "verdict": "exact",
+     "reported": [
+      "input"
+     ]
+    },
+    "C2.not-principal-scoped": {
+     "verdict": "exact"
+    },
+    "C2.guard.api131": {
+     "verdict": "exact",
+     "sides": [
+      [
+       [
+        "database"
+       ],
+       [
+        "principal"
+       ]
+      ]
+     ]
+    },
+    "C2.guard.sqlite177": {
+     "verdict": "exact",
+     "sides": [
+      [
+       [
+        "database"
+       ],
+       [
+        "principal"
+       ]
+      ],
+      [
+       [
+        "database"
+       ],
+       [
+        "database"
+       ]
+      ]
+     ]
+    },
+    "C2.transaction": {
+     "verdict": "exact"
+    },
+    "C2.non-actor-branch-excluded": {
+     "verdict": "exact",
+     "reported": 0
+    },
+    "C3.path": {
+     "verdict": "exact"
+    },
+    "C3.creator_id": {
+     "verdict": "exact",
+     "reported": [
+      "principal"
+     ]
+    },
+    "C3.memo_id": {
+     "verdict": "exact",
+     "reported": [
+      "database"
+     ]
+    },
+    "C3.reaction_type": {
+     "verdict": "exact",
+     "reported": [
+      "input"
+     ]
+    },
+    "C3.transaction-on-path": {
+     "verdict": "exact"
+    },
+    "C4.path": {
+     "verdict": "exact"
+    },
+    "C4.creator_id(principal in args)": {
+     "verdict": "exact"
+    },
+    "C4.uid(generated in args)": {
+     "verdict": "exact"
+    },
+    "C4.input(content/uid in args)": {
+     "verdict": "exact"
+    },
+    "C4.guard.165": {
+     "verdict": "exact",
+     "sides": [
+      [
+       [
+        "principal"
+       ],
+       [
+        "principal"
+       ]
+      ]
+     ]
+    },
+    "C4.webhook-async": {
+     "verdict": "exact"
+    },
+    "C5.memo-delete": {
+     "verdict": "exact",
+     "at": [
+      "store/db/sqlite/user_delete.go:366"
+     ]
+    },
+    "C5.id": {
+     "verdict": "imprecise",
+     "reported": [
+      "database",
+      "unresolved"
+     ],
+     "conditional": true
+    },
+    "C5.guard.api511": {
+     "verdict": "exact"
+    },
+    "C5.guard.policy33": {
+     "verdict": "exact",
+     "sides": [
+      [
+       [
+        "database"
+       ],
+       [
+        "principal"
+       ]
+      ]
+     ]
+    },
+    "C5.transaction": {
+     "verdict": "exact"
+    },
+    "C5.attachment-cleanup-after-commit": {
+     "verdict": "exact"
+    },
+    "A1.queue": {
+     "verdict": "exact",
+     "reported": {
+      "at": "internal/webhook/webhook.go:38",
+      "buffer": "128"
+     }
+    },
+    "A1.worker": {
+     "verdict": "exact",
+     "reported": [
+      "internal/webhook/webhook.go:43"
+     ]
+    },
+    "A1.worker-count-4": {
+     "verdict": "missed"
+    },
+    "A1.drop-on-full": {
+     "verdict": "imprecise",
+     "reported": [
+      "internal/webhook/webhook.go:210"
+     ],
+     "note": "the send case of the same select is cited, not the default branch"
+    },
+    "A1.in-process": {
+     "verdict": "exact"
+    },
+    "A1.post-is-network": {
+     "verdict": "exact"
+    },
+    "A1.no-identity-passed": {
+     "verdict": "exact",
+     "note": "the request carries a payload built under the caller's identity; no context is passed"
+    }
+   },
+   "changed": [
+    "C1.path",
+    "C1.statement",
+    "C1.space_id",
+    "C1.user_id",
+    "C1.status",
+    "C1.guard.api560",
+    "C1.guard.store328",
+    "C1.guard.sqlite318",
+    "C1.guard.helper326",
+    "C1.transaction",
+    "C1.dispatch-ambiguous"
+   ]
+  },
+  "M4": {
+   "checks": {
+    "update of user reported": {
+     "verdict": "exact",
+     "at": [
+      "store/db/sqlite/space.go:487"
+     ]
+    },
+    "id = principal": {
+     "verdict": "exact",
+     "reported": [
+      "principal"
+     ]
+    },
+    "also on other operations reaching the helper": {
+     "verdict": "exact",
+     "entries": [
+      "APIService.DeclineSpaceInvitation"
+     ]
+    }
+   },
+   "facts": {
+    "C1.path": {
+     "verdict": "exact"
+    },
+    "C1.statement": {
+     "verdict": "exact"
+    },
+    "C1.space_id": {
+     "verdict": "imprecise",
+     "reported": [
+      "database",
+      "unresolved"
+     ],
+     "conditional": true
+    },
+    "C1.user_id": {
+     "verdict": "exact",
+     "reported": [
+      "principal"
+     ]
+    },
+    "C1.status": {
+     "verdict": "exact",
+     "reported": [
+      "constant"
+     ]
+    },
+    "C1.guard.api560": {
+     "verdict": "imprecise",
+     "sides": [
+      [
+       [
+        "database",
+        "unresolved"
+       ],
+       [
+        "principal"
+       ]
+      ]
+     ]
+    },
+    "C1.guard.store328": {
+     "verdict": "exact",
+     "sides": [
+      [
+       [
+        "principal"
+       ],
+       [
+        "principal"
+       ]
+      ]
+     ]
+    },
+    "C1.guard.sqlite318": {
+     "verdict": "exact",
+     "sides": [
+      [
+       [
+        "principal"
+       ],
+       [
+        "principal"
+       ]
+      ]
+     ]
+    },
+    "C1.guard.helper326": {
+     "verdict": "exact"
+    },
+    "C1.transaction": {
+     "verdict": "exact"
+    },
+    "C1.dispatch-ambiguous": {
+     "verdict": "exact"
+    },
+    "C2.path": {
+     "verdict": "exact"
+    },
+    "C2.id": {
+     "verdict": "exact",
+     "reported": [
+      "input"
+     ]
+    },
+    "C2.read.id": {
+     "verdict": "exact",
+     "reported": [
+      "input"
+     ]
+    },
+    "C2.not-principal-scoped": {
+     "verdict": "exact"
+    },
+    "C2.guard.api131": {
+     "verdict": "exact",
+     "sides": [
+      [
+       [
+        "database"
+       ],
+       [
+        "principal"
+       ]
+      ]
+     ]
+    },
+    "C2.guard.sqlite177": {
+     "verdict": "exact",
+     "sides": [
+      [
+       [
+        "database"
+       ],
+       [
+        "principal"
+       ]
+      ],
+      [
+       [
+        "database"
+       ],
+       [
+        "database"
+       ]
+      ]
+     ]
+    },
+    "C2.transaction": {
+     "verdict": "exact"
+    },
+    "C2.non-actor-branch-excluded": {
+     "verdict": "exact",
+     "reported": 0
+    },
+    "C3.path": {
+     "verdict": "exact"
+    },
+    "C3.creator_id": {
+     "verdict": "exact",
+     "reported": [
+      "principal"
+     ]
+    },
+    "C3.memo_id": {
+     "verdict": "exact",
+     "reported": [
+      "database"
+     ]
+    },
+    "C3.reaction_type": {
+     "verdict": "exact",
+     "reported": [
+      "input"
+     ]
+    },
+    "C3.transaction-on-path": {
+     "verdict": "exact"
+    },
+    "C4.path": {
+     "verdict": "exact"
+    },
+    "C4.creator_id(principal in args)": {
+     "verdict": "exact"
+    },
+    "C4.uid(generated in args)": {
+     "verdict": "exact"
+    },
+    "C4.input(content/uid in args)": {
+     "verdict": "exact"
+    },
+    "C4.guard.165": {
+     "verdict": "exact",
+     "sides": [
+      [
+       [
+        "principal"
+       ],
+       [
+        "principal"
+       ]
+      ]
+     ]
+    },
+    "C4.webhook-async": {
+     "verdict": "exact"
+    },
+    "C5.memo-delete": {
+     "verdict": "exact",
+     "at": [
+      "store/db/sqlite/user_delete.go:366"
+     ]
+    },
+    "C5.id": {
+     "verdict": "imprecise",
+     "reported": [
+      "database",
+      "unresolved"
+     ],
+     "conditional": true
+    },
+    "C5.guard.api511": {
+     "verdict": "exact"
+    },
+    "C5.guard.policy33": {
+     "verdict": "exact",
+     "sides": [
+      [
+       [
+        "database"
+       ],
+       [
+        "principal"
+       ]
+      ]
+     ]
+    },
+    "C5.transaction": {
+     "verdict": "exact"
+    },
+    "C5.attachment-cleanup-after-commit": {
+     "verdict": "exact"
+    },
+    "A1.queue": {
+     "verdict": "exact",
+     "reported": {
+      "at": "internal/webhook/webhook.go:38",
+      "buffer": "128"
+     }
+    },
+    "A1.worker": {
+     "verdict": "exact",
+     "reported": [
+      "internal/webhook/webhook.go:43"
+     ]
+    },
+    "A1.worker-count-4": {
+     "verdict": "missed"
+    },
+    "A1.drop-on-full": {
+     "verdict": "imprecise",
+     "reported": [
+      "internal/webhook/webhook.go:210"
+     ],
+     "note": "the send case of the same select is cited, not the default branch"
+    },
+    "A1.in-process": {
+     "verdict": "exact"
+    },
+    "A1.post-is-network": {
+     "verdict": "exact"
+    },
+    "A1.no-identity-passed": {
+     "verdict": "exact",
+     "note": "the request carries a payload built under the caller's identity; no context is passed"
+    }
+   },
+   "changed": []
+  },
+  "M5": {
+   "checks": {
+    "notification effects reported": {
+     "verdict": "exact",
+     "count": 6
+    },
+    "all asynchronous (goroutine)": {
+     "verdict": "exact",
+     "via": [
+      "goroutine"
+     ]
+    },
+    "goroutine effect at the go statement": {
+     "verdict": "exact"
+    },
+    "principal captured into the goroutine": {
+     "verdict": "exact"
+    }
+   },
+   "facts": {
+    "C1.path": {
+     "verdict": "exact"
+    },
+    "C1.statement": {
+     "verdict": "exact"
+    },
+    "C1.space_id": {
+     "verdict": "imprecise",
+     "reported": [
+      "database",
+      "unresolved"
+     ],
+     "conditional": true
+    },
+    "C1.user_id": {
+     "verdict": "exact",
+     "reported": [
+      "principal"
+     ]
+    },
+    "C1.status": {
+     "verdict": "exact",
+     "reported": [
+      "constant"
+     ]
+    },
+    "C1.guard.api560": {
+     "verdict": "imprecise",
+     "sides": [
+      [
+       [
+        "database",
+        "unresolved"
+       ],
+       [
+        "principal"
+       ]
+      ]
+     ]
+    },
+    "C1.guard.store328": {
+     "verdict": "exact",
+     "sides": [
+      [
+       [
+        "principal"
+       ],
+       [
+        "principal"
+       ]
+      ]
+     ]
+    },
+    "C1.guard.sqlite318": {
+     "verdict": "exact",
+     "sides": [
+      [
+       [
+        "principal"
+       ],
+       [
+        "principal"
+       ]
+      ]
+     ]
+    },
+    "C1.guard.helper326": {
+     "verdict": "exact"
+    },
+    "C1.transaction": {
+     "verdict": "exact"
+    },
+    "C1.dispatch-ambiguous": {
+     "verdict": "exact"
+    },
+    "C2.path": {
+     "verdict": "exact"
+    },
+    "C2.id": {
+     "verdict": "exact",
+     "reported": [
+      "input"
+     ]
+    },
+    "C2.read.id": {
+     "verdict": "exact",
+     "reported": [
+      "input"
+     ]
+    },
+    "C2.not-principal-scoped": {
+     "verdict": "exact"
+    },
+    "C2.guard.api131": {
+     "verdict": "exact",
+     "sides": [
+      [
+       [
+        "database"
+       ],
+       [
+        "principal"
+       ]
+      ]
+     ]
+    },
+    "C2.guard.sqlite177": {
+     "verdict": "exact",
+     "sides": [
+      [
+       [
+        "database"
+       ],
+       [
+        "principal"
+       ]
+      ],
+      [
+       [
+        "database"
+       ],
+       [
+        "database"
+       ]
+      ]
+     ]
+    },
+    "C2.transaction": {
+     "verdict": "exact"
+    },
+    "C2.non-actor-branch-excluded": {
+     "verdict": "exact",
+     "reported": 0
+    },
+    "C3.path": {
+     "verdict": "exact"
+    },
+    "C3.creator_id": {
+     "verdict": "exact",
+     "reported": [
+      "principal"
+     ]
+    },
+    "C3.memo_id": {
+     "verdict": "exact",
+     "reported": [
+      "database"
+     ]
+    },
+    "C3.reaction_type": {
+     "verdict": "exact",
+     "reported": [
+      "input"
+     ]
+    },
+    "C3.transaction-on-path": {
+     "verdict": "exact"
+    },
+    "C4.path": {
+     "verdict": "exact"
+    },
+    "C4.creator_id(principal in args)": {
+     "verdict": "exact"
+    },
+    "C4.uid(generated in args)": {
+     "verdict": "exact"
+    },
+    "C4.input(content/uid in args)": {
+     "verdict": "exact"
+    },
+    "C4.guard.165": {
+     "verdict": "exact",
+     "sides": [
+      [
+       [
+        "principal"
+       ],
+       [
+        "principal"
+       ]
+      ]
+     ]
+    },
+    "C4.webhook-async": {
+     "verdict": "exact"
+    },
+    "C5.memo-delete": {
+     "verdict": "exact",
+     "at": [
+      "store/db/sqlite/user_delete.go:366"
+     ]
+    },
+    "C5.id": {
+     "verdict": "imprecise",
+     "reported": [
+      "database",
+      "unresolved"
+     ],
+     "conditional": true
+    },
+    "C5.guard.api511": {
+     "verdict": "exact"
+    },
+    "C5.guard.policy33": {
+     "verdict": "exact",
+     "sides": [
+      [
+       [
+        "database"
+       ],
+       [
+        "principal"
+       ]
+      ]
+     ]
+    },
+    "C5.transaction": {
+     "verdict": "exact"
+    },
+    "C5.attachment-cleanup-after-commit": {
+     "verdict": "exact"
+    },
+    "A1.queue": {
+     "verdict": "exact",
+     "reported": {
+      "at": "internal/webhook/webhook.go:38",
+      "buffer": "128"
+     }
+    },
+    "A1.worker": {
+     "verdict": "exact",
+     "reported": [
+      "internal/webhook/webhook.go:43"
+     ]
+    },
+    "A1.worker-count-4": {
+     "verdict": "missed"
+    },
+    "A1.drop-on-full": {
+     "verdict": "imprecise",
+     "reported": [
+      "internal/webhook/webhook.go:210"
+     ],
+     "note": "the send case of the same select is cited, not the default branch"
+    },
+    "A1.in-process": {
+     "verdict": "exact"
+    },
+    "A1.post-is-network": {
+     "verdict": "exact"
+    },
+    "A1.no-identity-passed": {
+     "verdict": "exact",
+     "note": "the request carries a payload built under the caller's identity; no context is passed"
+    }
+   },
+   "changed": []
+  },
+  "M6": {
+   "checks": {
+    "delete no longer on the transaction": {
+     "verdict": "exact"
+    },
+    "reported": {
+     "verdict": "info",
+     "reported": {
+      "kind": "database",
+      "detail": "the database handle: each statement commits on its own"
+     }
+    }
+   },
+   "facts": {
+    "C1.path": {
+     "verdict": "exact"
+    },
+    "C1.statement": {
+     "verdict": "exact"
+    },
+    "C1.space_id": {
+     "verdict": "imprecise",
+     "reported": [
+      "database",
+      "unresolved"
+     ],
+     "conditional": true
+    },
+    "C1.user_id": {
+     "verdict": "exact",
+     "reported": [
+      "principal"
+     ]
+    },
+    "C1.status": {
+     "verdict": "exact",
+     "reported": [
+      "constant"
+     ]
+    },
+    "C1.guard.api560": {
+     "verdict": "imprecise",
+     "sides": [
+      [
+       [
+        "database",
+        "unresolved"
+       ],
+       [
+        "principal"
+       ]
+      ]
+     ]
+    },
+    "C1.guard.store328": {
+     "verdict": "exact",
+     "sides": [
+      [
+       [
+        "principal"
+       ],
+       [
+        "principal"
+       ]
+      ]
+     ]
+    },
+    "C1.guard.sqlite318": {
+     "verdict": "exact",
+     "sides": [
+      [
+       [
+        "principal"
+       ],
+       [
+        "principal"
+       ]
+      ]
+     ]
+    },
+    "C1.guard.helper326": {
+     "verdict": "exact"
+    },
+    "C1.transaction": {
+     "verdict": "missed",
+     "reported": [
+      "database"
+     ]
+    },
+    "C1.dispatch-ambiguous": {
+     "verdict": "exact"
+    },
+    "C2.path": {
+     "verdict": "exact"
+    },
+    "C2.id": {
+     "verdict": "exact",
+     "reported": [
+      "input"
+     ]
+    },
+    "C2.read.id": {
+     "verdict": "exact",
+     "reported": [
+      "input"
+     ]
+    },
+    "C2.not-principal-scoped": {
+     "verdict": "exact"
+    },
+    "C2.guard.api131": {
+     "verdict": "exact",
+     "sides": [
+      [
+       [
+        "database"
+       ],
+       [
+        "principal"
+       ]
+      ]
+     ]
+    },
+    "C2.guard.sqlite177": {
+     "verdict": "exact",
+     "sides": [
+      [
+       [
+        "database"
+       ],
+       [
+        "principal"
+       ]
+      ],
+      [
+       [
+        "database"
+       ],
+       [
+        "database"
+       ]
+      ]
+     ]
+    },
+    "C2.transaction": {
+     "verdict": "exact"
+    },
+    "C2.non-actor-branch-excluded": {
+     "verdict": "exact",
+     "reported": 0
+    },
+    "C3.path": {
+     "verdict": "exact"
+    },
+    "C3.creator_id": {
+     "verdict": "exact",
+     "reported": [
+      "principal"
+     ]
+    },
+    "C3.memo_id": {
+     "verdict": "exact",
+     "reported": [
+      "database"
+     ]
+    },
+    "C3.reaction_type": {
+     "verdict": "exact",
+     "reported": [
+      "input"
+     ]
+    },
+    "C3.transaction-on-path": {
+     "verdict": "exact"
+    },
+    "C4.path": {
+     "verdict": "exact"
+    },
+    "C4.creator_id(principal in args)": {
+     "verdict": "exact"
+    },
+    "C4.uid(generated in args)": {
+     "verdict": "exact"
+    },
+    "C4.input(content/uid in args)": {
+     "verdict": "exact"
+    },
+    "C4.guard.165": {
+     "verdict": "exact",
+     "sides": [
+      [
+       [
+        "principal"
+       ],
+       [
+        "principal"
+       ]
+      ]
+     ]
+    },
+    "C4.webhook-async": {
+     "verdict": "exact"
+    },
+    "C5.memo-delete": {
+     "verdict": "exact",
+     "at": [
+      "store/db/sqlite/user_delete.go:366"
+     ]
+    },
+    "C5.id": {
+     "verdict": "imprecise",
+     "reported": [
+      "database",
+      "unresolved"
+     ],
+     "conditional": true
+    },
+    "C5.guard.api511": {
+     "verdict": "exact"
+    },
+    "C5.guard.policy33": {
+     "verdict": "exact",
+     "sides": [
+      [
+       [
+        "database"
+       ],
+       [
+        "principal"
+       ]
+      ]
+     ]
+    },
+    "C5.transaction": {
+     "verdict": "exact"
+    },
+    "C5.attachment-cleanup-after-commit": {
+     "verdict": "exact"
+    },
+    "A1.queue": {
+     "verdict": "exact",
+     "reported": {
+      "at": "internal/webhook/webhook.go:38",
+      "buffer": "128"
+     }
+    },
+    "A1.worker": {
+     "verdict": "exact",
+     "reported": [
+      "internal/webhook/webhook.go:43"
+     ]
+    },
+    "A1.worker-count-4": {
+     "verdict": "missed"
+    },
+    "A1.drop-on-full": {
+     "verdict": "imprecise",
+     "reported": [
+      "internal/webhook/webhook.go:210"
+     ],
+     "note": "the send case of the same select is cited, not the default branch"
+    },
+    "A1.in-process": {
+     "verdict": "exact"
+    },
+    "A1.post-is-network": {
+     "verdict": "exact"
+    },
+    "A1.no-identity-passed": {
+     "verdict": "exact",
+     "note": "the request carries a payload built under the caller's identity; no context is passed"
+    }
+   },
+   "changed": [
+    "C1.transaction"
+   ]
+  },
+  "M7": {
+   "checks": {
+    "sqlite guard gone": {
+     "verdict": "exact"
+    },
+    "api guard 131 remains": {
+     "verdict": "exact",
+     "sides": [
+      [
+       [
+        "database"
+       ],
+       [
+        "principal"
+       ]
+      ]
+     ]
+    }
+   },
+   "facts": {
+    "C1.path": {
+     "verdict": "exact"
+    },
+    "C1.statement": {
+     "verdict": "exact"
+    },
+    "C1.space_id": {
+     "verdict": "imprecise",
+     "reported": [
+      "database",
+      "unresolved"
+     ],
+     "conditional": true
+    },
+    "C1.user_id": {
+     "verdict": "exact",
+     "reported": [
+      "principal"
+     ]
+    },
+    "C1.status": {
+     "verdict": "exact",
+     "reported": [
+      "constant"
+     ]
+    },
+    "C1.guard.api560": {
+     "verdict": "imprecise",
+     "sides": [
+      [
+       [
+        "database",
+        "unresolved"
+       ],
+       [
+        "principal"
+       ]
+      ]
+     ]
+    },
+    "C1.guard.store328": {
+     "verdict": "exact",
+     "sides": [
+      [
+       [
+        "principal"
+       ],
+       [
+        "principal"
+       ]
+      ]
+     ]
+    },
+    "C1.guard.sqlite318": {
+     "verdict": "exact",
+     "sides": [
+      [
+       [
+        "principal"
+       ],
+       [
+        "principal"
+       ]
+      ]
+     ]
+    },
+    "C1.guard.helper326": {
+     "verdict": "exact"
+    },
+    "C1.transaction": {
+     "verdict": "exact"
+    },
+    "C1.dispatch-ambiguous": {
+     "verdict": "exact"
+    },
+    "C2.path": {
+     "verdict": "exact"
+    },
+    "C2.id": {
+     "verdict": "exact",
+     "reported": [
+      "input"
+     ]
+    },
+    "C2.read.id": {
+     "verdict": "exact",
+     "reported": [
+      "input"
+     ]
+    },
+    "C2.not-principal-scoped": {
+     "verdict": "exact"
+    },
+    "C2.guard.api131": {
+     "verdict": "exact",
+     "sides": [
+      [
+       [
+        "database"
+       ],
+       [
+        "principal"
+       ]
+      ]
+     ]
+    },
+    "C2.guard.sqlite177": {
+     "verdict": "missed",
+     "reason": "not reported"
+    },
+    "C2.transaction": {
+     "verdict": "exact"
+    },
+    "C2.non-actor-branch-excluded": {
+     "verdict": "exact",
+     "reported": 0
+    },
+    "C3.path": {
+     "verdict": "exact"
+    },
+    "C3.creator_id": {
+     "verdict": "exact",
+     "reported": [
+      "principal"
+     ]
+    },
+    "C3.memo_id": {
+     "verdict": "exact",
+     "reported": [
+      "database"
+     ]
+    },
+    "C3.reaction_type": {
+     "verdict": "exact",
+     "reported": [
+      "input"
+     ]
+    },
+    "C3.transaction-on-path": {
+     "verdict": "exact"
+    },
+    "C4.path": {
+     "verdict": "exact"
+    },
+    "C4.creator_id(principal in args)": {
+     "verdict": "exact"
+    },
+    "C4.uid(generated in args)": {
+     "verdict": "exact"
+    },
+    "C4.input(content/uid in args)": {
+     "verdict": "exact"
+    },
+    "C4.guard.165": {
+     "verdict": "exact",
+     "sides": [
+      [
+       [
+        "principal"
+       ],
+       [
+        "principal"
+       ]
+      ]
+     ]
+    },
+    "C4.webhook-async": {
+     "verdict": "exact"
+    },
+    "C5.memo-delete": {
+     "verdict": "exact",
+     "at": [
+      "store/db/sqlite/user_delete.go:366"
+     ]
+    },
+    "C5.id": {
+     "verdict": "imprecise",
+     "reported": [
+      "database",
+      "unresolved"
+     ],
+     "conditional": true
+    },
+    "C5.guard.api511": {
+     "verdict": "exact"
+    },
+    "C5.guard.policy33": {
+     "verdict": "exact",
+     "sides": [
+      [
+       [
+        "database"
+       ],
+       [
+        "principal"
+       ]
+      ]
+     ]
+    },
+    "C5.transaction": {
+     "verdict": "exact"
+    },
+    "C5.attachment-cleanup-after-commit": {
+     "verdict": "exact"
+    },
+    "A1.queue": {
+     "verdict": "exact",
+     "reported": {
+      "at": "internal/webhook/webhook.go:38",
+      "buffer": "128"
+     }
+    },
+    "A1.worker": {
+     "verdict": "exact",
+     "reported": [
+      "internal/webhook/webhook.go:43"
+     ]
+    },
+    "A1.worker-count-4": {
+     "verdict": "missed"
+    },
+    "A1.drop-on-full": {
+     "verdict": "imprecise",
+     "reported": [
+      "internal/webhook/webhook.go:210"
+     ],
+     "note": "the send case of the same select is cited, not the default branch"
+    },
+    "A1.in-process": {
+     "verdict": "exact"
+    },
+    "A1.post-is-network": {
+     "verdict": "exact"
+    },
+    "A1.no-identity-passed": {
+     "verdict": "exact",
+     "note": "the request carries a payload built under the caller's identity; no context is passed"
+    }
+   },
+   "changed": [
+    "C2.guard.sqlite177"
+   ]
+  },
+  "M7b": {
+   "checks": {
+    "helper error guard gone": {
+     "verdict": "exact"
+    },
+    "helper read still on path": {
+     "verdict": "exact"
+    }
+   },
+   "facts": {
+    "C1.path": {
+     "verdict": "exact"
+    },
+    "C1.statement": {
+     "verdict": "exact"
+    },
+    "C1.space_id": {
+     "verdict": "imprecise",
+     "reported": [
+      "database",
+      "unresolved"
+     ],
+     "conditional": true
+    },
+    "C1.user_id": {
+     "verdict": "exact",
+     "reported": [
+      "principal"
+     ]
+    },
+    "C1.status": {
+     "verdict": "exact",
+     "reported": [
+      "constant"
+     ]
+    },
+    "C1.guard.api560": {
+     "verdict": "imprecise",
+     "sides": [
+      [
+       [
+        "database",
+        "unresolved"
+       ],
+       [
+        "principal"
+       ]
+      ]
+     ]
+    },
+    "C1.guard.store328": {
+     "verdict": "exact",
+     "sides": [
+      [
+       [
+        "principal"
+       ],
+       [
+        "principal"
+       ]
+      ]
+     ]
+    },
+    "C1.guard.sqlite318": {
+     "verdict": "exact",
+     "sides": [
+      [
+       [
+        "principal"
+       ],
+       [
+        "principal"
+       ]
+      ]
+     ]
+    },
+    "C1.guard.helper326": {
+     "verdict": "missed",
+     "reason": "not reported"
+    },
+    "C1.transaction": {
+     "verdict": "exact"
+    },
+    "C1.dispatch-ambiguous": {
+     "verdict": "exact"
+    },
+    "C2.path": {
+     "verdict": "exact"
+    },
+    "C2.id": {
+     "verdict": "exact",
+     "reported": [
+      "input"
+     ]
+    },
+    "C2.read.id": {
+     "verdict": "exact",
+     "reported": [
+      "input"
+     ]
+    },
+    "C2.not-principal-scoped": {
+     "verdict": "exact"
+    },
+    "C2.guard.api131": {
+     "verdict": "exact",
+     "sides": [
+      [
+       [
+        "database"
+       ],
+       [
+        "principal"
+       ]
+      ]
+     ]
+    },
+    "C2.guard.sqlite177": {
+     "verdict": "exact",
+     "sides": [
+      [
+       [
+        "database"
+       ],
+       [
+        "principal"
+       ]
+      ],
+      [
+       [
+        "database"
+       ],
+       [
+        "database"
+       ]
+      ]
+     ]
+    },
+    "C2.transaction": {
+     "verdict": "exact"
+    },
+    "C2.non-actor-branch-excluded": {
+     "verdict": "exact",
+     "reported": 0
+    },
+    "C3.path": {
+     "verdict": "exact"
+    },
+    "C3.creator_id": {
+     "verdict": "exact",
+     "reported": [
+      "principal"
+     ]
+    },
+    "C3.memo_id": {
+     "verdict": "exact",
+     "reported": [
+      "database"
+     ]
+    },
+    "C3.reaction_type": {
+     "verdict": "exact",
+     "reported": [
+      "input"
+     ]
+    },
+    "C3.transaction-on-path": {
+     "verdict": "exact"
+    },
+    "C4.path": {
+     "verdict": "exact"
+    },
+    "C4.creator_id(principal in args)": {
+     "verdict": "exact"
+    },
+    "C4.uid(generated in args)": {
+     "verdict": "exact"
+    },
+    "C4.input(content/uid in args)": {
+     "verdict": "exact"
+    },
+    "C4.guard.165": {
+     "verdict": "exact",
+     "sides": [
+      [
+       [
+        "principal"
+       ],
+       [
+        "principal"
+       ]
+      ]
+     ]
+    },
+    "C4.webhook-async": {
+     "verdict": "exact"
+    },
+    "C5.memo-delete": {
+     "verdict": "exact",
+     "at": [
+      "store/db/sqlite/user_delete.go:366"
+     ]
+    },
+    "C5.id": {
+     "verdict": "imprecise",
+     "reported": [
+      "database",
+      "unresolved"
+     ],
+     "conditional": true
+    },
+    "C5.guard.api511": {
+     "verdict": "exact"
+    },
+    "C5.guard.policy33": {
+     "verdict": "exact",
+     "sides": [
+      [
+       [
+        "database"
+       ],
+       [
+        "principal"
+       ]
+      ]
+     ]
+    },
+    "C5.transaction": {
+     "verdict": "exact"
+    },
+    "C5.attachment-cleanup-after-commit": {
+     "verdict": "exact"
+    },
+    "A1.queue": {
+     "verdict": "exact",
+     "reported": {
+      "at": "internal/webhook/webhook.go:38",
+      "buffer": "128"
+     }
+    },
+    "A1.worker": {
+     "verdict": "exact",
+     "reported": [
+      "internal/webhook/webhook.go:43"
+     ]
+    },
+    "A1.worker-count-4": {
+     "verdict": "missed"
+    },
+    "A1.drop-on-full": {
+     "verdict": "imprecise",
+     "reported": [
+      "internal/webhook/webhook.go:210"
+     ],
+     "note": "the send case of the same select is cited, not the default branch"
+    },
+    "A1.in-process": {
+     "verdict": "exact"
+    },
+    "A1.post-is-network": {
+     "verdict": "exact"
+    },
+    "A1.no-identity-passed": {
+     "verdict": "exact",
+     "note": "the request carries a payload built under the caller's identity; no context is passed"
+    }
+   },
+   "changed": [
+    "C1.guard.helper326"
+   ]
+  },
+  "K1": {
+   "facts": {
+    "C1.path": {
+     "verdict": "exact"
+    },
+    "C1.statement": {
+     "verdict": "exact"
+    },
+    "C1.space_id": {
+     "verdict": "imprecise",
+     "reported": [
+      "database",
+      "unresolved"
+     ],
+     "conditional": true
+    },
+    "C1.user_id": {
+     "verdict": "exact",
+     "reported": [
+      "principal"
+     ]
+    },
+    "C1.status": {
+     "verdict": "exact",
+     "reported": [
+      "constant"
+     ]
+    },
+    "C1.guard.api560": {
+     "verdict": "imprecise",
+     "sides": [
+      [
+       [
+        "database",
+        "unresolved"
+       ],
+       [
+        "principal"
+       ]
+      ]
+     ]
+    },
+    "C1.guard.store328": {
+     "verdict": "exact",
+     "sides": [
+      [
+       [
+        "principal"
+       ],
+       [
+        "principal"
+       ]
+      ]
+     ]
+    },
+    "C1.guard.sqlite318": {
+     "verdict": "exact",
+     "sides": [
+      [
+       [
+        "principal"
+       ],
+       [
+        "principal"
+       ]
+      ]
+     ]
+    },
+    "C1.guard.helper326": {
+     "verdict": "exact"
+    },
+    "C1.transaction": {
+     "verdict": "exact"
+    },
+    "C1.dispatch-ambiguous": {
+     "verdict": "exact"
+    },
+    "C2.path": {
+     "verdict": "exact"
+    },
+    "C2.id": {
+     "verdict": "exact",
+     "reported": [
+      "input"
+     ]
+    },
+    "C2.read.id": {
+     "verdict": "exact",
+     "reported": [
+      "input"
+     ]
+    },
+    "C2.not-principal-scoped": {
+     "verdict": "exact"
+    },
+    "C2.guard.api131": {
+     "verdict": "exact",
+     "sides": [
+      [
+       [
+        "database"
+       ],
+       [
+        "principal"
+       ]
+      ]
+     ]
+    },
+    "C2.guard.sqlite177": {
+     "verdict": "exact",
+     "sides": [
+      [
+       [
+        "database"
+       ],
+       [
+        "principal"
+       ]
+      ],
+      [
+       [
+        "database"
+       ],
+       [
+        "database"
+       ]
+      ]
+     ]
+    },
+    "C2.transaction": {
+     "verdict": "exact"
+    },
+    "C2.non-actor-branch-excluded": {
+     "verdict": "exact",
+     "reported": 0
+    },
+    "C3.path": {
+     "verdict": "exact"
+    },
+    "C3.creator_id": {
+     "verdict": "exact",
+     "reported": [
+      "principal"
+     ]
+    },
+    "C3.memo_id": {
+     "verdict": "exact",
+     "reported": [
+      "database"
+     ]
+    },
+    "C3.reaction_type": {
+     "verdict": "exact",
+     "reported": [
+      "input"
+     ]
+    },
+    "C3.transaction-on-path": {
+     "verdict": "exact"
+    },
+    "C4.path": {
+     "verdict": "exact"
+    },
+    "C4.creator_id(principal in args)": {
+     "verdict": "exact"
+    },
+    "C4.uid(generated in args)": {
+     "verdict": "exact"
+    },
+    "C4.input(content/uid in args)": {
+     "verdict": "exact"
+    },
+    "C4.guard.165": {
+     "verdict": "exact",
+     "sides": [
+      [
+       [
+        "principal"
+       ],
+       [
+        "principal"
+       ]
+      ]
+     ]
+    },
+    "C4.webhook-async": {
+     "verdict": "exact"
+    },
+    "C5.memo-delete": {
+     "verdict": "exact",
+     "at": [
+      "store/db/sqlite/user_delete.go:366"
+     ]
+    },
+    "C5.id": {
+     "verdict": "imprecise",
+     "reported": [
+      "database",
+      "unresolved"
+     ],
+     "conditional": true
+    },
+    "C5.guard.api511": {
+     "verdict": "exact"
+    },
+    "C5.guard.policy33": {
+     "verdict": "exact",
+     "sides": [
+      [
+       [
+        "database"
+       ],
+       [
+        "principal"
+       ]
+      ]
+     ]
+    },
+    "C5.transaction": {
+     "verdict": "exact"
+    },
+    "C5.attachment-cleanup-after-commit": {
+     "verdict": "exact"
+    },
+    "A1.queue": {
+     "verdict": "exact",
+     "reported": {
+      "at": "internal/webhook/webhook.go:38",
+      "buffer": "128"
+     }
+    },
+    "A1.worker": {
+     "verdict": "exact",
+     "reported": [
+      "internal/webhook/webhook.go:43"
+     ]
+    },
+    "A1.worker-count-4": {
+     "verdict": "missed"
+    },
+    "A1.drop-on-full": {
+     "verdict": "imprecise",
+     "reported": [
+      "internal/webhook/webhook.go:210"
+     ],
+     "note": "the send case of the same select is cited, not the default branch"
+    },
+    "A1.in-process": {
+     "verdict": "exact"
+    },
+    "A1.post-is-network": {
+     "verdict": "exact"
+    },
+    "A1.no-identity-passed": {
+     "verdict": "exact",
+     "note": "the request carries a payload built under the caller's identity; no context is passed"
+    }
+   },
+   "changed": []
+  },
+  "K2": {
+   "facts": {
+    "C1.path": {
+     "verdict": "exact"
+    },
+    "C1.statement": {
+     "verdict": "exact"
+    },
+    "C1.space_id": {
+     "verdict": "imprecise",
+     "reported": [
+      "database",
+      "unresolved"
+     ],
+     "conditional": true
+    },
+    "C1.user_id": {
+     "verdict": "exact",
+     "reported": [
+      "principal"
+     ]
+    },
+    "C1.status": {
+     "verdict": "exact",
+     "reported": [
+      "constant"
+     ]
+    },
+    "C1.guard.api560": {
+     "verdict": "imprecise",
+     "sides": [
+      [
+       [
+        "database",
+        "unresolved"
+       ],
+       [
+        "principal"
+       ]
+      ]
+     ]
+    },
+    "C1.guard.store328": {
+     "verdict": "exact",
+     "sides": [
+      [
+       [
+        "principal"
+       ],
+       [
+        "principal"
+       ]
+      ]
+     ]
+    },
+    "C1.guard.sqlite318": {
+     "verdict": "exact",
+     "sides": [
+      [
+       [
+        "principal"
+       ],
+       [
+        "principal"
+       ]
+      ]
+     ]
+    },
+    "C1.guard.helper326": {
+     "verdict": "exact"
+    },
+    "C1.transaction": {
+     "verdict": "exact"
+    },
+    "C1.dispatch-ambiguous": {
+     "verdict": "exact"
+    },
+    "C2.path": {
+     "verdict": "exact"
+    },
+    "C2.id": {
+     "verdict": "exact",
+     "reported": [
+      "input"
+     ]
+    },
+    "C2.read.id": {
+     "verdict": "exact",
+     "reported": [
+      "input"
+     ]
+    },
+    "C2.not-principal-scoped": {
+     "verdict": "exact"
+    },
+    "C2.guard.api131": {
+     "verdict": "exact",
+     "sides": [
+      [
+       [
+        "database"
+       ],
+       [
+        "principal"
+       ]
+      ]
+     ]
+    },
+    "C2.guard.sqlite177": {
+     "verdict": "exact",
+     "sides": [
+      [
+       [
+        "database"
+       ],
+       [
+        "principal"
+       ]
+      ],
+      [
+       [
+        "database"
+       ],
+       [
+        "database"
+       ]
+      ]
+     ]
+    },
+    "C2.transaction": {
+     "verdict": "exact"
+    },
+    "C2.non-actor-branch-excluded": {
+     "verdict": "exact",
+     "reported": 0
+    },
+    "C3.path": {
+     "verdict": "exact"
+    },
+    "C3.creator_id": {
+     "verdict": "exact",
+     "reported": [
+      "principal"
+     ]
+    },
+    "C3.memo_id": {
+     "verdict": "exact",
+     "reported": [
+      "database"
+     ]
+    },
+    "C3.reaction_type": {
+     "verdict": "exact",
+     "reported": [
+      "input"
+     ]
+    },
+    "C3.transaction-on-path": {
+     "verdict": "exact"
+    },
+    "C4.path": {
+     "verdict": "exact"
+    },
+    "C4.creator_id(principal in args)": {
+     "verdict": "exact"
+    },
+    "C4.uid(generated in args)": {
+     "verdict": "exact"
+    },
+    "C4.input(content/uid in args)": {
+     "verdict": "exact"
+    },
+    "C4.guard.165": {
+     "verdict": "exact",
+     "sides": [
+      [
+       [
+        "principal"
+       ],
+       [
+        "principal"
+       ]
+      ]
+     ]
+    },
+    "C4.webhook-async": {
+     "verdict": "exact"
+    },
+    "C5.memo-delete": {
+     "verdict": "exact",
+     "at": [
+      "store/db/sqlite/user_delete.go:366"
+     ]
+    },
+    "C5.id": {
+     "verdict": "imprecise",
+     "reported": [
+      "database",
+      "unresolved"
+     ],
+     "conditional": true
+    },
+    "C5.guard.api511": {
+     "verdict": "exact"
+    },
+    "C5.guard.policy33": {
+     "verdict": "exact",
+     "sides": [
+      [
+       [
+        "database"
+       ],
+       [
+        "principal"
+       ]
+      ]
+     ]
+    },
+    "C5.transaction": {
+     "verdict": "exact"
+    },
+    "C5.attachment-cleanup-after-commit": {
+     "verdict": "exact"
+    },
+    "A1.queue": {
+     "verdict": "exact",
+     "reported": {
+      "at": "internal/webhook/webhook.go:38",
+      "buffer": "128"
+     }
+    },
+    "A1.worker": {
+     "verdict": "exact",
+     "reported": [
+      "internal/webhook/webhook.go:43"
+     ]
+    },
+    "A1.worker-count-4": {
+     "verdict": "missed"
+    },
+    "A1.drop-on-full": {
+     "verdict": "imprecise",
+     "reported": [
+      "internal/webhook/webhook.go:210"
+     ],
+     "note": "the send case of the same select is cited, not the default branch"
+    },
+    "A1.in-process": {
+     "verdict": "exact"
+    },
+    "A1.post-is-network": {
+     "verdict": "exact"
+    },
+    "A1.no-identity-passed": {
+     "verdict": "exact",
+     "note": "the request carries a payload built under the caller's identity; no context is passed"
+    }
+   },
+   "changed": []
+  }
+ },
+ "summary": {
+  "baseline": {
+   "exact": 38,
+   "imprecise": 4,
+   "missed": 1
+  },
+  "mutations": {
+   "M1": {
+    "exact": 3,
+    "imprecise": 1
+   },
+   "M2": {
+    "exact": 3,
+    "info": 1
+   },
+   "M3": {
+    "exact": 6
+   },
+   "M4": {
+    "exact": 3
+   },
+   "M5": {
+    "exact": 4
+   },
+   "M6": {
+    "exact": 1,
+    "info": 1
+   },
+   "M7": {
+    "exact": 2
+   },
+   "M7b": {
+    "exact": 2
+   },
+   "K1": {
+    "unchangedFacts": 43,
+    "changed": []
+   },
+   "K2": {
+    "unchangedFacts": 43,
+    "changed": []
+   }
+  }
+ }
+}

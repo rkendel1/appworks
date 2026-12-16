@@ -1,9 +1,10 @@
 import { createHash } from "node:crypto";
-import { readFileSync, writeFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { chmodSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
-import { assessRepository, type ApplicationAssessment } from "@appport/assessment";
-import { buildGraph, goTestFailure, goTestOutput, goTestVerdict, stateChangesOf, jestAssertions, jestSuiteError, jestVerdict, parseIstanbulCoverage, locateCallSites, outcomeOf, parseGoCoverProfile, RUNTIME_EVIDENCE_FORMAT, sealRuntime, traceLines, type CallSites, type RuntimeEvidence, type TestRun } from "../src/index.js";
+import { assessRepository, sourceTree, type ApplicationAssessment } from "@appport/assessment";
+import { buildGraph, GraphError, runtimeProvenance, goTestFailure, goTestOutput, goTestVerdict, stateChangesOf, jestAssertions, jestSuiteError, jestVerdict, parseIstanbulCoverage, locateCallSites, outcomeOf, parseGoCoverProfile, RUNTIME_EVIDENCE_FORMAT, sealRuntime, traceLines, dataContract, type CallSites, type RuntimeEvidence, type TestRun } from "../src/index.js";
 import { notesApp } from "./notes-app.js";
 
 const GET = "operation:notes.api.NoteService.GetNote";
@@ -52,7 +53,7 @@ describe("joining runtime evidence to the graph", () => {
     ...over
   });
   const evidence = (runs: TestRun[], over: Partial<RuntimeEvidence> = {}): RuntimeEvidence =>
-    sealRuntime({ format: RUNTIME_EVIDENCE_FORMAT, plan: "sha256:plan", approval: "a", application: { repository: "r", revision: app.revision }, graph: "sha256:g", assessment: assessment.digest, operation: GET, handler: HANDLER, runner: { toolchain: "go", platform: "p" }, runs, scope: { provesSemantics: false, provesAuthorization: false, provesProductionBehavior: false }, ...over });
+    sealRuntime({ format: RUNTIME_EVIDENCE_FORMAT, plan: "sha256:plan", approval: "a", application: { repository: "r", revision: app.revision }, graph: "sha256:g", assessment: assessment.digest, operation: GET, handler: HANDLER, runner: { toolchain: "go", platform: "p" }, tree: sourceTree(app.repo), runs, scope: { provesSemantics: false, provesAuthorization: false, provesProductionBehavior: false }, ...over });
 
   beforeAll(() => {
     app = notesApp();
@@ -107,6 +108,24 @@ describe("joining runtime evidence to the graph", () => {
     expect(g2.unknowns.some((u) => u.subject === GET && /AppWorks probe P/.test(g2.evidence.find((e) => e.id === u.evidence)!.statement))).toBe(false);
   });
 
+  it("carries what a probe recorded into the graph and the data contract as observed, cited to the run", () => {
+    const h = handlerLines();
+    const ran = { "server/api/service.go": [[h.startLine, h.startLine + 2]] as Array<[number, number]> };
+    const recorded = { label: "get note, failure induced", change: { change: {}, error: "rpc error: induced" } };
+    const rt = evidence([run({ node: "probe:server/api/probe_test.go#TestProbe", name: "TestProbe", origin: "probe", stateChanges: [recorded] }, ran), run({ stateChanges: [recorded] }, ran)]);
+    const g = buildGraph({ assessment, repo: app.repo, callSites, runtime: [rt] });
+    const st = g.evidence.filter((e) => e.kind === "runtime.state-recorded");
+    // Only the probe's: an application test's output is not read for state.
+    expect(st.map((e) => [e.status, e.subject, e.source])).toEqual([["dynamic", GET, `runtime:${rt.digest}`]]);
+    expect(st[0]!.statement).toContain('"get note, failure induced"');
+    const c = dataContract(g);
+    const op = c.operations.find((o) => o.operation === GET)!;
+    expect(op.observations).toEqual([{ runtime: rt.digest, plan: "sha256:plan", test: "TestProbe", outcome: "passed", label: recorded.label, change: recorded.change, evidence: st[0]!.id, status: "observed" }]);
+    expect(dataContract(buildGraph({ assessment, repo: app.repo, callSites, runtime: [rt] })).digest).toBe(c.digest);
+    // Without runtime evidence there is nothing observed.
+    expect(dataContract(buildGraph({ assessment, repo: app.repo, callSites })).operations.find((o) => o.operation === GET)!.observations).toBeUndefined();
+  });
+
   it("gives a test's lastRun from its latest run, whatever the order of the evidence's digests", () => {
     const h = handlerLines();
     const earlier = evidence([run({ startedAt: "2026-12-15T00:00:00Z", outcome: "not-run", verdict: "none", exitCode: null, note: "preparation step install failed" }, {})], { approval: "a1" });
@@ -127,25 +146,107 @@ describe("joining runtime evidence to the graph", () => {
     expect(() => buildGraph({ assessment, repo: app.repo, runtime: [evidence([], { assessment: "sha256:" + "1".repeat(64) })] })).toThrow(/planned from assessment/);
   });
 
-  it("refuses runtime evidence when the checkout changes a file its runs executed, at the same revision and assessment", () => {
-    const store = join(app.repo, "store/store.go");
-    const original = readFileSync(store, "utf8");
-    const h = handlerLines();
-    const touchesStore = evidence([run({}, { "server/api/service.go": [[h.startLine, h.startLine + 2]], "store/store.go": [[1, 3]] })]);
-    const handlerOnly = evidence([run({}, { "server/api/service.go": [[h.startLine, h.startLine + 2]] })]);
-    // With the files' digests as they ran (what the runner now records), and without (read against git's index).
-    const recorded = evidence([run({}, { "store/store.go": [[1, 3]] })], { sources: { "store/store.go": `sha256:${createHash("sha256").update(original).digest("hex")}` } });
-    expect(buildGraph({ assessment, repo: app.repo, callSites, runtime: [recorded] }).sources.filter((x) => x.kind === "runtime")).toHaveLength(1);
-    try {
-      writeFileSync(store, `${original}\n// an uncommitted edit\n`);
-      expect(() => buildGraph({ assessment, repo: app.repo, callSites, runtime: [touchesStore] })).toThrow(/changes files its runs executed: store\/store.go/);
-      expect(() => buildGraph({ assessment, repo: app.repo, callSites, runtime: [recorded] })).toThrow(/changes files its runs executed: store\/store.go/);
-      // Evidence whose runs did not execute the edited file is still carried.
-      expect(buildGraph({ assessment, repo: app.repo, callSites, runtime: [handlerOnly] }).sources.filter((x) => x.kind === "runtime")).toHaveLength(1);
-    } finally {
-      writeFileSync(store, original);
-    }
-    expect(buildGraph({ assessment, repo: app.repo, callSites, runtime: [touchesStore] }).sources.filter((x) => x.kind === "runtime")).toHaveLength(1);
+  describe("binds to the exact source tree its runs executed", () => {
+    // Each case leaves the revision and the assessment as they were (the same HEAD): only the tree differs.
+    const git = (...args: string[]) => execFileSync("git", ["-c", "user.email=t@example.invalid", "-c", "user.name=test", ...args], { cwd: app.repo, encoding: "utf8" });
+    const store = () => join(app.repo, "store/store.go");
+    const carried = (rt: RuntimeEvidence) => buildGraph({ assessment, repo: app.repo, callSites, runtime: [rt] }).sources.filter((x) => x.kind === "runtime");
+    const refused = (rt: RuntimeEvidence) => {
+      try {
+        buildGraph({ assessment, repo: app.repo, callSites, runtime: [rt] });
+      } catch (e) {
+        return e as GraphError;
+      }
+      throw new Error("the evidence was carried");
+    };
+    const recorded = () => evidence([run({}, { "server/api/service.go": [[handlerLines().startLine, handlerLines().startLine]] })]);
+    const restore = () => {
+      git("reset", "-q", "--hard");
+      git("clean", "-qfdx");
+    };
+
+    it("carries evidence recorded from a clean tree, built from that clean tree", () => {
+      const rt = recorded();
+      expect(runtimeProvenance(app.repo, rt)).toEqual({ status: "exact" });
+      expect(carried(rt)).toHaveLength(1);
+    });
+
+    it("refuses an unstaged edit, even to a file no run executed", () => {
+      const rt = recorded();
+      try {
+        writeFileSync(store(), `${readFileSync(store(), "utf8")}\n// unstaged\n`);
+        const e = refused(rt);
+        expect(e.code).toBe("RUNTIME_SOURCE_CHANGED");
+        expect(e.message).toMatch(/changed store\/store.go/);
+      } finally {
+        restore();
+      }
+    });
+
+    it("refuses a staged edit, which git's index and HEAD disagree about but the revision does not", () => {
+      const rt = recorded();
+      try {
+        writeFileSync(store(), `${readFileSync(store(), "utf8")}\n// staged\n`);
+        git("add", "store/store.go");
+        expect(git("status", "--porcelain")).toMatch(/^M  store\/store.go/m);
+        expect(refused(rt).message).toMatch(/changed store\/store.go/);
+      } finally {
+        restore();
+      }
+    });
+
+    it("refuses an untracked file, and an ignored generated one", () => {
+      const rt = recorded();
+      try {
+        writeFileSync(join(app.repo, "store/extra.go"), "package store\n");
+        expect(refused(rt).message).toMatch(/added store\/extra.go/);
+        rmSync(join(app.repo, "store/extra.go"));
+        // Ignored by the clone's own exclude file, so git reports a clean tree: the generated file is still an input.
+        writeFileSync(join(app.repo, ".git/info/exclude"), "gen/\n");
+        const ignoring = recorded();
+        mkdirSync(join(app.repo, "gen"));
+        writeFileSync(join(app.repo, "gen/schema.go"), "package gen\n");
+        expect(git("status", "--porcelain")).toBe("");
+        expect(refused(ignoring).message).toMatch(/added gen\/schema.go/);
+      } finally {
+        writeFileSync(join(app.repo, ".git/info/exclude"), "");
+        restore();
+      }
+    });
+
+    it("refuses a deleted file", () => {
+      const rt = recorded();
+      try {
+        rmSync(store());
+        expect(refused(rt).message).toMatch(/removed store\/store.go/);
+      } finally {
+        restore();
+      }
+    });
+
+    it("refuses a mode change", () => {
+      const rt = recorded();
+      try {
+        chmodSync(store(), 0o755);
+        expect(refused(rt).message).toMatch(/changed store\/store.go/);
+      } finally {
+        chmodSync(store(), 0o644);
+      }
+    });
+
+    it("refuses evidence recorded without a source tree as insufficient, and one whose tree does not give its digest", () => {
+      const { tree, digest: _, ...legacy } = recorded();
+      const old = sealRuntime(legacy as Omit<RuntimeEvidence, "digest">);
+      expect(refused(old).code).toBe("RUNTIME_PROVENANCE_INSUFFICIENT");
+      expect(refused(old).message).toMatch(/observe the operation again/);
+      const forged = evidence([], { tree: { digest: tree!.digest, files: { ...tree!.files, "x.go": "100644 sha256:00" } } });
+      expect(refused(forged).code).toBe("RUNTIME_PROVENANCE_INSUFFICIENT");
+    });
+
+    it("is carried again once the tree is restored", () => {
+      expect(carried(recorded())).toHaveLength(1);
+      expect(git("status", "--porcelain", "--ignored")).toBe("");
+    });
   });
 });
 

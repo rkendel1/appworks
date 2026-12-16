@@ -1,0 +1,841 @@
+data contract of memos at e0ce8569589b2eccafd13e262ea3e320251858f2 (sha256:271a1c2487c25a6b5ce41c97a69551d1dd8141b48091d9b8be0ea734b67710f8), from graph sha256:30ee5ce0ff9e3f77529798a2111f6f223ab3980fe65a5d51f9178350817e9d96
+resources (13):
+  attachment: store/migration/mysql (mysql, 13 fields, unknown); store/migration/postgres (postgres, 13 fields, unknown); store/migration/sqlite (sqlite, 13 fields, matches)
+  idp: store/migration/mysql (mysql, 6 fields, unknown); store/migration/postgres (postgres, 6 fields, unknown); store/migration/sqlite (sqlite, 6 fields, matches)
+  inbox: store/migration/mysql (mysql, 6 fields, unknown); store/migration/postgres (postgres, 6 fields, unknown); store/migration/sqlite (sqlite, 6 fields, matches)
+  memo: store/migration/mysql (mysql, 11 fields, unknown); store/migration/postgres (postgres, 11 fields, unknown); store/migration/sqlite (sqlite, 11 fields, matches)
+  memo_relation: store/migration/mysql (mysql, 3 fields, unknown); store/migration/postgres (postgres, 3 fields, unknown); store/migration/sqlite (sqlite, 3 fields, matches)
+  memo_share: store/migration/mysql (mysql, 6 fields, unknown); store/migration/postgres (postgres, 6 fields, unknown); store/migration/sqlite (sqlite, 6 fields, matches)
+  reaction: store/migration/mysql (mysql, 5 fields, unknown); store/migration/postgres (postgres, 5 fields, unknown); store/migration/sqlite (sqlite, 5 fields, matches)
+  space: store/migration/mysql (mysql, 5 fields, unknown); store/migration/postgres (postgres, 5 fields, unknown); store/migration/sqlite (sqlite, 5 fields, matches)
+  space_member: store/migration/mysql (mysql, 4 fields, unknown); store/migration/postgres (postgres, 4 fields, unknown); store/migration/sqlite (sqlite, 4 fields, matches)
+  system_setting: store/migration/mysql (mysql, 3 fields, unknown); store/migration/postgres (postgres, 3 fields, unknown); store/migration/sqlite (sqlite, 3 fields, matches)
+  user: store/migration/mysql (mysql, 11 fields, unknown); store/migration/postgres (postgres, 11 fields, unknown); store/migration/sqlite (sqlite, 11 fields, matches)
+  user_identity: store/migration/mysql (mysql, 6 fields, unknown); store/migration/postgres (postgres, 6 fields, unknown); store/migration/sqlite (sqlite, 6 fields, matches)
+  user_setting: store/migration/mysql (mysql, 3 fields, unknown); store/migration/postgres (postgres, 3 fields, unknown); store/migration/sqlite (sqlite, 3 fields, matches)
+relationships (1):
+  memo_share(memo_id) -> memo(id) ON DELETE cascade, differs by schema: mysql store/migration/mysql: unknown; postgres store/migration/postgres: unknown; sqlite store/migration/sqlite: not-enforced
+operations (98):
+  operation:memos.api.AttachmentService.BatchDeleteAttachments: not established; 5 guard site(s); not established: 192 unresolved call(s), 9 filter(s) not fully read
+    deletes attachment [unknown, tx opened-here] id = attachmentID ← unresolved attachmentID  @ store/db/mysql/attachment_delete.go:42 (DB.DeleteAttachmentsWithPolicy)
+    deletes attachment [unknown, tx opened-here] id = attachmentID ← unresolved attachmentID  @ store/db/postgres/attachment_delete.go:42 (DB.DeleteAttachmentsWithPolicy)
+    deletes attachment [unknown, tx opened-here] id = attachmentID ← unresolved attachmentID  @ store/db/sqlite/attachment_delete.go:41 (DB.DeleteAttachmentsWithPolicy)
+  operation:memos.api.AttachmentService.CreateAttachment: no update or delete; 5 guard site(s); not established: 220 unresolved call(s), 11 filter(s) not fully read
+    creates attachment [n/a (insert)] (insert: no filter)  @ store/db/mysql/attachment.go:63 (insertMySQLAttachment)
+    creates attachment [n/a (insert)] (insert: no filter)  @ store/db/postgres/attachment.go:62 (insertPostgresAttachment)
+    creates attachment [n/a (insert)] (insert: no filter)  @ store/db/sqlite/attachment.go:59 (insertSQLiteAttachment)
+  operation:memos.api.AttachmentService.DeleteAttachment: not established; 4 guard site(s); not established: 192 unresolved call(s), 9 filter(s) not fully read
+    deletes attachment [unknown, tx opened-here] id = attachmentID ← unresolved attachmentID  @ store/db/mysql/attachment_delete.go:42 (DB.DeleteAttachmentsWithPolicy)
+    deletes attachment [unknown, tx opened-here] id = attachmentID ← unresolved attachmentID  @ store/db/postgres/attachment_delete.go:42 (DB.DeleteAttachmentsWithPolicy)
+    deletes attachment [unknown, tx opened-here] id = attachmentID ← unresolved attachmentID  @ store/db/sqlite/attachment_delete.go:41 (DB.DeleteAttachmentsWithPolicy)
+  operation:memos.api.AttachmentService.UpdateAttachment: not established; 3 guard site(s); not established: 78 unresolved call(s), 6 filter(s) not fully read
+    changes attachment [unknown] id = ? ← unresolved ?  @ store/db/mysql/attachment.go:293 (applyMySQLAttachmentUpdate)
+    changes attachment [unknown] id = placeholder(len(args) + 1) ← unresolved placeholder(len(args) + 1)  @ store/db/postgres/attachment.go:278 (applyPostgresAttachmentUpdate)
+    changes attachment [unknown] id = ? ← unresolved ?  @ store/db/sqlite/attachment.go:269 (applySQLiteAttachmentUpdate)
+  operation:memos.api.AttachmentService.UploadAttachment: no update or delete; 10 guard site(s); not established: 245 unresolved call(s), 13 filter(s) not fully read
+    creates attachment [n/a (insert)] (insert: no filter)  @ store/db/mysql/attachment.go:63 (insertMySQLAttachment)
+    creates attachment [n/a (insert)] (insert: no filter)  @ store/db/postgres/attachment.go:62 (insertPostgresAttachment)
+    creates attachment [n/a (insert)] (insert: no filter)  @ store/db/sqlite/attachment.go:59 (insertSQLiteAttachment)
+  operation:memos.api.AuthService.RefreshToken: no update or delete; 4 guard site(s); not established: 68 unresolved call(s)
+    creates user_setting [n/a (insert)] (insert: no filter)  @ store/db/mysql/user_setting.go:15 (DB.UpsertUserSetting)
+    creates user_setting [n/a (insert)] (insert: no filter)  @ store/db/postgres/user_setting.go:12 (DB.UpsertUserSetting)
+    creates user_setting [n/a (insert)] (insert: no filter)  @ store/db/sqlite/user_setting.go:15 (DB.UpsertUserSetting)
+  operation:memos.api.AuthService.SignIn: no update or delete; 6 guard site(s); not established: 202 unresolved call(s), 3 filter(s) not fully read
+    creates user [n/a (insert)] (insert: no filter)  @ store/db/mysql/user_identity.go:20 (insertUser)
+    creates user [n/a (insert)] (insert: no filter)  @ store/db/postgres/user_identity.go:20 (insertUser)
+    creates user [n/a (insert)] (insert: no filter)  @ store/db/sqlite/user_identity.go:20 (insertUser)
+    creates user_identity [n/a (insert)] (insert: no filter)  @ store/db/mysql/user_identity.go:25 (insertUserIdentity)
+    creates user_identity [n/a (insert)] (insert: no filter)  @ store/db/postgres/user_identity.go:40 (insertUserIdentity)
+    creates user_identity [n/a (insert)] (insert: no filter)  @ store/db/sqlite/user_identity.go:40 (insertUserIdentity)
+    creates user_setting [n/a (insert)] (insert: no filter)  @ store/db/mysql/user_setting.go:15 (DB.UpsertUserSetting)
+    creates user_setting [n/a (insert)] (insert: no filter)  @ store/db/postgres/user_setting.go:12 (DB.UpsertUserSetting)
+    creates user_setting [n/a (insert)] (insert: no filter)  @ store/db/sqlite/user_setting.go:15 (DB.UpsertUserSetting)
+  operation:memos.api.AuthService.SignOut: no update or delete; 0 guard site(s); not established: 57 unresolved call(s)
+    creates user_setting [n/a (insert)] (insert: no filter)  @ store/db/mysql/user_setting.go:15 (DB.UpsertUserSetting)
+    creates user_setting [n/a (insert)] (insert: no filter)  @ store/db/postgres/user_setting.go:12 (DB.UpsertUserSetting)
+    creates user_setting [n/a (insert)] (insert: no filter)  @ store/db/sqlite/user_setting.go:15 (DB.UpsertUserSetting)
+  operation:memos.api.IdentityProviderService.CreateIdentityProvider: no update or delete; 2 guard site(s); not established: 33 unresolved call(s), 3 filter(s) not fully read
+    creates idp [n/a (insert)] (insert: no filter)  @ store/db/mysql/idp.go:18 (DB.CreateIdentityProvider)
+    creates idp [n/a (insert)] (insert: no filter)  @ store/db/postgres/idp.go:14 (DB.CreateIdentityProvider)
+    creates idp [n/a (insert)] (insert: no filter)  @ store/db/sqlite/idp.go:17 (DB.CreateIdentityProvider)
+  operation:memos.api.IdentityProviderService.DeleteIdentityProvider: not established; 2 guard site(s); not established: 97 unresolved call(s), 3 filter(s) not fully read
+    creates system_setting [n/a (insert), tx opened-here] (insert: no filter)  @ store/db/mysql/auth_config.go:68 (DB.ApplyAuthenticationConfigMutation)
+    creates system_setting [n/a (insert), tx opened-here] (insert: no filter)  @ store/db/postgres/auth_config.go:68 (DB.ApplyAuthenticationConfigMutation)
+    creates system_setting [n/a (insert), tx opened-here] (insert: no filter)  @ store/db/sqlite/auth_config.go:70 (DB.ApplyAuthenticationConfigMutation)
+    deletes idp [unknown, tx opened-here] id = *id ← unresolved *id  @ store/db/mysql/auth_config.go:70 (DB.ApplyAuthenticationConfigMutation)
+    deletes idp [unknown, tx opened-here] id = *id ← unresolved *id  @ store/db/postgres/auth_config.go:70 (DB.ApplyAuthenticationConfigMutation)
+    deletes idp [unknown, tx opened-here] id = *id ← unresolved *id  @ store/db/sqlite/auth_config.go:72 (DB.ApplyAuthenticationConfigMutation)
+  operation:memos.api.IdentityProviderService.UpdateIdentityProvider: not established; 2 guard site(s); not established: 44 unresolved call(s), 3 filter(s) not fully read
+    changes idp [unknown] id = ? ← unresolved ?  @ store/db/mysql/idp.go:101 (DB.UpdateIdentityProvider)
+    changes idp [unknown] id = placeholder(len(args) + 1) ← unresolved placeholder(len(args) + 1)  @ store/db/postgres/idp.go:87 (DB.UpdateIdentityProvider)
+    changes idp [unknown] id = ? ← unresolved ?  @ store/db/sqlite/idp.go:90 (DB.UpdateIdentityProvider)
+  operation:memos.api.InstanceService.CreateUsageLimit: not established; 2 guard site(s); not established: 53 unresolved call(s), 3 filter(s) not fully read
+    creates system_setting [n/a (insert)] (insert: no filter)  @ store/db/mysql/instance_setting.go:15 (DB.CreateInstanceSettingIfNotExists)
+    creates system_setting [n/a (insert)] (insert: no filter)  @ store/db/postgres/instance_setting.go:15 (DB.CreateInstanceSettingIfNotExists)
+    creates system_setting [n/a (insert)] (insert: no filter)  @ store/db/sqlite/instance_setting.go:15 (DB.CreateInstanceSettingIfNotExists)
+    changes system_setting [unknown] name = name ← unresolved name AND value = CAST (? AS BINARY) ← unresolved CAST (? AS BINARY)  @ store/db/mysql/instance_setting.go:37 (DB.UpdateInstanceSettingIfUnchanged)
+    changes system_setting [unknown] name = name ← unresolved name AND value = oldValue ← unresolved oldValue  @ store/db/postgres/instance_setting.go:36 (DB.UpdateInstanceSettingIfUnchanged)
+    changes system_setting [unknown] name = name ← unresolved name AND value = oldValue ← unresolved oldValue  @ store/db/sqlite/instance_setting.go:36 (DB.UpdateInstanceSettingIfUnchanged)
+  operation:memos.api.InstanceService.DeleteUsageLimit: not established; 2 guard site(s); not established: 50 unresolved call(s), 3 filter(s) not fully read
+    creates system_setting [n/a (insert)] (insert: no filter)  @ store/db/mysql/instance_setting.go:15 (DB.CreateInstanceSettingIfNotExists)
+    creates system_setting [n/a (insert)] (insert: no filter)  @ store/db/postgres/instance_setting.go:15 (DB.CreateInstanceSettingIfNotExists)
+    creates system_setting [n/a (insert)] (insert: no filter)  @ store/db/sqlite/instance_setting.go:15 (DB.CreateInstanceSettingIfNotExists)
+    changes system_setting [unknown] name = name ← unresolved name AND value = CAST (? AS BINARY) ← unresolved CAST (? AS BINARY)  @ store/db/mysql/instance_setting.go:37 (DB.UpdateInstanceSettingIfUnchanged)
+    changes system_setting [unknown] name = name ← unresolved name AND value = oldValue ← unresolved oldValue  @ store/db/postgres/instance_setting.go:36 (DB.UpdateInstanceSettingIfUnchanged)
+    changes system_setting [unknown] name = name ← unresolved name AND value = oldValue ← unresolved oldValue  @ store/db/sqlite/instance_setting.go:36 (DB.UpdateInstanceSettingIfUnchanged)
+  operation:memos.api.InstanceService.UpdateInstanceSetting: not established; 2 guard site(s); not established: 200 unresolved call(s), 3 filter(s) not fully read
+    creates system_setting [n/a (insert), tx opened-here] (insert: no filter)  @ store/db/mysql/auth_config.go:68 (DB.ApplyAuthenticationConfigMutation)
+    creates system_setting [n/a (insert)] (insert: no filter)  @ store/db/mysql/instance_setting.go:73 (upsertInstanceSetting)
+    creates system_setting [n/a (insert), tx opened-here] (insert: no filter)  @ store/db/postgres/auth_config.go:68 (DB.ApplyAuthenticationConfigMutation)
+    creates system_setting [n/a (insert)] (insert: no filter)  @ store/db/postgres/instance_setting.go:63 (upsertInstanceSetting)
+    creates system_setting [n/a (insert), tx opened-here] (insert: no filter)  @ store/db/sqlite/auth_config.go:70 (DB.ApplyAuthenticationConfigMutation)
+    creates system_setting [n/a (insert)] (insert: no filter)  @ store/db/sqlite/instance_setting.go:59 (upsertInstanceSetting)
+    deletes idp [unknown, tx opened-here] id = *id ← unresolved *id  @ store/db/mysql/auth_config.go:70 (DB.ApplyAuthenticationConfigMutation)
+    deletes idp [unknown, tx opened-here] id = *id ← unresolved *id  @ store/db/postgres/auth_config.go:70 (DB.ApplyAuthenticationConfigMutation)
+    deletes idp [unknown, tx opened-here] id = *id ← unresolved *id  @ store/db/sqlite/auth_config.go:72 (DB.ApplyAuthenticationConfigMutation)
+  operation:memos.api.InstanceService.UpdateUsageLimit: not established; 2 guard site(s); not established: 75 unresolved call(s), 3 filter(s) not fully read
+    creates system_setting [n/a (insert)] (insert: no filter)  @ store/db/mysql/instance_setting.go:15 (DB.CreateInstanceSettingIfNotExists)
+    creates system_setting [n/a (insert)] (insert: no filter)  @ store/db/postgres/instance_setting.go:15 (DB.CreateInstanceSettingIfNotExists)
+    creates system_setting [n/a (insert)] (insert: no filter)  @ store/db/sqlite/instance_setting.go:15 (DB.CreateInstanceSettingIfNotExists)
+    changes system_setting [unknown] name = name ← unresolved name AND value = CAST (? AS BINARY) ← unresolved CAST (? AS BINARY)  @ store/db/mysql/instance_setting.go:37 (DB.UpdateInstanceSettingIfUnchanged)
+    changes system_setting [unknown] name = name ← unresolved name AND value = oldValue ← unresolved oldValue  @ store/db/postgres/instance_setting.go:36 (DB.UpdateInstanceSettingIfUnchanged)
+    changes system_setting [unknown] name = name ← unresolved name AND value = oldValue ← unresolved oldValue  @ store/db/sqlite/instance_setting.go:36 (DB.UpdateInstanceSettingIfUnchanged)
+  operation:memos.api.MemoService.CreateMemo: not established; 5 guard site(s); runtime evidence; not established: 378 unresolved call(s), 17 filter(s) not fully read, 105 function(s) not followed by the Go analysis (limits), 12 statement(s) the Go analysis does not reach on this operation
+    creates inbox [n/a (insert), executes on database] (insert: no filter)  @ store/db/mysql/inbox.go:29 (DB.CreateInbox)
+      guard server/api/memo_mention_helpers.go:122 derived vs constant
+    creates inbox [n/a (insert), executes on database] (insert: no filter)  @ store/db/postgres/inbox.go:27 (DB.CreateInbox)
+      guard server/api/memo_mention_helpers.go:122 derived vs constant
+    creates inbox [n/a (insert), executes on database] (insert: no filter)  @ store/db/sqlite/inbox.go:29 (DB.CreateInbox)
+      guard server/api/memo_mention_helpers.go:122 derived vs constant
+    creates memo [n/a (insert), tx handle, executes on transaction] (insert: no filter)  @ store/db/mysql/memo.go:61 (insertMySQLMemo)
+      guard server/api/memo_attachment_service.go:165 principal vs principal
+      guard store/memo_attachment.go:105  vs constant
+      guard store/memo_attachment.go:119 unresolved vs constant
+      guard store/memo_attachment.go:122 constant|unresolved vs constant; unresolved vs unresolved
+      guard store/memo_attachment.go:140 derived vs constant; derived vs constant; derived vs constant
+      guard store/memo_attachment.go:145 principal vs constant
+      guard store/memo_attachment.go:150 constant vs constant; database|unresolved vs constant
+      guard store/memo_attachment.go:153 unresolved vs unresolved
+      guard store/memo_attachment.go:156 unresolved vs constant; database|unresolved vs unresolved
+      guard store/memo_attachment.go:95 derived vs constant
+      guard store/memo_attachment.go:99 principal vs constant
+    creates memo [n/a (insert), tx handle, executes on transaction] (insert: no filter)  @ store/db/postgres/memo.go:57 (insertPostgresMemo)
+      guard server/api/memo_attachment_service.go:165 principal vs principal
+      guard store/memo_attachment.go:105  vs constant
+      guard store/memo_attachment.go:119 unresolved vs constant
+      guard store/memo_attachment.go:122 constant|unresolved vs constant; unresolved vs unresolved
+      guard store/memo_attachment.go:140 derived vs constant; derived vs constant; derived vs constant
+      guard store/memo_attachment.go:145 principal vs constant
+      guard store/memo_attachment.go:150 constant vs constant; database|unresolved vs constant
+      guard store/memo_attachment.go:153 unresolved vs unresolved
+      guard store/memo_attachment.go:156 unresolved vs constant; database|unresolved vs unresolved
+      guard store/memo_attachment.go:95 derived vs constant
+      guard store/memo_attachment.go:99 principal vs constant
+    creates memo [n/a (insert), tx handle, executes on transaction] (insert: no filter)  @ store/db/sqlite/memo.go:59 (insertSQLiteMemo)
+      guard server/api/memo_attachment_service.go:165 principal vs principal
+      guard store/memo_attachment.go:105  vs constant
+      guard store/memo_attachment.go:119 unresolved vs constant
+      guard store/memo_attachment.go:122 constant|unresolved vs constant; unresolved vs unresolved
+      guard store/memo_attachment.go:140 derived vs constant; derived vs constant; derived vs constant
+      guard store/memo_attachment.go:145 principal vs constant
+      guard store/memo_attachment.go:150 constant vs constant; database|unresolved vs constant
+      guard store/memo_attachment.go:153 unresolved vs unresolved
+      guard store/memo_attachment.go:156 unresolved vs constant; database|unresolved vs unresolved
+      guard store/memo_attachment.go:95 derived vs constant
+      guard store/memo_attachment.go:99 principal vs constant
+    creates memo_relation [n/a (insert), tx handle, NOT REACHED by the Go analysis] (insert: no filter)  @ store/db/mysql/memo_attachment.go:164 (insertMySQLMemoCommentRelation)
+    creates memo_relation [n/a (insert), tx handle, NOT REACHED by the Go analysis] (insert: no filter)  @ store/db/mysql/memo_attachment.go:180 (replaceMemoReferenceRelations)
+    creates memo_relation [n/a (insert), tx handle, NOT REACHED by the Go analysis] (insert: no filter)  @ store/db/postgres/memo_attachment.go:162 (insertPostgresMemoCommentRelation)
+    creates memo_relation [n/a (insert), tx handle, executes on transaction] (insert: no filter)  @ store/db/postgres/memo_attachment.go:177 (replaceMemoReferenceRelations)
+      guard server/api/memo_attachment_service.go:165 principal vs principal
+      guard store/db/postgres/memo_attachment.go:107 unresolved vs unresolved
+      guard store/db/postgres/memo_attachment.go:124 unresolved vs constant
+      guard store/db/postgres/memo_attachment.go:140 unresolved vs unresolved
+      guard store/db/postgres/memo_attachment.go:169 constant|unresolved vs derived
+      guard store/db/postgres/memo_attachment.go:174 constant vs constant; unresolved vs unresolved
+      guard store/db/postgres/memo_attachment.go:81 database vs principal; database vs input
+      guard store/db/postgres/memo_attachment.go:88 derived vs derived
+      guard store/memo_attachment.go:105  vs constant
+      guard store/memo_attachment.go:119 unresolved vs constant
+      guard store/memo_attachment.go:122 constant|unresolved vs constant; unresolved vs unresolved
+      guard store/memo_attachment.go:140 derived vs constant; derived vs constant; derived vs constant
+      guard store/memo_attachment.go:145 principal vs constant
+      guard store/memo_attachment.go:150 constant vs constant; database|unresolved vs constant
+      guard store/memo_attachment.go:153 unresolved vs unresolved
+      guard store/memo_attachment.go:156 unresolved vs constant; database|unresolved vs unresolved
+      guard store/memo_attachment.go:95 derived vs constant
+      guard store/memo_attachment.go:99 principal vs constant
+    creates memo_relation [n/a (insert), NOT REACHED by the Go analysis] (insert: no filter)  @ store/db/sqlite/memo_attachment.go:161 (insertSQLiteMemoCommentRelation)
+    creates memo_relation [n/a (insert), executes on transaction] (insert: no filter)  @ store/db/sqlite/memo_attachment.go:176 (replaceMemoReferenceRelations)
+      guard server/api/memo_attachment_service.go:165 principal vs principal
+      guard store/db/sqlite/memo_attachment.go:105 unresolved vs unresolved
+      guard store/db/sqlite/memo_attachment.go:122 unresolved vs constant
+      guard store/db/sqlite/memo_attachment.go:138 unresolved vs unresolved
+      guard store/db/sqlite/memo_attachment.go:168 constant|unresolved vs derived
+      guard store/db/sqlite/memo_attachment.go:173 constant vs constant; unresolved vs unresolved
+      guard store/db/sqlite/memo_attachment.go:79 database vs principal; database vs input
+      guard store/db/sqlite/memo_attachment.go:86 derived vs derived
+      guard store/memo_attachment.go:105  vs constant
+      guard store/memo_attachment.go:119 unresolved vs constant
+      guard store/memo_attachment.go:122 constant|unresolved vs constant; unresolved vs unresolved
+      guard store/memo_attachment.go:140 derived vs constant; derived vs constant; derived vs constant
+      guard store/memo_attachment.go:145 principal vs constant
+      guard store/memo_attachment.go:150 constant vs constant; database|unresolved vs constant
+      guard store/memo_attachment.go:153 unresolved vs unresolved
+      guard store/memo_attachment.go:156 unresolved vs constant; database|unresolved vs unresolved
+      guard store/memo_attachment.go:95 derived vs constant
+      guard store/memo_attachment.go:99 principal vs constant
+    changes attachment [unknown, tx opened-here, executes on transaction] id = binding.ID ← unresolved derived: built in place | unresolved derived: builtin append  @ store/db/mysql/memo_attachment.go:115 (DB.ApplyMemoMutation)
+      guard server/api/memo_attachment_service.go:165 principal vs principal
+      guard store/db/mysql/memo_attachment.go:109 unresolved vs unresolved
+      guard store/db/mysql/memo_attachment.go:15 constant|unresolved vs derived
+      guard store/db/mysql/memo_attachment.go:83 database vs principal; database vs input
+      guard store/db/mysql/memo_attachment.go:90 derived vs derived
+      guard store/memo_attachment.go:105  vs constant
+      guard store/memo_attachment.go:119 unresolved vs constant
+      guard store/memo_attachment.go:122 constant|unresolved vs constant; unresolved vs unresolved
+      guard store/memo_attachment.go:140 derived vs constant; derived vs constant; derived vs constant
+      guard store/memo_attachment.go:145 principal vs constant
+      guard store/memo_attachment.go:150 constant vs constant; database|unresolved vs constant
+      guard store/memo_attachment.go:153 unresolved vs unresolved
+      guard store/memo_attachment.go:156 unresolved vs constant; database|unresolved vs unresolved
+      guard store/memo_attachment.go:95 derived vs constant
+      guard store/memo_attachment.go:99 principal vs constant
+    changes attachment [unknown, tx opened-here, executes on transaction] id = binding.ID ← unresolved derived: built in place | unresolved derived: builtin append  @ store/db/postgres/memo_attachment.go:113 (DB.ApplyMemoMutation)
+      guard server/api/memo_attachment_service.go:165 principal vs principal
+      guard store/db/postgres/memo_attachment.go:107 unresolved vs unresolved
+      guard store/db/postgres/memo_attachment.go:15 constant|unresolved vs derived
+      guard store/db/postgres/memo_attachment.go:81 database vs principal; database vs input
+      guard store/db/postgres/memo_attachment.go:88 derived vs derived
+      guard store/memo_attachment.go:105  vs constant
+      guard store/memo_attachment.go:119 unresolved vs constant
+      guard store/memo_attachment.go:122 constant|unresolved vs constant; unresolved vs unresolved
+      guard store/memo_attachment.go:140 derived vs constant; derived vs constant; derived vs constant
+      guard store/memo_attachment.go:145 principal vs constant
+      guard store/memo_attachment.go:150 constant vs constant; database|unresolved vs constant
+      guard store/memo_attachment.go:153 unresolved vs unresolved
+      guard store/memo_attachment.go:156 unresolved vs constant; database|unresolved vs unresolved
+      guard store/memo_attachment.go:95 derived vs constant
+      guard store/memo_attachment.go:99 principal vs constant
+    changes attachment [unknown, executes on transaction] id = binding.ID ← unresolved derived: built in place | unresolved derived: builtin append  @ store/db/sqlite/memo_attachment.go:111 (DB.ApplyMemoMutation)
+      guard server/api/memo_attachment_service.go:165 principal vs principal
+      guard store/db/sqlite/memo_attachment.go:105 unresolved vs unresolved
+      guard store/db/sqlite/memo_attachment.go:15 constant|unresolved vs derived
+      guard store/db/sqlite/memo_attachment.go:79 database vs principal; database vs input
+      guard store/db/sqlite/memo_attachment.go:86 derived vs derived
+      guard store/memo_attachment.go:105  vs constant
+      guard store/memo_attachment.go:119 unresolved vs constant
+      guard store/memo_attachment.go:122 constant|unresolved vs constant; unresolved vs unresolved
+      guard store/memo_attachment.go:140 derived vs constant; derived vs constant; derived vs constant
+      guard store/memo_attachment.go:145 principal vs constant
+      guard store/memo_attachment.go:150 constant vs constant; database|unresolved vs constant
+      guard store/memo_attachment.go:153 unresolved vs unresolved
+      guard store/memo_attachment.go:156 unresolved vs constant; database|unresolved vs unresolved
+      guard store/memo_attachment.go:95 derived vs constant
+      guard store/memo_attachment.go:99 principal vs constant
+    changes memo [unknown, executes on transaction] id = ? ← unresolved ?  @ store/db/mysql/memo_attachment.go:232 (applyMemoUpdate)
+      guard server/api/memo_attachment_service.go:165 principal vs principal
+      guard store/db/mysql/memo_attachment.go:109 unresolved vs unresolved
+      guard store/db/mysql/memo_attachment.go:126 unresolved vs constant
+      guard store/db/mysql/memo_attachment.go:142 unresolved vs unresolved
+      guard store/db/mysql/memo_attachment.go:228 derived vs constant
+      guard store/db/mysql/memo_attachment.go:83 database vs principal; database vs input
+      guard store/db/mysql/memo_attachment.go:90 derived vs derived
+      guard store/memo_attachment.go:105  vs constant
+      guard store/memo_attachment.go:119 unresolved vs constant
+      guard store/memo_attachment.go:122 constant|unresolved vs constant; unresolved vs unresolved
+      guard store/memo_attachment.go:140 derived vs constant; derived vs constant; derived vs constant
+      guard store/memo_attachment.go:145 principal vs constant
+      guard store/memo_attachment.go:150 constant vs constant; database|unresolved vs constant
+      guard store/memo_attachment.go:153 unresolved vs unresolved
+      guard store/memo_attachment.go:156 unresolved vs constant; database|unresolved vs unresolved
+      guard store/memo_attachment.go:95 derived vs constant
+      guard store/memo_attachment.go:99 principal vs constant
+    changes memo [unknown, executes on transaction] id = placeholder(len(args) ) ← unresolved placeholder(len(args) )  @ store/db/postgres/memo_attachment.go:235 (applyMemoUpdate)
+      guard server/api/memo_attachment_service.go:165 principal vs principal
+      guard store/db/postgres/memo_attachment.go:107 unresolved vs unresolved
+      guard store/db/postgres/memo_attachment.go:124 unresolved vs constant
+      guard store/db/postgres/memo_attachment.go:140 unresolved vs unresolved
+      guard store/db/postgres/memo_attachment.go:231 derived vs constant
+      guard store/db/postgres/memo_attachment.go:81 database vs principal; database vs input
+      guard store/db/postgres/memo_attachment.go:88 derived vs derived
+      guard store/memo_attachment.go:105  vs constant
+      guard store/memo_attachment.go:119 unresolved vs constant
+      guard store/memo_attachment.go:122 constant|unresolved vs constant; unresolved vs unresolved
+      guard store/memo_attachment.go:140 derived vs constant; derived vs constant; derived vs constant
+      guard store/memo_attachment.go:145 principal vs constant
+      guard store/memo_attachment.go:150 constant vs constant; database|unresolved vs constant
+      guard store/memo_attachment.go:153 unresolved vs unresolved
+      guard store/memo_attachment.go:156 unresolved vs constant; database|unresolved vs unresolved
+      guard store/memo_attachment.go:95 derived vs constant
+      guard store/memo_attachment.go:99 principal vs constant
+    changes memo [unknown, executes on transaction] id = ? ← unresolved ?  @ store/db/sqlite/memo_attachment.go:230 (applyMemoUpdate)
+      guard server/api/memo_attachment_service.go:165 principal vs principal
+      guard store/db/sqlite/memo_attachment.go:105 unresolved vs unresolved
+      guard store/db/sqlite/memo_attachment.go:122 unresolved vs constant
+      guard store/db/sqlite/memo_attachment.go:138 unresolved vs unresolved
+      guard store/db/sqlite/memo_attachment.go:226 derived vs constant
+      guard store/db/sqlite/memo_attachment.go:79 database vs principal; database vs input
+      guard store/db/sqlite/memo_attachment.go:86 derived vs derived
+      guard store/memo_attachment.go:105  vs constant
+      guard store/memo_attachment.go:119 unresolved vs constant
+      guard store/memo_attachment.go:122 constant|unresolved vs constant; unresolved vs unresolved
+      guard store/memo_attachment.go:140 derived vs constant; derived vs constant; derived vs constant
+      guard store/memo_attachment.go:145 principal vs constant
+      guard store/memo_attachment.go:150 constant vs constant; database|unresolved vs constant
+      guard store/memo_attachment.go:153 unresolved vs unresolved
+      guard store/memo_attachment.go:156 unresolved vs constant; database|unresolved vs unresolved
+      guard store/memo_attachment.go:95 derived vs constant
+      guard store/memo_attachment.go:99 principal vs constant
+    deletes attachment [unknown, tx opened-here, executes on transaction] id = attachment.ID ← unresolved derived: built in place AND memo_id = mutation.MemoID ← unresolved unresolved: no store found .MemoID  @ store/db/mysql/memo_attachment.go:120 (DB.ApplyMemoMutation)
+      guard server/api/memo_attachment_service.go:165 principal vs principal
+      guard store/db/mysql/memo_attachment.go:109 unresolved vs unresolved
+      guard store/db/mysql/memo_attachment.go:126 unresolved vs constant
+      guard store/db/mysql/memo_attachment.go:15 constant|unresolved vs derived
+      guard store/db/mysql/memo_attachment.go:83 database vs principal; database vs input
+      guard store/db/mysql/memo_attachment.go:90 derived vs derived
+      guard store/memo_attachment.go:105  vs constant
+      guard store/memo_attachment.go:119 unresolved vs constant
+      guard store/memo_attachment.go:122 constant|unresolved vs constant; unresolved vs unresolved
+      guard store/memo_attachment.go:140 derived vs constant; derived vs constant; derived vs constant
+      guard store/memo_attachment.go:145 principal vs constant
+      guard store/memo_attachment.go:150 constant vs constant; database|unresolved vs constant
+      guard store/memo_attachment.go:153 unresolved vs unresolved
+      guard store/memo_attachment.go:156 unresolved vs constant; database|unresolved vs unresolved
+      guard store/memo_attachment.go:95 derived vs constant
+      guard store/memo_attachment.go:99 principal vs constant
+    deletes attachment [unknown, tx opened-here, executes on transaction] id = attachment.ID ← unresolved derived: built in place AND memo_id = mutation.MemoID ← unresolved unresolved: no store found .MemoID  @ store/db/postgres/memo_attachment.go:118 (DB.ApplyMemoMutation)
+      guard server/api/memo_attachment_service.go:165 principal vs principal
+      guard store/db/postgres/memo_attachment.go:107 unresolved vs unresolved
+      guard store/db/postgres/memo_attachment.go:124 unresolved vs constant
+      guard store/db/postgres/memo_attachment.go:15 constant|unresolved vs derived
+      guard store/db/postgres/memo_attachment.go:81 database vs principal; database vs input
+      guard store/db/postgres/memo_attachment.go:88 derived vs derived
+      guard store/memo_attachment.go:105  vs constant
+      guard store/memo_attachment.go:119 unresolved vs constant
+      guard store/memo_attachment.go:122 constant|unresolved vs constant; unresolved vs unresolved
+      guard store/memo_attachment.go:140 derived vs constant; derived vs constant; derived vs constant
+      guard store/memo_attachment.go:145 principal vs constant
+      guard store/memo_attachment.go:150 constant vs constant; database|unresolved vs constant
+      guard store/memo_attachment.go:153 unresolved vs unresolved
+      guard store/memo_attachment.go:156 unresolved vs constant; database|unresolved vs unresolved
+      guard store/memo_attachment.go:95 derived vs constant
+      guard store/memo_attachment.go:99 principal vs constant
+    deletes attachment [unknown, executes on transaction] id = attachment.ID ← unresolved derived: built in place AND memo_id = mutation.MemoID ← unresolved unresolved: no store found .MemoID  @ store/db/sqlite/memo_attachment.go:116 (DB.ApplyMemoMutation)
+      guard server/api/memo_attachment_service.go:165 principal vs principal
+      guard store/db/sqlite/memo_attachment.go:105 unresolved vs unresolved
+      guard store/db/sqlite/memo_attachment.go:122 unresolved vs constant
+      guard store/db/sqlite/memo_attachment.go:15 constant|unresolved vs derived
+      guard store/db/sqlite/memo_attachment.go:79 database vs principal; database vs input
+      guard store/db/sqlite/memo_attachment.go:86 derived vs derived
+      guard store/memo_attachment.go:105  vs constant
+      guard store/memo_attachment.go:119 unresolved vs constant
+      guard store/memo_attachment.go:122 constant|unresolved vs constant; unresolved vs unresolved
+      guard store/memo_attachment.go:140 derived vs constant; derived vs constant; derived vs constant
+      guard store/memo_attachment.go:145 principal vs constant
+      guard store/memo_attachment.go:150 constant vs constant; database|unresolved vs constant
+      guard store/memo_attachment.go:153 unresolved vs unresolved
+      guard store/memo_attachment.go:156 unresolved vs constant; database|unresolved vs unresolved
+      guard store/memo_attachment.go:95 derived vs constant
+      guard store/memo_attachment.go:99 principal vs constant
+    deletes memo_relation [unknown, tx handle, executes on transaction] memo_id = memoID ← unresolved unresolved: no store found .MemoID AND type = store.MemoRelationReference ← literal "REFERENCE"  @ store/db/mysql/memo_attachment.go:172 (replaceMemoReferenceRelations)
+      guard server/api/memo_attachment_service.go:165 principal vs principal
+      guard store/db/mysql/memo_attachment.go:109 unresolved vs unresolved
+      guard store/db/mysql/memo_attachment.go:126 unresolved vs constant
+      guard store/db/mysql/memo_attachment.go:142 unresolved vs unresolved
+      guard store/db/mysql/memo_attachment.go:83 database vs principal; database vs input
+      guard store/db/mysql/memo_attachment.go:90 derived vs derived
+      guard store/memo_attachment.go:105  vs constant
+      guard store/memo_attachment.go:119 unresolved vs constant
+      guard store/memo_attachment.go:122 constant|unresolved vs constant; unresolved vs unresolved
+      guard store/memo_attachment.go:140 derived vs constant; derived vs constant; derived vs constant
+      guard store/memo_attachment.go:145 principal vs constant
+      guard store/memo_attachment.go:150 constant vs constant; database|unresolved vs constant
+      guard store/memo_attachment.go:153 unresolved vs unresolved
+      guard store/memo_attachment.go:156 unresolved vs constant; database|unresolved vs unresolved
+      guard store/memo_attachment.go:95 derived vs constant
+      guard store/memo_attachment.go:99 principal vs constant
+    deletes memo_relation [unknown, tx handle, executes on transaction] memo_id = memoID ← unresolved unresolved: no store found .MemoID AND type = store.MemoRelationReference ← literal "REFERENCE"  @ store/db/postgres/memo_attachment.go:170 (replaceMemoReferenceRelations)
+      guard server/api/memo_attachment_service.go:165 principal vs principal
+      guard store/db/postgres/memo_attachment.go:107 unresolved vs unresolved
+      guard store/db/postgres/memo_attachment.go:124 unresolved vs constant
+      guard store/db/postgres/memo_attachment.go:140 unresolved vs unresolved
+      guard store/db/postgres/memo_attachment.go:81 database vs principal; database vs input
+      guard store/db/postgres/memo_attachment.go:88 derived vs derived
+      guard store/memo_attachment.go:105  vs constant
+      guard store/memo_attachment.go:119 unresolved vs constant
+      guard store/memo_attachment.go:122 constant|unresolved vs constant; unresolved vs unresolved
+      guard store/memo_attachment.go:140 derived vs constant; derived vs constant; derived vs constant
+      guard store/memo_attachment.go:145 principal vs constant
+      guard store/memo_attachment.go:150 constant vs constant; database|unresolved vs constant
+      guard store/memo_attachment.go:153 unresolved vs unresolved
+      guard store/memo_attachment.go:156 unresolved vs constant; database|unresolved vs unresolved
+      guard store/memo_attachment.go:95 derived vs constant
+      guard store/memo_attachment.go:99 principal vs constant
+    deletes memo_relation [unknown, executes on transaction] memo_id = memoID ← unresolved unresolved: no store found .MemoID AND type = store.MemoRelationReference ← literal "REFERENCE"  @ store/db/sqlite/memo_attachment.go:169 (replaceMemoReferenceRelations)
+      guard server/api/memo_attachment_service.go:165 principal vs principal
+      guard store/db/sqlite/memo_attachment.go:105 unresolved vs unresolved
+      guard store/db/sqlite/memo_attachment.go:122 unresolved vs constant
+      guard store/db/sqlite/memo_attachment.go:138 unresolved vs unresolved
+      guard store/db/sqlite/memo_attachment.go:79 database vs principal; database vs input
+      guard store/db/sqlite/memo_attachment.go:86 derived vs derived
+      guard store/memo_attachment.go:105  vs constant
+      guard store/memo_attachment.go:119 unresolved vs constant
+      guard store/memo_attachment.go:122 constant|unresolved vs constant; unresolved vs unresolved
+      guard store/memo_attachment.go:140 derived vs constant; derived vs constant; derived vs constant
+      guard store/memo_attachment.go:145 principal vs constant
+      guard store/memo_attachment.go:150 constant vs constant; database|unresolved vs constant
+      guard store/memo_attachment.go:153 unresolved vs unresolved
+      guard store/memo_attachment.go:156 unresolved vs constant; database|unresolved vs unresolved
+      guard store/memo_attachment.go:95 derived vs constant
+      guard store/memo_attachment.go:99 principal vs constant
+    behavior (Go analysis, inferred): 14 network, 3 channel-send, 91 sql; 104 decided branch(es); 105 not followed
+      external network @ internal/email/client.go:102 (async: channel github.com/usememos/memos/internal/email.asyncEmailQueue at internal/email/email.go:56)
+      external network @ internal/email/client.go:105 (async: channel github.com/usememos/memos/internal/email.asyncEmailQueue at internal/email/email.go:56)
+      external network @ internal/email/client.go:120 (async: channel github.com/usememos/memos/internal/email.asyncEmailQueue at internal/email/email.go:56)
+      external network @ internal/email/client.go:130 (async: channel github.com/usememos/memos/internal/email.asyncEmailQueue at internal/email/email.go:56)
+      external network @ internal/email/client.go:134 (async: channel github.com/usememos/memos/internal/email.asyncEmailQueue at internal/email/email.go:56)
+      external network @ internal/email/client.go:141 (async: channel github.com/usememos/memos/internal/email.asyncEmailQueue at internal/email/email.go:56)
+      external network @ internal/email/client.go:147 (async: channel github.com/usememos/memos/internal/email.asyncEmailQueue at internal/email/email.go:56)
+      external network @ internal/email/client.go:153 (async: channel github.com/usememos/memos/internal/email.asyncEmailQueue at internal/email/email.go:56)
+      external network @ internal/email/client.go:159 (async: channel github.com/usememos/memos/internal/email.asyncEmailQueue at internal/email/email.go:56)
+      external network @ internal/email/client.go:39 (async: channel github.com/usememos/memos/internal/email.asyncEmailQueue at internal/email/email.go:56)
+      external network @ internal/email/client.go:86 (async: channel github.com/usememos/memos/internal/email.asyncEmailQueue at internal/email/email.go:56)
+      external network @ internal/email/client.go:95 (async: channel github.com/usememos/memos/internal/email.asyncEmailQueue at internal/email/email.go:56)
+      external network @ internal/email/client.go:99 (async: channel github.com/usememos/memos/internal/email.asyncEmailQueue at internal/email/email.go:56)
+      external network @ internal/webhook/webhook.go:173 (async: channel github.com/usememos/memos/internal/webhook.asyncPostQueue at internal/webhook/webhook.go:210)
+      async network @ internal/email/client.go:102 via channel github.com/usememos/memos/internal/email.asyncEmailQueue at internal/email/email.go:56
+      async network @ internal/email/client.go:105 via channel github.com/usememos/memos/internal/email.asyncEmailQueue at internal/email/email.go:56
+      async network @ internal/email/client.go:120 via channel github.com/usememos/memos/internal/email.asyncEmailQueue at internal/email/email.go:56
+      async network @ internal/email/client.go:130 via channel github.com/usememos/memos/internal/email.asyncEmailQueue at internal/email/email.go:56
+      async network @ internal/email/client.go:134 via channel github.com/usememos/memos/internal/email.asyncEmailQueue at internal/email/email.go:56
+      async network @ internal/email/client.go:141 via channel github.com/usememos/memos/internal/email.asyncEmailQueue at internal/email/email.go:56
+      async network @ internal/email/client.go:147 via channel github.com/usememos/memos/internal/email.asyncEmailQueue at internal/email/email.go:56
+      async network @ internal/email/client.go:153 via channel github.com/usememos/memos/internal/email.asyncEmailQueue at internal/email/email.go:56
+      async network @ internal/email/client.go:159 via channel github.com/usememos/memos/internal/email.asyncEmailQueue at internal/email/email.go:56
+      async network @ internal/email/client.go:39 via channel github.com/usememos/memos/internal/email.asyncEmailQueue at internal/email/email.go:56
+      async network @ internal/email/client.go:86 via channel github.com/usememos/memos/internal/email.asyncEmailQueue at internal/email/email.go:56
+      async network @ internal/email/client.go:95 via channel github.com/usememos/memos/internal/email.asyncEmailQueue at internal/email/email.go:56
+      async network @ internal/email/client.go:99 via channel github.com/usememos/memos/internal/email.asyncEmailQueue at internal/email/email.go:56
+      async channel-send @ internal/email/email.go:56
+      async network @ internal/webhook/webhook.go:173 via channel github.com/usememos/memos/internal/webhook.asyncPostQueue at internal/webhook/webhook.go:210
+      async channel-send @ internal/webhook/webhook.go:210
+      async channel-send @ server/api/sse_hub.go:96
+    observed (TestAppWorksProbeCreateMemoFailureInsideTransactionRollsBack passed, runtime sha256:ba01ed1cdf22): create memo, failure inside the transaction: {"change":{},"code":"Internal","error":"rpc error: code = Internal desc = failed to create memo: failed to bind attachment: constraint failed: appworks induced failure (1811)","induced":true,"unbound_attachments_after":1}
+    observed (TestAppWorksProbeCreateMemoMentionInboxFailureAfterCommitIsSwallowed passed, runtime sha256:ba01ed1cdf22): create memo with a mention, control (no failure): {"change":{"inbox":{"added":1,"removed":0},"memo":{"added":1,"removed":0}},"emails_queued":1,"error":"<nil>","memo_returned":true}
+    observed (TestAppWorksProbeCreateMemoMentionInboxFailureAfterCommitIsSwallowed passed, runtime sha256:ba01ed1cdf22): create memo with a mention, inbox insert fails after the commit: {"change":{"memo":{"added":1,"removed":0}},"emails_queued":0,"error":"<nil>","memo_returned":true}
+  operation:memos.api.MemoService.CreateMemoComment: not established; 5 guard site(s); not established: 390 unresolved call(s), 17 filter(s) not fully read
+    creates inbox [n/a (insert)] (insert: no filter)  @ store/db/mysql/inbox.go:29 (DB.CreateInbox)
+    creates inbox [n/a (insert)] (insert: no filter)  @ store/db/postgres/inbox.go:27 (DB.CreateInbox)
+    creates inbox [n/a (insert)] (insert: no filter)  @ store/db/sqlite/inbox.go:29 (DB.CreateInbox)
+    creates memo [n/a (insert), tx handle] (insert: no filter)  @ store/db/mysql/memo.go:61 (insertMySQLMemo)
+    creates memo [n/a (insert), tx handle] (insert: no filter)  @ store/db/postgres/memo.go:57 (insertPostgresMemo)
+    creates memo [n/a (insert), tx handle] (insert: no filter)  @ store/db/sqlite/memo.go:59 (insertSQLiteMemo)
+    creates memo_relation [n/a (insert), tx handle] (insert: no filter)  @ store/db/mysql/memo_attachment.go:164 (insertMySQLMemoCommentRelation)
+    creates memo_relation [n/a (insert), tx handle] (insert: no filter)  @ store/db/mysql/memo_attachment.go:180 (replaceMemoReferenceRelations)
+    creates memo_relation [n/a (insert), tx handle] (insert: no filter)  @ store/db/postgres/memo_attachment.go:162 (insertPostgresMemoCommentRelation)
+    creates memo_relation [n/a (insert), tx handle] (insert: no filter)  @ store/db/postgres/memo_attachment.go:177 (replaceMemoReferenceRelations)
+    creates memo_relation [n/a (insert)] (insert: no filter)  @ store/db/sqlite/memo_attachment.go:161 (insertSQLiteMemoCommentRelation)
+    creates memo_relation [n/a (insert)] (insert: no filter)  @ store/db/sqlite/memo_attachment.go:176 (replaceMemoReferenceRelations)
+    changes attachment [unknown, tx opened-here] id = binding.ID ← unresolved binding.ID  @ store/db/mysql/memo_attachment.go:115 (DB.ApplyMemoMutation)
+    changes attachment [unknown, tx opened-here] id = binding.ID ← unresolved binding.ID  @ store/db/postgres/memo_attachment.go:113 (DB.ApplyMemoMutation)
+    changes attachment [unknown] id = binding.ID ← unresolved binding.ID  @ store/db/sqlite/memo_attachment.go:111 (DB.ApplyMemoMutation)
+    changes memo [unknown] id = ? ← unresolved ?  @ store/db/mysql/memo_attachment.go:232 (applyMemoUpdate)
+    changes memo [unknown] id = placeholder(len(args) ) ← unresolved placeholder(len(args) )  @ store/db/postgres/memo_attachment.go:235 (applyMemoUpdate)
+    changes memo [unknown] id = ? ← unresolved ?  @ store/db/sqlite/memo_attachment.go:230 (applyMemoUpdate)
+    deletes attachment [unknown, tx opened-here] id = attachment.ID ← unresolved attachment.ID AND memo_id = mutation.MemoID ← unresolved mutation.MemoID  @ store/db/mysql/memo_attachment.go:120 (DB.ApplyMemoMutation)
+    deletes attachment [unknown, tx opened-here] id = attachment.ID ← unresolved attachment.ID AND memo_id = mutation.MemoID ← unresolved mutation.MemoID  @ store/db/postgres/memo_attachment.go:118 (DB.ApplyMemoMutation)
+    deletes attachment [unknown] id = attachment.ID ← unresolved attachment.ID AND memo_id = mutation.MemoID ← unresolved mutation.MemoID  @ store/db/sqlite/memo_attachment.go:116 (DB.ApplyMemoMutation)
+    deletes memo_relation [unknown, tx handle] memo_id = memoID ← unresolved memoID AND type = store.MemoRelationReference ← unresolved store.MemoRelationReference  @ store/db/mysql/memo_attachment.go:172 (replaceMemoReferenceRelations)
+    deletes memo_relation [unknown, tx handle] memo_id = memoID ← unresolved memoID AND type = store.MemoRelationReference ← unresolved store.MemoRelationReference  @ store/db/postgres/memo_attachment.go:170 (replaceMemoReferenceRelations)
+    deletes memo_relation [unknown] memo_id = memoID ← unresolved memoID AND type = store.MemoRelationReference ← unresolved store.MemoRelationReference  @ store/db/sqlite/memo_attachment.go:169 (replaceMemoReferenceRelations)
+  operation:memos.api.MemoService.CreateMemoShare: no update or delete; 3 guard site(s); not established: 79 unresolved call(s), 6 filter(s) not fully read
+    creates memo_share [n/a (insert)] (insert: no filter)  @ store/db/mysql/memo_share.go:51 (createMySQLMemoShare)
+    creates memo_share [n/a (insert)] (insert: no filter)  @ store/db/postgres/memo_share.go:47 (createPostgresMemoShare)
+    creates memo_share [n/a (insert)] (insert: no filter)  @ store/db/sqlite/memo_share.go:49 (createSQLiteMemoShare)
+  operation:memos.api.MemoService.DeleteMemo: not established; 5 guard site(s); runtime evidence; not established: 273 unresolved call(s), 15 filter(s) not fully read, 82 function(s) not followed by the Go analysis (limits), 8 statement(s) the Go analysis does not reach on this operation
+    deletes attachment [unknown, tx handle, executes on transaction] id in clause ← unresolved clause  @ store/db/mysql/user_delete.go:311 (deleteAttachmentsByIDsTx)
+      guard store/db/mysql/memo_delete_policy.go:37 database vs principal
+      guard store/db/mysql/user_delete.go:308 constant|unresolved vs derived
+      guard store/memo_delete_policy.go:48 principal vs constant; database vs constant
+    deletes attachment [unknown, tx handle, executes on transaction] id in clause ← unresolved clause  @ store/db/postgres/user_delete.go:307 (deleteAttachmentsByIDsTx)
+      guard store/db/postgres/memo_delete_policy.go:35 database vs principal
+      guard store/db/postgres/user_delete.go:304 constant|unresolved vs derived
+      guard store/memo_delete_policy.go:48 principal vs constant; database vs constant
+    deletes attachment [unknown, tx handle, executes on transaction] id in clause ← unresolved clause  @ store/db/sqlite/user_delete.go:305 (deleteAttachmentsByIDsTx)
+      guard store/db/sqlite/memo_delete_policy.go:33 database vs principal
+      guard store/db/sqlite/user_delete.go:302 constant|unresolved vs derived
+      guard store/memo_delete_policy.go:48 principal vs constant; database vs constant
+    deletes memo [unknown, tx handle, executes on transaction] id in clause ← unresolved clause  @ store/db/mysql/user_delete.go:372 (deleteMemosTx)
+      guard store/db/mysql/memo_delete_policy.go:37 database vs principal
+      guard store/db/mysql/user_delete.go:369 constant|unresolved vs derived
+      guard store/memo_delete_policy.go:48 principal vs constant; database vs constant
+    deletes memo [unknown, tx handle, executes on transaction] id in clause ← unresolved clause  @ store/db/postgres/user_delete.go:368 (deleteMemosTx)
+      guard store/db/postgres/memo_delete_policy.go:35 database vs principal
+      guard store/db/postgres/user_delete.go:365 constant|unresolved vs derived
+      guard store/memo_delete_policy.go:48 principal vs constant; database vs constant
+    deletes memo [unknown, tx handle, executes on transaction] id in clause ← unresolved clause  @ store/db/sqlite/user_delete.go:366 (deleteMemosTx)
+      guard store/db/sqlite/memo_delete_policy.go:33 database vs principal
+      guard store/db/sqlite/user_delete.go:363 constant|unresolved vs derived
+      guard store/memo_delete_policy.go:48 principal vs constant; database vs constant
+    deletes memo_relation [unknown, tx handle, executes on transaction] (memo_id in memoClause ← unresolved memoClause OR related_memo_id in relatedClause ← unresolved relatedClause)  @ store/db/mysql/user_delete.go:360 (deleteMemoRelationsTx)
+      guard store/db/mysql/memo_delete_policy.go:37 database vs principal
+      guard store/db/mysql/user_delete.go:356 constant|unresolved vs derived
+      guard store/memo_delete_policy.go:48 principal vs constant; database vs constant
+    deletes memo_relation [unknown, tx handle, executes on transaction] (memo_id in memoClause ← unresolved memoClause OR related_memo_id in relatedClause ← unresolved relatedClause)  @ store/db/postgres/user_delete.go:356 (deleteMemoRelationsTx)
+      guard store/db/postgres/memo_delete_policy.go:35 database vs principal
+      guard store/db/postgres/user_delete.go:352 constant|unresolved vs derived
+      guard store/memo_delete_policy.go:48 principal vs constant; database vs constant
+    deletes memo_relation [unknown, tx handle, executes on transaction] (memo_id in memoClause ← unresolved memoClause OR related_memo_id in relatedClause ← unresolved relatedClause)  @ store/db/sqlite/user_delete.go:354 (deleteMemoRelationsTx)
+      guard store/db/sqlite/memo_delete_policy.go:33 database vs principal
+      guard store/db/sqlite/user_delete.go:350 constant|unresolved vs derived
+      guard store/memo_delete_policy.go:48 principal vs constant; database vs constant
+    deletes memo_share [unknown, tx handle, executes on transaction] memo_id in clause ← unresolved clause  @ store/db/mysql/space_delete.go:133 (deleteMySQLMemoSetShares)
+      guard store/db/mysql/memo_delete_policy.go:37 database vs principal
+      guard store/db/mysql/space_delete.go:130 constant|unresolved vs derived
+      guard store/memo_delete_policy.go:48 principal vs constant; database vs constant
+    deletes memo_share [unknown, tx handle, executes on transaction] memo_id in clause ← unresolved clause  @ store/db/postgres/space_delete.go:134 (deletePostgresMemoSetShares)
+      guard store/db/postgres/memo_delete_policy.go:35 database vs principal
+      guard store/db/postgres/space_delete.go:131 constant|unresolved vs derived
+      guard store/memo_delete_policy.go:48 principal vs constant; database vs constant
+    deletes memo_share [unknown, tx handle, executes on transaction] memo_id in clause ← unresolved clause  @ store/db/sqlite/space_delete.go:133 (deleteSQLiteMemoSetShares)
+      guard store/db/sqlite/memo_delete_policy.go:33 database vs principal
+      guard store/db/sqlite/space_delete.go:130 constant|unresolved vs derived
+      guard store/memo_delete_policy.go:48 principal vs constant; database vs constant
+    deletes reaction [unknown, tx handle, executes on transaction] memo_id in clause ← unresolved clause  @ store/db/mysql/user_delete.go:301 (deleteReactionsByMemoIDsTx)
+      guard store/db/mysql/memo_delete_policy.go:37 database vs principal
+      guard store/db/mysql/user_delete.go:298 constant|unresolved vs derived
+      guard store/memo_delete_policy.go:48 principal vs constant; database vs constant
+    deletes reaction [unknown, tx handle, executes on transaction] memo_id in clause ← unresolved clause  @ store/db/postgres/user_delete.go:297 (deleteReactionsByMemoIDsTx)
+      guard store/db/postgres/memo_delete_policy.go:35 database vs principal
+      guard store/db/postgres/user_delete.go:294 constant|unresolved vs derived
+      guard store/memo_delete_policy.go:48 principal vs constant; database vs constant
+    deletes reaction [unknown, tx handle, executes on transaction] memo_id in clause ← unresolved clause  @ store/db/sqlite/user_delete.go:295 (deleteReactionsByMemoIDsTx)
+      guard store/db/sqlite/memo_delete_policy.go:33 database vs principal
+      guard store/db/sqlite/user_delete.go:292 constant|unresolved vs derived
+      guard store/memo_delete_policy.go:48 principal vs constant; database vs constant
+    behavior (Go analysis, inferred): 1 network, 2 channel-send, 2 filesystem, 61 sql; 29 decided branch(es); 82 not followed
+      external network @ internal/webhook/webhook.go:173 (async: channel github.com/usememos/memos/internal/webhook.asyncPostQueue at internal/webhook/webhook.go:210)
+      external filesystem @ store/attachment.go:280
+      external filesystem @ store/attachment.go:396
+      async network @ internal/webhook/webhook.go:173 via channel github.com/usememos/memos/internal/webhook.asyncPostQueue at internal/webhook/webhook.go:210
+      async channel-send @ internal/webhook/webhook.go:210
+      async channel-send @ server/api/sse_hub.go:96
+    observed (TestAppWorksProbeDeleteMemoFailureInsideTransactionRollsBack passed, runtime sha256:09ed3c62799f): delete memo, failure inside the transaction: {"change":{},"code":"Internal","error":"rpc error: code = Internal desc = failed to delete memo: failed to delete memo set: failed to delete memo attachments: constraint failed: appworks induced failure (1811)","induced":true,"sse_events":0}
+    observed (TestAppWorksProbeDeleteMemoStorageFailureAfterCommitKeepsDeletion passed, runtime sha256:09ed3c62799f): delete memo, storage failure after the commit: {"change":{"attachment":{"added":0,"removed":1},"memo":{"added":0,"removed":2},"memo_relation":{"added":0,"removed":1},"memo_share":{"added":0,"removed":1},"reaction":{"added":0,"removed":1}},"code":"Internal","error":"rpc error: code = Internal desc = memo was deleted but attachment storage cleanup failed: attachment 1: delete attachment storage failpoint","sse_events":1,"target_rows_left":0}
+  operation:memos.api.MemoService.DeleteMemoReaction: not established; 6 guard site(s); not established: 74 unresolved call(s), 6 filter(s) not fully read, 39 function(s) not followed by the Go analysis (limits), 3 statement(s) the Go analysis does not reach on this operation
+    deletes reaction [unknown, NOT REACHED by the Go analysis] id = *delete.ID ← unresolved *delete.ID [only when appended to where at line 140] AND memo_id = *delete.MemoID ← unresolved *delete.MemoID [only when appended to where at line 143]  @ store/db/mysql/reaction.go:149 (DB.DeleteReaction)
+    deletes reaction [no-principal-filter, tx opened-here, executes on transaction] id = *delete.ID ← input request.Name  @ store/db/mysql/reaction.go:183 (DB.deleteReactionAsCreator)
+      guard server/api/reaction_service.go:131 database vs principal
+      guard server/api/reaction_service.go:138 database vs input
+      guard store/db/mysql/reaction.go:180 database vs principal; database vs database
+      guard store/reaction.go:75 principal vs constant; input vs constant
+      guard store/reaction.go:79 database vs constant
+    deletes reaction [unknown, NOT REACHED by the Go analysis] id = placeholder(len(args) + 1) ← unresolved placeholder(len(args) + 1) [only when appended to where at line 139] AND memo_id = placeholder(len(args) + 1) ← unresolved placeholder(len(args) + 1) [only when appended to where at line 142]  @ store/db/postgres/reaction.go:148 (DB.DeleteReaction)
+    deletes reaction [no-principal-filter, tx opened-here, executes on transaction] id = *delete.ID ← input request.Name  @ store/db/postgres/reaction.go:182 (DB.deleteReactionAsCreator)
+      guard server/api/reaction_service.go:131 database vs principal
+      guard server/api/reaction_service.go:138 database vs input
+      guard store/db/postgres/reaction.go:179 database vs principal; database vs database
+      guard store/reaction.go:75 principal vs constant; input vs constant
+      guard store/reaction.go:79 database vs constant
+    deletes reaction [unknown, NOT REACHED by the Go analysis] id = *delete.ID ← unresolved *delete.ID [only when appended to where at line 137] AND memo_id = *delete.MemoID ← unresolved *delete.MemoID [only when appended to where at line 140]  @ store/db/sqlite/reaction.go:146 (DB.DeleteReaction)
+    deletes reaction [no-principal-filter, tx opened-here, executes on transaction] id = *delete.ID ← input request.Name  @ store/db/sqlite/reaction.go:180 (DB.deleteReactionAsCreator)
+      guard server/api/reaction_service.go:131 database vs principal
+      guard server/api/reaction_service.go:138 database vs input
+      guard store/db/sqlite/reaction.go:177 database vs principal; database vs database
+      guard store/reaction.go:75 principal vs constant; input vs constant
+      guard store/reaction.go:79 database vs constant
+    behavior (Go analysis, inferred): 1 channel-send, 26 sql; 26 decided branch(es); 39 not followed
+      async channel-send @ server/api/sse_hub.go:96
+  operation:memos.api.MemoService.DeleteMemoShare: not established; 3 guard site(s); not established: 69 unresolved call(s), 6 filter(s) not fully read
+    deletes memo_share [unknown, tx opened-here] memo_id = ? ← unresolved ? [only when appended to where at line 149]  @ store/db/mysql/memo_share.go:151 (DB.DeleteMemoShare)
+    deletes memo_share [unknown, tx opened-here] memo_id = ? ← unresolved ? [only when appended to where at line 149]  @ store/db/mysql/memo_share.go:163 (DB.DeleteMemoShare)
+    deletes memo_share [unknown, tx opened-here] memo_id = placeholder(len(args) + 1) ← unresolved placeholder(len(args) + 1) [only when appended to where at line 169]  @ store/db/postgres/memo_share.go:171 (DB.DeleteMemoShare)
+    deletes memo_share [unknown, tx opened-here] memo_id = placeholder(len(args) + 1) ← unresolved placeholder(len(args) + 1) [only when appended to where at line 169]  @ store/db/postgres/memo_share.go:183 (DB.DeleteMemoShare)
+    deletes memo_share [unknown, tx opened-here] memo_id = ? ← unresolved ? [only when appended to where at line 171]  @ store/db/sqlite/memo_share.go:173 (DB.DeleteMemoShare)
+    deletes memo_share [unknown, tx opened-here] memo_id = ? ← unresolved ? [only when appended to where at line 171]  @ store/db/sqlite/memo_share.go:185 (DB.DeleteMemoShare)
+  operation:memos.api.MemoService.SetMemoAttachments: not established; 7 guard site(s); not established: 355 unresolved call(s), 15 filter(s) not fully read
+    creates memo [n/a (insert), tx handle] (insert: no filter)  @ store/db/mysql/memo.go:61 (insertMySQLMemo)
+    creates memo [n/a (insert), tx handle] (insert: no filter)  @ store/db/postgres/memo.go:57 (insertPostgresMemo)
+    creates memo [n/a (insert), tx handle] (insert: no filter)  @ store/db/sqlite/memo.go:59 (insertSQLiteMemo)
+    creates memo_relation [n/a (insert), tx handle] (insert: no filter)  @ store/db/mysql/memo_attachment.go:164 (insertMySQLMemoCommentRelation)
+    creates memo_relation [n/a (insert), tx handle] (insert: no filter)  @ store/db/mysql/memo_attachment.go:180 (replaceMemoReferenceRelations)
+    creates memo_relation [n/a (insert), tx handle] (insert: no filter)  @ store/db/postgres/memo_attachment.go:162 (insertPostgresMemoCommentRelation)
+    creates memo_relation [n/a (insert), tx handle] (insert: no filter)  @ store/db/postgres/memo_attachment.go:177 (replaceMemoReferenceRelations)
+    creates memo_relation [n/a (insert)] (insert: no filter)  @ store/db/sqlite/memo_attachment.go:161 (insertSQLiteMemoCommentRelation)
+    creates memo_relation [n/a (insert)] (insert: no filter)  @ store/db/sqlite/memo_attachment.go:176 (replaceMemoReferenceRelations)
+    changes attachment [unknown, tx opened-here] id = binding.ID ← unresolved binding.ID  @ store/db/mysql/memo_attachment.go:115 (DB.ApplyMemoMutation)
+    changes attachment [unknown, tx opened-here] id = binding.ID ← unresolved binding.ID  @ store/db/postgres/memo_attachment.go:113 (DB.ApplyMemoMutation)
+    changes attachment [unknown] id = binding.ID ← unresolved binding.ID  @ store/db/sqlite/memo_attachment.go:111 (DB.ApplyMemoMutation)
+    changes memo [unknown] id = ? ← unresolved ?  @ store/db/mysql/memo_attachment.go:232 (applyMemoUpdate)
+    changes memo [unknown] id = placeholder(len(args) ) ← unresolved placeholder(len(args) )  @ store/db/postgres/memo_attachment.go:235 (applyMemoUpdate)
+    changes memo [unknown] id = ? ← unresolved ?  @ store/db/sqlite/memo_attachment.go:230 (applyMemoUpdate)
+    deletes attachment [unknown, tx opened-here] id = attachment.ID ← unresolved attachment.ID AND memo_id = mutation.MemoID ← unresolved mutation.MemoID  @ store/db/mysql/memo_attachment.go:120 (DB.ApplyMemoMutation)
+    deletes attachment [unknown, tx opened-here] id = attachment.ID ← unresolved attachment.ID AND memo_id = mutation.MemoID ← unresolved mutation.MemoID  @ store/db/postgres/memo_attachment.go:118 (DB.ApplyMemoMutation)
+    deletes attachment [unknown] id = attachment.ID ← unresolved attachment.ID AND memo_id = mutation.MemoID ← unresolved mutation.MemoID  @ store/db/sqlite/memo_attachment.go:116 (DB.ApplyMemoMutation)
+    deletes memo_relation [unknown, tx handle] memo_id = memoID ← unresolved memoID AND type = store.MemoRelationReference ← unresolved store.MemoRelationReference  @ store/db/mysql/memo_attachment.go:172 (replaceMemoReferenceRelations)
+    deletes memo_relation [unknown, tx handle] memo_id = memoID ← unresolved memoID AND type = store.MemoRelationReference ← unresolved store.MemoRelationReference  @ store/db/postgres/memo_attachment.go:170 (replaceMemoReferenceRelations)
+    deletes memo_relation [unknown] memo_id = memoID ← unresolved memoID AND type = store.MemoRelationReference ← unresolved store.MemoRelationReference  @ store/db/sqlite/memo_attachment.go:169 (replaceMemoReferenceRelations)
+  operation:memos.api.MemoService.SetMemoRelations: not established; 8 guard site(s); not established: 316 unresolved call(s), 15 filter(s) not fully read
+    creates memo [n/a (insert), tx handle] (insert: no filter)  @ store/db/mysql/memo.go:61 (insertMySQLMemo)
+    creates memo [n/a (insert), tx handle] (insert: no filter)  @ store/db/postgres/memo.go:57 (insertPostgresMemo)
+    creates memo [n/a (insert), tx handle] (insert: no filter)  @ store/db/sqlite/memo.go:59 (insertSQLiteMemo)
+    creates memo_relation [n/a (insert), tx handle] (insert: no filter)  @ store/db/mysql/memo_attachment.go:164 (insertMySQLMemoCommentRelation)
+    creates memo_relation [n/a (insert), tx handle] (insert: no filter)  @ store/db/mysql/memo_attachment.go:180 (replaceMemoReferenceRelations)
+    creates memo_relation [n/a (insert), tx handle] (insert: no filter)  @ store/db/postgres/memo_attachment.go:162 (insertPostgresMemoCommentRelation)
+    creates memo_relation [n/a (insert), tx handle] (insert: no filter)  @ store/db/postgres/memo_attachment.go:177 (replaceMemoReferenceRelations)
+    creates memo_relation [n/a (insert)] (insert: no filter)  @ store/db/sqlite/memo_attachment.go:161 (insertSQLiteMemoCommentRelation)
+    creates memo_relation [n/a (insert)] (insert: no filter)  @ store/db/sqlite/memo_attachment.go:176 (replaceMemoReferenceRelations)
+    changes attachment [unknown, tx opened-here] id = binding.ID ← unresolved binding.ID  @ store/db/mysql/memo_attachment.go:115 (DB.ApplyMemoMutation)
+    changes attachment [unknown, tx opened-here] id = binding.ID ← unresolved binding.ID  @ store/db/postgres/memo_attachment.go:113 (DB.ApplyMemoMutation)
+    changes attachment [unknown] id = binding.ID ← unresolved binding.ID  @ store/db/sqlite/memo_attachment.go:111 (DB.ApplyMemoMutation)
+    changes memo [unknown] id = ? ← unresolved ?  @ store/db/mysql/memo_attachment.go:232 (applyMemoUpdate)
+    changes memo [unknown] id = placeholder(len(args) ) ← unresolved placeholder(len(args) )  @ store/db/postgres/memo_attachment.go:235 (applyMemoUpdate)
+    changes memo [unknown] id = ? ← unresolved ?  @ store/db/sqlite/memo_attachment.go:230 (applyMemoUpdate)
+    deletes attachment [unknown, tx opened-here] id = attachment.ID ← unresolved attachment.ID AND memo_id = mutation.MemoID ← unresolved mutation.MemoID  @ store/db/mysql/memo_attachment.go:120 (DB.ApplyMemoMutation)
+    deletes attachment [unknown, tx opened-here] id = attachment.ID ← unresolved attachment.ID AND memo_id = mutation.MemoID ← unresolved mutation.MemoID  @ store/db/postgres/memo_attachment.go:118 (DB.ApplyMemoMutation)
+    deletes attachment [unknown] id = attachment.ID ← unresolved attachment.ID AND memo_id = mutation.MemoID ← unresolved mutation.MemoID  @ store/db/sqlite/memo_attachment.go:116 (DB.ApplyMemoMutation)
+    deletes memo_relation [unknown, tx handle] memo_id = memoID ← unresolved memoID AND type = store.MemoRelationReference ← unresolved store.MemoRelationReference  @ store/db/mysql/memo_attachment.go:172 (replaceMemoReferenceRelations)
+    deletes memo_relation [unknown, tx handle] memo_id = memoID ← unresolved memoID AND type = store.MemoRelationReference ← unresolved store.MemoRelationReference  @ store/db/postgres/memo_attachment.go:170 (replaceMemoReferenceRelations)
+    deletes memo_relation [unknown] memo_id = memoID ← unresolved memoID AND type = store.MemoRelationReference ← unresolved store.MemoRelationReference  @ store/db/sqlite/memo_attachment.go:169 (replaceMemoReferenceRelations)
+  operation:memos.api.MemoService.UpdateMemo: not established; 9 guard site(s); not established: 410 unresolved call(s), 17 filter(s) not fully read
+    creates inbox [n/a (insert)] (insert: no filter)  @ store/db/mysql/inbox.go:29 (DB.CreateInbox)
+    creates inbox [n/a (insert)] (insert: no filter)  @ store/db/postgres/inbox.go:27 (DB.CreateInbox)
+    creates inbox [n/a (insert)] (insert: no filter)  @ store/db/sqlite/inbox.go:29 (DB.CreateInbox)
+    creates memo [n/a (insert), tx handle] (insert: no filter)  @ store/db/mysql/memo.go:61 (insertMySQLMemo)
+    creates memo [n/a (insert), tx handle] (insert: no filter)  @ store/db/postgres/memo.go:57 (insertPostgresMemo)
+    creates memo [n/a (insert), tx handle] (insert: no filter)  @ store/db/sqlite/memo.go:59 (insertSQLiteMemo)
+    creates memo_relation [n/a (insert), tx handle] (insert: no filter)  @ store/db/mysql/memo_attachment.go:164 (insertMySQLMemoCommentRelation)
+    creates memo_relation [n/a (insert), tx handle] (insert: no filter)  @ store/db/mysql/memo_attachment.go:180 (replaceMemoReferenceRelations)
+    creates memo_relation [n/a (insert), tx handle] (insert: no filter)  @ store/db/postgres/memo_attachment.go:162 (insertPostgresMemoCommentRelation)
+    creates memo_relation [n/a (insert), tx handle] (insert: no filter)  @ store/db/postgres/memo_attachment.go:177 (replaceMemoReferenceRelations)
+    creates memo_relation [n/a (insert)] (insert: no filter)  @ store/db/sqlite/memo_attachment.go:161 (insertSQLiteMemoCommentRelation)
+    creates memo_relation [n/a (insert)] (insert: no filter)  @ store/db/sqlite/memo_attachment.go:176 (replaceMemoReferenceRelations)
+    changes attachment [unknown, tx opened-here] id = binding.ID ← unresolved binding.ID  @ store/db/mysql/memo_attachment.go:115 (DB.ApplyMemoMutation)
+    changes attachment [unknown, tx opened-here] id = binding.ID ← unresolved binding.ID  @ store/db/postgres/memo_attachment.go:113 (DB.ApplyMemoMutation)
+    changes attachment [unknown] id = binding.ID ← unresolved binding.ID  @ store/db/sqlite/memo_attachment.go:111 (DB.ApplyMemoMutation)
+    changes memo [unknown] id = ? ← unresolved ?  @ store/db/mysql/memo_attachment.go:232 (applyMemoUpdate)
+    changes memo [unknown] id = placeholder(len(args) ) ← unresolved placeholder(len(args) )  @ store/db/postgres/memo_attachment.go:235 (applyMemoUpdate)
+    changes memo [unknown] id = ? ← unresolved ?  @ store/db/sqlite/memo_attachment.go:230 (applyMemoUpdate)
+    deletes attachment [unknown, tx opened-here] id = attachment.ID ← unresolved attachment.ID AND memo_id = mutation.MemoID ← unresolved mutation.MemoID  @ store/db/mysql/memo_attachment.go:120 (DB.ApplyMemoMutation)
+    deletes attachment [unknown, tx opened-here] id = attachment.ID ← unresolved attachment.ID AND memo_id = mutation.MemoID ← unresolved mutation.MemoID  @ store/db/postgres/memo_attachment.go:118 (DB.ApplyMemoMutation)
+    deletes attachment [unknown] id = attachment.ID ← unresolved attachment.ID AND memo_id = mutation.MemoID ← unresolved mutation.MemoID  @ store/db/sqlite/memo_attachment.go:116 (DB.ApplyMemoMutation)
+    deletes memo_relation [unknown, tx handle] memo_id = memoID ← unresolved memoID AND type = store.MemoRelationReference ← unresolved store.MemoRelationReference  @ store/db/mysql/memo_attachment.go:172 (replaceMemoReferenceRelations)
+    deletes memo_relation [unknown, tx handle] memo_id = memoID ← unresolved memoID AND type = store.MemoRelationReference ← unresolved store.MemoRelationReference  @ store/db/postgres/memo_attachment.go:170 (replaceMemoReferenceRelations)
+    deletes memo_relation [unknown] memo_id = memoID ← unresolved memoID AND type = store.MemoRelationReference ← unresolved store.MemoRelationReference  @ store/db/sqlite/memo_attachment.go:169 (replaceMemoReferenceRelations)
+  operation:memos.api.MemoService.UpsertMemoReaction: no update or delete; 5 guard site(s); not established: 108 unresolved call(s), 6 filter(s) not fully read, 44 function(s) not followed by the Go analysis (limits)
+    creates reaction [n/a (insert), tx opened-here, executes on transaction] (insert: no filter)  @ store/db/mysql/reaction.go:29 (DB.UpsertReaction)
+    creates reaction [n/a (insert), executes on transaction] (insert: no filter)  @ store/db/postgres/reaction.go:40 (upsertPostgresReaction)
+    creates reaction [n/a (insert), executes on transaction] (insert: no filter)  @ store/db/sqlite/reaction.go:40 (upsertSQLiteReaction)
+    behavior (Go analysis, inferred): 1 channel-send, 30 sql; 17 decided branch(es); 44 not followed
+      async channel-send @ server/api/sse_hub.go:96
+  operation:memos.api.SpaceService.AcceptSpaceInvitation: not established; 2 guard site(s); not established: 111 unresolved call(s), 13 filter(s) not fully read
+    changes inbox [unknown] id = ? ← unresolved ?  @ store/db/mysql/inbox.go:130 (DB.UpdateInbox)
+    changes inbox [unknown] id = $2 ← unresolved $2  @ store/db/postgres/inbox.go:121 (DB.UpdateInbox)
+    changes inbox [unknown] id = ? ← unresolved ?  @ store/db/sqlite/inbox.go:111 (DB.UpdateInbox)
+    changes space_member [unknown, tx opened-here] space_id = accept.SpaceID ← unresolved accept.SpaceID AND user_id = accept.UserID ← unresolved accept.UserID AND status = store.SpaceMemberStatusInvited ← unresolved store.SpaceMemberStatusInvited AND role in ('ADMIN', 'USER') ← unresolved ('ADMIN', 'USER')  @ store/db/mysql/space.go:282 (DB.AcceptSpaceInvitation)
+    changes space_member [unknown, tx opened-here] space_id = accept.SpaceID ← unresolved accept.SpaceID AND user_id = accept.UserID ← unresolved accept.UserID AND status = store.SpaceMemberStatusInvited ← unresolved store.SpaceMemberStatusInvited AND role in ('ADMIN', 'USER') ← unresolved ('ADMIN', 'USER')  @ store/db/postgres/space.go:325 (DB.AcceptSpaceInvitation)
+    changes space_member [unknown, tx opened-here] space_id = accept.SpaceID ← unresolved accept.SpaceID AND user_id = accept.UserID ← unresolved accept.UserID AND status = store.SpaceMemberStatusInvited ← unresolved store.SpaceMemberStatusInvited AND role in ('ADMIN', 'USER') ← unresolved ('ADMIN', 'USER')  @ store/db/sqlite/space.go:302 (DB.AcceptSpaceInvitation)
+  operation:memos.api.SpaceService.CreateSpace: no update or delete; 1 guard site(s); not established: 45 unresolved call(s), 3 filter(s) not fully read
+    creates space [n/a (insert), tx opened-here] (insert: no filter)  @ store/db/mysql/space.go:39 (DB.CreateSpace)
+    creates space [n/a (insert), tx opened-here] (insert: no filter)  @ store/db/postgres/space.go:40 (DB.CreateSpace)
+    creates space [n/a (insert), tx opened-here] (insert: no filter)  @ store/db/sqlite/space.go:39 (DB.CreateSpace)
+    creates space_member [n/a (insert), tx opened-here] (insert: no filter)  @ store/db/mysql/space.go:51 (DB.CreateSpace)
+    creates space_member [n/a (insert), tx opened-here] (insert: no filter)  @ store/db/postgres/space.go:51 (DB.CreateSpace)
+    creates space_member [n/a (insert), tx opened-here] (insert: no filter)  @ store/db/sqlite/space.go:52 (DB.CreateSpace)
+  operation:memos.api.SpaceService.CreateSpaceInvitation: no update or delete; 2 guard site(s); not established: 89 unresolved call(s), 8 filter(s) not fully read
+    creates inbox [n/a (insert)] (insert: no filter)  @ store/db/mysql/inbox.go:29 (DB.CreateInbox)
+    creates inbox [n/a (insert)] (insert: no filter)  @ store/db/postgres/inbox.go:27 (DB.CreateInbox)
+    creates inbox [n/a (insert)] (insert: no filter)  @ store/db/sqlite/inbox.go:29 (DB.CreateInbox)
+    creates space_member [n/a (insert), tx opened-here] (insert: no filter)  @ store/db/mysql/space.go:172 (DB.CreateSpaceInvitation)
+    creates space_member [n/a (insert), tx opened-here] (insert: no filter)  @ store/db/postgres/space.go:207 (DB.CreateSpaceInvitation)
+    creates space_member [n/a (insert), tx opened-here] (insert: no filter)  @ store/db/sqlite/space.go:193 (DB.CreateSpaceInvitation)
+  operation:memos.api.SpaceService.DeclineSpaceInvitation: some writes filtered by the principal, the others not; 2 guard site(s); not established: 110 unresolved call(s), 13 filter(s) not fully read, 4 function(s) not followed by the Go analysis (limits)
+    deletes inbox [no-principal-filter, executes on database] id = delete.ID ← database read from the database  @ store/db/mysql/inbox.go:142 (DB.DeleteInbox)
+      guard server/api/space_service.go:560 database|unresolved vs principal
+      guard server/api/space_service_notifications.go:58 constant|unresolved vs derived
+    deletes inbox [no-principal-filter, executes on database] id = delete.ID ← database read from the database  @ store/db/postgres/inbox.go:143 (DB.DeleteInbox)
+      guard server/api/space_service.go:560 database|unresolved vs principal
+      guard server/api/space_service_notifications.go:58 constant|unresolved vs derived
+    deletes inbox [no-principal-filter, executes on database] id = delete.ID ← database read from the database  @ store/db/sqlite/inbox.go:133 (DB.DeleteInbox)
+      guard server/api/space_service.go:560 database|unresolved vs principal
+      guard server/api/space_service_notifications.go:58 constant|unresolved vs derived
+    deletes space_member [principal-filter, tx opened-here, executes on transaction] space_id = decline.SpaceID ← unresolved unresolved: no store found .ID | database read from the database AND user_id = decline.UserID ← principal context value github.com/usememos/memos/server/auth.UserIDContextKey AND status = store.SpaceMemberStatusInvited ← literal "INVITED"  @ store/db/mysql/space.go:316 (DB.DeclineSpaceInvitation)
+      guard server/api/space_service.go:560 database|unresolved vs principal
+      guard store/db/mysql/space.go:305 principal vs principal
+      guard store/space.go:325 principal vs constant; principal vs constant; database|unresolved vs constant
+      guard store/space.go:328 principal vs principal
+    deletes space_member [principal-filter, tx opened-here, executes on transaction] space_id = decline.SpaceID ← unresolved unresolved: no store found .ID | database read from the database AND user_id = decline.UserID ← principal context value github.com/usememos/memos/server/auth.UserIDContextKey AND status = store.SpaceMemberStatusInvited ← literal "INVITED"  @ store/db/postgres/space.go:352 (DB.DeclineSpaceInvitation)
+      guard server/api/space_service.go:560 database|unresolved vs principal
+      guard store/db/postgres/space.go:341 principal vs principal
+      guard store/space.go:325 principal vs constant; principal vs constant; database|unresolved vs constant
+      guard store/space.go:328 principal vs principal
+    deletes space_member [principal-filter, tx opened-here, executes on transaction] space_id = decline.SpaceID ← unresolved unresolved: no store found .ID | database read from the database AND user_id = decline.UserID ← principal context value github.com/usememos/memos/server/auth.UserIDContextKey AND status = store.SpaceMemberStatusInvited ← literal "INVITED"  @ store/db/sqlite/space.go:329 (DB.DeclineSpaceInvitation)
+      guard server/api/space_service.go:560 database|unresolved vs principal
+      guard store/db/sqlite/space.go:318 principal vs principal
+      guard store/space.go:325 principal vs constant; principal vs constant; database|unresolved vs constant
+      guard store/space.go:328 principal vs principal
+    behavior (Go analysis, inferred): 1 channel-send, 24 sql; 33 decided branch(es); 4 not followed
+      async channel-send @ server/api/sse_hub.go:96
+  operation:memos.api.SpaceService.DeleteSpace: not established; 2 guard site(s); not established: 179 unresolved call(s), 7 filter(s) not fully read
+    deletes attachment [unknown, tx handle] id in clause ← unresolved clause  @ store/db/mysql/user_delete.go:311 (deleteAttachmentsByIDsTx)
+    deletes attachment [unknown, tx handle] id in clause ← unresolved clause  @ store/db/postgres/user_delete.go:307 (deleteAttachmentsByIDsTx)
+    deletes attachment [unknown, tx handle] id in clause ← unresolved clause  @ store/db/sqlite/user_delete.go:305 (deleteAttachmentsByIDsTx)
+    deletes memo [unknown, tx handle] id in clause ← unresolved clause  @ store/db/mysql/user_delete.go:372 (deleteMemosTx)
+    deletes memo [unknown, tx handle] id in clause ← unresolved clause  @ store/db/postgres/user_delete.go:368 (deleteMemosTx)
+    deletes memo [unknown, tx handle] id in clause ← unresolved clause  @ store/db/sqlite/user_delete.go:366 (deleteMemosTx)
+    deletes memo_relation [unknown, tx handle] (memo_id in memoClause ← unresolved memoClause OR related_memo_id in relatedClause ← unresolved relatedClause)  @ store/db/mysql/user_delete.go:360 (deleteMemoRelationsTx)
+    deletes memo_relation [unknown, tx handle] (memo_id in memoClause ← unresolved memoClause OR related_memo_id in relatedClause ← unresolved relatedClause)  @ store/db/postgres/user_delete.go:356 (deleteMemoRelationsTx)
+    deletes memo_relation [unknown, tx handle] (memo_id in memoClause ← unresolved memoClause OR related_memo_id in relatedClause ← unresolved relatedClause)  @ store/db/sqlite/user_delete.go:354 (deleteMemoRelationsTx)
+    deletes memo_share [unknown, tx handle] memo_id in clause ← unresolved clause  @ store/db/mysql/space_delete.go:133 (deleteMySQLMemoSetShares)
+    deletes memo_share [unknown, tx handle] memo_id in clause ← unresolved clause  @ store/db/postgres/space_delete.go:134 (deletePostgresMemoSetShares)
+    deletes memo_share [unknown, tx handle] memo_id in clause ← unresolved clause  @ store/db/sqlite/space_delete.go:133 (deleteSQLiteMemoSetShares)
+    deletes reaction [unknown, tx handle] memo_id in clause ← unresolved clause  @ store/db/mysql/user_delete.go:301 (deleteReactionsByMemoIDsTx)
+    deletes reaction [unknown, tx handle] memo_id in clause ← unresolved clause  @ store/db/postgres/user_delete.go:297 (deleteReactionsByMemoIDsTx)
+    deletes reaction [unknown, tx handle] memo_id in clause ← unresolved clause  @ store/db/sqlite/user_delete.go:295 (deleteReactionsByMemoIDsTx)
+    deletes space [unknown, tx opened-here] id = delete.ID ← unresolved delete.ID  @ store/db/mysql/space_delete.go:35 (DB.DeleteSpace)
+    deletes space [unknown, tx opened-here] id = delete.ID ← unresolved delete.ID  @ store/db/postgres/space_delete.go:35 (DB.DeleteSpace)
+    deletes space [unknown, tx opened-here] id = delete.ID ← unresolved delete.ID  @ store/db/sqlite/space_delete.go:35 (DB.DeleteSpace)
+    deletes space_member [unknown, tx opened-here] space_id = delete.ID ← unresolved delete.ID  @ store/db/mysql/space_delete.go:32 (DB.DeleteSpace)
+    deletes space_member [unknown, tx opened-here] space_id = delete.ID ← unresolved delete.ID  @ store/db/postgres/space_delete.go:32 (DB.DeleteSpace)
+    deletes space_member [unknown, tx opened-here] space_id = delete.ID ← unresolved delete.ID  @ store/db/sqlite/space_delete.go:32 (DB.DeleteSpace)
+  operation:memos.api.SpaceService.DeleteSpaceInvitation: not established; 2 guard site(s); not established: 113 unresolved call(s), 13 filter(s) not fully read
+    deletes inbox [unknown] id = delete.ID ← unresolved delete.ID  @ store/db/mysql/inbox.go:142 (DB.DeleteInbox)
+    deletes inbox [unknown] id = delete.ID ← unresolved delete.ID  @ store/db/postgres/inbox.go:143 (DB.DeleteInbox)
+    deletes inbox [unknown] id = delete.ID ← unresolved delete.ID  @ store/db/sqlite/inbox.go:133 (DB.DeleteInbox)
+    deletes space_member [unknown, tx opened-here] space_id = revoke.SpaceID ← unresolved revoke.SpaceID AND user_id = revoke.UserID ← unresolved revoke.UserID AND status = store.SpaceMemberStatusInvited ← unresolved store.SpaceMemberStatusInvited  @ store/db/mysql/space.go:339 (DB.RevokeSpaceInvitation)
+    deletes space_member [unknown, tx opened-here] space_id = revoke.SpaceID ← unresolved revoke.SpaceID AND user_id = revoke.UserID ← unresolved revoke.UserID AND status = store.SpaceMemberStatusInvited ← unresolved store.SpaceMemberStatusInvited  @ store/db/postgres/space.go:375 (DB.RevokeSpaceInvitation)
+    deletes space_member [unknown, tx opened-here] space_id = revoke.SpaceID ← unresolved revoke.SpaceID AND user_id = revoke.UserID ← unresolved revoke.UserID AND status = store.SpaceMemberStatusInvited ← unresolved store.SpaceMemberStatusInvited  @ store/db/sqlite/space.go:352 (DB.RevokeSpaceInvitation)
+  operation:memos.api.SpaceService.DeleteSpaceMember: not established; 2 guard site(s); not established: 76 unresolved call(s), 7 filter(s) not fully read
+    deletes space_member [unknown, tx opened-here] space_id = delete.SpaceID ← unresolved delete.SpaceID AND user_id = delete.UserID ← unresolved delete.UserID AND status = store.SpaceMemberStatusActive ← unresolved store.SpaceMemberStatusActive  @ store/db/mysql/space.go:445 (DB.DeleteSpaceMember)
+    deletes space_member [unknown, tx opened-here] space_id = delete.SpaceID ← unresolved delete.SpaceID AND user_id = delete.UserID ← unresolved delete.UserID AND status = store.SpaceMemberStatusActive ← unresolved store.SpaceMemberStatusActive  @ store/db/postgres/space.go:483 (DB.DeleteSpaceMember)
+    deletes space_member [unknown, tx opened-here] space_id = delete.SpaceID ← unresolved delete.SpaceID AND user_id = delete.UserID ← unresolved delete.UserID AND status = store.SpaceMemberStatusActive ← unresolved store.SpaceMemberStatusActive  @ store/db/sqlite/space.go:451 (DB.DeleteSpaceMember)
+  operation:memos.api.SpaceService.UpdateSpace: not established; 2 guard site(s); not established: 82 unresolved call(s), 7 filter(s) not fully read
+    changes space [unknown, tx opened-here] id = ? ← unresolved ?  @ store/db/mysql/space.go:140 (DB.UpdateSpace)
+    changes space [unknown, tx opened-here] id = placeholder(len(args) ) ← unresolved placeholder(len(args) )  @ store/db/postgres/space.go:155 (DB.UpdateSpace)
+    changes space [unknown, tx opened-here] id = ? ← unresolved ?  @ store/db/sqlite/space.go:143 (DB.UpdateSpace)
+  operation:memos.api.SpaceService.UpdateSpaceMember: not established; 2 guard site(s); not established: 79 unresolved call(s), 7 filter(s) not fully read
+    changes space_member [unknown, tx opened-here] space_id = ? ← unresolved ? AND user_id = ? ← unresolved ? AND status = ? ← unresolved ?  @ store/db/mysql/space.go:386 (DB.UpdateSpaceMember)
+    changes space_member [unknown, tx opened-here] space_id = placeholder(len(args) - 2) ← unresolved placeholder(len(args) - 2) AND user_id = placeholder(len(args) - 1) ← unresolved placeholder(len(args) - 1) AND status = placeholder(len(args) ) ← unresolved placeholder(len(args) )  @ store/db/postgres/space.go:427 (DB.UpdateSpaceMember)
+    changes space_member [unknown, tx opened-here] space_id = ? ← unresolved ? AND user_id = ? ← unresolved ? AND status = ? ← unresolved ?  @ store/db/sqlite/space.go:399 (DB.UpdateSpaceMember)
+  operation:memos.api.UserService.CreateLinkedIdentity: no update or delete; 3 guard site(s); not established: 58 unresolved call(s), 3 filter(s) not fully read
+    creates user_identity [n/a (insert)] (insert: no filter)  @ store/db/mysql/user_identity.go:25 (insertUserIdentity)
+    creates user_identity [n/a (insert)] (insert: no filter)  @ store/db/postgres/user_identity.go:40 (insertUserIdentity)
+    creates user_identity [n/a (insert)] (insert: no filter)  @ store/db/sqlite/user_identity.go:40 (insertUserIdentity)
+  operation:memos.api.UserService.CreateMemoView: no update or delete; 2 guard site(s); not established: 82 unresolved call(s), 3 filter(s) not fully read
+    creates user_setting [n/a (insert)] (insert: no filter)  @ store/db/mysql/user_setting.go:15 (DB.UpsertUserSetting)
+    creates user_setting [n/a (insert)] (insert: no filter)  @ store/db/postgres/user_setting.go:12 (DB.UpsertUserSetting)
+    creates user_setting [n/a (insert)] (insert: no filter)  @ store/db/sqlite/user_setting.go:15 (DB.UpsertUserSetting)
+  operation:memos.api.UserService.CreateUser: no update or delete; 5 guard site(s); not established: 79 unresolved call(s), 3 filter(s) not fully read
+    creates user [n/a (insert)] (insert: no filter)  @ store/db/mysql/user_identity.go:20 (insertUser)
+    creates user [n/a (insert)] (insert: no filter)  @ store/db/postgres/user_identity.go:20 (insertUser)
+    creates user [n/a (insert)] (insert: no filter)  @ store/db/sqlite/user_identity.go:20 (insertUser)
+  operation:memos.api.UserService.CreateUserWebhook: no update or delete; 2 guard site(s); not established: 78 unresolved call(s), 3 filter(s) not fully read
+    creates user_setting [n/a (insert)] (insert: no filter)  @ store/db/mysql/user_setting.go:15 (DB.UpsertUserSetting)
+    creates user_setting [n/a (insert)] (insert: no filter)  @ store/db/postgres/user_setting.go:12 (DB.UpsertUserSetting)
+    creates user_setting [n/a (insert)] (insert: no filter)  @ store/db/sqlite/user_setting.go:15 (DB.UpsertUserSetting)
+  operation:memos.api.UserService.DeleteLinkedIdentity: not established; 2 guard site(s); not established: 29 unresolved call(s), 3 filter(s) not fully read
+    deletes user_identity [unknown] id = *delete.ID ← unresolved *delete.ID [only when appended to where at line 163] AND user_id = *delete.UserID ← unresolved *delete.UserID [only when appended to where at line 166] AND provider = *delete.Provider ← unresolved *delete.Provider [only when appended to where at line 169]  @ store/db/mysql/user_identity.go:172 (DB.DeleteUserIdentities)
+    deletes user_identity [unknown] id = placeholder(len(args) + 1) ← unresolved placeholder(len(args) + 1) [only when appended to where at line 139] AND user_id = placeholder(len(args) + 1) ← unresolved placeholder(len(args) + 1) [only when appended to where at line 142] AND provider = placeholder(len(args) + 1) ← unresolved placeholder(len(args) + 1) [only when appended to where at line 145]  @ store/db/postgres/user_identity.go:148 (DB.DeleteUserIdentities)
+    deletes user_identity [unknown] id = *delete.ID ← unresolved *delete.ID [only when appended to where at line 139] AND user_id = *delete.UserID ← unresolved *delete.UserID [only when appended to where at line 142] AND provider = *delete.Provider ← unresolved *delete.Provider [only when appended to where at line 145]  @ store/db/sqlite/user_identity.go:148 (DB.DeleteUserIdentities)
+  operation:memos.api.UserService.DeleteMemoView: no update or delete; 2 guard site(s); not established: 61 unresolved call(s), 3 filter(s) not fully read
+    creates user_setting [n/a (insert)] (insert: no filter)  @ store/db/mysql/user_setting.go:15 (DB.UpsertUserSetting)
+    creates user_setting [n/a (insert)] (insert: no filter)  @ store/db/postgres/user_setting.go:12 (DB.UpsertUserSetting)
+    creates user_setting [n/a (insert)] (insert: no filter)  @ store/db/sqlite/user_setting.go:15 (DB.UpsertUserSetting)
+  operation:memos.api.UserService.DeleteUser: not established; 2 guard site(s); not established: 230 unresolved call(s), 3 filter(s) not fully read
+    creates system_setting [n/a (insert)] (insert: no filter)  @ store/db/mysql/instance_setting.go:15 (DB.CreateInstanceSettingIfNotExists)
+    creates system_setting [n/a (insert)] (insert: no filter)  @ store/db/postgres/instance_setting.go:15 (DB.CreateInstanceSettingIfNotExists)
+    creates system_setting [n/a (insert)] (insert: no filter)  @ store/db/sqlite/instance_setting.go:15 (DB.CreateInstanceSettingIfNotExists)
+    changes system_setting [unknown] name = name ← unresolved name AND value = CAST (? AS BINARY) ← unresolved CAST (? AS BINARY)  @ store/db/mysql/instance_setting.go:37 (DB.UpdateInstanceSettingIfUnchanged)
+    changes system_setting [unknown] name = name ← unresolved name AND value = oldValue ← unresolved oldValue  @ store/db/postgres/instance_setting.go:36 (DB.UpdateInstanceSettingIfUnchanged)
+    changes system_setting [unknown] name = name ← unresolved name AND value = oldValue ← unresolved oldValue  @ store/db/sqlite/instance_setting.go:36 (DB.UpdateInstanceSettingIfUnchanged)
+    deletes attachment [unknown, tx handle] id in clause ← unresolved clause  @ store/db/mysql/user_delete.go:311 (deleteAttachmentsByIDsTx)
+    deletes attachment [unknown, tx handle] id in clause ← unresolved clause  @ store/db/postgres/user_delete.go:307 (deleteAttachmentsByIDsTx)
+    deletes attachment [unknown, tx handle] id in clause ← unresolved clause  @ store/db/sqlite/user_delete.go:305 (deleteAttachmentsByIDsTx)
+    deletes inbox [unknown, tx handle] id in clause ← unresolved clause  @ store/db/mysql/user_delete.go:339 (deleteInboxesByIDsTx)
+    deletes inbox [unknown, tx handle] id in clause ← unresolved clause  @ store/db/postgres/user_delete.go:335 (deleteInboxesByIDsTx)
+    deletes inbox [unknown, tx handle] id in clause ← unresolved clause  @ store/db/sqlite/user_delete.go:333 (deleteInboxesByIDsTx)
+    deletes memo [unknown, tx handle] id in clause ← unresolved clause  @ store/db/mysql/user_delete.go:372 (deleteMemosTx)
+    deletes memo [unknown, tx handle] id in clause ← unresolved clause  @ store/db/postgres/user_delete.go:368 (deleteMemosTx)
+    deletes memo [unknown, tx handle] id in clause ← unresolved clause  @ store/db/sqlite/user_delete.go:366 (deleteMemosTx)
+    deletes memo_relation [unknown, tx handle] (memo_id in memoClause ← unresolved memoClause OR related_memo_id in relatedClause ← unresolved relatedClause)  @ store/db/mysql/user_delete.go:360 (deleteMemoRelationsTx)
+    deletes memo_relation [unknown, tx handle] (memo_id in memoClause ← unresolved memoClause OR related_memo_id in relatedClause ← unresolved relatedClause)  @ store/db/postgres/user_delete.go:356 (deleteMemoRelationsTx)
+    deletes memo_relation [unknown, tx handle] (memo_id in memoClause ← unresolved memoClause OR related_memo_id in relatedClause ← unresolved relatedClause)  @ store/db/sqlite/user_delete.go:354 (deleteMemoRelationsTx)
+    deletes memo_share [unknown, tx handle] creator_id = deleteUserPlaceholder(1) ← unresolved deleteUserPlaceholder(1)  @ store/db/mysql/user_delete.go:324 (deleteMemoSharesTx)
+    deletes memo_share [unknown, tx handle] memo_id in clause ← unresolved clause  @ store/db/mysql/user_delete.go:329 (deleteMemoSharesTx)
+    deletes memo_share [unknown, tx handle] creator_id = deleteUserPlaceholder(1) ← unresolved deleteUserPlaceholder(1)  @ store/db/postgres/user_delete.go:320 (deleteMemoSharesTx)
+    deletes memo_share [unknown, tx handle] memo_id in clause ← unresolved clause  @ store/db/postgres/user_delete.go:325 (deleteMemoSharesTx)
+    deletes memo_share [unknown, tx handle] creator_id = deleteUserPlaceholder(1) ← unresolved deleteUserPlaceholder(1)  @ store/db/sqlite/user_delete.go:318 (deleteMemoSharesTx)
+    deletes memo_share [unknown, tx handle] memo_id in clause ← unresolved clause  @ store/db/sqlite/user_delete.go:323 (deleteMemoSharesTx)
+    deletes reaction [unknown, tx handle] memo_id in clause ← unresolved clause  @ store/db/mysql/user_delete.go:301 (deleteReactionsByMemoIDsTx)
+    deletes reaction [unknown, tx handle] creator_id = deleteUserPlaceholder(1) ← unresolved deleteUserPlaceholder(1)  @ store/db/mysql/user_delete.go:319 (deleteReactionsByCreatorTx)
+    deletes reaction [unknown, tx handle] memo_id in clause ← unresolved clause  @ store/db/postgres/user_delete.go:297 (deleteReactionsByMemoIDsTx)
+    deletes reaction [unknown, tx handle] creator_id = deleteUserPlaceholder(1) ← unresolved deleteUserPlaceholder(1)  @ store/db/postgres/user_delete.go:315 (deleteReactionsByCreatorTx)
+    deletes reaction [unknown, tx handle] memo_id in clause ← unresolved clause  @ store/db/sqlite/user_delete.go:295 (deleteReactionsByMemoIDsTx)
+    deletes reaction [unknown, tx handle] creator_id = deleteUserPlaceholder(1) ← unresolved deleteUserPlaceholder(1)  @ store/db/sqlite/user_delete.go:313 (deleteReactionsByCreatorTx)
+    deletes space_member [unknown, tx opened-here] user_id = delete.ID ← unresolved delete.ID AND status = 'INVITED'  @ store/db/mysql/user_delete.go:50 (DB.DeleteUser)
+    deletes space_member [unknown, tx opened-here] user_id = delete.ID ← unresolved delete.ID AND status = 'INVITED'  @ store/db/postgres/user_delete.go:50 (DB.DeleteUser)
+    deletes space_member [unknown, tx opened-here] user_id = delete.ID ← unresolved delete.ID AND status = 'INVITED'  @ store/db/sqlite/user_delete.go:48 (DB.DeleteUser)
+    deletes user [unknown, tx handle] id = deleteUserPlaceholder(1) ← unresolved deleteUserPlaceholder(1)  @ store/db/mysql/user_delete.go:380 (deleteUserRowTx)
+    deletes user [unknown, tx handle] id = deleteUserPlaceholder(1) ← unresolved deleteUserPlaceholder(1)  @ store/db/postgres/user_delete.go:376 (deleteUserRowTx)
+    deletes user [unknown, tx handle] id = deleteUserPlaceholder(1) ← unresolved deleteUserPlaceholder(1)  @ store/db/sqlite/user_delete.go:374 (deleteUserRowTx)
+    deletes user_identity [unknown, tx handle] user_id = deleteUserPlaceholder(1) ← unresolved deleteUserPlaceholder(1)  @ store/db/mysql/user_delete.go:347 (deleteUserIdentitiesTx)
+    deletes user_identity [unknown, tx handle] user_id = deleteUserPlaceholder(1) ← unresolved deleteUserPlaceholder(1)  @ store/db/postgres/user_delete.go:343 (deleteUserIdentitiesTx)
+    deletes user_identity [unknown, tx handle] user_id = deleteUserPlaceholder(1) ← unresolved deleteUserPlaceholder(1)  @ store/db/sqlite/user_delete.go:341 (deleteUserIdentitiesTx)
+    deletes user_setting [unknown, tx handle] user_id = deleteUserPlaceholder(1) ← unresolved deleteUserPlaceholder(1)  @ store/db/mysql/user_delete.go:352 (deleteUserSettingsTx)
+    deletes user_setting [unknown, tx handle] user_id = deleteUserPlaceholder(1) ← unresolved deleteUserPlaceholder(1)  @ store/db/postgres/user_delete.go:348 (deleteUserSettingsTx)
+    deletes user_setting [unknown, tx handle] user_id = deleteUserPlaceholder(1) ← unresolved deleteUserPlaceholder(1)  @ store/db/sqlite/user_delete.go:346 (deleteUserSettingsTx)
+  operation:memos.api.UserService.DeleteUserNotification: not established; 3 guard site(s); not established: 47 unresolved call(s), 6 filter(s) not fully read
+    deletes inbox [unknown] id = delete.ID ← unresolved delete.ID  @ store/db/mysql/inbox.go:142 (DB.DeleteInbox)
+    deletes inbox [unknown] id = delete.ID ← unresolved delete.ID  @ store/db/postgres/inbox.go:143 (DB.DeleteInbox)
+    deletes inbox [unknown] id = delete.ID ← unresolved delete.ID  @ store/db/sqlite/inbox.go:133 (DB.DeleteInbox)
+  operation:memos.api.UserService.DeleteUserWebhook: no update or delete; 2 guard site(s); not established: 58 unresolved call(s), 3 filter(s) not fully read
+    creates user_setting [n/a (insert)] (insert: no filter)  @ store/db/mysql/user_setting.go:15 (DB.UpsertUserSetting)
+    creates user_setting [n/a (insert)] (insert: no filter)  @ store/db/postgres/user_setting.go:12 (DB.UpsertUserSetting)
+    creates user_setting [n/a (insert)] (insert: no filter)  @ store/db/sqlite/user_setting.go:15 (DB.UpsertUserSetting)
+  operation:memos.api.UserService.UpdateMemoView: no update or delete; 2 guard site(s); not established: 73 unresolved call(s), 3 filter(s) not fully read
+    creates user_setting [n/a (insert)] (insert: no filter)  @ store/db/mysql/user_setting.go:15 (DB.UpsertUserSetting)
+    creates user_setting [n/a (insert)] (insert: no filter)  @ store/db/postgres/user_setting.go:12 (DB.UpsertUserSetting)
+    creates user_setting [n/a (insert)] (insert: no filter)  @ store/db/sqlite/user_setting.go:15 (DB.UpsertUserSetting)
+  operation:memos.api.UserService.UpdateUser: not established; 6 guard site(s); not established: 132 unresolved call(s), 3 filter(s) not fully read
+    creates user_setting [n/a (insert)] (insert: no filter)  @ store/db/mysql/user_setting.go:15 (DB.UpsertUserSetting)
+    creates user_setting [n/a (insert)] (insert: no filter)  @ store/db/postgres/user_setting.go:12 (DB.UpsertUserSetting)
+    creates user_setting [n/a (insert)] (insert: no filter)  @ store/db/sqlite/user_setting.go:15 (DB.UpsertUserSetting)
+    changes user [unknown, tx opened-here] id = ? ← unresolved ?  @ store/db/mysql/user.go:83 (DB.UpdateUser)
+    changes user [unknown, tx opened-here] id = placeholder(len(args) + 1) ← unresolved placeholder(len(args) + 1)  @ store/db/postgres/user.go:66 (DB.UpdateUser)
+    changes user [unknown, tx opened-here] id = ? ← unresolved ?  @ store/db/sqlite/user.go:67 (DB.UpdateUser)
+  operation:memos.api.UserService.UpdateUserNotification: not established; 3 guard site(s); not established: 138 unresolved call(s), 16 filter(s) not fully read
+    changes inbox [unknown] id = ? ← unresolved ?  @ store/db/mysql/inbox.go:130 (DB.UpdateInbox)
+    changes inbox [unknown] id = $2 ← unresolved $2  @ store/db/postgres/inbox.go:121 (DB.UpdateInbox)
+    changes inbox [unknown] id = ? ← unresolved ?  @ store/db/sqlite/inbox.go:111 (DB.UpdateInbox)
+  operation:memos.api.UserService.UpdateUserSetting: no update or delete; 4 guard site(s); not established: 80 unresolved call(s), 3 filter(s) not fully read
+    creates user_setting [n/a (insert)] (insert: no filter)  @ store/db/mysql/user_setting.go:15 (DB.UpsertUserSetting)
+    creates user_setting [n/a (insert)] (insert: no filter)  @ store/db/postgres/user_setting.go:12 (DB.UpsertUserSetting)
+    creates user_setting [n/a (insert)] (insert: no filter)  @ store/db/sqlite/user_setting.go:15 (DB.UpsertUserSetting)
+  operation:memos.api.UserService.UpdateUserWebhook: no update or delete; 2 guard site(s); not established: 65 unresolved call(s), 3 filter(s) not fully read
+    creates user_setting [n/a (insert)] (insert: no filter)  @ store/db/mysql/user_setting.go:15 (DB.UpsertUserSetting)
+    creates user_setting [n/a (insert)] (insert: no filter)  @ store/db/postgres/user_setting.go:12 (DB.UpsertUserSetting)
+    creates user_setting [n/a (insert)] (insert: no filter)  @ store/db/sqlite/user_setting.go:15 (DB.UpsertUserSetting)
+  (50 operations only read or touch no table)
+lifecycle (12):
+  attachment: deleted by 10 operation(s)
+  idp: deleted by 2 operation(s)
+  inbox: deleted by 4 operation(s)
+  memo: deleted by 3 operation(s); on delete: memo_share cascade (differs by schema: mysql store/migration/mysql: unknown; postgres store/migration/postgres: unknown; sqlite store/migration/sqlite: not-enforced)
+    operation:memos.api.MemoService.DeleteMemo also deletes memo_relation [by-name, cascade none declared], memo_share [declared, cascade declared, enforcement unknown], reaction [by-name, cascade none declared]; if cleanup fails: every delete runs in a transaction as the code reads (a handle or a callback): a failing statement should roll the others back with it; not observed
+    operation:memos.api.SpaceService.DeleteSpace also deletes memo_relation [by-name, cascade none declared], memo_share [declared, cascade declared, enforcement unknown], reaction [by-name, cascade none declared]; if cleanup fails: every delete runs in a transaction as the code reads (a handle or a callback): a failing statement should roll the others back with it; not observed
+    operation:memos.api.UserService.DeleteUser also deletes memo_relation [by-name, cascade none declared], memo_share [declared, cascade declared, enforcement unknown], reaction [by-name, cascade none declared]; if cleanup fails: every delete runs in a transaction as the code reads (a handle or a callback): a failing statement should roll the others back with it; not observed
+  memo_relation: deleted by 8 operation(s)
+  memo_share: deleted by 4 operation(s)
+  reaction: deleted by 4 operation(s)
+  space: deleted by 1 operation(s)
+    operation:memos.api.SpaceService.DeleteSpace also deletes space_member [by-name, cascade none declared]; if cleanup fails: every delete runs in a transaction as the code reads (a handle or a callback): a failing statement should roll the others back with it; not observed
+  space_member: deleted by 5 operation(s)
+  user: deleted by 1 operation(s)
+    operation:memos.api.UserService.DeleteUser also deletes space_member [by-name, cascade none declared], user_identity [by-name, cascade none declared], user_setting [by-name, cascade none declared]; if cleanup fails: every delete runs in a transaction as the code reads (a handle or a callback): a failing statement should roll the others back with it; not observed
+  user_identity: deleted by 2 operation(s)
+  user_setting: deleted by 1 operation(s)
+unverified:
+  operations with writes and no principal filter: 0; not established: 29
+  unresolved calls: 9448; filters not fully read: 22; drift: 0
+  A principal filter is a filter, not an authorization guarantee; its absence is not a vulnerability (access may be decided by a guard or middleware). Unresolved calls may have effects not listed.
