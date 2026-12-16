@@ -1270,6 +1270,7 @@ export class Workspace {
     const name = (JSON.parse(readFileSync(join(checkout, pkg, "package.json"), "utf8")) as { name?: string }).name;
     if (!name) throw new WorkspaceError("UNSUPPORTED", `${pkg}/package.json has no name to select it by`);
     const nodes = await nodeTool(checkout, pkg);
+    if (nodes.uninterpreted) throw new WorkspaceError("UNSUPPORTED", `${nodes.pinFile} pins node "${nodes.pin}", which is not a version number; AppWorks does not guess which node that means. Plan from a revision that pins a version, such as 24 or 24.11.0`);
     if (!nodes.node) throw new WorkspaceError("UNSUPPORTED", `${nodes.pinFile} pins node ${nodes.pin}; no available node satisfies it (same major, at or above the pin): ${nodes.candidates.map((c) => `${c.path} ${c.version}`).join(", ")}. Name one in APPWORKS_NODE`);
     const node = nodes.node;
     const pnpm = tool.argv[0] === process.execPath ? [node.path, ...tool.argv.slice(1)] : tool.argv;
