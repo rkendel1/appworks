@@ -1,0 +1,88 @@
+operations with writes not all filtered by the principal (29):
+  operation:memos.api.AttachmentService.BatchDeleteAttachments: 0/3 write(s) principal-filtered
+    3 of 3 write(s) carry no filter on the principal
+    access is decided elsewhere (5 guard/denial site(s)); what they decide is not verified statically
+  operation:memos.api.AttachmentService.DeleteAttachment: 0/3 write(s) principal-filtered
+    3 of 3 write(s) carry no filter on the principal
+    access is decided elsewhere (4 guard/denial site(s)); what they decide is not verified statically
+  operation:memos.api.AttachmentService.UpdateAttachment: 0/3 write(s) principal-filtered
+    3 of 3 write(s) carry no filter on the principal
+    access is decided elsewhere (3 guard/denial site(s)); what they decide is not verified statically
+  operation:memos.api.IdentityProviderService.DeleteIdentityProvider: 0/3 write(s) principal-filtered
+    3 of 3 write(s) carry no filter on the principal
+    access is decided elsewhere (2 guard/denial site(s)); what they decide is not verified statically
+  operation:memos.api.IdentityProviderService.UpdateIdentityProvider: 0/3 write(s) principal-filtered
+    3 of 3 write(s) carry no filter on the principal
+    access is decided elsewhere (2 guard/denial site(s)); what they decide is not verified statically
+  operation:memos.api.InstanceService.CreateUsageLimit: 0/3 write(s) principal-filtered
+    3 of 3 write(s) carry no filter on the principal
+    access is decided elsewhere (2 guard/denial site(s)); what they decide is not verified statically
+  operation:memos.api.InstanceService.DeleteUsageLimit: 0/3 write(s) principal-filtered
+    3 of 3 write(s) carry no filter on the principal
+    access is decided elsewhere (2 guard/denial site(s)); what they decide is not verified statically
+  operation:memos.api.InstanceService.UpdateInstanceSetting: 0/3 write(s) principal-filtered
+    3 of 3 write(s) carry no filter on the principal
+    access is decided elsewhere (2 guard/denial site(s)); what they decide is not verified statically
+  operation:memos.api.InstanceService.UpdateUsageLimit: 0/3 write(s) principal-filtered
+    3 of 3 write(s) carry no filter on the principal
+    access is decided elsewhere (2 guard/denial site(s)); what they decide is not verified statically
+  operation:memos.api.MemoService.CreateMemo: 0/12 write(s) principal-filtered
+    12 of 12 write(s) carry no filter on the principal
+    access is decided elsewhere (5 guard/denial site(s)); what they decide is not verified statically
+  operation:memos.api.MemoService.CreateMemoComment: 0/12 write(s) principal-filtered
+    12 of 12 write(s) carry no filter on the principal
+    access is decided elsewhere (5 guard/denial site(s)); what they decide is not verified statically
+  operation:memos.api.MemoService.DeleteMemo: 0/15 write(s) principal-filtered
+    15 of 15 write(s) carry no filter on the principal
+    access is decided elsewhere (5 guard/denial site(s)); what they decide is not verified statically
+  operation:memos.api.MemoService.DeleteMemoReaction: 0/6 write(s) principal-filtered
+    6 of 6 write(s) carry no filter on the principal
+    access is decided elsewhere (6 guard/denial site(s)); what they decide is not verified statically
+  operation:memos.api.MemoService.DeleteMemoShare: 0/6 write(s) principal-filtered
+    6 of 6 write(s) carry no filter on the principal
+    access is decided elsewhere (3 guard/denial site(s)); what they decide is not verified statically
+  operation:memos.api.MemoService.SetMemoAttachments: 0/12 write(s) principal-filtered
+    12 of 12 write(s) carry no filter on the principal
+    access is decided elsewhere (7 guard/denial site(s)); what they decide is not verified statically
+  operation:memos.api.MemoService.SetMemoRelations: 0/12 write(s) principal-filtered
+    12 of 12 write(s) carry no filter on the principal
+    access is decided elsewhere (8 guard/denial site(s)); what they decide is not verified statically
+  operation:memos.api.MemoService.UpdateMemo: 0/12 write(s) principal-filtered
+    12 of 12 write(s) carry no filter on the principal
+    access is decided elsewhere (9 guard/denial site(s)); what they decide is not verified statically
+  operation:memos.api.SpaceService.AcceptSpaceInvitation: 0/6 write(s) principal-filtered
+    6 of 6 write(s) carry no filter on the principal
+    access is decided elsewhere (2 guard/denial site(s)); what they decide is not verified statically
+  operation:memos.api.SpaceService.DeclineSpaceInvitation: 0/6 write(s) principal-filtered
+    6 of 6 write(s) carry no filter on the principal
+    access is decided elsewhere (2 guard/denial site(s)); what they decide is not verified statically
+  operation:memos.api.SpaceService.DeleteSpace: 0/21 write(s) principal-filtered
+    21 of 21 write(s) carry no filter on the principal
+    access is decided elsewhere (2 guard/denial site(s)); what they decide is not verified statically
+  operation:memos.api.SpaceService.DeleteSpaceInvitation: 0/6 write(s) principal-filtered
+    6 of 6 write(s) carry no filter on the principal
+    access is decided elsewhere (2 guard/denial site(s)); what they decide is not verified statically
+  operation:memos.api.SpaceService.DeleteSpaceMember: 0/3 write(s) principal-filtered
+    3 of 3 write(s) carry no filter on the principal
+    access is decided elsewhere (2 guard/denial site(s)); what they decide is not verified statically
+  operation:memos.api.SpaceService.UpdateSpace: 0/3 write(s) principal-filtered
+    3 of 3 write(s) carry no filter on the principal
+    access is decided elsewhere (2 guard/denial site(s)); what they decide is not verified statically
+  operation:memos.api.SpaceService.UpdateSpaceMember: 0/3 write(s) principal-filtered
+    3 of 3 write(s) carry no filter on the principal
+    access is decided elsewhere (2 guard/denial site(s)); what they decide is not verified statically
+  operation:memos.api.UserService.DeleteLinkedIdentity: 0/3 write(s) principal-filtered
+    3 of 3 write(s) carry no filter on the principal
+    access is decided elsewhere (2 guard/denial site(s)); what they decide is not verified statically
+  operation:memos.api.UserService.DeleteUser: 0/39 write(s) principal-filtered
+    39 of 39 write(s) carry no filter on the principal
+    access is decided elsewhere (2 guard/denial site(s)); what they decide is not verified statically
+  operation:memos.api.UserService.DeleteUserNotification: 0/3 write(s) principal-filtered
+    3 of 3 write(s) carry no filter on the principal
+    access is decided elsewhere (3 guard/denial site(s)); what they decide is not verified statically
+  operation:memos.api.UserService.UpdateUser: 0/3 write(s) principal-filtered
+    3 of 3 write(s) carry no filter on the principal
+    access is decided elsewhere (6 guard/denial site(s)); what they decide is not verified statically
+  operation:memos.api.UserService.UpdateUserNotification: 0/3 write(s) principal-filtered
+    3 of 3 write(s) carry no filter on the principal
+    access is decided elsewhere (3 guard/denial site(s)); what they decide is not verified statically

@@ -1,0 +1,12 @@
+diff --git a/backend/src/api-token/api-token.service.ts b/backend/src/api-token/api-token.service.ts
+index fb188b5..53ec862 100644
+--- a/backend/src/api-token/api-token.service.ts
++++ b/backend/src/api-token/api-token.service.ts
+@@ -219,7 +219,6 @@ export class ApiTokenService {
+   async removeToken(keyId: string, userId: number): Promise<void> {
+     const numberOfDeletedTokens = await this.knex(TableApiToken)
+       .where(FieldNameApiToken.id, keyId)
+-      .andWhere(FieldNameApiToken.userId, userId)
+       .delete();
+     if (numberOfDeletedTokens === 0) {
+       throw new NotInDBError('Token not found');

@@ -225,6 +225,14 @@ is refused. The corrected citation `memo_service_converter.go:186` (`convertReac
   `runtime.assertion-failed`. Only what a test asserts is evidence of behaviour; coverage is not. Runs of AppWorks probes
   (`origin: "probe"`, test files AppWorks wrote and the approval covered) are recorded as `runtime.probe-run.*`. They
   never become `covered-by` or test nodes.
+- **Probes and state.** A probe is a new test file, its full text and digest in the plan, written into the observation
+  clone only. TypeScript probes are jest or vitest files whose literal tests request or call the handler. Go probes
+  (`go-probes.ts`) are new `_test.go` files in a directory that already holds Go files. Each takes that package's clause
+  (or `p_test`), calls the handler's method by name, and runs each `func TestX(t *testing.T)` with the same `go test`
+  argv as the application's tests. Nothing else about Go testing is added. A probe prints what it observes as
+  `APPWORKS-STATE {"label", "change"}` lines, which become the run's `stateChanges`. For Go they are read from the
+  `Output` of `go test -json` events. A Go run that ran no test carries go's reason as its note: modules or imports did
+  not resolve (`[setup failed]`), or the package did not compile (`[build failed]`). Neither counts as a test failure.
 
 ## 5b. Runtime evidence (`appworks.runtime-evidence/1`)
 
@@ -377,6 +385,40 @@ table, a Knex constant's value); the node's `names` lists the code's names (`use
 function, its depth from the handler (0 = in the handler), the effect and the line. Go `data-access` edges get `effects` from
 their statement keywords.
 
+**Which rows: record-level effects.** A `via` entry also says which rows its query touches, as written (never reduced to
+"writes → table"):
+
+- `filter`: `{ status: "none" }`: no filter, every row of the table (an insert has no `filter`); `{ status: "not-read",
+  reason }`: the query continues where the reader did not follow it (a builder kept in a variable, passed on), so whether it
+  is filtered is unknown; `{ status: "read", all, any?, unresolved, passedIn? }`: `all` conditions hold for every touched
+  row, each `any` entry is one OR (alternatives, each a list of conditions), `unresolved` the parts not read (raw `sql`, a
+  hole, a slice passed to a function that may add conditions). With anything unresolved, the touched rows may be more or
+  fewer than the conditions say. A condition is `{ column, op, value?, when? }`: the column as the code names it (constants
+  and enums resolved), the operator, the value's expression, and `when` for a condition that applies only under a runtime
+  condition (`color ? eq(…) : undefined`, a fragment appended to a Go WHERE slice).
+- `joins` (table, kind, `on` conditions), `sets` (the columns an insert or update sets), and `transaction` when the code
+  says the query runs in one: `callback` (inside a `.transaction(…)` callback, its line), `handle` (on a handle passed in,
+  by its name: `tx`, `trx`), `opened-here` (Go: the function calls `BeginTx`). By name and shape, not by the driver: a
+  `transaction` is what the code says, and its absence is not proof of none.
+- Each value of kind `expression` or `placeholder` has `sources`: where it comes from, followed back through the
+  operation's resolved calls (argument by position, a field path kept: `highlight.id` ← `ctx.highlight` + `.id`):
+  `principal` (rooted at `ctx.user`, `this.ctx.user`, or a parameter a user-injecting decorator fills; `rule` says which,
+  `setBy` the middleware that put `user` on the context), `input` (a tRPC handler's or middleware's `input`, a
+  `@Param`/`@Body`/`@Query` parameter), `context` (a context member a middleware set, `setBy`; a parameter another
+  decorator fills), `derived` (a call's result over traced arguments, `from`), `literal`, or `unresolved`. Every source has
+  `through`, the steps from the query outwards. **A source is a reading of names, not a check**: `principal` means the value
+  is the context's user as the code names it, not that authentication put the right user there, and a condition on a
+  `userId` column with a principal source is a filter, not an authorization guarantee. A filter a caller builds and passes
+  in (`findPage(and(…))`) is read from each caller's argument (`passedIn`).
+- **Go**: each SQL literal the assessment cites is rebuilt (`go-sql`): concatenated literals, code between them as holes
+  (`"… WHERE id IN " + clause` → `id in clause`), `fmt.Sprintf` verbs as holes, a WHERE built from a slice
+  (`strings.Join(where, " AND ")`) read from the slice's literal fragments in the same function (each appended one with
+  `when`; the slice passed to another function is unresolved), the arguments bound to placeholders when the call lists
+  them. A statement whose table is named gets a `reads`/`writes` edge to `data:table:<name>`, resting on `go.table-access`
+  evidence (`inferred`, its basis the observed literal), with `statement` and `method` on the `via` entry. Go values are not
+  traced across calls: a placeholder's source is its argument expression, `unresolved`. The per-file `data-access` edges
+  stay.
+
 **Never ownership.** No edge, node or attribute is derived from a column or table name (`userId`, `owner_id`), and a foreign
 key to `user` is a reference, nothing more (design principle 4).
 
@@ -389,13 +431,51 @@ SET NULL / SET DEFAULT update, RESTRICT / NO ACTION refuse, each step with its e
 if the application does it, `unknown` with its basis), cycles stopped; and which operations can delete its rows: `writes`
 edges whose effects include `delete`, those whose effect is not recorded, operations that delete a table whose deletion
 cascades here by declaration (a prediction), and, for Go, `data-access` files named like the table whose DELETE statements
-an operation reaches (a hint: Go SQL tables are not identified).
+an operation reaches (a hint, kept beside the `writes` edges the Go statements now give).
+
+**Effects queries** (`effects.ts`; `appworks-graph effects <graph> <question>`, `project graph <id> effects <question>`),
+answered from the `via` entries and `references` edges, nothing re-read. Every answer lists what it does not establish.
+- `operation <id>`: what the operation creates, changes, deletes and reads, each with its filter, value sources, set columns
+  and transaction; not established: unresolved calls (their effects are not seen), SQL files reached with no table read,
+  writes whose filter is not fully read.
+- `modifiers <table>`: operations with `writes` to the table and their effects; not established: operations reaching
+  unresolved calls (they may modify it), and Go operations writing SQL in a file named like the table whose table was not read.
+- `ownership`: per operation with update/delete writes, each write's relation to the principal: `principal-filter` (a
+  condition, unconditional, whose every source is the principal as named), `conditional-principal-filter` (under a runtime
+  `when`, inside an OR, the principal on some call paths only or through a call over it, or in a filter a caller passes in),
+  `no-principal-filter` (every value's source is established and none is the principal: an id the middleware loaded, the
+  request input), `unknown` (a value not traced, a filter not fully read). **An untraced value is never read as "not the
+  principal"**: Go values are untraced, so every Memos write is `unknown`. The guard/denial sites are listed beside it. A
+  principal filter is a filter, not an authorization guarantee; its absence is not a vulnerability (Karakeep loads the
+  record in an ownership middleware and filters by its id).
+- `user-deletes [<user-table>]`: deletes filtered by the principal; deletes on a column referencing the user table whose
+  value is not traced to the principal; deletes of the user table; other deletes of tables referencing it, with their
+  `ownership` kind; not established: deletes whose binding is unknown, and rows a declared cascade removes (see `data`).
+- `column <table> <column>`: accesses whose filter, join or set columns name it (by name, `owner_id` = `ownerId`; aliases are
+  not resolved), and foreign keys on either side; accesses of the table not fully read "may use" it; SELECT lists are not read.
+- `cleanup <table>`: per operation deleting the table, the other tables it deletes from, related by a declared reference or
+  only by a filter column named after the table (`memo_id`, labelled `by-name`), each with the declared cascade from the
+  table (`enforced` → the database would remove them too; otherwise removed by the application), the rest as "relation not
+  established"; and what a failed cleanup leaves, as the code reads: all deletes in a transaction → rolled back together
+  (not observed), otherwise the earlier deletes stay done (order not established).
+- `unverified`: operations with writes not all principal-filtered, with why (writes without one, guard sites whose decision
+  is not verified statically, passing test runs that cover it, which observe behaviour and do not prove the constraint).
+
+Validated on the three applications (`docs/data/operation-effects.md`): Memos `cleanup memo` for `DeleteMemo` names
+memo_relation, memo_share, reaction (+ attachment, relation not established) in one transaction, the set of tables the
+runtime experiment saw change (inbox unchanged in both).
 
 Limitations: the prediction is from declarations only (a run confirms it, step 3 of `docs/data/design.md`); triggers and
 application-side cascades (Memos's `space_delete.go`) are not read; a migration file added after a graph was built is not
 in its `files`, so `impact` cannot report it (the next `map` reads it); an operation's delete is found only where the
-program resolves the call to the query (Karakeep `bookmarks.deleteBookmark` calls `delete()` on an untyped local and is
-missed).
+program resolves the call to the query (a local assigned `new C(…)` or a static factory `C.m(…)` whose every return
+constructs one class is typed; Karakeep `bookmarks.deleteBookmark`'s `bookmark.delete()` is now found that way; other
+untyped locals are not). Record-level effects: application-side cascades are now visible as the operation's own `writes` with their
+filters (Memos `DeleteMemo` → five tables by `IN` lists), but the cascade prediction still reads declarations only; Go values
+are not traced across calls; a value through a local variable, a call's result or a destructured parameter is `unresolved`
+or `derived`, never named; the Knex reader takes any `x("name").where…/first()` chain for a query, so a non-database chain
+of that shape (cheerio's `$el.children("h3").first()`) is read as one; a whole-chain `Promise.all([...])` element is
+`not-read`.
 
 ## 6. Incremental re-analysis
 
@@ -412,6 +492,25 @@ missed).
 * **Diff.** `diffGraphs(before, after)` (and `appworks-graph diff`) reports the cited files changed, added and removed; nodes and
   edges added, removed and changed in status, per layer; findings new, carried, stale (with reasons), dropped (rejected or
   withdrawn) and contradicted; and unknowns opened and closed. `successor` says whether `after.previous` is `before`.
+  It also compares **record-level effects** (`effects`), which an edge diff cannot see (removing `AND user_id = ?` leaves the
+  `writes` edge as it was): per operation, table, effect and function (lines left out, so a line move is no change), the
+  filter with its conditions in sorted order (`and(a, b)` = `and(b, a)`), value sources, set columns, joins and transaction.
+  `changed`, `added`, `removed`, and, called out, `principalLost` / `principalGained` (an update or delete losing or
+  gaining an unconditional principal filter) and `nowEveryRow` (an update or delete whose filter became none).
+* **Runtime evidence does not outlive its source.** Evidence is joined only at its revision, from the assessment its plan
+  was made from (`RUNTIME_REVISION`, `RUNTIME_ASSESSMENT`), and with the files it speaks for unchanged in the checkout
+  (`RUNTIME_SOURCE_CHANGED`): the handler's file or package and every file a run executed. The runner records them as
+  `sources` (each file's sha256 in the clone that ran, probes aside); evidence recorded before has none, and each file is
+  then compared with the blob git's index holds for it, read as a file (an edit not staged is found, a staged one not
+  committed is not; an unreadable index refuses the evidence). Needed because a working-tree edit keeps the revision and,
+  when the assessment does not cite the edited code, the assessment digest too (seen with Karakeep and HedgeDoc; §4 of
+  `docs/data/operation-effects.md`). In the workspace the pinned checkout's tree digest already refuses any edit.
+* **Data contract.** `dataContract(graph)` (`appworks-graph contract`, `project graph <id> contract`,
+  `appworks.data-contract/1`): a projection of one graph with its own digest, no state of its own: resources (schemas,
+  drift), relationships (ON DELETE, declared and enforced), per operation what it reads, creates, changes and deletes with
+  filter, principal relation and transaction, its principal verdict, guard count, whether runtime evidence covers it and
+  what is not established; lifecycle per table (deleters, declared ON DELETE steps with enforcement, application cleanup
+  and what a failed cleanup leaves); and what is unverified. Same graph, same contract: reproducible from the pinned revision.
 
 ## 6a. In the workspace
 

@@ -6,6 +6,8 @@
  * appworks-graph impact  <g.json> --repo <checkout>
  * appworks-graph diff    <before.json> <after.json> [--json]
  * appworks-graph data    <g.json> [<table>] [--json]
+ * appworks-graph effects <g.json> <question> [<args>] [--json]
+ * appworks-graph contract <g.json> [--json]
  *
  * Reads and writes only the files it is given. Executes nothing in the checkout.
  */
@@ -14,6 +16,8 @@ import { realpathSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { buildGraph, locateCallSites } from "./build.js";
 import type { CapabilityGraph } from "./model.js";
+import { EFFECTS_USAGE, effectsQuery } from "./effects.js";
+import { dataContract, dataContractLines } from "./contract.js";
 import { dataOverview, dataOverviewLines, dataTable, dataTableLines, diffGraphs, diffLines, explain, explainLines, impact, summarize } from "./query.js";
 
 const USAGE = `usage:
@@ -22,7 +26,10 @@ const USAGE = `usage:
   appworks-graph explain <graph> <node-id>
   appworks-graph impact <graph> --repo <checkout>
   appworks-graph diff <before> <after> [--json]
-  appworks-graph data <graph> [<table>] [--json]`;
+  appworks-graph data <graph> [<table>] [--json]
+  appworks-graph effects <graph> <question> [<args>] [--json]
+  appworks-graph contract <graph> [--json]
+${EFFECTS_USAGE}`;
 
 const json = (path: string) => JSON.parse(readFileSync(path, "utf8"));
 
@@ -97,6 +104,16 @@ export function main(argv: string[], out: (s: string) => void = (s) => process.s
       const table = o.positional[1];
       const value = table ? dataTable(graph, table) : dataOverview(graph);
       out(o.flags.has("--json") ? JSON.stringify(value, null, 2) : (table ? dataTableLines(value as ReturnType<typeof dataTable>) : dataOverviewLines(value as ReturnType<typeof dataOverview>)).join("\n"));
+      return 0;
+    }
+    if (command === "contract") {
+      const c = dataContract(graph);
+      out(o.flags.has("--json") ? JSON.stringify(c, null, 2) : dataContractLines(c).join("\n"));
+      return 0;
+    }
+    if (command === "effects") {
+      const r = effectsQuery(graph, o.positional.slice(1));
+      out(o.flags.has("--json") ? JSON.stringify(r.value, null, 2) : r.lines.join("\n"));
       return 0;
     }
     if (command === "impact") {

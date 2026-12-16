@@ -1,0 +1,26 @@
+deletes filtered by the principal (7):
+  operation:trpc.apiKeys.revoke: apiKey delete via apiKeysAppRouter.revoke (packages/trpc/routers/apiKeys.ts:124, depth 0): apiKey.id = input.id ← input input.id AND apiKey.userId = ctx.user.id ← principal ctx.user.id (set by authedProcedure.isAuthed)
+  operation:trpc.backups.delete: assets delete via Backup.delete (packages/trpc/models/backups.ts:118, depth 1) [tx callback]: assets.id = this.backup.assetId ← unresolved this.backup.assetId AND assets.userId = this.ctx.user.id ← principal this.ctx.user.id
+  operation:trpc.backups.delete: backups delete via Backup.delete (packages/trpc/models/backups.ts:129, depth 1) [tx callback]: backups.id = this.backup.id ← unresolved this.backup.id AND backups.userId = this.ctx.user.id ← principal this.ctx.user.id
+  operation:trpc.bookmarks.deleteBookmark: bookmarks delete via Bookmark.delete (packages/trpc/models/bookmarks.ts:1084, depth 1): bookmarks.userId = this.ctx.user.id ← principal this.ctx.user.id AND bookmarks.id = this.bookmark.id ← unresolved this.bookmark.id
+  operation:trpc.prompts.delete: customPrompts delete via promptsAppRouter.delete (packages/trpc/routers/prompts.ts:105, depth 0): customPrompts.userId = ctx.user.id ← principal ctx.user.id (set by authedProcedure.isAuthed) AND customPrompts.id = input.promptId ← input input.promptId
+  operation:trpc.tags.deleteUnused: bookmarkTags delete via Tag.deleteUnused (packages/trpc/models/tags.ts:187, depth 1): bookmarkTags.userId = ctx.user.id ← principal ctx.user.id (set by authedProcedure.isAuthed) AND (subquery) not exists ctx.db.select( { id : tagsOnBookmarks.tagId } ) .from(tagsOnBookmarks) .where(eq(tagsOnBookmarks.tagId, bookmarkTags.id) )
+  operation:trpc.tags.merge: bookmarkTags delete via Tag.merge (packages/trpc/models/tags.ts:273, depth 1) [tx callback]: bookmarkTags.id in input.fromTagIds ← input input.fromTagIds AND bookmarkTags.userId = ctx.user.id ← principal ctx.user.id (set by authedProcedure.isAuthed)
+deletes on a column referencing the user table, value not traced to the principal (1):
+  operation:trpc.admin.resetPassword: session delete via adminAppRouter.resetPassword (packages/trpc/routers/admin.ts:630, depth 0): session.userId = user.id ← unresolved user.id
+deletes of the user table itself (2):
+  operation:trpc.users.delete: user delete via User.deleteInternal (packages/trpc/models/users.ts:188, depth 2): user.id = userId ← input input.userId
+  operation:trpc.users.deleteAccount: user delete via User.deleteInternal (packages/trpc/models/users.ts:188, depth 2): user.id = userId ← unresolved this.user.id
+other deletes of tables that reference the user table; the filter does not say whose rows (9):
+  operation:trpc.assets.detachAsset: [no-principal-filter] assets delete via Asset.detachAsset (packages/trpc/models/assets.ts:329, depth 1): assets.id = input.assetId ← input input.assetId AND assets.bookmarkId = input.bookmarkId ← input input.bookmarkId
+  operation:trpc.assets.replaceAsset: [no-principal-filter] assets delete via Asset.replaceAsset (packages/trpc/models/assets.ts:291, depth 1) [tx callback]: assets.id = input.oldAssetId ← input input.oldAssetId
+  operation:trpc.feeds.delete: [no-principal-filter] rssFeeds delete via FeedsRepo.delete (packages/trpc/models/feeds.repo.ts:57, depth 2): rssFeeds.id = id ← context ctx.feed.id (set by ensureFeedOwnership)
+  operation:trpc.highlights.delete: [no-principal-filter] highlights delete via HighlightsRepo.delete (packages/trpc/models/highlights.repo.ts:172, depth 2): highlights.id = id ← context ctx.highlight.id (set by ensureHighlightOwnership)
+  operation:trpc.importSessions.deleteImportSession: [no-principal-filter] importSessions delete via ImportSessionsRepo.delete (packages/trpc/models/importSessions.repo.ts:67, depth 2): importSessions.id = id ← context ctx.importSession.id (set by ensureImportSessionAccess)
+  operation:trpc.invites.accept: [unknown] invites delete via invitesAppRouter.accept (packages/trpc/routers/invites.ts:199, depth 0): invites.id = invite.id ← unresolved invite.id
+  operation:trpc.invites.revoke: [no-principal-filter] invites delete via invitesAppRouter.revoke (packages/trpc/routers/invites.ts:227, depth 0): invites.id = input.inviteId ← input input.inviteId
+  operation:trpc.users.updateAvatar: [unknown] assets delete via User.updateAvatar (packages/trpc/models/users.ts:428, depth 1) [tx callback]: assets.id = previousAsset.id ← unresolved previousAsset.id
+  operation:trpc.webhooks.delete: [no-principal-filter] webhooks delete via WebhooksRepo.delete (packages/trpc/models/webhooks.repo.ts:56, depth 2): webhooks.id = id ← context ctx.webhook.id (set by ensureWebhookOwnership)
+not established:
+  5 delete(s) have a filter not fully read or a value not traced: whether they are bound to the principal is not established
+  a delete that cascades by foreign key removes more than its own table: see `data <table>`'s cascade prediction

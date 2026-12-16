@@ -1,0 +1,5382 @@
+{
+  "format": "appworks.data-contract/1",
+  "application": {
+    "name": "memos",
+    "revision": "e0ce8569589b2eccafd13e262ea3e320251858f2"
+  },
+  "graph": "sha256:b7de7e5ec14edd68e400cc8eada7dda42fef6557bfedb9c128116331627129ec",
+  "sources": [
+    {
+      "kind": "assessment",
+      "format": "appport.application-assessment/1",
+      "digest": "sha256:903ff71d3605c003636e258d3f416746daa2d92f1e063350aa10358569669267"
+    },
+    {
+      "kind": "data-model",
+      "format": "appworks.data-model/1",
+      "digest": "sha256:19bfe48554d91464f943e746e9bf77e97b2fc5b9d1057b172d721223f1a3ed38",
+      "name": "appworks-data-model@1"
+    }
+  ],
+  "resources": [
+    {
+      "table": "attachment",
+      "systems": [
+        "data:system:mysql",
+        "data:system:postgres",
+        "data:system:sqlite"
+      ],
+      "schemas": [
+        {
+          "schema": "store/migration/mysql",
+          "dialect": "mysql",
+          "fields": 13,
+          "primaryKey": [
+            "id"
+          ],
+          "applied": "unknown"
+        },
+        {
+          "schema": "store/migration/postgres",
+          "dialect": "postgres",
+          "fields": 13,
+          "primaryKey": [
+            "id"
+          ],
+          "applied": "unknown"
+        },
+        {
+          "schema": "store/migration/sqlite",
+          "dialect": "sqlite",
+          "fields": 13,
+          "primaryKey": [
+            "id"
+          ],
+          "applied": "matches"
+        }
+      ],
+      "drift": []
+    },
+    {
+      "table": "idp",
+      "systems": [
+        "data:system:mysql",
+        "data:system:postgres",
+        "data:system:sqlite"
+      ],
+      "schemas": [
+        {
+          "schema": "store/migration/mysql",
+          "dialect": "mysql",
+          "fields": 6,
+          "primaryKey": [
+            "id"
+          ],
+          "applied": "unknown"
+        },
+        {
+          "schema": "store/migration/postgres",
+          "dialect": "postgres",
+          "fields": 6,
+          "primaryKey": [
+            "id"
+          ],
+          "applied": "unknown"
+        },
+        {
+          "schema": "store/migration/sqlite",
+          "dialect": "sqlite",
+          "fields": 6,
+          "primaryKey": [
+            "id"
+          ],
+          "applied": "matches"
+        }
+      ],
+      "drift": []
+    },
+    {
+      "table": "inbox",
+      "systems": [
+        "data:system:mysql",
+        "data:system:postgres",
+        "data:system:sqlite"
+      ],
+      "schemas": [
+        {
+          "schema": "store/migration/mysql",
+          "dialect": "mysql",
+          "fields": 6,
+          "primaryKey": [
+            "id"
+          ],
+          "applied": "unknown"
+        },
+        {
+          "schema": "store/migration/postgres",
+          "dialect": "postgres",
+          "fields": 6,
+          "primaryKey": [
+            "id"
+          ],
+          "applied": "unknown"
+        },
+        {
+          "schema": "store/migration/sqlite",
+          "dialect": "sqlite",
+          "fields": 6,
+          "primaryKey": [
+            "id"
+          ],
+          "applied": "matches"
+        }
+      ],
+      "drift": []
+    },
+    {
+      "table": "memo",
+      "systems": [
+        "data:system:mysql",
+        "data:system:postgres",
+        "data:system:sqlite"
+      ],
+      "schemas": [
+        {
+          "schema": "store/migration/mysql",
+          "dialect": "mysql",
+          "fields": 11,
+          "primaryKey": [
+            "id"
+          ],
+          "applied": "unknown"
+        },
+        {
+          "schema": "store/migration/postgres",
+          "dialect": "postgres",
+          "fields": 11,
+          "primaryKey": [
+            "id"
+          ],
+          "applied": "unknown"
+        },
+        {
+          "schema": "store/migration/sqlite",
+          "dialect": "sqlite",
+          "fields": 11,
+          "primaryKey": [
+            "id"
+          ],
+          "applied": "matches"
+        }
+      ],
+      "drift": []
+    },
+    {
+      "table": "memo_relation",
+      "systems": [
+        "data:system:mysql",
+        "data:system:postgres",
+        "data:system:sqlite"
+      ],
+      "schemas": [
+        {
+          "schema": "store/migration/mysql",
+          "dialect": "mysql",
+          "fields": 3,
+          "primaryKey": [],
+          "applied": "unknown"
+        },
+        {
+          "schema": "store/migration/postgres",
+          "dialect": "postgres",
+          "fields": 3,
+          "primaryKey": [],
+          "applied": "unknown"
+        },
+        {
+          "schema": "store/migration/sqlite",
+          "dialect": "sqlite",
+          "fields": 3,
+          "primaryKey": [],
+          "applied": "matches"
+        }
+      ],
+      "drift": []
+    },
+    {
+      "table": "memo_share",
+      "systems": [
+        "data:system:mysql",
+        "data:system:postgres",
+        "data:system:sqlite"
+      ],
+      "schemas": [
+        {
+          "schema": "store/migration/mysql",
+          "dialect": "mysql",
+          "fields": 6,
+          "primaryKey": [
+            "id"
+          ],
+          "applied": "unknown"
+        },
+        {
+          "schema": "store/migration/postgres",
+          "dialect": "postgres",
+          "fields": 6,
+          "primaryKey": [
+            "id"
+          ],
+          "applied": "unknown"
+        },
+        {
+          "schema": "store/migration/sqlite",
+          "dialect": "sqlite",
+          "fields": 6,
+          "primaryKey": [
+            "id"
+          ],
+          "applied": "matches"
+        }
+      ],
+      "drift": []
+    },
+    {
+      "table": "reaction",
+      "systems": [
+        "data:system:mysql",
+        "data:system:postgres",
+        "data:system:sqlite"
+      ],
+      "schemas": [
+        {
+          "schema": "store/migration/mysql",
+          "dialect": "mysql",
+          "fields": 5,
+          "primaryKey": [
+            "id"
+          ],
+          "applied": "unknown"
+        },
+        {
+          "schema": "store/migration/postgres",
+          "dialect": "postgres",
+          "fields": 5,
+          "primaryKey": [
+            "id"
+          ],
+          "applied": "unknown"
+        },
+        {
+          "schema": "store/migration/sqlite",
+          "dialect": "sqlite",
+          "fields": 5,
+          "primaryKey": [
+            "id"
+          ],
+          "applied": "matches"
+        }
+      ],
+      "drift": []
+    },
+    {
+      "table": "space",
+      "systems": [
+        "data:system:mysql",
+        "data:system:postgres",
+        "data:system:sqlite"
+      ],
+      "schemas": [
+        {
+          "schema": "store/migration/mysql",
+          "dialect": "mysql",
+          "fields": 5,
+          "primaryKey": [
+            "id"
+          ],
+          "applied": "unknown"
+        },
+        {
+          "schema": "store/migration/postgres",
+          "dialect": "postgres",
+          "fields": 5,
+          "primaryKey": [
+            "id"
+          ],
+          "applied": "unknown"
+        },
+        {
+          "schema": "store/migration/sqlite",
+          "dialect": "sqlite",
+          "fields": 5,
+          "primaryKey": [
+            "id"
+          ],
+          "applied": "matches"
+        }
+      ],
+      "drift": []
+    },
+    {
+      "table": "space_member",
+      "systems": [
+        "data:system:mysql",
+        "data:system:postgres",
+        "data:system:sqlite"
+      ],
+      "schemas": [
+        {
+          "schema": "store/migration/mysql",
+          "dialect": "mysql",
+          "fields": 4,
+          "primaryKey": [
+            "space_id",
+            "user_id"
+          ],
+          "applied": "unknown"
+        },
+        {
+          "schema": "store/migration/postgres",
+          "dialect": "postgres",
+          "fields": 4,
+          "primaryKey": [
+            "space_id",
+            "user_id"
+          ],
+          "applied": "unknown"
+        },
+        {
+          "schema": "store/migration/sqlite",
+          "dialect": "sqlite",
+          "fields": 4,
+          "primaryKey": [
+            "space_id",
+            "user_id"
+          ],
+          "applied": "matches"
+        }
+      ],
+      "drift": []
+    },
+    {
+      "table": "system_setting",
+      "systems": [
+        "data:system:mysql",
+        "data:system:postgres",
+        "data:system:sqlite"
+      ],
+      "schemas": [
+        {
+          "schema": "store/migration/mysql",
+          "dialect": "mysql",
+          "fields": 3,
+          "primaryKey": [
+            "name"
+          ],
+          "applied": "unknown"
+        },
+        {
+          "schema": "store/migration/postgres",
+          "dialect": "postgres",
+          "fields": 3,
+          "primaryKey": [
+            "name"
+          ],
+          "applied": "unknown"
+        },
+        {
+          "schema": "store/migration/sqlite",
+          "dialect": "sqlite",
+          "fields": 3,
+          "primaryKey": [],
+          "applied": "matches"
+        }
+      ],
+      "drift": []
+    },
+    {
+      "table": "user",
+      "systems": [
+        "data:system:mysql",
+        "data:system:postgres",
+        "data:system:sqlite"
+      ],
+      "schemas": [
+        {
+          "schema": "store/migration/mysql",
+          "dialect": "mysql",
+          "fields": 11,
+          "primaryKey": [
+            "id"
+          ],
+          "applied": "unknown"
+        },
+        {
+          "schema": "store/migration/postgres",
+          "dialect": "postgres",
+          "fields": 11,
+          "primaryKey": [
+            "id"
+          ],
+          "applied": "unknown"
+        },
+        {
+          "schema": "store/migration/sqlite",
+          "dialect": "sqlite",
+          "fields": 11,
+          "primaryKey": [
+            "id"
+          ],
+          "applied": "matches"
+        }
+      ],
+      "drift": []
+    },
+    {
+      "table": "user_identity",
+      "systems": [
+        "data:system:mysql",
+        "data:system:postgres",
+        "data:system:sqlite"
+      ],
+      "schemas": [
+        {
+          "schema": "store/migration/mysql",
+          "dialect": "mysql",
+          "fields": 6,
+          "primaryKey": [
+            "id"
+          ],
+          "applied": "unknown"
+        },
+        {
+          "schema": "store/migration/postgres",
+          "dialect": "postgres",
+          "fields": 6,
+          "primaryKey": [
+            "id"
+          ],
+          "applied": "unknown"
+        },
+        {
+          "schema": "store/migration/sqlite",
+          "dialect": "sqlite",
+          "fields": 6,
+          "primaryKey": [
+            "id"
+          ],
+          "applied": "matches"
+        }
+      ],
+      "drift": []
+    },
+    {
+      "table": "user_setting",
+      "systems": [
+        "data:system:mysql",
+        "data:system:postgres",
+        "data:system:sqlite"
+      ],
+      "schemas": [
+        {
+          "schema": "store/migration/mysql",
+          "dialect": "mysql",
+          "fields": 3,
+          "primaryKey": [],
+          "applied": "unknown"
+        },
+        {
+          "schema": "store/migration/postgres",
+          "dialect": "postgres",
+          "fields": 3,
+          "primaryKey": [],
+          "applied": "unknown"
+        },
+        {
+          "schema": "store/migration/sqlite",
+          "dialect": "sqlite",
+          "fields": 3,
+          "primaryKey": [],
+          "applied": "matches"
+        }
+      ],
+      "drift": []
+    }
+  ],
+  "relationships": [
+    {
+      "from": "memo_share",
+      "to": "memo",
+      "columns": [
+        "memo_id"
+      ],
+      "refColumns": [
+        "id"
+      ],
+      "onDelete": "cascade",
+      "declaredBy": [
+        "sql"
+      ],
+      "enforced": "differs by schema: mysql store/migration/mysql: unknown; postgres store/migration/postgres: unknown; sqlite store/migration/sqlite: not-enforced"
+    }
+  ],
+  "operations": [
+    {
+      "operation": "operation:memos.api.AIService.Transcribe",
+      "reads": [
+        "user"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 2,
+      "observed": false,
+      "notEstablished": [
+        "53 unresolved call(s)",
+        "3 filter(s) not fully read"
+      ]
+    },
+    {
+      "operation": "operation:memos.api.AttachmentService.BatchDeleteAttachments",
+      "reads": [
+        "attachment",
+        "memo",
+        "space_member",
+        "system_setting",
+        "user"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [
+        {
+          "table": "attachment",
+          "effect": "delete",
+          "at": "store/db/mysql/attachment_delete.go:42 (DB.DeleteAttachmentsWithPolicy)",
+          "filter": "id = attachmentID ← unresolved attachmentID",
+          "principal": "unknown",
+          "transaction": "opened-here"
+        },
+        {
+          "table": "attachment",
+          "effect": "delete",
+          "at": "store/db/postgres/attachment_delete.go:42 (DB.DeleteAttachmentsWithPolicy)",
+          "filter": "id = attachmentID ← unresolved attachmentID",
+          "principal": "unknown",
+          "transaction": "opened-here"
+        },
+        {
+          "table": "attachment",
+          "effect": "delete",
+          "at": "store/db/sqlite/attachment_delete.go:41 (DB.DeleteAttachmentsWithPolicy)",
+          "filter": "id = attachmentID ← unresolved attachmentID",
+          "principal": "unknown",
+          "transaction": "opened-here"
+        }
+      ],
+      "principal": "not established",
+      "guards": 5,
+      "observed": false,
+      "notEstablished": [
+        "192 unresolved call(s)",
+        "9 filter(s) not fully read"
+      ]
+    },
+    {
+      "operation": "operation:memos.api.AttachmentService.CreateAttachment",
+      "reads": [
+        "attachment",
+        "memo",
+        "memo_share",
+        "space",
+        "space_member",
+        "system_setting",
+        "user"
+      ],
+      "creates": [
+        {
+          "table": "attachment",
+          "effect": "insert",
+          "at": "store/db/mysql/attachment.go:63 (insertMySQLAttachment)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)"
+        },
+        {
+          "table": "attachment",
+          "effect": "insert",
+          "at": "store/db/postgres/attachment.go:62 (insertPostgresAttachment)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)"
+        },
+        {
+          "table": "attachment",
+          "effect": "insert",
+          "at": "store/db/sqlite/attachment.go:59 (insertSQLiteAttachment)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)"
+        }
+      ],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 5,
+      "observed": false,
+      "notEstablished": [
+        "220 unresolved call(s)",
+        "11 filter(s) not fully read"
+      ]
+    },
+    {
+      "operation": "operation:memos.api.AttachmentService.DeleteAttachment",
+      "reads": [
+        "attachment",
+        "memo",
+        "space_member",
+        "system_setting",
+        "user"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [
+        {
+          "table": "attachment",
+          "effect": "delete",
+          "at": "store/db/mysql/attachment_delete.go:42 (DB.DeleteAttachmentsWithPolicy)",
+          "filter": "id = attachmentID ← unresolved attachmentID",
+          "principal": "unknown",
+          "transaction": "opened-here"
+        },
+        {
+          "table": "attachment",
+          "effect": "delete",
+          "at": "store/db/postgres/attachment_delete.go:42 (DB.DeleteAttachmentsWithPolicy)",
+          "filter": "id = attachmentID ← unresolved attachmentID",
+          "principal": "unknown",
+          "transaction": "opened-here"
+        },
+        {
+          "table": "attachment",
+          "effect": "delete",
+          "at": "store/db/sqlite/attachment_delete.go:41 (DB.DeleteAttachmentsWithPolicy)",
+          "filter": "id = attachmentID ← unresolved attachmentID",
+          "principal": "unknown",
+          "transaction": "opened-here"
+        }
+      ],
+      "principal": "not established",
+      "guards": 4,
+      "observed": false,
+      "notEstablished": [
+        "192 unresolved call(s)",
+        "9 filter(s) not fully read"
+      ]
+    },
+    {
+      "operation": "operation:memos.api.AttachmentService.GetAttachment",
+      "reads": [
+        "attachment",
+        "memo",
+        "system_setting",
+        "user"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 5,
+      "observed": false,
+      "notEstablished": [
+        "86 unresolved call(s)",
+        "9 filter(s) not fully read"
+      ]
+    },
+    {
+      "operation": "operation:memos.api.AttachmentService.ListAttachments",
+      "reads": [
+        "attachment",
+        "space",
+        "space_member",
+        "user"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 2,
+      "observed": false,
+      "notEstablished": [
+        "71 unresolved call(s)",
+        "10 filter(s) not fully read"
+      ]
+    },
+    {
+      "operation": "operation:memos.api.AttachmentService.UpdateAttachment",
+      "reads": [
+        "attachment",
+        "memo",
+        "space_member",
+        "user"
+      ],
+      "creates": [],
+      "changes": [
+        {
+          "table": "attachment",
+          "effect": "update",
+          "at": "store/db/mysql/attachment.go:293 (applyMySQLAttachmentUpdate)",
+          "filter": "id = ? ← unresolved ?",
+          "principal": "unknown"
+        },
+        {
+          "table": "attachment",
+          "effect": "update",
+          "at": "store/db/postgres/attachment.go:278 (applyPostgresAttachmentUpdate)",
+          "filter": "id = placeholder(len(args) + 1) ← unresolved placeholder(len(args) + 1)",
+          "principal": "unknown"
+        },
+        {
+          "table": "attachment",
+          "effect": "update",
+          "at": "store/db/sqlite/attachment.go:269 (applySQLiteAttachmentUpdate)",
+          "filter": "id = ? ← unresolved ?",
+          "principal": "unknown"
+        }
+      ],
+      "deletes": [],
+      "principal": "not established",
+      "guards": 3,
+      "observed": false,
+      "notEstablished": [
+        "78 unresolved call(s)",
+        "6 filter(s) not fully read"
+      ]
+    },
+    {
+      "operation": "operation:memos.api.AttachmentService.UploadAttachment",
+      "reads": [
+        "attachment",
+        "memo",
+        "memo_share",
+        "space",
+        "space_member",
+        "system_setting",
+        "user"
+      ],
+      "creates": [
+        {
+          "table": "attachment",
+          "effect": "insert",
+          "at": "store/db/mysql/attachment.go:63 (insertMySQLAttachment)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)"
+        },
+        {
+          "table": "attachment",
+          "effect": "insert",
+          "at": "store/db/postgres/attachment.go:62 (insertPostgresAttachment)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)"
+        },
+        {
+          "table": "attachment",
+          "effect": "insert",
+          "at": "store/db/sqlite/attachment.go:59 (insertSQLiteAttachment)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)"
+        }
+      ],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 10,
+      "observed": false,
+      "notEstablished": [
+        "245 unresolved call(s)",
+        "13 filter(s) not fully read"
+      ]
+    },
+    {
+      "operation": "operation:memos.api.AuthService.GetCurrentUser",
+      "reads": [
+        "user"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 2,
+      "observed": false,
+      "notEstablished": [
+        "24 unresolved call(s)",
+        "3 filter(s) not fully read"
+      ]
+    },
+    {
+      "operation": "operation:memos.api.AuthService.RefreshToken",
+      "reads": [
+        "user_setting"
+      ],
+      "creates": [
+        {
+          "table": "user_setting",
+          "effect": "insert",
+          "at": "store/db/mysql/user_setting.go:15 (DB.UpsertUserSetting)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)"
+        },
+        {
+          "table": "user_setting",
+          "effect": "insert",
+          "at": "store/db/postgres/user_setting.go:12 (DB.UpsertUserSetting)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)"
+        },
+        {
+          "table": "user_setting",
+          "effect": "insert",
+          "at": "store/db/sqlite/user_setting.go:15 (DB.UpsertUserSetting)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)"
+        }
+      ],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 4,
+      "observed": false,
+      "notEstablished": [
+        "68 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:memos.api.AuthService.SignIn",
+      "reads": [
+        "idp",
+        "system_setting",
+        "user",
+        "user_identity",
+        "user_setting"
+      ],
+      "creates": [
+        {
+          "table": "user",
+          "effect": "insert",
+          "at": "store/db/mysql/user_identity.go:20 (insertUser)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)"
+        },
+        {
+          "table": "user",
+          "effect": "insert",
+          "at": "store/db/postgres/user_identity.go:20 (insertUser)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)"
+        },
+        {
+          "table": "user",
+          "effect": "insert",
+          "at": "store/db/sqlite/user_identity.go:20 (insertUser)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)"
+        },
+        {
+          "table": "user_identity",
+          "effect": "insert",
+          "at": "store/db/mysql/user_identity.go:25 (insertUserIdentity)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)"
+        },
+        {
+          "table": "user_identity",
+          "effect": "insert",
+          "at": "store/db/postgres/user_identity.go:40 (insertUserIdentity)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)"
+        },
+        {
+          "table": "user_identity",
+          "effect": "insert",
+          "at": "store/db/sqlite/user_identity.go:40 (insertUserIdentity)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)"
+        },
+        {
+          "table": "user_setting",
+          "effect": "insert",
+          "at": "store/db/mysql/user_setting.go:15 (DB.UpsertUserSetting)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)"
+        },
+        {
+          "table": "user_setting",
+          "effect": "insert",
+          "at": "store/db/postgres/user_setting.go:12 (DB.UpsertUserSetting)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)"
+        },
+        {
+          "table": "user_setting",
+          "effect": "insert",
+          "at": "store/db/sqlite/user_setting.go:15 (DB.UpsertUserSetting)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)"
+        }
+      ],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 6,
+      "observed": false,
+      "notEstablished": [
+        "202 unresolved call(s)",
+        "3 filter(s) not fully read"
+      ]
+    },
+    {
+      "operation": "operation:memos.api.AuthService.SignOut",
+      "reads": [
+        "user_setting"
+      ],
+      "creates": [
+        {
+          "table": "user_setting",
+          "effect": "insert",
+          "at": "store/db/mysql/user_setting.go:15 (DB.UpsertUserSetting)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)"
+        },
+        {
+          "table": "user_setting",
+          "effect": "insert",
+          "at": "store/db/postgres/user_setting.go:12 (DB.UpsertUserSetting)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)"
+        },
+        {
+          "table": "user_setting",
+          "effect": "insert",
+          "at": "store/db/sqlite/user_setting.go:15 (DB.UpsertUserSetting)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)"
+        }
+      ],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 0,
+      "observed": false,
+      "notEstablished": [
+        "57 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:memos.api.IdentityProviderService.CreateIdentityProvider",
+      "reads": [
+        "user"
+      ],
+      "creates": [
+        {
+          "table": "idp",
+          "effect": "insert",
+          "at": "store/db/mysql/idp.go:18 (DB.CreateIdentityProvider)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)"
+        },
+        {
+          "table": "idp",
+          "effect": "insert",
+          "at": "store/db/postgres/idp.go:14 (DB.CreateIdentityProvider)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)"
+        },
+        {
+          "table": "idp",
+          "effect": "insert",
+          "at": "store/db/sqlite/idp.go:17 (DB.CreateIdentityProvider)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)"
+        }
+      ],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 2,
+      "observed": false,
+      "notEstablished": [
+        "33 unresolved call(s)",
+        "3 filter(s) not fully read"
+      ]
+    },
+    {
+      "operation": "operation:memos.api.IdentityProviderService.DeleteIdentityProvider",
+      "reads": [
+        "idp",
+        "system_setting",
+        "user"
+      ],
+      "creates": [
+        {
+          "table": "system_setting",
+          "effect": "insert",
+          "at": "store/db/mysql/auth_config.go:68 (DB.ApplyAuthenticationConfigMutation)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)",
+          "transaction": "opened-here"
+        },
+        {
+          "table": "system_setting",
+          "effect": "insert",
+          "at": "store/db/postgres/auth_config.go:68 (DB.ApplyAuthenticationConfigMutation)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)",
+          "transaction": "opened-here"
+        },
+        {
+          "table": "system_setting",
+          "effect": "insert",
+          "at": "store/db/sqlite/auth_config.go:70 (DB.ApplyAuthenticationConfigMutation)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)",
+          "transaction": "opened-here"
+        }
+      ],
+      "changes": [],
+      "deletes": [
+        {
+          "table": "idp",
+          "effect": "delete",
+          "at": "store/db/mysql/auth_config.go:70 (DB.ApplyAuthenticationConfigMutation)",
+          "filter": "id = *id ← unresolved *id",
+          "principal": "unknown",
+          "transaction": "opened-here"
+        },
+        {
+          "table": "idp",
+          "effect": "delete",
+          "at": "store/db/postgres/auth_config.go:70 (DB.ApplyAuthenticationConfigMutation)",
+          "filter": "id = *id ← unresolved *id",
+          "principal": "unknown",
+          "transaction": "opened-here"
+        },
+        {
+          "table": "idp",
+          "effect": "delete",
+          "at": "store/db/sqlite/auth_config.go:72 (DB.ApplyAuthenticationConfigMutation)",
+          "filter": "id = *id ← unresolved *id",
+          "principal": "unknown",
+          "transaction": "opened-here"
+        }
+      ],
+      "principal": "not established",
+      "guards": 2,
+      "observed": false,
+      "notEstablished": [
+        "97 unresolved call(s)",
+        "3 filter(s) not fully read"
+      ]
+    },
+    {
+      "operation": "operation:memos.api.IdentityProviderService.GetIdentityProvider",
+      "reads": [
+        "idp"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 0,
+      "observed": false,
+      "notEstablished": [
+        "22 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:memos.api.IdentityProviderService.ListIdentityProviders",
+      "reads": [
+        "idp"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 2,
+      "observed": false,
+      "notEstablished": [
+        "22 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:memos.api.IdentityProviderService.UpdateIdentityProvider",
+      "reads": [
+        "idp",
+        "user"
+      ],
+      "creates": [],
+      "changes": [
+        {
+          "table": "idp",
+          "effect": "update",
+          "at": "store/db/mysql/idp.go:101 (DB.UpdateIdentityProvider)",
+          "filter": "id = ? ← unresolved ?",
+          "principal": "unknown"
+        },
+        {
+          "table": "idp",
+          "effect": "update",
+          "at": "store/db/postgres/idp.go:87 (DB.UpdateIdentityProvider)",
+          "filter": "id = placeholder(len(args) + 1) ← unresolved placeholder(len(args) + 1)",
+          "principal": "unknown"
+        },
+        {
+          "table": "idp",
+          "effect": "update",
+          "at": "store/db/sqlite/idp.go:90 (DB.UpdateIdentityProvider)",
+          "filter": "id = ? ← unresolved ?",
+          "principal": "unknown"
+        }
+      ],
+      "deletes": [],
+      "principal": "not established",
+      "guards": 2,
+      "observed": false,
+      "notEstablished": [
+        "44 unresolved call(s)",
+        "3 filter(s) not fully read"
+      ]
+    },
+    {
+      "operation": "operation:memos.api.InstanceService.BatchGetInstanceSettings",
+      "reads": [
+        "system_setting"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 5,
+      "observed": false,
+      "notEstablished": [
+        "72 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:memos.api.InstanceService.CreateUsageLimit",
+      "reads": [
+        "system_setting",
+        "user"
+      ],
+      "creates": [
+        {
+          "table": "system_setting",
+          "effect": "insert",
+          "at": "store/db/mysql/instance_setting.go:15 (DB.CreateInstanceSettingIfNotExists)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)"
+        },
+        {
+          "table": "system_setting",
+          "effect": "insert",
+          "at": "store/db/postgres/instance_setting.go:15 (DB.CreateInstanceSettingIfNotExists)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)"
+        },
+        {
+          "table": "system_setting",
+          "effect": "insert",
+          "at": "store/db/sqlite/instance_setting.go:15 (DB.CreateInstanceSettingIfNotExists)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)"
+        }
+      ],
+      "changes": [
+        {
+          "table": "system_setting",
+          "effect": "update",
+          "at": "store/db/mysql/instance_setting.go:37 (DB.UpdateInstanceSettingIfUnchanged)",
+          "filter": "name = name ← unresolved name AND value = CAST (? AS BINARY) ← unresolved CAST (? AS BINARY)",
+          "principal": "unknown"
+        },
+        {
+          "table": "system_setting",
+          "effect": "update",
+          "at": "store/db/postgres/instance_setting.go:36 (DB.UpdateInstanceSettingIfUnchanged)",
+          "filter": "name = name ← unresolved name AND value = oldValue ← unresolved oldValue",
+          "principal": "unknown"
+        },
+        {
+          "table": "system_setting",
+          "effect": "update",
+          "at": "store/db/sqlite/instance_setting.go:36 (DB.UpdateInstanceSettingIfUnchanged)",
+          "filter": "name = name ← unresolved name AND value = oldValue ← unresolved oldValue",
+          "principal": "unknown"
+        }
+      ],
+      "deletes": [],
+      "principal": "not established",
+      "guards": 2,
+      "observed": false,
+      "notEstablished": [
+        "53 unresolved call(s)",
+        "3 filter(s) not fully read"
+      ]
+    },
+    {
+      "operation": "operation:memos.api.InstanceService.DeleteUsageLimit",
+      "reads": [
+        "system_setting",
+        "user"
+      ],
+      "creates": [
+        {
+          "table": "system_setting",
+          "effect": "insert",
+          "at": "store/db/mysql/instance_setting.go:15 (DB.CreateInstanceSettingIfNotExists)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)"
+        },
+        {
+          "table": "system_setting",
+          "effect": "insert",
+          "at": "store/db/postgres/instance_setting.go:15 (DB.CreateInstanceSettingIfNotExists)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)"
+        },
+        {
+          "table": "system_setting",
+          "effect": "insert",
+          "at": "store/db/sqlite/instance_setting.go:15 (DB.CreateInstanceSettingIfNotExists)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)"
+        }
+      ],
+      "changes": [
+        {
+          "table": "system_setting",
+          "effect": "update",
+          "at": "store/db/mysql/instance_setting.go:37 (DB.UpdateInstanceSettingIfUnchanged)",
+          "filter": "name = name ← unresolved name AND value = CAST (? AS BINARY) ← unresolved CAST (? AS BINARY)",
+          "principal": "unknown"
+        },
+        {
+          "table": "system_setting",
+          "effect": "update",
+          "at": "store/db/postgres/instance_setting.go:36 (DB.UpdateInstanceSettingIfUnchanged)",
+          "filter": "name = name ← unresolved name AND value = oldValue ← unresolved oldValue",
+          "principal": "unknown"
+        },
+        {
+          "table": "system_setting",
+          "effect": "update",
+          "at": "store/db/sqlite/instance_setting.go:36 (DB.UpdateInstanceSettingIfUnchanged)",
+          "filter": "name = name ← unresolved name AND value = oldValue ← unresolved oldValue",
+          "principal": "unknown"
+        }
+      ],
+      "deletes": [],
+      "principal": "not established",
+      "guards": 2,
+      "observed": false,
+      "notEstablished": [
+        "50 unresolved call(s)",
+        "3 filter(s) not fully read"
+      ]
+    },
+    {
+      "operation": "operation:memos.api.InstanceService.GetInstanceProfile",
+      "reads": [
+        "system_setting",
+        "user"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 2,
+      "observed": false,
+      "notEstablished": [
+        "48 unresolved call(s)",
+        "3 filter(s) not fully read"
+      ]
+    },
+    {
+      "operation": "operation:memos.api.InstanceService.GetInstanceSetting",
+      "reads": [
+        "system_setting"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 5,
+      "observed": false,
+      "notEstablished": [
+        "72 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:memos.api.InstanceService.GetInstanceStats",
+      "reads": [
+        "user"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 2,
+      "observed": false,
+      "notEstablished": [
+        "27 unresolved call(s)",
+        "3 filter(s) not fully read"
+      ]
+    },
+    {
+      "operation": "operation:memos.api.InstanceService.GetUsageLimit",
+      "reads": [
+        "system_setting",
+        "user"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 2,
+      "observed": false,
+      "notEstablished": [
+        "57 unresolved call(s)",
+        "3 filter(s) not fully read"
+      ]
+    },
+    {
+      "operation": "operation:memos.api.InstanceService.ListUsageLimits",
+      "reads": [
+        "system_setting",
+        "user"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 2,
+      "observed": false,
+      "notEstablished": [
+        "71 unresolved call(s)",
+        "3 filter(s) not fully read"
+      ]
+    },
+    {
+      "operation": "operation:memos.api.InstanceService.TestInstanceEmailSetting",
+      "reads": [
+        "system_setting",
+        "user"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 2,
+      "observed": false,
+      "notEstablished": [
+        "51 unresolved call(s)",
+        "3 filter(s) not fully read"
+      ]
+    },
+    {
+      "operation": "operation:memos.api.InstanceService.UpdateInstanceSetting",
+      "reads": [
+        "idp",
+        "system_setting",
+        "user"
+      ],
+      "creates": [
+        {
+          "table": "system_setting",
+          "effect": "insert",
+          "at": "store/db/mysql/auth_config.go:68 (DB.ApplyAuthenticationConfigMutation)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)",
+          "transaction": "opened-here"
+        },
+        {
+          "table": "system_setting",
+          "effect": "insert",
+          "at": "store/db/mysql/instance_setting.go:73 (upsertInstanceSetting)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)"
+        },
+        {
+          "table": "system_setting",
+          "effect": "insert",
+          "at": "store/db/postgres/auth_config.go:68 (DB.ApplyAuthenticationConfigMutation)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)",
+          "transaction": "opened-here"
+        },
+        {
+          "table": "system_setting",
+          "effect": "insert",
+          "at": "store/db/postgres/instance_setting.go:63 (upsertInstanceSetting)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)"
+        },
+        {
+          "table": "system_setting",
+          "effect": "insert",
+          "at": "store/db/sqlite/auth_config.go:70 (DB.ApplyAuthenticationConfigMutation)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)",
+          "transaction": "opened-here"
+        },
+        {
+          "table": "system_setting",
+          "effect": "insert",
+          "at": "store/db/sqlite/instance_setting.go:59 (upsertInstanceSetting)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)"
+        }
+      ],
+      "changes": [],
+      "deletes": [
+        {
+          "table": "idp",
+          "effect": "delete",
+          "at": "store/db/mysql/auth_config.go:70 (DB.ApplyAuthenticationConfigMutation)",
+          "filter": "id = *id ← unresolved *id",
+          "principal": "unknown",
+          "transaction": "opened-here"
+        },
+        {
+          "table": "idp",
+          "effect": "delete",
+          "at": "store/db/postgres/auth_config.go:70 (DB.ApplyAuthenticationConfigMutation)",
+          "filter": "id = *id ← unresolved *id",
+          "principal": "unknown",
+          "transaction": "opened-here"
+        },
+        {
+          "table": "idp",
+          "effect": "delete",
+          "at": "store/db/sqlite/auth_config.go:72 (DB.ApplyAuthenticationConfigMutation)",
+          "filter": "id = *id ← unresolved *id",
+          "principal": "unknown",
+          "transaction": "opened-here"
+        }
+      ],
+      "principal": "not established",
+      "guards": 2,
+      "observed": false,
+      "notEstablished": [
+        "200 unresolved call(s)",
+        "3 filter(s) not fully read"
+      ]
+    },
+    {
+      "operation": "operation:memos.api.InstanceService.UpdateUsageLimit",
+      "reads": [
+        "system_setting",
+        "user"
+      ],
+      "creates": [
+        {
+          "table": "system_setting",
+          "effect": "insert",
+          "at": "store/db/mysql/instance_setting.go:15 (DB.CreateInstanceSettingIfNotExists)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)"
+        },
+        {
+          "table": "system_setting",
+          "effect": "insert",
+          "at": "store/db/postgres/instance_setting.go:15 (DB.CreateInstanceSettingIfNotExists)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)"
+        },
+        {
+          "table": "system_setting",
+          "effect": "insert",
+          "at": "store/db/sqlite/instance_setting.go:15 (DB.CreateInstanceSettingIfNotExists)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)"
+        }
+      ],
+      "changes": [
+        {
+          "table": "system_setting",
+          "effect": "update",
+          "at": "store/db/mysql/instance_setting.go:37 (DB.UpdateInstanceSettingIfUnchanged)",
+          "filter": "name = name ← unresolved name AND value = CAST (? AS BINARY) ← unresolved CAST (? AS BINARY)",
+          "principal": "unknown"
+        },
+        {
+          "table": "system_setting",
+          "effect": "update",
+          "at": "store/db/postgres/instance_setting.go:36 (DB.UpdateInstanceSettingIfUnchanged)",
+          "filter": "name = name ← unresolved name AND value = oldValue ← unresolved oldValue",
+          "principal": "unknown"
+        },
+        {
+          "table": "system_setting",
+          "effect": "update",
+          "at": "store/db/sqlite/instance_setting.go:36 (DB.UpdateInstanceSettingIfUnchanged)",
+          "filter": "name = name ← unresolved name AND value = oldValue ← unresolved oldValue",
+          "principal": "unknown"
+        }
+      ],
+      "deletes": [],
+      "principal": "not established",
+      "guards": 2,
+      "observed": false,
+      "notEstablished": [
+        "75 unresolved call(s)",
+        "3 filter(s) not fully read"
+      ]
+    },
+    {
+      "operation": "operation:memos.api.MemoService.BatchGetLinkMetadata",
+      "reads": [],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 1,
+      "observed": false,
+      "notEstablished": [
+        "17 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:memos.api.MemoService.CreateMemo",
+      "reads": [
+        "attachment",
+        "inbox",
+        "memo",
+        "memo_relation",
+        "memo_share",
+        "space",
+        "space_member",
+        "system_setting",
+        "user",
+        "user_setting"
+      ],
+      "creates": [
+        {
+          "table": "inbox",
+          "effect": "insert",
+          "at": "store/db/mysql/inbox.go:29 (DB.CreateInbox)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)"
+        },
+        {
+          "table": "inbox",
+          "effect": "insert",
+          "at": "store/db/postgres/inbox.go:27 (DB.CreateInbox)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)"
+        },
+        {
+          "table": "inbox",
+          "effect": "insert",
+          "at": "store/db/sqlite/inbox.go:29 (DB.CreateInbox)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)"
+        },
+        {
+          "table": "memo",
+          "effect": "insert",
+          "at": "store/db/mysql/memo.go:61 (insertMySQLMemo)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)",
+          "transaction": "handle"
+        },
+        {
+          "table": "memo",
+          "effect": "insert",
+          "at": "store/db/postgres/memo.go:57 (insertPostgresMemo)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)",
+          "transaction": "handle"
+        },
+        {
+          "table": "memo",
+          "effect": "insert",
+          "at": "store/db/sqlite/memo.go:59 (insertSQLiteMemo)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)",
+          "transaction": "handle"
+        },
+        {
+          "table": "memo_relation",
+          "effect": "insert",
+          "at": "store/db/mysql/memo_attachment.go:164 (insertMySQLMemoCommentRelation)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)",
+          "transaction": "handle"
+        },
+        {
+          "table": "memo_relation",
+          "effect": "insert",
+          "at": "store/db/mysql/memo_attachment.go:180 (replaceMemoReferenceRelations)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)",
+          "transaction": "handle"
+        },
+        {
+          "table": "memo_relation",
+          "effect": "insert",
+          "at": "store/db/postgres/memo_attachment.go:162 (insertPostgresMemoCommentRelation)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)",
+          "transaction": "handle"
+        },
+        {
+          "table": "memo_relation",
+          "effect": "insert",
+          "at": "store/db/postgres/memo_attachment.go:177 (replaceMemoReferenceRelations)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)",
+          "transaction": "handle"
+        },
+        {
+          "table": "memo_relation",
+          "effect": "insert",
+          "at": "store/db/sqlite/memo_attachment.go:161 (insertSQLiteMemoCommentRelation)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)"
+        },
+        {
+          "table": "memo_relation",
+          "effect": "insert",
+          "at": "store/db/sqlite/memo_attachment.go:176 (replaceMemoReferenceRelations)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)"
+        }
+      ],
+      "changes": [
+        {
+          "table": "attachment",
+          "effect": "update",
+          "at": "store/db/mysql/memo_attachment.go:115 (DB.ApplyMemoMutation)",
+          "filter": "id = binding.ID ← unresolved binding.ID",
+          "principal": "unknown",
+          "transaction": "opened-here"
+        },
+        {
+          "table": "attachment",
+          "effect": "update",
+          "at": "store/db/postgres/memo_attachment.go:113 (DB.ApplyMemoMutation)",
+          "filter": "id = binding.ID ← unresolved binding.ID",
+          "principal": "unknown",
+          "transaction": "opened-here"
+        },
+        {
+          "table": "attachment",
+          "effect": "update",
+          "at": "store/db/sqlite/memo_attachment.go:111 (DB.ApplyMemoMutation)",
+          "filter": "id = binding.ID ← unresolved binding.ID",
+          "principal": "unknown"
+        },
+        {
+          "table": "memo",
+          "effect": "update",
+          "at": "store/db/mysql/memo_attachment.go:232 (applyMemoUpdate)",
+          "filter": "id = ? ← unresolved ?",
+          "principal": "unknown"
+        },
+        {
+          "table": "memo",
+          "effect": "update",
+          "at": "store/db/postgres/memo_attachment.go:235 (applyMemoUpdate)",
+          "filter": "id = placeholder(len(args) ) ← unresolved placeholder(len(args) )",
+          "principal": "unknown"
+        },
+        {
+          "table": "memo",
+          "effect": "update",
+          "at": "store/db/sqlite/memo_attachment.go:230 (applyMemoUpdate)",
+          "filter": "id = ? ← unresolved ?",
+          "principal": "unknown"
+        }
+      ],
+      "deletes": [
+        {
+          "table": "attachment",
+          "effect": "delete",
+          "at": "store/db/mysql/memo_attachment.go:120 (DB.ApplyMemoMutation)",
+          "filter": "id = attachment.ID ← unresolved attachment.ID AND memo_id = mutation.MemoID ← unresolved mutation.MemoID",
+          "principal": "unknown",
+          "transaction": "opened-here"
+        },
+        {
+          "table": "attachment",
+          "effect": "delete",
+          "at": "store/db/postgres/memo_attachment.go:118 (DB.ApplyMemoMutation)",
+          "filter": "id = attachment.ID ← unresolved attachment.ID AND memo_id = mutation.MemoID ← unresolved mutation.MemoID",
+          "principal": "unknown",
+          "transaction": "opened-here"
+        },
+        {
+          "table": "attachment",
+          "effect": "delete",
+          "at": "store/db/sqlite/memo_attachment.go:116 (DB.ApplyMemoMutation)",
+          "filter": "id = attachment.ID ← unresolved attachment.ID AND memo_id = mutation.MemoID ← unresolved mutation.MemoID",
+          "principal": "unknown"
+        },
+        {
+          "table": "memo_relation",
+          "effect": "delete",
+          "at": "store/db/mysql/memo_attachment.go:172 (replaceMemoReferenceRelations)",
+          "filter": "memo_id = memoID ← unresolved memoID AND type = store.MemoRelationReference ← unresolved store.MemoRelationReference",
+          "principal": "unknown",
+          "transaction": "handle"
+        },
+        {
+          "table": "memo_relation",
+          "effect": "delete",
+          "at": "store/db/postgres/memo_attachment.go:170 (replaceMemoReferenceRelations)",
+          "filter": "memo_id = memoID ← unresolved memoID AND type = store.MemoRelationReference ← unresolved store.MemoRelationReference",
+          "principal": "unknown",
+          "transaction": "handle"
+        },
+        {
+          "table": "memo_relation",
+          "effect": "delete",
+          "at": "store/db/sqlite/memo_attachment.go:169 (replaceMemoReferenceRelations)",
+          "filter": "memo_id = memoID ← unresolved memoID AND type = store.MemoRelationReference ← unresolved store.MemoRelationReference",
+          "principal": "unknown"
+        }
+      ],
+      "principal": "not established",
+      "guards": 5,
+      "observed": false,
+      "notEstablished": [
+        "378 unresolved call(s)",
+        "17 filter(s) not fully read"
+      ]
+    },
+    {
+      "operation": "operation:memos.api.MemoService.CreateMemoComment",
+      "reads": [
+        "attachment",
+        "inbox",
+        "memo",
+        "memo_relation",
+        "memo_share",
+        "reaction",
+        "space",
+        "space_member",
+        "system_setting",
+        "user",
+        "user_setting"
+      ],
+      "creates": [
+        {
+          "table": "inbox",
+          "effect": "insert",
+          "at": "store/db/mysql/inbox.go:29 (DB.CreateInbox)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)"
+        },
+        {
+          "table": "inbox",
+          "effect": "insert",
+          "at": "store/db/postgres/inbox.go:27 (DB.CreateInbox)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)"
+        },
+        {
+          "table": "inbox",
+          "effect": "insert",
+          "at": "store/db/sqlite/inbox.go:29 (DB.CreateInbox)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)"
+        },
+        {
+          "table": "memo",
+          "effect": "insert",
+          "at": "store/db/mysql/memo.go:61 (insertMySQLMemo)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)",
+          "transaction": "handle"
+        },
+        {
+          "table": "memo",
+          "effect": "insert",
+          "at": "store/db/postgres/memo.go:57 (insertPostgresMemo)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)",
+          "transaction": "handle"
+        },
+        {
+          "table": "memo",
+          "effect": "insert",
+          "at": "store/db/sqlite/memo.go:59 (insertSQLiteMemo)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)",
+          "transaction": "handle"
+        },
+        {
+          "table": "memo_relation",
+          "effect": "insert",
+          "at": "store/db/mysql/memo_attachment.go:164 (insertMySQLMemoCommentRelation)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)",
+          "transaction": "handle"
+        },
+        {
+          "table": "memo_relation",
+          "effect": "insert",
+          "at": "store/db/mysql/memo_attachment.go:180 (replaceMemoReferenceRelations)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)",
+          "transaction": "handle"
+        },
+        {
+          "table": "memo_relation",
+          "effect": "insert",
+          "at": "store/db/postgres/memo_attachment.go:162 (insertPostgresMemoCommentRelation)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)",
+          "transaction": "handle"
+        },
+        {
+          "table": "memo_relation",
+          "effect": "insert",
+          "at": "store/db/postgres/memo_attachment.go:177 (replaceMemoReferenceRelations)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)",
+          "transaction": "handle"
+        },
+        {
+          "table": "memo_relation",
+          "effect": "insert",
+          "at": "store/db/sqlite/memo_attachment.go:161 (insertSQLiteMemoCommentRelation)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)"
+        },
+        {
+          "table": "memo_relation",
+          "effect": "insert",
+          "at": "store/db/sqlite/memo_attachment.go:176 (replaceMemoReferenceRelations)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)"
+        }
+      ],
+      "changes": [
+        {
+          "table": "attachment",
+          "effect": "update",
+          "at": "store/db/mysql/memo_attachment.go:115 (DB.ApplyMemoMutation)",
+          "filter": "id = binding.ID ← unresolved binding.ID",
+          "principal": "unknown",
+          "transaction": "opened-here"
+        },
+        {
+          "table": "attachment",
+          "effect": "update",
+          "at": "store/db/postgres/memo_attachment.go:113 (DB.ApplyMemoMutation)",
+          "filter": "id = binding.ID ← unresolved binding.ID",
+          "principal": "unknown",
+          "transaction": "opened-here"
+        },
+        {
+          "table": "attachment",
+          "effect": "update",
+          "at": "store/db/sqlite/memo_attachment.go:111 (DB.ApplyMemoMutation)",
+          "filter": "id = binding.ID ← unresolved binding.ID",
+          "principal": "unknown"
+        },
+        {
+          "table": "memo",
+          "effect": "update",
+          "at": "store/db/mysql/memo_attachment.go:232 (applyMemoUpdate)",
+          "filter": "id = ? ← unresolved ?",
+          "principal": "unknown"
+        },
+        {
+          "table": "memo",
+          "effect": "update",
+          "at": "store/db/postgres/memo_attachment.go:235 (applyMemoUpdate)",
+          "filter": "id = placeholder(len(args) ) ← unresolved placeholder(len(args) )",
+          "principal": "unknown"
+        },
+        {
+          "table": "memo",
+          "effect": "update",
+          "at": "store/db/sqlite/memo_attachment.go:230 (applyMemoUpdate)",
+          "filter": "id = ? ← unresolved ?",
+          "principal": "unknown"
+        }
+      ],
+      "deletes": [
+        {
+          "table": "attachment",
+          "effect": "delete",
+          "at": "store/db/mysql/memo_attachment.go:120 (DB.ApplyMemoMutation)",
+          "filter": "id = attachment.ID ← unresolved attachment.ID AND memo_id = mutation.MemoID ← unresolved mutation.MemoID",
+          "principal": "unknown",
+          "transaction": "opened-here"
+        },
+        {
+          "table": "attachment",
+          "effect": "delete",
+          "at": "store/db/postgres/memo_attachment.go:118 (DB.ApplyMemoMutation)",
+          "filter": "id = attachment.ID ← unresolved attachment.ID AND memo_id = mutation.MemoID ← unresolved mutation.MemoID",
+          "principal": "unknown",
+          "transaction": "opened-here"
+        },
+        {
+          "table": "attachment",
+          "effect": "delete",
+          "at": "store/db/sqlite/memo_attachment.go:116 (DB.ApplyMemoMutation)",
+          "filter": "id = attachment.ID ← unresolved attachment.ID AND memo_id = mutation.MemoID ← unresolved mutation.MemoID",
+          "principal": "unknown"
+        },
+        {
+          "table": "memo_relation",
+          "effect": "delete",
+          "at": "store/db/mysql/memo_attachment.go:172 (replaceMemoReferenceRelations)",
+          "filter": "memo_id = memoID ← unresolved memoID AND type = store.MemoRelationReference ← unresolved store.MemoRelationReference",
+          "principal": "unknown",
+          "transaction": "handle"
+        },
+        {
+          "table": "memo_relation",
+          "effect": "delete",
+          "at": "store/db/postgres/memo_attachment.go:170 (replaceMemoReferenceRelations)",
+          "filter": "memo_id = memoID ← unresolved memoID AND type = store.MemoRelationReference ← unresolved store.MemoRelationReference",
+          "principal": "unknown",
+          "transaction": "handle"
+        },
+        {
+          "table": "memo_relation",
+          "effect": "delete",
+          "at": "store/db/sqlite/memo_attachment.go:169 (replaceMemoReferenceRelations)",
+          "filter": "memo_id = memoID ← unresolved memoID AND type = store.MemoRelationReference ← unresolved store.MemoRelationReference",
+          "principal": "unknown"
+        }
+      ],
+      "principal": "not established",
+      "guards": 5,
+      "observed": false,
+      "notEstablished": [
+        "390 unresolved call(s)",
+        "17 filter(s) not fully read"
+      ]
+    },
+    {
+      "operation": "operation:memos.api.MemoService.CreateMemoShare",
+      "reads": [
+        "memo",
+        "memo_share",
+        "space_member",
+        "user"
+      ],
+      "creates": [
+        {
+          "table": "memo_share",
+          "effect": "insert",
+          "at": "store/db/mysql/memo_share.go:51 (createMySQLMemoShare)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)"
+        },
+        {
+          "table": "memo_share",
+          "effect": "insert",
+          "at": "store/db/postgres/memo_share.go:47 (createPostgresMemoShare)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)"
+        },
+        {
+          "table": "memo_share",
+          "effect": "insert",
+          "at": "store/db/sqlite/memo_share.go:49 (createSQLiteMemoShare)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)"
+        }
+      ],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 3,
+      "observed": false,
+      "notEstablished": [
+        "79 unresolved call(s)",
+        "6 filter(s) not fully read"
+      ]
+    },
+    {
+      "operation": "operation:memos.api.MemoService.DeleteMemo",
+      "reads": [
+        "attachment",
+        "memo",
+        "memo_relation",
+        "reaction",
+        "space",
+        "space_member",
+        "system_setting",
+        "user",
+        "user_setting"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [
+        {
+          "table": "attachment",
+          "effect": "delete",
+          "at": "store/db/mysql/user_delete.go:311 (deleteAttachmentsByIDsTx)",
+          "filter": "id in clause ← unresolved clause",
+          "principal": "unknown",
+          "transaction": "handle"
+        },
+        {
+          "table": "attachment",
+          "effect": "delete",
+          "at": "store/db/postgres/user_delete.go:307 (deleteAttachmentsByIDsTx)",
+          "filter": "id in clause ← unresolved clause",
+          "principal": "unknown",
+          "transaction": "handle"
+        },
+        {
+          "table": "attachment",
+          "effect": "delete",
+          "at": "store/db/sqlite/user_delete.go:305 (deleteAttachmentsByIDsTx)",
+          "filter": "id in clause ← unresolved clause",
+          "principal": "unknown",
+          "transaction": "handle"
+        },
+        {
+          "table": "memo",
+          "effect": "delete",
+          "at": "store/db/mysql/user_delete.go:372 (deleteMemosTx)",
+          "filter": "id in clause ← unresolved clause",
+          "principal": "unknown",
+          "transaction": "handle"
+        },
+        {
+          "table": "memo",
+          "effect": "delete",
+          "at": "store/db/postgres/user_delete.go:368 (deleteMemosTx)",
+          "filter": "id in clause ← unresolved clause",
+          "principal": "unknown",
+          "transaction": "handle"
+        },
+        {
+          "table": "memo",
+          "effect": "delete",
+          "at": "store/db/sqlite/user_delete.go:366 (deleteMemosTx)",
+          "filter": "id in clause ← unresolved clause",
+          "principal": "unknown",
+          "transaction": "handle"
+        },
+        {
+          "table": "memo_relation",
+          "effect": "delete",
+          "at": "store/db/mysql/user_delete.go:360 (deleteMemoRelationsTx)",
+          "filter": "(memo_id in memoClause ← unresolved memoClause OR related_memo_id in relatedClause ← unresolved relatedClause)",
+          "principal": "unknown",
+          "transaction": "handle"
+        },
+        {
+          "table": "memo_relation",
+          "effect": "delete",
+          "at": "store/db/postgres/user_delete.go:356 (deleteMemoRelationsTx)",
+          "filter": "(memo_id in memoClause ← unresolved memoClause OR related_memo_id in relatedClause ← unresolved relatedClause)",
+          "principal": "unknown",
+          "transaction": "handle"
+        },
+        {
+          "table": "memo_relation",
+          "effect": "delete",
+          "at": "store/db/sqlite/user_delete.go:354 (deleteMemoRelationsTx)",
+          "filter": "(memo_id in memoClause ← unresolved memoClause OR related_memo_id in relatedClause ← unresolved relatedClause)",
+          "principal": "unknown",
+          "transaction": "handle"
+        },
+        {
+          "table": "memo_share",
+          "effect": "delete",
+          "at": "store/db/mysql/space_delete.go:133 (deleteMySQLMemoSetShares)",
+          "filter": "memo_id in clause ← unresolved clause",
+          "principal": "unknown",
+          "transaction": "handle"
+        },
+        {
+          "table": "memo_share",
+          "effect": "delete",
+          "at": "store/db/postgres/space_delete.go:134 (deletePostgresMemoSetShares)",
+          "filter": "memo_id in clause ← unresolved clause",
+          "principal": "unknown",
+          "transaction": "handle"
+        },
+        {
+          "table": "memo_share",
+          "effect": "delete",
+          "at": "store/db/sqlite/space_delete.go:133 (deleteSQLiteMemoSetShares)",
+          "filter": "memo_id in clause ← unresolved clause",
+          "principal": "unknown",
+          "transaction": "handle"
+        },
+        {
+          "table": "reaction",
+          "effect": "delete",
+          "at": "store/db/mysql/user_delete.go:301 (deleteReactionsByMemoIDsTx)",
+          "filter": "memo_id in clause ← unresolved clause",
+          "principal": "unknown",
+          "transaction": "handle"
+        },
+        {
+          "table": "reaction",
+          "effect": "delete",
+          "at": "store/db/postgres/user_delete.go:297 (deleteReactionsByMemoIDsTx)",
+          "filter": "memo_id in clause ← unresolved clause",
+          "principal": "unknown",
+          "transaction": "handle"
+        },
+        {
+          "table": "reaction",
+          "effect": "delete",
+          "at": "store/db/sqlite/user_delete.go:295 (deleteReactionsByMemoIDsTx)",
+          "filter": "memo_id in clause ← unresolved clause",
+          "principal": "unknown",
+          "transaction": "handle"
+        }
+      ],
+      "principal": "not established",
+      "guards": 5,
+      "observed": false,
+      "notEstablished": [
+        "273 unresolved call(s)",
+        "15 filter(s) not fully read"
+      ]
+    },
+    {
+      "operation": "operation:memos.api.MemoService.DeleteMemoReaction",
+      "reads": [
+        "memo",
+        "reaction",
+        "space_member",
+        "user"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [
+        {
+          "table": "reaction",
+          "effect": "delete",
+          "at": "store/db/mysql/reaction.go:149 (DB.DeleteReaction)",
+          "filter": "id = *delete.ID ← unresolved *delete.ID [only when appended to where at line 140] AND memo_id = *delete.MemoID ← unresolved *delete.MemoID [only when appended to where at line 143]",
+          "principal": "unknown"
+        },
+        {
+          "table": "reaction",
+          "effect": "delete",
+          "at": "store/db/mysql/reaction.go:183 (DB.deleteReactionAsCreator)",
+          "filter": "id = *delete.ID ← unresolved *delete.ID",
+          "principal": "unknown",
+          "transaction": "opened-here"
+        },
+        {
+          "table": "reaction",
+          "effect": "delete",
+          "at": "store/db/postgres/reaction.go:148 (DB.DeleteReaction)",
+          "filter": "id = placeholder(len(args) + 1) ← unresolved placeholder(len(args) + 1) [only when appended to where at line 139] AND memo_id = placeholder(len(args) + 1) ← unresolved placeholder(len(args) + 1) [only when appended to where at line 142]",
+          "principal": "unknown"
+        },
+        {
+          "table": "reaction",
+          "effect": "delete",
+          "at": "store/db/postgres/reaction.go:182 (DB.deleteReactionAsCreator)",
+          "filter": "id = *delete.ID ← unresolved *delete.ID",
+          "principal": "unknown",
+          "transaction": "opened-here"
+        },
+        {
+          "table": "reaction",
+          "effect": "delete",
+          "at": "store/db/sqlite/reaction.go:146 (DB.DeleteReaction)",
+          "filter": "id = *delete.ID ← unresolved *delete.ID [only when appended to where at line 137] AND memo_id = *delete.MemoID ← unresolved *delete.MemoID [only when appended to where at line 140]",
+          "principal": "unknown"
+        },
+        {
+          "table": "reaction",
+          "effect": "delete",
+          "at": "store/db/sqlite/reaction.go:180 (DB.deleteReactionAsCreator)",
+          "filter": "id = *delete.ID ← unresolved *delete.ID",
+          "principal": "unknown",
+          "transaction": "opened-here"
+        }
+      ],
+      "principal": "not established",
+      "guards": 6,
+      "observed": false,
+      "notEstablished": [
+        "74 unresolved call(s)",
+        "6 filter(s) not fully read"
+      ]
+    },
+    {
+      "operation": "operation:memos.api.MemoService.DeleteMemoShare",
+      "reads": [
+        "memo",
+        "memo_share",
+        "space_member",
+        "user"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [
+        {
+          "table": "memo_share",
+          "effect": "delete",
+          "at": "store/db/mysql/memo_share.go:151 (DB.DeleteMemoShare)",
+          "filter": "memo_id = ? ← unresolved ? [only when appended to where at line 149]",
+          "principal": "unknown",
+          "transaction": "opened-here"
+        },
+        {
+          "table": "memo_share",
+          "effect": "delete",
+          "at": "store/db/mysql/memo_share.go:163 (DB.DeleteMemoShare)",
+          "filter": "memo_id = ? ← unresolved ? [only when appended to where at line 149]",
+          "principal": "unknown",
+          "transaction": "opened-here"
+        },
+        {
+          "table": "memo_share",
+          "effect": "delete",
+          "at": "store/db/postgres/memo_share.go:171 (DB.DeleteMemoShare)",
+          "filter": "memo_id = placeholder(len(args) + 1) ← unresolved placeholder(len(args) + 1) [only when appended to where at line 169]",
+          "principal": "unknown",
+          "transaction": "opened-here"
+        },
+        {
+          "table": "memo_share",
+          "effect": "delete",
+          "at": "store/db/postgres/memo_share.go:183 (DB.DeleteMemoShare)",
+          "filter": "memo_id = placeholder(len(args) + 1) ← unresolved placeholder(len(args) + 1) [only when appended to where at line 169]",
+          "principal": "unknown",
+          "transaction": "opened-here"
+        },
+        {
+          "table": "memo_share",
+          "effect": "delete",
+          "at": "store/db/sqlite/memo_share.go:173 (DB.DeleteMemoShare)",
+          "filter": "memo_id = ? ← unresolved ? [only when appended to where at line 171]",
+          "principal": "unknown",
+          "transaction": "opened-here"
+        },
+        {
+          "table": "memo_share",
+          "effect": "delete",
+          "at": "store/db/sqlite/memo_share.go:185 (DB.DeleteMemoShare)",
+          "filter": "memo_id = ? ← unresolved ? [only when appended to where at line 171]",
+          "principal": "unknown",
+          "transaction": "opened-here"
+        }
+      ],
+      "principal": "not established",
+      "guards": 3,
+      "observed": false,
+      "notEstablished": [
+        "69 unresolved call(s)",
+        "6 filter(s) not fully read"
+      ]
+    },
+    {
+      "operation": "operation:memos.api.MemoService.GetLinkMetadata",
+      "reads": [],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 1,
+      "observed": false,
+      "notEstablished": [
+        "17 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:memos.api.MemoService.GetMemo",
+      "reads": [
+        "attachment",
+        "memo",
+        "memo_relation",
+        "reaction",
+        "space",
+        "system_setting",
+        "user"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 3,
+      "observed": false,
+      "notEstablished": [
+        "136 unresolved call(s)",
+        "15 filter(s) not fully read"
+      ]
+    },
+    {
+      "operation": "operation:memos.api.MemoService.GetSharedMemo",
+      "reads": [
+        "attachment",
+        "memo",
+        "memo_share",
+        "reaction",
+        "space",
+        "system_setting",
+        "user"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 2,
+      "observed": false,
+      "notEstablished": [
+        "121 unresolved call(s)",
+        "12 filter(s) not fully read"
+      ]
+    },
+    {
+      "operation": "operation:memos.api.MemoService.ListMemoAttachments",
+      "reads": [
+        "attachment",
+        "memo",
+        "system_setting",
+        "user"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 3,
+      "observed": false,
+      "notEstablished": [
+        "86 unresolved call(s)",
+        "9 filter(s) not fully read"
+      ]
+    },
+    {
+      "operation": "operation:memos.api.MemoService.ListMemoComments",
+      "reads": [
+        "attachment",
+        "memo",
+        "memo_relation",
+        "reaction",
+        "space",
+        "system_setting",
+        "user"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 3,
+      "observed": false,
+      "notEstablished": [
+        "136 unresolved call(s)",
+        "15 filter(s) not fully read"
+      ]
+    },
+    {
+      "operation": "operation:memos.api.MemoService.ListMemoReactions",
+      "reads": [
+        "memo",
+        "reaction",
+        "system_setting",
+        "user"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 3,
+      "observed": false,
+      "notEstablished": [
+        "81 unresolved call(s)",
+        "6 filter(s) not fully read"
+      ]
+    },
+    {
+      "operation": "operation:memos.api.MemoService.ListMemoRelations",
+      "reads": [
+        "memo",
+        "memo_relation",
+        "system_setting",
+        "user"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 3,
+      "observed": false,
+      "notEstablished": [
+        "89 unresolved call(s)",
+        "9 filter(s) not fully read"
+      ]
+    },
+    {
+      "operation": "operation:memos.api.MemoService.ListMemoShares",
+      "reads": [
+        "memo",
+        "memo_share",
+        "space",
+        "space_member",
+        "user"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 3,
+      "observed": false,
+      "notEstablished": [
+        "83 unresolved call(s)",
+        "10 filter(s) not fully read"
+      ]
+    },
+    {
+      "operation": "operation:memos.api.MemoService.ListMemos",
+      "reads": [
+        "attachment",
+        "memo",
+        "memo_relation",
+        "reaction",
+        "space",
+        "space_member",
+        "system_setting",
+        "user"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 3,
+      "observed": false,
+      "notEstablished": [
+        "155 unresolved call(s)",
+        "16 filter(s) not fully read"
+      ]
+    },
+    {
+      "operation": "operation:memos.api.MemoService.SetMemoAttachments",
+      "reads": [
+        "attachment",
+        "memo",
+        "memo_relation",
+        "memo_share",
+        "reaction",
+        "space",
+        "space_member",
+        "system_setting",
+        "user",
+        "user_setting"
+      ],
+      "creates": [
+        {
+          "table": "memo",
+          "effect": "insert",
+          "at": "store/db/mysql/memo.go:61 (insertMySQLMemo)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)",
+          "transaction": "handle"
+        },
+        {
+          "table": "memo",
+          "effect": "insert",
+          "at": "store/db/postgres/memo.go:57 (insertPostgresMemo)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)",
+          "transaction": "handle"
+        },
+        {
+          "table": "memo",
+          "effect": "insert",
+          "at": "store/db/sqlite/memo.go:59 (insertSQLiteMemo)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)",
+          "transaction": "handle"
+        },
+        {
+          "table": "memo_relation",
+          "effect": "insert",
+          "at": "store/db/mysql/memo_attachment.go:164 (insertMySQLMemoCommentRelation)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)",
+          "transaction": "handle"
+        },
+        {
+          "table": "memo_relation",
+          "effect": "insert",
+          "at": "store/db/mysql/memo_attachment.go:180 (replaceMemoReferenceRelations)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)",
+          "transaction": "handle"
+        },
+        {
+          "table": "memo_relation",
+          "effect": "insert",
+          "at": "store/db/postgres/memo_attachment.go:162 (insertPostgresMemoCommentRelation)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)",
+          "transaction": "handle"
+        },
+        {
+          "table": "memo_relation",
+          "effect": "insert",
+          "at": "store/db/postgres/memo_attachment.go:177 (replaceMemoReferenceRelations)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)",
+          "transaction": "handle"
+        },
+        {
+          "table": "memo_relation",
+          "effect": "insert",
+          "at": "store/db/sqlite/memo_attachment.go:161 (insertSQLiteMemoCommentRelation)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)"
+        },
+        {
+          "table": "memo_relation",
+          "effect": "insert",
+          "at": "store/db/sqlite/memo_attachment.go:176 (replaceMemoReferenceRelations)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)"
+        }
+      ],
+      "changes": [
+        {
+          "table": "attachment",
+          "effect": "update",
+          "at": "store/db/mysql/memo_attachment.go:115 (DB.ApplyMemoMutation)",
+          "filter": "id = binding.ID ← unresolved binding.ID",
+          "principal": "unknown",
+          "transaction": "opened-here"
+        },
+        {
+          "table": "attachment",
+          "effect": "update",
+          "at": "store/db/postgres/memo_attachment.go:113 (DB.ApplyMemoMutation)",
+          "filter": "id = binding.ID ← unresolved binding.ID",
+          "principal": "unknown",
+          "transaction": "opened-here"
+        },
+        {
+          "table": "attachment",
+          "effect": "update",
+          "at": "store/db/sqlite/memo_attachment.go:111 (DB.ApplyMemoMutation)",
+          "filter": "id = binding.ID ← unresolved binding.ID",
+          "principal": "unknown"
+        },
+        {
+          "table": "memo",
+          "effect": "update",
+          "at": "store/db/mysql/memo_attachment.go:232 (applyMemoUpdate)",
+          "filter": "id = ? ← unresolved ?",
+          "principal": "unknown"
+        },
+        {
+          "table": "memo",
+          "effect": "update",
+          "at": "store/db/postgres/memo_attachment.go:235 (applyMemoUpdate)",
+          "filter": "id = placeholder(len(args) ) ← unresolved placeholder(len(args) )",
+          "principal": "unknown"
+        },
+        {
+          "table": "memo",
+          "effect": "update",
+          "at": "store/db/sqlite/memo_attachment.go:230 (applyMemoUpdate)",
+          "filter": "id = ? ← unresolved ?",
+          "principal": "unknown"
+        }
+      ],
+      "deletes": [
+        {
+          "table": "attachment",
+          "effect": "delete",
+          "at": "store/db/mysql/memo_attachment.go:120 (DB.ApplyMemoMutation)",
+          "filter": "id = attachment.ID ← unresolved attachment.ID AND memo_id = mutation.MemoID ← unresolved mutation.MemoID",
+          "principal": "unknown",
+          "transaction": "opened-here"
+        },
+        {
+          "table": "attachment",
+          "effect": "delete",
+          "at": "store/db/postgres/memo_attachment.go:118 (DB.ApplyMemoMutation)",
+          "filter": "id = attachment.ID ← unresolved attachment.ID AND memo_id = mutation.MemoID ← unresolved mutation.MemoID",
+          "principal": "unknown",
+          "transaction": "opened-here"
+        },
+        {
+          "table": "attachment",
+          "effect": "delete",
+          "at": "store/db/sqlite/memo_attachment.go:116 (DB.ApplyMemoMutation)",
+          "filter": "id = attachment.ID ← unresolved attachment.ID AND memo_id = mutation.MemoID ← unresolved mutation.MemoID",
+          "principal": "unknown"
+        },
+        {
+          "table": "memo_relation",
+          "effect": "delete",
+          "at": "store/db/mysql/memo_attachment.go:172 (replaceMemoReferenceRelations)",
+          "filter": "memo_id = memoID ← unresolved memoID AND type = store.MemoRelationReference ← unresolved store.MemoRelationReference",
+          "principal": "unknown",
+          "transaction": "handle"
+        },
+        {
+          "table": "memo_relation",
+          "effect": "delete",
+          "at": "store/db/postgres/memo_attachment.go:170 (replaceMemoReferenceRelations)",
+          "filter": "memo_id = memoID ← unresolved memoID AND type = store.MemoRelationReference ← unresolved store.MemoRelationReference",
+          "principal": "unknown",
+          "transaction": "handle"
+        },
+        {
+          "table": "memo_relation",
+          "effect": "delete",
+          "at": "store/db/sqlite/memo_attachment.go:169 (replaceMemoReferenceRelations)",
+          "filter": "memo_id = memoID ← unresolved memoID AND type = store.MemoRelationReference ← unresolved store.MemoRelationReference",
+          "principal": "unknown"
+        }
+      ],
+      "principal": "not established",
+      "guards": 7,
+      "observed": false,
+      "notEstablished": [
+        "355 unresolved call(s)",
+        "15 filter(s) not fully read"
+      ]
+    },
+    {
+      "operation": "operation:memos.api.MemoService.SetMemoRelations",
+      "reads": [
+        "attachment",
+        "memo",
+        "memo_relation",
+        "memo_share",
+        "reaction",
+        "space",
+        "space_member",
+        "system_setting",
+        "user",
+        "user_setting"
+      ],
+      "creates": [
+        {
+          "table": "memo",
+          "effect": "insert",
+          "at": "store/db/mysql/memo.go:61 (insertMySQLMemo)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)",
+          "transaction": "handle"
+        },
+        {
+          "table": "memo",
+          "effect": "insert",
+          "at": "store/db/postgres/memo.go:57 (insertPostgresMemo)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)",
+          "transaction": "handle"
+        },
+        {
+          "table": "memo",
+          "effect": "insert",
+          "at": "store/db/sqlite/memo.go:59 (insertSQLiteMemo)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)",
+          "transaction": "handle"
+        },
+        {
+          "table": "memo_relation",
+          "effect": "insert",
+          "at": "store/db/mysql/memo_attachment.go:164 (insertMySQLMemoCommentRelation)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)",
+          "transaction": "handle"
+        },
+        {
+          "table": "memo_relation",
+          "effect": "insert",
+          "at": "store/db/mysql/memo_attachment.go:180 (replaceMemoReferenceRelations)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)",
+          "transaction": "handle"
+        },
+        {
+          "table": "memo_relation",
+          "effect": "insert",
+          "at": "store/db/postgres/memo_attachment.go:162 (insertPostgresMemoCommentRelation)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)",
+          "transaction": "handle"
+        },
+        {
+          "table": "memo_relation",
+          "effect": "insert",
+          "at": "store/db/postgres/memo_attachment.go:177 (replaceMemoReferenceRelations)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)",
+          "transaction": "handle"
+        },
+        {
+          "table": "memo_relation",
+          "effect": "insert",
+          "at": "store/db/sqlite/memo_attachment.go:161 (insertSQLiteMemoCommentRelation)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)"
+        },
+        {
+          "table": "memo_relation",
+          "effect": "insert",
+          "at": "store/db/sqlite/memo_attachment.go:176 (replaceMemoReferenceRelations)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)"
+        }
+      ],
+      "changes": [
+        {
+          "table": "attachment",
+          "effect": "update",
+          "at": "store/db/mysql/memo_attachment.go:115 (DB.ApplyMemoMutation)",
+          "filter": "id = binding.ID ← unresolved binding.ID",
+          "principal": "unknown",
+          "transaction": "opened-here"
+        },
+        {
+          "table": "attachment",
+          "effect": "update",
+          "at": "store/db/postgres/memo_attachment.go:113 (DB.ApplyMemoMutation)",
+          "filter": "id = binding.ID ← unresolved binding.ID",
+          "principal": "unknown",
+          "transaction": "opened-here"
+        },
+        {
+          "table": "attachment",
+          "effect": "update",
+          "at": "store/db/sqlite/memo_attachment.go:111 (DB.ApplyMemoMutation)",
+          "filter": "id = binding.ID ← unresolved binding.ID",
+          "principal": "unknown"
+        },
+        {
+          "table": "memo",
+          "effect": "update",
+          "at": "store/db/mysql/memo_attachment.go:232 (applyMemoUpdate)",
+          "filter": "id = ? ← unresolved ?",
+          "principal": "unknown"
+        },
+        {
+          "table": "memo",
+          "effect": "update",
+          "at": "store/db/postgres/memo_attachment.go:235 (applyMemoUpdate)",
+          "filter": "id = placeholder(len(args) ) ← unresolved placeholder(len(args) )",
+          "principal": "unknown"
+        },
+        {
+          "table": "memo",
+          "effect": "update",
+          "at": "store/db/sqlite/memo_attachment.go:230 (applyMemoUpdate)",
+          "filter": "id = ? ← unresolved ?",
+          "principal": "unknown"
+        }
+      ],
+      "deletes": [
+        {
+          "table": "attachment",
+          "effect": "delete",
+          "at": "store/db/mysql/memo_attachment.go:120 (DB.ApplyMemoMutation)",
+          "filter": "id = attachment.ID ← unresolved attachment.ID AND memo_id = mutation.MemoID ← unresolved mutation.MemoID",
+          "principal": "unknown",
+          "transaction": "opened-here"
+        },
+        {
+          "table": "attachment",
+          "effect": "delete",
+          "at": "store/db/postgres/memo_attachment.go:118 (DB.ApplyMemoMutation)",
+          "filter": "id = attachment.ID ← unresolved attachment.ID AND memo_id = mutation.MemoID ← unresolved mutation.MemoID",
+          "principal": "unknown",
+          "transaction": "opened-here"
+        },
+        {
+          "table": "attachment",
+          "effect": "delete",
+          "at": "store/db/sqlite/memo_attachment.go:116 (DB.ApplyMemoMutation)",
+          "filter": "id = attachment.ID ← unresolved attachment.ID AND memo_id = mutation.MemoID ← unresolved mutation.MemoID",
+          "principal": "unknown"
+        },
+        {
+          "table": "memo_relation",
+          "effect": "delete",
+          "at": "store/db/mysql/memo_attachment.go:172 (replaceMemoReferenceRelations)",
+          "filter": "memo_id = memoID ← unresolved memoID AND type = store.MemoRelationReference ← unresolved store.MemoRelationReference",
+          "principal": "unknown",
+          "transaction": "handle"
+        },
+        {
+          "table": "memo_relation",
+          "effect": "delete",
+          "at": "store/db/postgres/memo_attachment.go:170 (replaceMemoReferenceRelations)",
+          "filter": "memo_id = memoID ← unresolved memoID AND type = store.MemoRelationReference ← unresolved store.MemoRelationReference",
+          "principal": "unknown",
+          "transaction": "handle"
+        },
+        {
+          "table": "memo_relation",
+          "effect": "delete",
+          "at": "store/db/sqlite/memo_attachment.go:169 (replaceMemoReferenceRelations)",
+          "filter": "memo_id = memoID ← unresolved memoID AND type = store.MemoRelationReference ← unresolved store.MemoRelationReference",
+          "principal": "unknown"
+        }
+      ],
+      "principal": "not established",
+      "guards": 8,
+      "observed": false,
+      "notEstablished": [
+        "316 unresolved call(s)",
+        "15 filter(s) not fully read"
+      ]
+    },
+    {
+      "operation": "operation:memos.api.MemoService.UpdateMemo",
+      "reads": [
+        "attachment",
+        "inbox",
+        "memo",
+        "memo_relation",
+        "memo_share",
+        "reaction",
+        "space",
+        "space_member",
+        "system_setting",
+        "user",
+        "user_setting"
+      ],
+      "creates": [
+        {
+          "table": "inbox",
+          "effect": "insert",
+          "at": "store/db/mysql/inbox.go:29 (DB.CreateInbox)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)"
+        },
+        {
+          "table": "inbox",
+          "effect": "insert",
+          "at": "store/db/postgres/inbox.go:27 (DB.CreateInbox)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)"
+        },
+        {
+          "table": "inbox",
+          "effect": "insert",
+          "at": "store/db/sqlite/inbox.go:29 (DB.CreateInbox)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)"
+        },
+        {
+          "table": "memo",
+          "effect": "insert",
+          "at": "store/db/mysql/memo.go:61 (insertMySQLMemo)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)",
+          "transaction": "handle"
+        },
+        {
+          "table": "memo",
+          "effect": "insert",
+          "at": "store/db/postgres/memo.go:57 (insertPostgresMemo)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)",
+          "transaction": "handle"
+        },
+        {
+          "table": "memo",
+          "effect": "insert",
+          "at": "store/db/sqlite/memo.go:59 (insertSQLiteMemo)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)",
+          "transaction": "handle"
+        },
+        {
+          "table": "memo_relation",
+          "effect": "insert",
+          "at": "store/db/mysql/memo_attachment.go:164 (insertMySQLMemoCommentRelation)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)",
+          "transaction": "handle"
+        },
+        {
+          "table": "memo_relation",
+          "effect": "insert",
+          "at": "store/db/mysql/memo_attachment.go:180 (replaceMemoReferenceRelations)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)",
+          "transaction": "handle"
+        },
+        {
+          "table": "memo_relation",
+          "effect": "insert",
+          "at": "store/db/postgres/memo_attachment.go:162 (insertPostgresMemoCommentRelation)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)",
+          "transaction": "handle"
+        },
+        {
+          "table": "memo_relation",
+          "effect": "insert",
+          "at": "store/db/postgres/memo_attachment.go:177 (replaceMemoReferenceRelations)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)",
+          "transaction": "handle"
+        },
+        {
+          "table": "memo_relation",
+          "effect": "insert",
+          "at": "store/db/sqlite/memo_attachment.go:161 (insertSQLiteMemoCommentRelation)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)"
+        },
+        {
+          "table": "memo_relation",
+          "effect": "insert",
+          "at": "store/db/sqlite/memo_attachment.go:176 (replaceMemoReferenceRelations)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)"
+        }
+      ],
+      "changes": [
+        {
+          "table": "attachment",
+          "effect": "update",
+          "at": "store/db/mysql/memo_attachment.go:115 (DB.ApplyMemoMutation)",
+          "filter": "id = binding.ID ← unresolved binding.ID",
+          "principal": "unknown",
+          "transaction": "opened-here"
+        },
+        {
+          "table": "attachment",
+          "effect": "update",
+          "at": "store/db/postgres/memo_attachment.go:113 (DB.ApplyMemoMutation)",
+          "filter": "id = binding.ID ← unresolved binding.ID",
+          "principal": "unknown",
+          "transaction": "opened-here"
+        },
+        {
+          "table": "attachment",
+          "effect": "update",
+          "at": "store/db/sqlite/memo_attachment.go:111 (DB.ApplyMemoMutation)",
+          "filter": "id = binding.ID ← unresolved binding.ID",
+          "principal": "unknown"
+        },
+        {
+          "table": "memo",
+          "effect": "update",
+          "at": "store/db/mysql/memo_attachment.go:232 (applyMemoUpdate)",
+          "filter": "id = ? ← unresolved ?",
+          "principal": "unknown"
+        },
+        {
+          "table": "memo",
+          "effect": "update",
+          "at": "store/db/postgres/memo_attachment.go:235 (applyMemoUpdate)",
+          "filter": "id = placeholder(len(args) ) ← unresolved placeholder(len(args) )",
+          "principal": "unknown"
+        },
+        {
+          "table": "memo",
+          "effect": "update",
+          "at": "store/db/sqlite/memo_attachment.go:230 (applyMemoUpdate)",
+          "filter": "id = ? ← unresolved ?",
+          "principal": "unknown"
+        }
+      ],
+      "deletes": [
+        {
+          "table": "attachment",
+          "effect": "delete",
+          "at": "store/db/mysql/memo_attachment.go:120 (DB.ApplyMemoMutation)",
+          "filter": "id = attachment.ID ← unresolved attachment.ID AND memo_id = mutation.MemoID ← unresolved mutation.MemoID",
+          "principal": "unknown",
+          "transaction": "opened-here"
+        },
+        {
+          "table": "attachment",
+          "effect": "delete",
+          "at": "store/db/postgres/memo_attachment.go:118 (DB.ApplyMemoMutation)",
+          "filter": "id = attachment.ID ← unresolved attachment.ID AND memo_id = mutation.MemoID ← unresolved mutation.MemoID",
+          "principal": "unknown",
+          "transaction": "opened-here"
+        },
+        {
+          "table": "attachment",
+          "effect": "delete",
+          "at": "store/db/sqlite/memo_attachment.go:116 (DB.ApplyMemoMutation)",
+          "filter": "id = attachment.ID ← unresolved attachment.ID AND memo_id = mutation.MemoID ← unresolved mutation.MemoID",
+          "principal": "unknown"
+        },
+        {
+          "table": "memo_relation",
+          "effect": "delete",
+          "at": "store/db/mysql/memo_attachment.go:172 (replaceMemoReferenceRelations)",
+          "filter": "memo_id = memoID ← unresolved memoID AND type = store.MemoRelationReference ← unresolved store.MemoRelationReference",
+          "principal": "unknown",
+          "transaction": "handle"
+        },
+        {
+          "table": "memo_relation",
+          "effect": "delete",
+          "at": "store/db/postgres/memo_attachment.go:170 (replaceMemoReferenceRelations)",
+          "filter": "memo_id = memoID ← unresolved memoID AND type = store.MemoRelationReference ← unresolved store.MemoRelationReference",
+          "principal": "unknown",
+          "transaction": "handle"
+        },
+        {
+          "table": "memo_relation",
+          "effect": "delete",
+          "at": "store/db/sqlite/memo_attachment.go:169 (replaceMemoReferenceRelations)",
+          "filter": "memo_id = memoID ← unresolved memoID AND type = store.MemoRelationReference ← unresolved store.MemoRelationReference",
+          "principal": "unknown"
+        }
+      ],
+      "principal": "not established",
+      "guards": 9,
+      "observed": false,
+      "notEstablished": [
+        "410 unresolved call(s)",
+        "17 filter(s) not fully read"
+      ]
+    },
+    {
+      "operation": "operation:memos.api.MemoService.UpsertMemoReaction",
+      "reads": [
+        "memo",
+        "reaction",
+        "space_member",
+        "system_setting",
+        "user"
+      ],
+      "creates": [
+        {
+          "table": "reaction",
+          "effect": "insert",
+          "at": "store/db/mysql/reaction.go:29 (DB.UpsertReaction)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)",
+          "transaction": "opened-here"
+        },
+        {
+          "table": "reaction",
+          "effect": "insert",
+          "at": "store/db/postgres/reaction.go:40 (upsertPostgresReaction)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)"
+        },
+        {
+          "table": "reaction",
+          "effect": "insert",
+          "at": "store/db/sqlite/reaction.go:40 (upsertSQLiteReaction)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)"
+        }
+      ],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 5,
+      "observed": false,
+      "notEstablished": [
+        "108 unresolved call(s)",
+        "6 filter(s) not fully read"
+      ]
+    },
+    {
+      "operation": "operation:memos.api.SpaceService.AcceptSpaceInvitation",
+      "reads": [
+        "inbox",
+        "space",
+        "space_member",
+        "user"
+      ],
+      "creates": [],
+      "changes": [
+        {
+          "table": "inbox",
+          "effect": "update",
+          "at": "store/db/mysql/inbox.go:130 (DB.UpdateInbox)",
+          "filter": "id = ? ← unresolved ?",
+          "principal": "unknown"
+        },
+        {
+          "table": "inbox",
+          "effect": "update",
+          "at": "store/db/postgres/inbox.go:121 (DB.UpdateInbox)",
+          "filter": "id = $2 ← unresolved $2",
+          "principal": "unknown"
+        },
+        {
+          "table": "inbox",
+          "effect": "update",
+          "at": "store/db/sqlite/inbox.go:111 (DB.UpdateInbox)",
+          "filter": "id = ? ← unresolved ?",
+          "principal": "unknown"
+        },
+        {
+          "table": "space_member",
+          "effect": "update",
+          "at": "store/db/mysql/space.go:282 (DB.AcceptSpaceInvitation)",
+          "filter": "space_id = accept.SpaceID ← unresolved accept.SpaceID AND user_id = accept.UserID ← unresolved accept.UserID AND status = store.SpaceMemberStatusInvited ← unresolved store.SpaceMemberStatusInvited AND role in ('ADMIN', 'USER') ← unresolved ('ADMIN', 'USER')",
+          "principal": "unknown",
+          "transaction": "opened-here"
+        },
+        {
+          "table": "space_member",
+          "effect": "update",
+          "at": "store/db/postgres/space.go:325 (DB.AcceptSpaceInvitation)",
+          "filter": "space_id = accept.SpaceID ← unresolved accept.SpaceID AND user_id = accept.UserID ← unresolved accept.UserID AND status = store.SpaceMemberStatusInvited ← unresolved store.SpaceMemberStatusInvited AND role in ('ADMIN', 'USER') ← unresolved ('ADMIN', 'USER')",
+          "principal": "unknown",
+          "transaction": "opened-here"
+        },
+        {
+          "table": "space_member",
+          "effect": "update",
+          "at": "store/db/sqlite/space.go:302 (DB.AcceptSpaceInvitation)",
+          "filter": "space_id = accept.SpaceID ← unresolved accept.SpaceID AND user_id = accept.UserID ← unresolved accept.UserID AND status = store.SpaceMemberStatusInvited ← unresolved store.SpaceMemberStatusInvited AND role in ('ADMIN', 'USER') ← unresolved ('ADMIN', 'USER')",
+          "principal": "unknown",
+          "transaction": "opened-here"
+        }
+      ],
+      "deletes": [],
+      "principal": "not established",
+      "guards": 2,
+      "observed": false,
+      "notEstablished": [
+        "111 unresolved call(s)",
+        "13 filter(s) not fully read"
+      ]
+    },
+    {
+      "operation": "operation:memos.api.SpaceService.CreateSpace",
+      "reads": [
+        "space",
+        "user"
+      ],
+      "creates": [
+        {
+          "table": "space",
+          "effect": "insert",
+          "at": "store/db/mysql/space.go:39 (DB.CreateSpace)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)",
+          "transaction": "opened-here"
+        },
+        {
+          "table": "space",
+          "effect": "insert",
+          "at": "store/db/postgres/space.go:40 (DB.CreateSpace)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)",
+          "transaction": "opened-here"
+        },
+        {
+          "table": "space",
+          "effect": "insert",
+          "at": "store/db/sqlite/space.go:39 (DB.CreateSpace)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)",
+          "transaction": "opened-here"
+        },
+        {
+          "table": "space_member",
+          "effect": "insert",
+          "at": "store/db/mysql/space.go:51 (DB.CreateSpace)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)",
+          "transaction": "opened-here"
+        },
+        {
+          "table": "space_member",
+          "effect": "insert",
+          "at": "store/db/postgres/space.go:51 (DB.CreateSpace)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)",
+          "transaction": "opened-here"
+        },
+        {
+          "table": "space_member",
+          "effect": "insert",
+          "at": "store/db/sqlite/space.go:52 (DB.CreateSpace)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)",
+          "transaction": "opened-here"
+        }
+      ],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 1,
+      "observed": false,
+      "notEstablished": [
+        "45 unresolved call(s)",
+        "3 filter(s) not fully read"
+      ]
+    },
+    {
+      "operation": "operation:memos.api.SpaceService.CreateSpaceInvitation",
+      "reads": [
+        "inbox",
+        "space",
+        "space_member",
+        "user"
+      ],
+      "creates": [
+        {
+          "table": "inbox",
+          "effect": "insert",
+          "at": "store/db/mysql/inbox.go:29 (DB.CreateInbox)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)"
+        },
+        {
+          "table": "inbox",
+          "effect": "insert",
+          "at": "store/db/postgres/inbox.go:27 (DB.CreateInbox)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)"
+        },
+        {
+          "table": "inbox",
+          "effect": "insert",
+          "at": "store/db/sqlite/inbox.go:29 (DB.CreateInbox)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)"
+        },
+        {
+          "table": "space_member",
+          "effect": "insert",
+          "at": "store/db/mysql/space.go:172 (DB.CreateSpaceInvitation)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)",
+          "transaction": "opened-here"
+        },
+        {
+          "table": "space_member",
+          "effect": "insert",
+          "at": "store/db/postgres/space.go:207 (DB.CreateSpaceInvitation)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)",
+          "transaction": "opened-here"
+        },
+        {
+          "table": "space_member",
+          "effect": "insert",
+          "at": "store/db/sqlite/space.go:193 (DB.CreateSpaceInvitation)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)",
+          "transaction": "opened-here"
+        }
+      ],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 2,
+      "observed": false,
+      "notEstablished": [
+        "89 unresolved call(s)",
+        "8 filter(s) not fully read"
+      ]
+    },
+    {
+      "operation": "operation:memos.api.SpaceService.DeclineSpaceInvitation",
+      "reads": [
+        "inbox",
+        "space",
+        "space_member",
+        "user"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [
+        {
+          "table": "inbox",
+          "effect": "delete",
+          "at": "store/db/mysql/inbox.go:142 (DB.DeleteInbox)",
+          "filter": "id = delete.ID ← unresolved delete.ID",
+          "principal": "unknown"
+        },
+        {
+          "table": "inbox",
+          "effect": "delete",
+          "at": "store/db/postgres/inbox.go:143 (DB.DeleteInbox)",
+          "filter": "id = delete.ID ← unresolved delete.ID",
+          "principal": "unknown"
+        },
+        {
+          "table": "inbox",
+          "effect": "delete",
+          "at": "store/db/sqlite/inbox.go:133 (DB.DeleteInbox)",
+          "filter": "id = delete.ID ← unresolved delete.ID",
+          "principal": "unknown"
+        },
+        {
+          "table": "space_member",
+          "effect": "delete",
+          "at": "store/db/mysql/space.go:316 (DB.DeclineSpaceInvitation)",
+          "filter": "space_id = decline.SpaceID ← unresolved decline.SpaceID AND user_id = decline.UserID ← unresolved decline.UserID AND status = store.SpaceMemberStatusInvited ← unresolved store.SpaceMemberStatusInvited",
+          "principal": "unknown",
+          "transaction": "opened-here"
+        },
+        {
+          "table": "space_member",
+          "effect": "delete",
+          "at": "store/db/postgres/space.go:352 (DB.DeclineSpaceInvitation)",
+          "filter": "space_id = decline.SpaceID ← unresolved decline.SpaceID AND user_id = decline.UserID ← unresolved decline.UserID AND status = store.SpaceMemberStatusInvited ← unresolved store.SpaceMemberStatusInvited",
+          "principal": "unknown",
+          "transaction": "opened-here"
+        },
+        {
+          "table": "space_member",
+          "effect": "delete",
+          "at": "store/db/sqlite/space.go:329 (DB.DeclineSpaceInvitation)",
+          "filter": "space_id = decline.SpaceID ← unresolved decline.SpaceID AND user_id = decline.UserID ← unresolved decline.UserID AND status = store.SpaceMemberStatusInvited ← unresolved store.SpaceMemberStatusInvited",
+          "principal": "unknown",
+          "transaction": "opened-here"
+        }
+      ],
+      "principal": "not established",
+      "guards": 2,
+      "observed": false,
+      "notEstablished": [
+        "110 unresolved call(s)",
+        "13 filter(s) not fully read"
+      ]
+    },
+    {
+      "operation": "operation:memos.api.SpaceService.DeleteSpace",
+      "reads": [
+        "attachment",
+        "memo",
+        "space",
+        "space_member",
+        "system_setting",
+        "user"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [
+        {
+          "table": "attachment",
+          "effect": "delete",
+          "at": "store/db/mysql/user_delete.go:311 (deleteAttachmentsByIDsTx)",
+          "filter": "id in clause ← unresolved clause",
+          "principal": "unknown",
+          "transaction": "handle"
+        },
+        {
+          "table": "attachment",
+          "effect": "delete",
+          "at": "store/db/postgres/user_delete.go:307 (deleteAttachmentsByIDsTx)",
+          "filter": "id in clause ← unresolved clause",
+          "principal": "unknown",
+          "transaction": "handle"
+        },
+        {
+          "table": "attachment",
+          "effect": "delete",
+          "at": "store/db/sqlite/user_delete.go:305 (deleteAttachmentsByIDsTx)",
+          "filter": "id in clause ← unresolved clause",
+          "principal": "unknown",
+          "transaction": "handle"
+        },
+        {
+          "table": "memo",
+          "effect": "delete",
+          "at": "store/db/mysql/user_delete.go:372 (deleteMemosTx)",
+          "filter": "id in clause ← unresolved clause",
+          "principal": "unknown",
+          "transaction": "handle"
+        },
+        {
+          "table": "memo",
+          "effect": "delete",
+          "at": "store/db/postgres/user_delete.go:368 (deleteMemosTx)",
+          "filter": "id in clause ← unresolved clause",
+          "principal": "unknown",
+          "transaction": "handle"
+        },
+        {
+          "table": "memo",
+          "effect": "delete",
+          "at": "store/db/sqlite/user_delete.go:366 (deleteMemosTx)",
+          "filter": "id in clause ← unresolved clause",
+          "principal": "unknown",
+          "transaction": "handle"
+        },
+        {
+          "table": "memo_relation",
+          "effect": "delete",
+          "at": "store/db/mysql/user_delete.go:360 (deleteMemoRelationsTx)",
+          "filter": "(memo_id in memoClause ← unresolved memoClause OR related_memo_id in relatedClause ← unresolved relatedClause)",
+          "principal": "unknown",
+          "transaction": "handle"
+        },
+        {
+          "table": "memo_relation",
+          "effect": "delete",
+          "at": "store/db/postgres/user_delete.go:356 (deleteMemoRelationsTx)",
+          "filter": "(memo_id in memoClause ← unresolved memoClause OR related_memo_id in relatedClause ← unresolved relatedClause)",
+          "principal": "unknown",
+          "transaction": "handle"
+        },
+        {
+          "table": "memo_relation",
+          "effect": "delete",
+          "at": "store/db/sqlite/user_delete.go:354 (deleteMemoRelationsTx)",
+          "filter": "(memo_id in memoClause ← unresolved memoClause OR related_memo_id in relatedClause ← unresolved relatedClause)",
+          "principal": "unknown",
+          "transaction": "handle"
+        },
+        {
+          "table": "memo_share",
+          "effect": "delete",
+          "at": "store/db/mysql/space_delete.go:133 (deleteMySQLMemoSetShares)",
+          "filter": "memo_id in clause ← unresolved clause",
+          "principal": "unknown",
+          "transaction": "handle"
+        },
+        {
+          "table": "memo_share",
+          "effect": "delete",
+          "at": "store/db/postgres/space_delete.go:134 (deletePostgresMemoSetShares)",
+          "filter": "memo_id in clause ← unresolved clause",
+          "principal": "unknown",
+          "transaction": "handle"
+        },
+        {
+          "table": "memo_share",
+          "effect": "delete",
+          "at": "store/db/sqlite/space_delete.go:133 (deleteSQLiteMemoSetShares)",
+          "filter": "memo_id in clause ← unresolved clause",
+          "principal": "unknown",
+          "transaction": "handle"
+        },
+        {
+          "table": "reaction",
+          "effect": "delete",
+          "at": "store/db/mysql/user_delete.go:301 (deleteReactionsByMemoIDsTx)",
+          "filter": "memo_id in clause ← unresolved clause",
+          "principal": "unknown",
+          "transaction": "handle"
+        },
+        {
+          "table": "reaction",
+          "effect": "delete",
+          "at": "store/db/postgres/user_delete.go:297 (deleteReactionsByMemoIDsTx)",
+          "filter": "memo_id in clause ← unresolved clause",
+          "principal": "unknown",
+          "transaction": "handle"
+        },
+        {
+          "table": "reaction",
+          "effect": "delete",
+          "at": "store/db/sqlite/user_delete.go:295 (deleteReactionsByMemoIDsTx)",
+          "filter": "memo_id in clause ← unresolved clause",
+          "principal": "unknown",
+          "transaction": "handle"
+        },
+        {
+          "table": "space",
+          "effect": "delete",
+          "at": "store/db/mysql/space_delete.go:35 (DB.DeleteSpace)",
+          "filter": "id = delete.ID ← unresolved delete.ID",
+          "principal": "unknown",
+          "transaction": "opened-here"
+        },
+        {
+          "table": "space",
+          "effect": "delete",
+          "at": "store/db/postgres/space_delete.go:35 (DB.DeleteSpace)",
+          "filter": "id = delete.ID ← unresolved delete.ID",
+          "principal": "unknown",
+          "transaction": "opened-here"
+        },
+        {
+          "table": "space",
+          "effect": "delete",
+          "at": "store/db/sqlite/space_delete.go:35 (DB.DeleteSpace)",
+          "filter": "id = delete.ID ← unresolved delete.ID",
+          "principal": "unknown",
+          "transaction": "opened-here"
+        },
+        {
+          "table": "space_member",
+          "effect": "delete",
+          "at": "store/db/mysql/space_delete.go:32 (DB.DeleteSpace)",
+          "filter": "space_id = delete.ID ← unresolved delete.ID",
+          "principal": "unknown",
+          "transaction": "opened-here"
+        },
+        {
+          "table": "space_member",
+          "effect": "delete",
+          "at": "store/db/postgres/space_delete.go:32 (DB.DeleteSpace)",
+          "filter": "space_id = delete.ID ← unresolved delete.ID",
+          "principal": "unknown",
+          "transaction": "opened-here"
+        },
+        {
+          "table": "space_member",
+          "effect": "delete",
+          "at": "store/db/sqlite/space_delete.go:32 (DB.DeleteSpace)",
+          "filter": "space_id = delete.ID ← unresolved delete.ID",
+          "principal": "unknown",
+          "transaction": "opened-here"
+        }
+      ],
+      "principal": "not established",
+      "guards": 2,
+      "observed": false,
+      "notEstablished": [
+        "179 unresolved call(s)",
+        "7 filter(s) not fully read"
+      ]
+    },
+    {
+      "operation": "operation:memos.api.SpaceService.DeleteSpaceInvitation",
+      "reads": [
+        "inbox",
+        "space",
+        "space_member",
+        "user"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [
+        {
+          "table": "inbox",
+          "effect": "delete",
+          "at": "store/db/mysql/inbox.go:142 (DB.DeleteInbox)",
+          "filter": "id = delete.ID ← unresolved delete.ID",
+          "principal": "unknown"
+        },
+        {
+          "table": "inbox",
+          "effect": "delete",
+          "at": "store/db/postgres/inbox.go:143 (DB.DeleteInbox)",
+          "filter": "id = delete.ID ← unresolved delete.ID",
+          "principal": "unknown"
+        },
+        {
+          "table": "inbox",
+          "effect": "delete",
+          "at": "store/db/sqlite/inbox.go:133 (DB.DeleteInbox)",
+          "filter": "id = delete.ID ← unresolved delete.ID",
+          "principal": "unknown"
+        },
+        {
+          "table": "space_member",
+          "effect": "delete",
+          "at": "store/db/mysql/space.go:339 (DB.RevokeSpaceInvitation)",
+          "filter": "space_id = revoke.SpaceID ← unresolved revoke.SpaceID AND user_id = revoke.UserID ← unresolved revoke.UserID AND status = store.SpaceMemberStatusInvited ← unresolved store.SpaceMemberStatusInvited",
+          "principal": "unknown",
+          "transaction": "opened-here"
+        },
+        {
+          "table": "space_member",
+          "effect": "delete",
+          "at": "store/db/postgres/space.go:375 (DB.RevokeSpaceInvitation)",
+          "filter": "space_id = revoke.SpaceID ← unresolved revoke.SpaceID AND user_id = revoke.UserID ← unresolved revoke.UserID AND status = store.SpaceMemberStatusInvited ← unresolved store.SpaceMemberStatusInvited",
+          "principal": "unknown",
+          "transaction": "opened-here"
+        },
+        {
+          "table": "space_member",
+          "effect": "delete",
+          "at": "store/db/sqlite/space.go:352 (DB.RevokeSpaceInvitation)",
+          "filter": "space_id = revoke.SpaceID ← unresolved revoke.SpaceID AND user_id = revoke.UserID ← unresolved revoke.UserID AND status = store.SpaceMemberStatusInvited ← unresolved store.SpaceMemberStatusInvited",
+          "principal": "unknown",
+          "transaction": "opened-here"
+        }
+      ],
+      "principal": "not established",
+      "guards": 2,
+      "observed": false,
+      "notEstablished": [
+        "113 unresolved call(s)",
+        "13 filter(s) not fully read"
+      ]
+    },
+    {
+      "operation": "operation:memos.api.SpaceService.DeleteSpaceMember",
+      "reads": [
+        "space",
+        "space_member",
+        "user"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [
+        {
+          "table": "space_member",
+          "effect": "delete",
+          "at": "store/db/mysql/space.go:445 (DB.DeleteSpaceMember)",
+          "filter": "space_id = delete.SpaceID ← unresolved delete.SpaceID AND user_id = delete.UserID ← unresolved delete.UserID AND status = store.SpaceMemberStatusActive ← unresolved store.SpaceMemberStatusActive",
+          "principal": "unknown",
+          "transaction": "opened-here"
+        },
+        {
+          "table": "space_member",
+          "effect": "delete",
+          "at": "store/db/postgres/space.go:483 (DB.DeleteSpaceMember)",
+          "filter": "space_id = delete.SpaceID ← unresolved delete.SpaceID AND user_id = delete.UserID ← unresolved delete.UserID AND status = store.SpaceMemberStatusActive ← unresolved store.SpaceMemberStatusActive",
+          "principal": "unknown",
+          "transaction": "opened-here"
+        },
+        {
+          "table": "space_member",
+          "effect": "delete",
+          "at": "store/db/sqlite/space.go:451 (DB.DeleteSpaceMember)",
+          "filter": "space_id = delete.SpaceID ← unresolved delete.SpaceID AND user_id = delete.UserID ← unresolved delete.UserID AND status = store.SpaceMemberStatusActive ← unresolved store.SpaceMemberStatusActive",
+          "principal": "unknown",
+          "transaction": "opened-here"
+        }
+      ],
+      "principal": "not established",
+      "guards": 2,
+      "observed": false,
+      "notEstablished": [
+        "76 unresolved call(s)",
+        "7 filter(s) not fully read"
+      ]
+    },
+    {
+      "operation": "operation:memos.api.SpaceService.GetSpace",
+      "reads": [
+        "space",
+        "space_member",
+        "user"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 1,
+      "observed": false,
+      "notEstablished": [
+        "51 unresolved call(s)",
+        "7 filter(s) not fully read"
+      ]
+    },
+    {
+      "operation": "operation:memos.api.SpaceService.GetSpaceInvitation",
+      "reads": [
+        "space",
+        "space_member",
+        "user"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 1,
+      "observed": false,
+      "notEstablished": [
+        "64 unresolved call(s)",
+        "10 filter(s) not fully read"
+      ]
+    },
+    {
+      "operation": "operation:memos.api.SpaceService.GetSpaceMember",
+      "reads": [
+        "space",
+        "space_member",
+        "user"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 1,
+      "observed": false,
+      "notEstablished": [
+        "52 unresolved call(s)",
+        "7 filter(s) not fully read"
+      ]
+    },
+    {
+      "operation": "operation:memos.api.SpaceService.ListSpaceInvitations",
+      "reads": [
+        "space",
+        "space_member",
+        "user"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 2,
+      "observed": false,
+      "notEstablished": [
+        "65 unresolved call(s)",
+        "10 filter(s) not fully read"
+      ]
+    },
+    {
+      "operation": "operation:memos.api.SpaceService.ListSpaceMembers",
+      "reads": [
+        "space",
+        "space_member",
+        "user"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 1,
+      "observed": false,
+      "notEstablished": [
+        "50 unresolved call(s)",
+        "7 filter(s) not fully read"
+      ]
+    },
+    {
+      "operation": "operation:memos.api.SpaceService.ListSpaces",
+      "reads": [
+        "space",
+        "user"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 1,
+      "observed": false,
+      "notEstablished": [
+        "35 unresolved call(s)",
+        "6 filter(s) not fully read"
+      ]
+    },
+    {
+      "operation": "operation:memos.api.SpaceService.ListUserSpaceInvitations",
+      "reads": [
+        "space",
+        "space_member",
+        "user"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 2,
+      "observed": false,
+      "notEstablished": [
+        "49 unresolved call(s)",
+        "9 filter(s) not fully read"
+      ]
+    },
+    {
+      "operation": "operation:memos.api.SpaceService.UpdateSpace",
+      "reads": [
+        "space",
+        "space_member",
+        "user"
+      ],
+      "creates": [],
+      "changes": [
+        {
+          "table": "space",
+          "effect": "update",
+          "at": "store/db/mysql/space.go:140 (DB.UpdateSpace)",
+          "filter": "id = ? ← unresolved ?",
+          "principal": "unknown",
+          "transaction": "opened-here"
+        },
+        {
+          "table": "space",
+          "effect": "update",
+          "at": "store/db/postgres/space.go:155 (DB.UpdateSpace)",
+          "filter": "id = placeholder(len(args) ) ← unresolved placeholder(len(args) )",
+          "principal": "unknown",
+          "transaction": "opened-here"
+        },
+        {
+          "table": "space",
+          "effect": "update",
+          "at": "store/db/sqlite/space.go:143 (DB.UpdateSpace)",
+          "filter": "id = ? ← unresolved ?",
+          "principal": "unknown",
+          "transaction": "opened-here"
+        }
+      ],
+      "deletes": [],
+      "principal": "not established",
+      "guards": 2,
+      "observed": false,
+      "notEstablished": [
+        "82 unresolved call(s)",
+        "7 filter(s) not fully read"
+      ]
+    },
+    {
+      "operation": "operation:memos.api.SpaceService.UpdateSpaceMember",
+      "reads": [
+        "space",
+        "space_member",
+        "user"
+      ],
+      "creates": [],
+      "changes": [
+        {
+          "table": "space_member",
+          "effect": "update",
+          "at": "store/db/mysql/space.go:386 (DB.UpdateSpaceMember)",
+          "filter": "space_id = ? ← unresolved ? AND user_id = ? ← unresolved ? AND status = ? ← unresolved ?",
+          "principal": "unknown",
+          "transaction": "opened-here"
+        },
+        {
+          "table": "space_member",
+          "effect": "update",
+          "at": "store/db/postgres/space.go:427 (DB.UpdateSpaceMember)",
+          "filter": "space_id = placeholder(len(args) - 2) ← unresolved placeholder(len(args) - 2) AND user_id = placeholder(len(args) - 1) ← unresolved placeholder(len(args) - 1) AND status = placeholder(len(args) ) ← unresolved placeholder(len(args) )",
+          "principal": "unknown",
+          "transaction": "opened-here"
+        },
+        {
+          "table": "space_member",
+          "effect": "update",
+          "at": "store/db/sqlite/space.go:399 (DB.UpdateSpaceMember)",
+          "filter": "space_id = ? ← unresolved ? AND user_id = ? ← unresolved ? AND status = ? ← unresolved ?",
+          "principal": "unknown",
+          "transaction": "opened-here"
+        }
+      ],
+      "deletes": [],
+      "principal": "not established",
+      "guards": 2,
+      "observed": false,
+      "notEstablished": [
+        "79 unresolved call(s)",
+        "7 filter(s) not fully read"
+      ]
+    },
+    {
+      "operation": "operation:memos.api.UserService.BatchGetUsers",
+      "reads": [
+        "user"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 1,
+      "observed": false,
+      "notEstablished": [
+        "23 unresolved call(s)",
+        "3 filter(s) not fully read"
+      ]
+    },
+    {
+      "operation": "operation:memos.api.UserService.CreateLinkedIdentity",
+      "reads": [
+        "idp",
+        "user",
+        "user_identity"
+      ],
+      "creates": [
+        {
+          "table": "user_identity",
+          "effect": "insert",
+          "at": "store/db/mysql/user_identity.go:25 (insertUserIdentity)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)"
+        },
+        {
+          "table": "user_identity",
+          "effect": "insert",
+          "at": "store/db/postgres/user_identity.go:40 (insertUserIdentity)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)"
+        },
+        {
+          "table": "user_identity",
+          "effect": "insert",
+          "at": "store/db/sqlite/user_identity.go:40 (insertUserIdentity)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)"
+        }
+      ],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 3,
+      "observed": false,
+      "notEstablished": [
+        "58 unresolved call(s)",
+        "3 filter(s) not fully read"
+      ]
+    },
+    {
+      "operation": "operation:memos.api.UserService.CreateMemoView",
+      "reads": [
+        "user",
+        "user_setting"
+      ],
+      "creates": [
+        {
+          "table": "user_setting",
+          "effect": "insert",
+          "at": "store/db/mysql/user_setting.go:15 (DB.UpsertUserSetting)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)"
+        },
+        {
+          "table": "user_setting",
+          "effect": "insert",
+          "at": "store/db/postgres/user_setting.go:12 (DB.UpsertUserSetting)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)"
+        },
+        {
+          "table": "user_setting",
+          "effect": "insert",
+          "at": "store/db/sqlite/user_setting.go:15 (DB.UpsertUserSetting)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)"
+        }
+      ],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 2,
+      "observed": false,
+      "notEstablished": [
+        "82 unresolved call(s)",
+        "3 filter(s) not fully read"
+      ]
+    },
+    {
+      "operation": "operation:memos.api.UserService.CreatePersonalAccessToken",
+      "reads": [
+        "user"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 2,
+      "observed": false,
+      "notEstablished": [
+        "22 unresolved call(s)",
+        "3 filter(s) not fully read"
+      ]
+    },
+    {
+      "operation": "operation:memos.api.UserService.CreateUser",
+      "reads": [
+        "system_setting",
+        "user"
+      ],
+      "creates": [
+        {
+          "table": "user",
+          "effect": "insert",
+          "at": "store/db/mysql/user_identity.go:20 (insertUser)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)"
+        },
+        {
+          "table": "user",
+          "effect": "insert",
+          "at": "store/db/postgres/user_identity.go:20 (insertUser)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)"
+        },
+        {
+          "table": "user",
+          "effect": "insert",
+          "at": "store/db/sqlite/user_identity.go:20 (insertUser)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)"
+        }
+      ],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 5,
+      "observed": false,
+      "notEstablished": [
+        "79 unresolved call(s)",
+        "3 filter(s) not fully read"
+      ]
+    },
+    {
+      "operation": "operation:memos.api.UserService.CreateUserWebhook",
+      "reads": [
+        "user",
+        "user_setting"
+      ],
+      "creates": [
+        {
+          "table": "user_setting",
+          "effect": "insert",
+          "at": "store/db/mysql/user_setting.go:15 (DB.UpsertUserSetting)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)"
+        },
+        {
+          "table": "user_setting",
+          "effect": "insert",
+          "at": "store/db/postgres/user_setting.go:12 (DB.UpsertUserSetting)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)"
+        },
+        {
+          "table": "user_setting",
+          "effect": "insert",
+          "at": "store/db/sqlite/user_setting.go:15 (DB.UpsertUserSetting)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)"
+        }
+      ],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 2,
+      "observed": false,
+      "notEstablished": [
+        "78 unresolved call(s)",
+        "3 filter(s) not fully read"
+      ]
+    },
+    {
+      "operation": "operation:memos.api.UserService.DeleteLinkedIdentity",
+      "reads": [
+        "user",
+        "user_identity"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [
+        {
+          "table": "user_identity",
+          "effect": "delete",
+          "at": "store/db/mysql/user_identity.go:172 (DB.DeleteUserIdentities)",
+          "filter": "id = *delete.ID ← unresolved *delete.ID [only when appended to where at line 163] AND user_id = *delete.UserID ← unresolved *delete.UserID [only when appended to where at line 166] AND provider = *delete.Provider ← unresolved *delete.Provider [only when appended to where at line 169]",
+          "principal": "unknown"
+        },
+        {
+          "table": "user_identity",
+          "effect": "delete",
+          "at": "store/db/postgres/user_identity.go:148 (DB.DeleteUserIdentities)",
+          "filter": "id = placeholder(len(args) + 1) ← unresolved placeholder(len(args) + 1) [only when appended to where at line 139] AND user_id = placeholder(len(args) + 1) ← unresolved placeholder(len(args) + 1) [only when appended to where at line 142] AND provider = placeholder(len(args) + 1) ← unresolved placeholder(len(args) + 1) [only when appended to where at line 145]",
+          "principal": "unknown"
+        },
+        {
+          "table": "user_identity",
+          "effect": "delete",
+          "at": "store/db/sqlite/user_identity.go:148 (DB.DeleteUserIdentities)",
+          "filter": "id = *delete.ID ← unresolved *delete.ID [only when appended to where at line 139] AND user_id = *delete.UserID ← unresolved *delete.UserID [only when appended to where at line 142] AND provider = *delete.Provider ← unresolved *delete.Provider [only when appended to where at line 145]",
+          "principal": "unknown"
+        }
+      ],
+      "principal": "not established",
+      "guards": 2,
+      "observed": false,
+      "notEstablished": [
+        "29 unresolved call(s)",
+        "3 filter(s) not fully read"
+      ]
+    },
+    {
+      "operation": "operation:memos.api.UserService.DeleteMemoView",
+      "reads": [
+        "user",
+        "user_setting"
+      ],
+      "creates": [
+        {
+          "table": "user_setting",
+          "effect": "insert",
+          "at": "store/db/mysql/user_setting.go:15 (DB.UpsertUserSetting)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)"
+        },
+        {
+          "table": "user_setting",
+          "effect": "insert",
+          "at": "store/db/postgres/user_setting.go:12 (DB.UpsertUserSetting)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)"
+        },
+        {
+          "table": "user_setting",
+          "effect": "insert",
+          "at": "store/db/sqlite/user_setting.go:15 (DB.UpsertUserSetting)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)"
+        }
+      ],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 2,
+      "observed": false,
+      "notEstablished": [
+        "61 unresolved call(s)",
+        "3 filter(s) not fully read"
+      ]
+    },
+    {
+      "operation": "operation:memos.api.UserService.DeletePersonalAccessToken",
+      "reads": [
+        "user"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 2,
+      "observed": false,
+      "notEstablished": [
+        "18 unresolved call(s)",
+        "3 filter(s) not fully read"
+      ]
+    },
+    {
+      "operation": "operation:memos.api.UserService.DeleteUser",
+      "reads": [
+        "attachment",
+        "inbox",
+        "memo",
+        "space_member",
+        "system_setting",
+        "user",
+        "user_setting"
+      ],
+      "creates": [
+        {
+          "table": "system_setting",
+          "effect": "insert",
+          "at": "store/db/mysql/instance_setting.go:15 (DB.CreateInstanceSettingIfNotExists)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)"
+        },
+        {
+          "table": "system_setting",
+          "effect": "insert",
+          "at": "store/db/postgres/instance_setting.go:15 (DB.CreateInstanceSettingIfNotExists)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)"
+        },
+        {
+          "table": "system_setting",
+          "effect": "insert",
+          "at": "store/db/sqlite/instance_setting.go:15 (DB.CreateInstanceSettingIfNotExists)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)"
+        }
+      ],
+      "changes": [
+        {
+          "table": "system_setting",
+          "effect": "update",
+          "at": "store/db/mysql/instance_setting.go:37 (DB.UpdateInstanceSettingIfUnchanged)",
+          "filter": "name = name ← unresolved name AND value = CAST (? AS BINARY) ← unresolved CAST (? AS BINARY)",
+          "principal": "unknown"
+        },
+        {
+          "table": "system_setting",
+          "effect": "update",
+          "at": "store/db/postgres/instance_setting.go:36 (DB.UpdateInstanceSettingIfUnchanged)",
+          "filter": "name = name ← unresolved name AND value = oldValue ← unresolved oldValue",
+          "principal": "unknown"
+        },
+        {
+          "table": "system_setting",
+          "effect": "update",
+          "at": "store/db/sqlite/instance_setting.go:36 (DB.UpdateInstanceSettingIfUnchanged)",
+          "filter": "name = name ← unresolved name AND value = oldValue ← unresolved oldValue",
+          "principal": "unknown"
+        }
+      ],
+      "deletes": [
+        {
+          "table": "attachment",
+          "effect": "delete",
+          "at": "store/db/mysql/user_delete.go:311 (deleteAttachmentsByIDsTx)",
+          "filter": "id in clause ← unresolved clause",
+          "principal": "unknown",
+          "transaction": "handle"
+        },
+        {
+          "table": "attachment",
+          "effect": "delete",
+          "at": "store/db/postgres/user_delete.go:307 (deleteAttachmentsByIDsTx)",
+          "filter": "id in clause ← unresolved clause",
+          "principal": "unknown",
+          "transaction": "handle"
+        },
+        {
+          "table": "attachment",
+          "effect": "delete",
+          "at": "store/db/sqlite/user_delete.go:305 (deleteAttachmentsByIDsTx)",
+          "filter": "id in clause ← unresolved clause",
+          "principal": "unknown",
+          "transaction": "handle"
+        },
+        {
+          "table": "inbox",
+          "effect": "delete",
+          "at": "store/db/mysql/user_delete.go:339 (deleteInboxesByIDsTx)",
+          "filter": "id in clause ← unresolved clause",
+          "principal": "unknown",
+          "transaction": "handle"
+        },
+        {
+          "table": "inbox",
+          "effect": "delete",
+          "at": "store/db/postgres/user_delete.go:335 (deleteInboxesByIDsTx)",
+          "filter": "id in clause ← unresolved clause",
+          "principal": "unknown",
+          "transaction": "handle"
+        },
+        {
+          "table": "inbox",
+          "effect": "delete",
+          "at": "store/db/sqlite/user_delete.go:333 (deleteInboxesByIDsTx)",
+          "filter": "id in clause ← unresolved clause",
+          "principal": "unknown",
+          "transaction": "handle"
+        },
+        {
+          "table": "memo",
+          "effect": "delete",
+          "at": "store/db/mysql/user_delete.go:372 (deleteMemosTx)",
+          "filter": "id in clause ← unresolved clause",
+          "principal": "unknown",
+          "transaction": "handle"
+        },
+        {
+          "table": "memo",
+          "effect": "delete",
+          "at": "store/db/postgres/user_delete.go:368 (deleteMemosTx)",
+          "filter": "id in clause ← unresolved clause",
+          "principal": "unknown",
+          "transaction": "handle"
+        },
+        {
+          "table": "memo",
+          "effect": "delete",
+          "at": "store/db/sqlite/user_delete.go:366 (deleteMemosTx)",
+          "filter": "id in clause ← unresolved clause",
+          "principal": "unknown",
+          "transaction": "handle"
+        },
+        {
+          "table": "memo_relation",
+          "effect": "delete",
+          "at": "store/db/mysql/user_delete.go:360 (deleteMemoRelationsTx)",
+          "filter": "(memo_id in memoClause ← unresolved memoClause OR related_memo_id in relatedClause ← unresolved relatedClause)",
+          "principal": "unknown",
+          "transaction": "handle"
+        },
+        {
+          "table": "memo_relation",
+          "effect": "delete",
+          "at": "store/db/postgres/user_delete.go:356 (deleteMemoRelationsTx)",
+          "filter": "(memo_id in memoClause ← unresolved memoClause OR related_memo_id in relatedClause ← unresolved relatedClause)",
+          "principal": "unknown",
+          "transaction": "handle"
+        },
+        {
+          "table": "memo_relation",
+          "effect": "delete",
+          "at": "store/db/sqlite/user_delete.go:354 (deleteMemoRelationsTx)",
+          "filter": "(memo_id in memoClause ← unresolved memoClause OR related_memo_id in relatedClause ← unresolved relatedClause)",
+          "principal": "unknown",
+          "transaction": "handle"
+        },
+        {
+          "table": "memo_share",
+          "effect": "delete",
+          "at": "store/db/mysql/user_delete.go:324 (deleteMemoSharesTx)",
+          "filter": "creator_id = deleteUserPlaceholder(1) ← unresolved deleteUserPlaceholder(1)",
+          "principal": "unknown",
+          "transaction": "handle"
+        },
+        {
+          "table": "memo_share",
+          "effect": "delete",
+          "at": "store/db/mysql/user_delete.go:329 (deleteMemoSharesTx)",
+          "filter": "memo_id in clause ← unresolved clause",
+          "principal": "unknown",
+          "transaction": "handle"
+        },
+        {
+          "table": "memo_share",
+          "effect": "delete",
+          "at": "store/db/postgres/user_delete.go:320 (deleteMemoSharesTx)",
+          "filter": "creator_id = deleteUserPlaceholder(1) ← unresolved deleteUserPlaceholder(1)",
+          "principal": "unknown",
+          "transaction": "handle"
+        },
+        {
+          "table": "memo_share",
+          "effect": "delete",
+          "at": "store/db/postgres/user_delete.go:325 (deleteMemoSharesTx)",
+          "filter": "memo_id in clause ← unresolved clause",
+          "principal": "unknown",
+          "transaction": "handle"
+        },
+        {
+          "table": "memo_share",
+          "effect": "delete",
+          "at": "store/db/sqlite/user_delete.go:318 (deleteMemoSharesTx)",
+          "filter": "creator_id = deleteUserPlaceholder(1) ← unresolved deleteUserPlaceholder(1)",
+          "principal": "unknown",
+          "transaction": "handle"
+        },
+        {
+          "table": "memo_share",
+          "effect": "delete",
+          "at": "store/db/sqlite/user_delete.go:323 (deleteMemoSharesTx)",
+          "filter": "memo_id in clause ← unresolved clause",
+          "principal": "unknown",
+          "transaction": "handle"
+        },
+        {
+          "table": "reaction",
+          "effect": "delete",
+          "at": "store/db/mysql/user_delete.go:301 (deleteReactionsByMemoIDsTx)",
+          "filter": "memo_id in clause ← unresolved clause",
+          "principal": "unknown",
+          "transaction": "handle"
+        },
+        {
+          "table": "reaction",
+          "effect": "delete",
+          "at": "store/db/mysql/user_delete.go:319 (deleteReactionsByCreatorTx)",
+          "filter": "creator_id = deleteUserPlaceholder(1) ← unresolved deleteUserPlaceholder(1)",
+          "principal": "unknown",
+          "transaction": "handle"
+        },
+        {
+          "table": "reaction",
+          "effect": "delete",
+          "at": "store/db/postgres/user_delete.go:297 (deleteReactionsByMemoIDsTx)",
+          "filter": "memo_id in clause ← unresolved clause",
+          "principal": "unknown",
+          "transaction": "handle"
+        },
+        {
+          "table": "reaction",
+          "effect": "delete",
+          "at": "store/db/postgres/user_delete.go:315 (deleteReactionsByCreatorTx)",
+          "filter": "creator_id = deleteUserPlaceholder(1) ← unresolved deleteUserPlaceholder(1)",
+          "principal": "unknown",
+          "transaction": "handle"
+        },
+        {
+          "table": "reaction",
+          "effect": "delete",
+          "at": "store/db/sqlite/user_delete.go:295 (deleteReactionsByMemoIDsTx)",
+          "filter": "memo_id in clause ← unresolved clause",
+          "principal": "unknown",
+          "transaction": "handle"
+        },
+        {
+          "table": "reaction",
+          "effect": "delete",
+          "at": "store/db/sqlite/user_delete.go:313 (deleteReactionsByCreatorTx)",
+          "filter": "creator_id = deleteUserPlaceholder(1) ← unresolved deleteUserPlaceholder(1)",
+          "principal": "unknown",
+          "transaction": "handle"
+        },
+        {
+          "table": "space_member",
+          "effect": "delete",
+          "at": "store/db/mysql/user_delete.go:50 (DB.DeleteUser)",
+          "filter": "user_id = delete.ID ← unresolved delete.ID AND status = 'INVITED'",
+          "principal": "unknown",
+          "transaction": "opened-here"
+        },
+        {
+          "table": "space_member",
+          "effect": "delete",
+          "at": "store/db/postgres/user_delete.go:50 (DB.DeleteUser)",
+          "filter": "user_id = delete.ID ← unresolved delete.ID AND status = 'INVITED'",
+          "principal": "unknown",
+          "transaction": "opened-here"
+        },
+        {
+          "table": "space_member",
+          "effect": "delete",
+          "at": "store/db/sqlite/user_delete.go:48 (DB.DeleteUser)",
+          "filter": "user_id = delete.ID ← unresolved delete.ID AND status = 'INVITED'",
+          "principal": "unknown",
+          "transaction": "opened-here"
+        },
+        {
+          "table": "user",
+          "effect": "delete",
+          "at": "store/db/mysql/user_delete.go:380 (deleteUserRowTx)",
+          "filter": "id = deleteUserPlaceholder(1) ← unresolved deleteUserPlaceholder(1)",
+          "principal": "unknown",
+          "transaction": "handle"
+        },
+        {
+          "table": "user",
+          "effect": "delete",
+          "at": "store/db/postgres/user_delete.go:376 (deleteUserRowTx)",
+          "filter": "id = deleteUserPlaceholder(1) ← unresolved deleteUserPlaceholder(1)",
+          "principal": "unknown",
+          "transaction": "handle"
+        },
+        {
+          "table": "user",
+          "effect": "delete",
+          "at": "store/db/sqlite/user_delete.go:374 (deleteUserRowTx)",
+          "filter": "id = deleteUserPlaceholder(1) ← unresolved deleteUserPlaceholder(1)",
+          "principal": "unknown",
+          "transaction": "handle"
+        },
+        {
+          "table": "user_identity",
+          "effect": "delete",
+          "at": "store/db/mysql/user_delete.go:347 (deleteUserIdentitiesTx)",
+          "filter": "user_id = deleteUserPlaceholder(1) ← unresolved deleteUserPlaceholder(1)",
+          "principal": "unknown",
+          "transaction": "handle"
+        },
+        {
+          "table": "user_identity",
+          "effect": "delete",
+          "at": "store/db/postgres/user_delete.go:343 (deleteUserIdentitiesTx)",
+          "filter": "user_id = deleteUserPlaceholder(1) ← unresolved deleteUserPlaceholder(1)",
+          "principal": "unknown",
+          "transaction": "handle"
+        },
+        {
+          "table": "user_identity",
+          "effect": "delete",
+          "at": "store/db/sqlite/user_delete.go:341 (deleteUserIdentitiesTx)",
+          "filter": "user_id = deleteUserPlaceholder(1) ← unresolved deleteUserPlaceholder(1)",
+          "principal": "unknown",
+          "transaction": "handle"
+        },
+        {
+          "table": "user_setting",
+          "effect": "delete",
+          "at": "store/db/mysql/user_delete.go:352 (deleteUserSettingsTx)",
+          "filter": "user_id = deleteUserPlaceholder(1) ← unresolved deleteUserPlaceholder(1)",
+          "principal": "unknown",
+          "transaction": "handle"
+        },
+        {
+          "table": "user_setting",
+          "effect": "delete",
+          "at": "store/db/postgres/user_delete.go:348 (deleteUserSettingsTx)",
+          "filter": "user_id = deleteUserPlaceholder(1) ← unresolved deleteUserPlaceholder(1)",
+          "principal": "unknown",
+          "transaction": "handle"
+        },
+        {
+          "table": "user_setting",
+          "effect": "delete",
+          "at": "store/db/sqlite/user_delete.go:346 (deleteUserSettingsTx)",
+          "filter": "user_id = deleteUserPlaceholder(1) ← unresolved deleteUserPlaceholder(1)",
+          "principal": "unknown",
+          "transaction": "handle"
+        }
+      ],
+      "principal": "not established",
+      "guards": 2,
+      "observed": false,
+      "notEstablished": [
+        "230 unresolved call(s)",
+        "3 filter(s) not fully read"
+      ]
+    },
+    {
+      "operation": "operation:memos.api.UserService.DeleteUserNotification",
+      "reads": [
+        "inbox",
+        "user"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [
+        {
+          "table": "inbox",
+          "effect": "delete",
+          "at": "store/db/mysql/inbox.go:142 (DB.DeleteInbox)",
+          "filter": "id = delete.ID ← unresolved delete.ID",
+          "principal": "unknown"
+        },
+        {
+          "table": "inbox",
+          "effect": "delete",
+          "at": "store/db/postgres/inbox.go:143 (DB.DeleteInbox)",
+          "filter": "id = delete.ID ← unresolved delete.ID",
+          "principal": "unknown"
+        },
+        {
+          "table": "inbox",
+          "effect": "delete",
+          "at": "store/db/sqlite/inbox.go:133 (DB.DeleteInbox)",
+          "filter": "id = delete.ID ← unresolved delete.ID",
+          "principal": "unknown"
+        }
+      ],
+      "principal": "not established",
+      "guards": 3,
+      "observed": false,
+      "notEstablished": [
+        "47 unresolved call(s)",
+        "6 filter(s) not fully read"
+      ]
+    },
+    {
+      "operation": "operation:memos.api.UserService.DeleteUserWebhook",
+      "reads": [
+        "user",
+        "user_setting"
+      ],
+      "creates": [
+        {
+          "table": "user_setting",
+          "effect": "insert",
+          "at": "store/db/mysql/user_setting.go:15 (DB.UpsertUserSetting)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)"
+        },
+        {
+          "table": "user_setting",
+          "effect": "insert",
+          "at": "store/db/postgres/user_setting.go:12 (DB.UpsertUserSetting)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)"
+        },
+        {
+          "table": "user_setting",
+          "effect": "insert",
+          "at": "store/db/sqlite/user_setting.go:15 (DB.UpsertUserSetting)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)"
+        }
+      ],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 2,
+      "observed": false,
+      "notEstablished": [
+        "58 unresolved call(s)",
+        "3 filter(s) not fully read"
+      ]
+    },
+    {
+      "operation": "operation:memos.api.UserService.ExportMemos",
+      "reads": [
+        "attachment",
+        "memo",
+        "memo_relation",
+        "reaction",
+        "space",
+        "system_setting",
+        "user"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 2,
+      "observed": false,
+      "notEstablished": [
+        "187 unresolved call(s)",
+        "15 filter(s) not fully read"
+      ]
+    },
+    {
+      "operation": "operation:memos.api.UserService.GetLinkedIdentity",
+      "reads": [
+        "user",
+        "user_identity"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 2,
+      "observed": false,
+      "notEstablished": [
+        "29 unresolved call(s)",
+        "3 filter(s) not fully read"
+      ]
+    },
+    {
+      "operation": "operation:memos.api.UserService.GetMemoView",
+      "reads": [
+        "user",
+        "user_setting"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 2,
+      "observed": false,
+      "notEstablished": [
+        "51 unresolved call(s)",
+        "3 filter(s) not fully read"
+      ]
+    },
+    {
+      "operation": "operation:memos.api.UserService.GetUser",
+      "reads": [
+        "user"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 1,
+      "observed": false,
+      "notEstablished": [
+        "18 unresolved call(s)",
+        "3 filter(s) not fully read"
+      ]
+    },
+    {
+      "operation": "operation:memos.api.UserService.GetUserSetting",
+      "reads": [
+        "user",
+        "user_setting"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 2,
+      "observed": false,
+      "notEstablished": [
+        "50 unresolved call(s)",
+        "3 filter(s) not fully read"
+      ]
+    },
+    {
+      "operation": "operation:memos.api.UserService.GetUserStats",
+      "reads": [
+        "attachment",
+        "memo",
+        "space",
+        "space_member",
+        "system_setting",
+        "user"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 2,
+      "observed": false,
+      "notEstablished": [
+        "104 unresolved call(s)",
+        "10 filter(s) not fully read"
+      ]
+    },
+    {
+      "operation": "operation:memos.api.UserService.GetUserUsage",
+      "reads": [
+        "user"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 3,
+      "observed": false,
+      "notEstablished": [
+        "21 unresolved call(s)",
+        "3 filter(s) not fully read"
+      ]
+    },
+    {
+      "operation": "operation:memos.api.UserService.GetUserWebhookSigningSecret",
+      "reads": [
+        "user",
+        "user_setting"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 2,
+      "observed": false,
+      "notEstablished": [
+        "46 unresolved call(s)",
+        "3 filter(s) not fully read"
+      ]
+    },
+    {
+      "operation": "operation:memos.api.UserService.ImportMemos",
+      "reads": [
+        "memo",
+        "system_setting",
+        "user"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 3,
+      "observed": false,
+      "notEstablished": [
+        "109 unresolved call(s)",
+        "6 filter(s) not fully read"
+      ]
+    },
+    {
+      "operation": "operation:memos.api.UserService.ListLinkedIdentities",
+      "reads": [
+        "user",
+        "user_identity"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 2,
+      "observed": false,
+      "notEstablished": [
+        "29 unresolved call(s)",
+        "3 filter(s) not fully read"
+      ]
+    },
+    {
+      "operation": "operation:memos.api.UserService.ListMemoViews",
+      "reads": [
+        "user",
+        "user_setting"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 2,
+      "observed": false,
+      "notEstablished": [
+        "50 unresolved call(s)",
+        "3 filter(s) not fully read"
+      ]
+    },
+    {
+      "operation": "operation:memos.api.UserService.ListPersonalAccessTokens",
+      "reads": [
+        "user"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 2,
+      "observed": false,
+      "notEstablished": [
+        "18 unresolved call(s)",
+        "3 filter(s) not fully read"
+      ]
+    },
+    {
+      "operation": "operation:memos.api.UserService.ListUserNotifications",
+      "reads": [
+        "inbox",
+        "memo",
+        "space",
+        "space_member",
+        "user"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 2,
+      "observed": false,
+      "notEstablished": [
+        "130 unresolved call(s)",
+        "16 filter(s) not fully read"
+      ]
+    },
+    {
+      "operation": "operation:memos.api.UserService.ListUserSettings",
+      "reads": [
+        "user",
+        "user_setting"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 2,
+      "observed": false,
+      "notEstablished": [
+        "47 unresolved call(s)",
+        "3 filter(s) not fully read"
+      ]
+    },
+    {
+      "operation": "operation:memos.api.UserService.ListUserStats",
+      "reads": [
+        "memo",
+        "space",
+        "space_member",
+        "system_setting",
+        "user"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 2,
+      "observed": false,
+      "notEstablished": [
+        "104 unresolved call(s)",
+        "10 filter(s) not fully read"
+      ]
+    },
+    {
+      "operation": "operation:memos.api.UserService.ListUserWebhooks",
+      "reads": [
+        "user",
+        "user_setting"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 2,
+      "observed": false,
+      "notEstablished": [
+        "46 unresolved call(s)",
+        "3 filter(s) not fully read"
+      ]
+    },
+    {
+      "operation": "operation:memos.api.UserService.ListUsers",
+      "reads": [
+        "user"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 2,
+      "observed": false,
+      "notEstablished": [
+        "31 unresolved call(s)",
+        "3 filter(s) not fully read"
+      ]
+    },
+    {
+      "operation": "operation:memos.api.UserService.UpdateMemoView",
+      "reads": [
+        "user",
+        "user_setting"
+      ],
+      "creates": [
+        {
+          "table": "user_setting",
+          "effect": "insert",
+          "at": "store/db/mysql/user_setting.go:15 (DB.UpsertUserSetting)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)"
+        },
+        {
+          "table": "user_setting",
+          "effect": "insert",
+          "at": "store/db/postgres/user_setting.go:12 (DB.UpsertUserSetting)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)"
+        },
+        {
+          "table": "user_setting",
+          "effect": "insert",
+          "at": "store/db/sqlite/user_setting.go:15 (DB.UpsertUserSetting)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)"
+        }
+      ],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 2,
+      "observed": false,
+      "notEstablished": [
+        "73 unresolved call(s)",
+        "3 filter(s) not fully read"
+      ]
+    },
+    {
+      "operation": "operation:memos.api.UserService.UpdateUser",
+      "reads": [
+        "system_setting",
+        "user",
+        "user_setting"
+      ],
+      "creates": [
+        {
+          "table": "user_setting",
+          "effect": "insert",
+          "at": "store/db/mysql/user_setting.go:15 (DB.UpsertUserSetting)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)"
+        },
+        {
+          "table": "user_setting",
+          "effect": "insert",
+          "at": "store/db/postgres/user_setting.go:12 (DB.UpsertUserSetting)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)"
+        },
+        {
+          "table": "user_setting",
+          "effect": "insert",
+          "at": "store/db/sqlite/user_setting.go:15 (DB.UpsertUserSetting)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)"
+        }
+      ],
+      "changes": [
+        {
+          "table": "user",
+          "effect": "update",
+          "at": "store/db/mysql/user.go:83 (DB.UpdateUser)",
+          "filter": "id = ? ← unresolved ?",
+          "principal": "unknown",
+          "transaction": "opened-here"
+        },
+        {
+          "table": "user",
+          "effect": "update",
+          "at": "store/db/postgres/user.go:66 (DB.UpdateUser)",
+          "filter": "id = placeholder(len(args) + 1) ← unresolved placeholder(len(args) + 1)",
+          "principal": "unknown",
+          "transaction": "opened-here"
+        },
+        {
+          "table": "user",
+          "effect": "update",
+          "at": "store/db/sqlite/user.go:67 (DB.UpdateUser)",
+          "filter": "id = ? ← unresolved ?",
+          "principal": "unknown",
+          "transaction": "opened-here"
+        }
+      ],
+      "deletes": [],
+      "principal": "not established",
+      "guards": 6,
+      "observed": false,
+      "notEstablished": [
+        "132 unresolved call(s)",
+        "3 filter(s) not fully read"
+      ]
+    },
+    {
+      "operation": "operation:memos.api.UserService.UpdateUserNotification",
+      "reads": [
+        "inbox",
+        "memo",
+        "space",
+        "space_member",
+        "user"
+      ],
+      "creates": [],
+      "changes": [
+        {
+          "table": "inbox",
+          "effect": "update",
+          "at": "store/db/mysql/inbox.go:130 (DB.UpdateInbox)",
+          "filter": "id = ? ← unresolved ?",
+          "principal": "unknown"
+        },
+        {
+          "table": "inbox",
+          "effect": "update",
+          "at": "store/db/postgres/inbox.go:121 (DB.UpdateInbox)",
+          "filter": "id = $2 ← unresolved $2",
+          "principal": "unknown"
+        },
+        {
+          "table": "inbox",
+          "effect": "update",
+          "at": "store/db/sqlite/inbox.go:111 (DB.UpdateInbox)",
+          "filter": "id = ? ← unresolved ?",
+          "principal": "unknown"
+        }
+      ],
+      "deletes": [],
+      "principal": "not established",
+      "guards": 3,
+      "observed": false,
+      "notEstablished": [
+        "138 unresolved call(s)",
+        "16 filter(s) not fully read"
+      ]
+    },
+    {
+      "operation": "operation:memos.api.UserService.UpdateUserSetting",
+      "reads": [
+        "user",
+        "user_setting"
+      ],
+      "creates": [
+        {
+          "table": "user_setting",
+          "effect": "insert",
+          "at": "store/db/mysql/user_setting.go:15 (DB.UpsertUserSetting)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)"
+        },
+        {
+          "table": "user_setting",
+          "effect": "insert",
+          "at": "store/db/postgres/user_setting.go:12 (DB.UpsertUserSetting)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)"
+        },
+        {
+          "table": "user_setting",
+          "effect": "insert",
+          "at": "store/db/sqlite/user_setting.go:15 (DB.UpsertUserSetting)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)"
+        }
+      ],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 4,
+      "observed": false,
+      "notEstablished": [
+        "80 unresolved call(s)",
+        "3 filter(s) not fully read"
+      ]
+    },
+    {
+      "operation": "operation:memos.api.UserService.UpdateUserWebhook",
+      "reads": [
+        "user",
+        "user_setting"
+      ],
+      "creates": [
+        {
+          "table": "user_setting",
+          "effect": "insert",
+          "at": "store/db/mysql/user_setting.go:15 (DB.UpsertUserSetting)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)"
+        },
+        {
+          "table": "user_setting",
+          "effect": "insert",
+          "at": "store/db/postgres/user_setting.go:12 (DB.UpsertUserSetting)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)"
+        },
+        {
+          "table": "user_setting",
+          "effect": "insert",
+          "at": "store/db/sqlite/user_setting.go:15 (DB.UpsertUserSetting)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)"
+        }
+      ],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 2,
+      "observed": false,
+      "notEstablished": [
+        "65 unresolved call(s)",
+        "3 filter(s) not fully read"
+      ]
+    }
+  ],
+  "lifecycle": [
+    {
+      "table": "attachment",
+      "deletedBy": [
+        "operation:memos.api.AttachmentService.BatchDeleteAttachments",
+        "operation:memos.api.AttachmentService.DeleteAttachment",
+        "operation:memos.api.MemoService.CreateMemo",
+        "operation:memos.api.MemoService.CreateMemoComment",
+        "operation:memos.api.MemoService.DeleteMemo",
+        "operation:memos.api.MemoService.SetMemoAttachments",
+        "operation:memos.api.MemoService.SetMemoRelations",
+        "operation:memos.api.MemoService.UpdateMemo",
+        "operation:memos.api.SpaceService.DeleteSpace",
+        "operation:memos.api.UserService.DeleteUser"
+      ],
+      "onDelete": [],
+      "applicationCleanup": []
+    },
+    {
+      "table": "idp",
+      "deletedBy": [
+        "operation:memos.api.IdentityProviderService.DeleteIdentityProvider",
+        "operation:memos.api.InstanceService.UpdateInstanceSetting"
+      ],
+      "onDelete": [],
+      "applicationCleanup": []
+    },
+    {
+      "table": "inbox",
+      "deletedBy": [
+        "operation:memos.api.SpaceService.DeclineSpaceInvitation",
+        "operation:memos.api.SpaceService.DeleteSpaceInvitation",
+        "operation:memos.api.UserService.DeleteUser",
+        "operation:memos.api.UserService.DeleteUserNotification"
+      ],
+      "onDelete": [],
+      "applicationCleanup": []
+    },
+    {
+      "table": "memo",
+      "deletedBy": [
+        "operation:memos.api.MemoService.DeleteMemo",
+        "operation:memos.api.SpaceService.DeleteSpace",
+        "operation:memos.api.UserService.DeleteUser"
+      ],
+      "onDelete": [
+        {
+          "table": "memo_share",
+          "action": "cascade",
+          "enforcement": "differs by schema: mysql store/migration/mysql: unknown; postgres store/migration/postgres: unknown; sqlite store/migration/sqlite: not-enforced"
+        }
+      ],
+      "applicationCleanup": [
+        {
+          "operation": "operation:memos.api.MemoService.DeleteMemo",
+          "tables": [
+            {
+              "table": "memo_relation",
+              "relation": "by-name",
+              "declaredCascade": "none declared"
+            },
+            {
+              "table": "memo_share",
+              "relation": "declared",
+              "declaredCascade": "declared, enforcement unknown"
+            },
+            {
+              "table": "reaction",
+              "relation": "by-name",
+              "declaredCascade": "none declared"
+            }
+          ],
+          "ifCleanupFails": "every delete runs in a transaction as the code reads (a handle or a callback): a failing statement should roll the others back with it; not observed"
+        },
+        {
+          "operation": "operation:memos.api.SpaceService.DeleteSpace",
+          "tables": [
+            {
+              "table": "memo_relation",
+              "relation": "by-name",
+              "declaredCascade": "none declared"
+            },
+            {
+              "table": "memo_share",
+              "relation": "declared",
+              "declaredCascade": "declared, enforcement unknown"
+            },
+            {
+              "table": "reaction",
+              "relation": "by-name",
+              "declaredCascade": "none declared"
+            }
+          ],
+          "ifCleanupFails": "every delete runs in a transaction as the code reads (a handle or a callback): a failing statement should roll the others back with it; not observed"
+        },
+        {
+          "operation": "operation:memos.api.UserService.DeleteUser",
+          "tables": [
+            {
+              "table": "memo_relation",
+              "relation": "by-name",
+              "declaredCascade": "none declared"
+            },
+            {
+              "table": "memo_share",
+              "relation": "declared",
+              "declaredCascade": "declared, enforcement unknown"
+            },
+            {
+              "table": "reaction",
+              "relation": "by-name",
+              "declaredCascade": "none declared"
+            }
+          ],
+          "ifCleanupFails": "every delete runs in a transaction as the code reads (a handle or a callback): a failing statement should roll the others back with it; not observed"
+        }
+      ]
+    },
+    {
+      "table": "memo_relation",
+      "deletedBy": [
+        "operation:memos.api.MemoService.CreateMemo",
+        "operation:memos.api.MemoService.CreateMemoComment",
+        "operation:memos.api.MemoService.DeleteMemo",
+        "operation:memos.api.MemoService.SetMemoAttachments",
+        "operation:memos.api.MemoService.SetMemoRelations",
+        "operation:memos.api.MemoService.UpdateMemo",
+        "operation:memos.api.SpaceService.DeleteSpace",
+        "operation:memos.api.UserService.DeleteUser"
+      ],
+      "onDelete": [],
+      "applicationCleanup": []
+    },
+    {
+      "table": "memo_share",
+      "deletedBy": [
+        "operation:memos.api.MemoService.DeleteMemo",
+        "operation:memos.api.MemoService.DeleteMemoShare",
+        "operation:memos.api.SpaceService.DeleteSpace",
+        "operation:memos.api.UserService.DeleteUser"
+      ],
+      "onDelete": [],
+      "applicationCleanup": []
+    },
+    {
+      "table": "reaction",
+      "deletedBy": [
+        "operation:memos.api.MemoService.DeleteMemo",
+        "operation:memos.api.MemoService.DeleteMemoReaction",
+        "operation:memos.api.SpaceService.DeleteSpace",
+        "operation:memos.api.UserService.DeleteUser"
+      ],
+      "onDelete": [],
+      "applicationCleanup": []
+    },
+    {
+      "table": "space",
+      "deletedBy": [
+        "operation:memos.api.SpaceService.DeleteSpace"
+      ],
+      "onDelete": [],
+      "applicationCleanup": [
+        {
+          "operation": "operation:memos.api.SpaceService.DeleteSpace",
+          "tables": [
+            {
+              "table": "space_member",
+              "relation": "by-name",
+              "declaredCascade": "none declared"
+            }
+          ],
+          "ifCleanupFails": "every delete runs in a transaction as the code reads (a handle or a callback): a failing statement should roll the others back with it; not observed"
+        }
+      ]
+    },
+    {
+      "table": "space_member",
+      "deletedBy": [
+        "operation:memos.api.SpaceService.DeclineSpaceInvitation",
+        "operation:memos.api.SpaceService.DeleteSpace",
+        "operation:memos.api.SpaceService.DeleteSpaceInvitation",
+        "operation:memos.api.SpaceService.DeleteSpaceMember",
+        "operation:memos.api.UserService.DeleteUser"
+      ],
+      "onDelete": [],
+      "applicationCleanup": []
+    },
+    {
+      "table": "user",
+      "deletedBy": [
+        "operation:memos.api.UserService.DeleteUser"
+      ],
+      "onDelete": [],
+      "applicationCleanup": [
+        {
+          "operation": "operation:memos.api.UserService.DeleteUser",
+          "tables": [
+            {
+              "table": "space_member",
+              "relation": "by-name",
+              "declaredCascade": "none declared"
+            },
+            {
+              "table": "user_identity",
+              "relation": "by-name",
+              "declaredCascade": "none declared"
+            },
+            {
+              "table": "user_setting",
+              "relation": "by-name",
+              "declaredCascade": "none declared"
+            }
+          ],
+          "ifCleanupFails": "every delete runs in a transaction as the code reads (a handle or a callback): a failing statement should roll the others back with it; not observed"
+        }
+      ]
+    },
+    {
+      "table": "user_identity",
+      "deletedBy": [
+        "operation:memos.api.UserService.DeleteLinkedIdentity",
+        "operation:memos.api.UserService.DeleteUser"
+      ],
+      "onDelete": [],
+      "applicationCleanup": []
+    },
+    {
+      "table": "user_setting",
+      "deletedBy": [
+        "operation:memos.api.UserService.DeleteUser"
+      ],
+      "onDelete": [],
+      "applicationCleanup": []
+    }
+  ],
+  "unverified": {
+    "operationsWithoutPrincipalFilter": [],
+    "operationsNotEstablished": [
+      "operation:memos.api.AttachmentService.BatchDeleteAttachments",
+      "operation:memos.api.AttachmentService.DeleteAttachment",
+      "operation:memos.api.AttachmentService.UpdateAttachment",
+      "operation:memos.api.IdentityProviderService.DeleteIdentityProvider",
+      "operation:memos.api.IdentityProviderService.UpdateIdentityProvider",
+      "operation:memos.api.InstanceService.CreateUsageLimit",
+      "operation:memos.api.InstanceService.DeleteUsageLimit",
+      "operation:memos.api.InstanceService.UpdateInstanceSetting",
+      "operation:memos.api.InstanceService.UpdateUsageLimit",
+      "operation:memos.api.MemoService.CreateMemo",
+      "operation:memos.api.MemoService.CreateMemoComment",
+      "operation:memos.api.MemoService.DeleteMemo",
+      "operation:memos.api.MemoService.DeleteMemoReaction",
+      "operation:memos.api.MemoService.DeleteMemoShare",
+      "operation:memos.api.MemoService.SetMemoAttachments",
+      "operation:memos.api.MemoService.SetMemoRelations",
+      "operation:memos.api.MemoService.UpdateMemo",
+      "operation:memos.api.SpaceService.AcceptSpaceInvitation",
+      "operation:memos.api.SpaceService.DeclineSpaceInvitation",
+      "operation:memos.api.SpaceService.DeleteSpace",
+      "operation:memos.api.SpaceService.DeleteSpaceInvitation",
+      "operation:memos.api.SpaceService.DeleteSpaceMember",
+      "operation:memos.api.SpaceService.UpdateSpace",
+      "operation:memos.api.SpaceService.UpdateSpaceMember",
+      "operation:memos.api.UserService.DeleteLinkedIdentity",
+      "operation:memos.api.UserService.DeleteUser",
+      "operation:memos.api.UserService.DeleteUserNotification",
+      "operation:memos.api.UserService.UpdateUser",
+      "operation:memos.api.UserService.UpdateUserNotification"
+    ],
+    "unresolvedCalls": 9448,
+    "filtersNotFullyRead": 22,
+    "drift": 0,
+    "note": "A principal filter is a filter, not an authorization guarantee; its absence is not a vulnerability (access may be decided by a guard or middleware). Unresolved calls may have effects not listed."
+  },
+  "scope": {
+    "provesAuthorization": false,
+    "provesRuntimeBehavior": false,
+    "describes": "the source at the graph's revision, read statically, with any runtime evidence the graph holds"
+  },
+  "digest": "sha256:d87814e86ccf5def5a4ade94fcd1a36e50c5644d63152ae4caa62096da917688"
+}

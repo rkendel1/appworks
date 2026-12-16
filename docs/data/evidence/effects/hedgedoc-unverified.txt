@@ -1,0 +1,118 @@
+operations with writes not all filtered by the principal (39):
+  operation:http.delete-alias-alias: 0/1 write(s) principal-filtered
+    1 of 1 write(s) carry no filter on the principal
+    access is decided elsewhere (2 guard/denial site(s)); what they decide is not verified statically
+  operation:http.delete-alias-alias.2: 0/2 write(s) principal-filtered
+    2 of 2 write(s) carry no filter on the principal
+    access is decided elsewhere (2 guard/denial site(s)); what they decide is not verified statically
+  operation:http.delete-me: 1/2 write(s) principal-filtered
+    1 of 2 write(s) carry no filter on the principal
+    access is decided elsewhere (2 guard/denial site(s)); what they decide is not verified statically
+  operation:http.delete-media-uuid: 0/1 write(s) principal-filtered
+    1 of 1 write(s) carry no filter on the principal
+    access is decided elsewhere (2 guard/denial site(s)); what they decide is not verified statically
+  operation:http.delete-media-uuid.2: 0/2 write(s) principal-filtered
+    2 of 2 write(s) carry no filter on the principal
+    access is decided elsewhere (2 guard/denial site(s)); what they decide is not verified statically
+  operation:http.delete-notes-notealias: 0/3 write(s) principal-filtered
+    3 of 3 write(s) carry no filter on the principal
+    access is decided elsewhere (5 guard/denial site(s)); what they decide is not verified statically
+  operation:http.delete-notes-notealias-metadata-permissions-groups-groupname: 0/1 write(s) principal-filtered
+    1 of 1 write(s) carry no filter on the principal
+    access is decided elsewhere (5 guard/denial site(s)); what they decide is not verified statically
+  operation:http.delete-notes-notealias-metadata-permissions-groups-groupname.2: 0/2 write(s) principal-filtered
+    2 of 2 write(s) carry no filter on the principal
+    access is decided elsewhere (5 guard/denial site(s)); what they decide is not verified statically
+  operation:http.delete-notes-notealias-metadata-permissions-users-username: 0/2 write(s) principal-filtered
+    2 of 2 write(s) carry no filter on the principal
+    access is decided elsewhere (5 guard/denial site(s)); what they decide is not verified statically
+  operation:http.delete-notes-notealias-metadata-permissions-users-username.2: 0/3 write(s) principal-filtered
+    3 of 3 write(s) carry no filter on the principal
+    access is decided elsewhere (5 guard/denial site(s)); what they decide is not verified statically
+  operation:http.delete-notes-notealias-revisions: 0/2 write(s) principal-filtered
+    2 of 2 write(s) carry no filter on the principal
+    access is decided elsewhere (5 guard/denial site(s)); what they decide is not verified statically
+  operation:http.delete-notes-notealias.2: 0/4 write(s) principal-filtered
+    4 of 4 write(s) carry no filter on the principal
+    access is decided elsewhere (5 guard/denial site(s)); what they decide is not verified statically
+  operation:http.get-auth-oidc-oidcidentifier-callback: 0/1 write(s) principal-filtered
+    1 of 1 write(s) carry no filter on the principal
+    access is decided elsewhere (1 guard/denial site(s)); what they decide is not verified statically
+  operation:http.get-explore-visited: 0/1 write(s) principal-filtered
+    1 of 1 write(s) carry no filter on the principal
+    access is decided elsewhere (2 guard/denial site(s)); what they decide is not verified statically
+  operation:http.get-me-media.2: 0/1 write(s) principal-filtered
+    1 of 1 write(s) carry no filter on the principal
+    access is decided elsewhere (2 guard/denial site(s)); what they decide is not verified statically
+  operation:http.get-me-notes: 0/1 write(s) principal-filtered
+    1 of 1 write(s) carry no filter on the principal
+    access is decided elsewhere (2 guard/denial site(s)); what they decide is not verified statically
+  operation:http.get-me.2: 0/1 write(s) principal-filtered
+    1 of 1 write(s) carry no filter on the principal
+    access is decided elsewhere (2 guard/denial site(s)); what they decide is not verified statically
+  operation:http.get-media-uuid.2: 0/1 write(s) principal-filtered
+    1 of 1 write(s) carry no filter on the principal
+    access is decided elsewhere (2 guard/denial site(s)); what they decide is not verified statically
+  operation:http.get-notes-notealias-content: 0/1 write(s) principal-filtered
+    1 of 1 write(s) carry no filter on the principal
+    access is decided elsewhere (5 guard/denial site(s)); what they decide is not verified statically
+  operation:http.get-notes-notealias-media.2: 0/1 write(s) principal-filtered
+    1 of 1 write(s) carry no filter on the principal
+    access is decided elsewhere (5 guard/denial site(s)); what they decide is not verified statically
+  operation:http.get-notes-notealias-metadata-permissions.2: 0/1 write(s) principal-filtered
+    1 of 1 write(s) carry no filter on the principal
+    access is decided elsewhere (5 guard/denial site(s)); what they decide is not verified statically
+  operation:http.get-notes-notealias-metadata.2: 0/1 write(s) principal-filtered
+    1 of 1 write(s) carry no filter on the principal
+    access is decided elsewhere (5 guard/denial site(s)); what they decide is not verified statically
+  operation:http.get-notes-notealias-revisions-revisionuuid.2: 0/1 write(s) principal-filtered
+    1 of 1 write(s) carry no filter on the principal
+    access is decided elsewhere (5 guard/denial site(s)); what they decide is not verified statically
+  operation:http.get-notes-notealias-revisions.2: 0/1 write(s) principal-filtered
+    1 of 1 write(s) carry no filter on the principal
+    access is decided elsewhere (5 guard/denial site(s)); what they decide is not verified statically
+  operation:http.get-notes-notealias.2: 0/1 write(s) principal-filtered
+    1 of 1 write(s) carry no filter on the principal
+    access is decided elsewhere (5 guard/denial site(s)); what they decide is not verified statically
+  operation:http.post-alias.2: 0/1 write(s) principal-filtered
+    1 of 1 write(s) carry no filter on the principal
+    access is decided elsewhere (2 guard/denial site(s)); what they decide is not verified statically
+  operation:http.post-auth-ldap-ldapidentifier-login: 0/1 write(s) principal-filtered
+    1 of 1 write(s) carry no filter on the principal
+    access is decided elsewhere (1 guard/denial site(s)); what they decide is not verified statically
+  operation:http.post-media.2: 0/1 write(s) principal-filtered
+    1 of 1 write(s) carry no filter on the principal
+    access is decided elsewhere (5 guard/denial site(s)); what they decide is not verified statically
+  operation:http.post-notes-newnotealias.2: 0/1 write(s) principal-filtered
+    1 of 1 write(s) carry no filter on the principal
+    access is decided elsewhere (4 guard/denial site(s)); what they decide is not verified statically
+  operation:http.post-notes.2: 0/1 write(s) principal-filtered
+    1 of 1 write(s) carry no filter on the principal
+    access is decided elsewhere (4 guard/denial site(s)); what they decide is not verified statically
+  operation:http.put-alias-alias: 0/2 write(s) principal-filtered
+    2 of 2 write(s) carry no filter on the principal
+    access is decided elsewhere (2 guard/denial site(s)); what they decide is not verified statically
+  operation:http.put-alias-alias.2: 0/3 write(s) principal-filtered
+    3 of 3 write(s) carry no filter on the principal
+    access is decided elsewhere (2 guard/denial site(s)); what they decide is not verified statically
+  operation:http.put-notes-notealias: 0/1 write(s) principal-filtered
+    1 of 1 write(s) carry no filter on the principal
+    access is decided elsewhere (5 guard/denial site(s)); what they decide is not verified statically
+  operation:http.put-notes-notealias-metadata-permissions-groups-groupname.2: 0/1 write(s) principal-filtered
+    1 of 1 write(s) carry no filter on the principal
+    access is decided elsewhere (5 guard/denial site(s)); what they decide is not verified statically
+  operation:http.put-notes-notealias-metadata-permissions-owner: 0/1 write(s) principal-filtered
+    1 of 1 write(s) carry no filter on the principal
+    access is decided elsewhere (5 guard/denial site(s)); what they decide is not verified statically
+  operation:http.put-notes-notealias-metadata-permissions-owner.2: 0/2 write(s) principal-filtered
+    2 of 2 write(s) carry no filter on the principal
+    access is decided elsewhere (5 guard/denial site(s)); what they decide is not verified statically
+  operation:http.put-notes-notealias-metadata-permissions-users-username.2: 0/1 write(s) principal-filtered
+    1 of 1 write(s) carry no filter on the principal
+    access is decided elsewhere (5 guard/denial site(s)); what they decide is not verified statically
+  operation:http.put-notes-notealias-metadata-permissions-visibility: 0/1 write(s) principal-filtered
+    1 of 1 write(s) carry no filter on the principal
+    access is decided elsewhere (5 guard/denial site(s)); what they decide is not verified statically
+  operation:http.put-notes-notealias-metadata-permissions-visibility.2: 0/2 write(s) principal-filtered
+    2 of 2 write(s) carry no filter on the principal
+    access is decided elsewhere (5 guard/denial site(s)); what they decide is not verified statically

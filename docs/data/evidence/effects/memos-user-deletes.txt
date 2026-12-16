@@ -1,0 +1,10 @@
+deletes filtered by the principal (0):
+deletes on a column referencing the user table, value not traced to the principal (0):
+deletes of the user table itself (3):
+  operation:memos.api.UserService.DeleteUser: user delete via deleteUserRowTx (store/db/mysql/user_delete.go:380, depth 4) [tx handle]: id = deleteUserPlaceholder(1) ← unresolved deleteUserPlaceholder(1)
+  operation:memos.api.UserService.DeleteUser: user delete via deleteUserRowTx (store/db/postgres/user_delete.go:376, depth 4) [tx handle]: id = deleteUserPlaceholder(1) ← unresolved deleteUserPlaceholder(1)
+  operation:memos.api.UserService.DeleteUser: user delete via deleteUserRowTx (store/db/sqlite/user_delete.go:374, depth 4) [tx handle]: id = deleteUserPlaceholder(1) ← unresolved deleteUserPlaceholder(1)
+other deletes of tables that reference the user table; the filter does not say whose rows (0):
+not established:
+  147 delete(s) have a filter not fully read or a value not traced: whether they are bound to the principal is not established
+  a delete that cascades by foreign key removes more than its own table: see `data <table>`'s cascade prediction

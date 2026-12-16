@@ -26,11 +26,12 @@
  */
 import { createHash } from "node:crypto";
 import { tokenize, type Token } from "./js.js";
+import { argsOf, chainFrom, chainStart, chainUse, drizzleQueryOptions, transactionOf, drizzleShape, knexShape, textOf, type QueryShape } from "./query-filter.js";
 import { readRepositoryFile, walkRepository } from "./files.js";
 import type { DeclaredFunction, ResolvedCallSite, UnresolvedCallSite } from "./analyze.js";
 
 export const TS_PROGRAM_FORMAT = "appworks.ts-program/1" as const;
-export const TS_PROGRAM_ANALYZER = "appworks-ts-program@3" as const;
+export const TS_PROGRAM_ANALYZER = "appworks-ts-program@5" as const;
 
 export interface TsTableAccess {
   /** The function whose body holds the query. */
@@ -43,6 +44,8 @@ export interface TsTableAccess {
   operation: "read" | "write" | "unknown";
   /** The query methods called on the result, in order. */
   methods: string[];
+  /** Which rows the query touches, as written: its filter, joins and set columns (not for a joined table's own entry). */
+  shape?: QueryShape;
 }
 
 export interface TsGuard {
@@ -118,7 +121,7 @@ export interface TsProgram {
   format: typeof TS_PROGRAM_FORMAT;
   analyzer: typeof TS_PROGRAM_ANALYZER;
   files: { analyzed: number; skipped: Array<{ path: string; reason: string }> };
-  functions: Array<DeclaredFunction & { name: string; class?: string }>;
+  functions: Array<DeclaredFunction & { name: string; class?: string; params?: Array<{ name: string; decorators: string[] }> }>;
   resolved: Array<ResolvedCallSite & { nested: boolean }>;
   unresolved: UnresolvedCallSite[];
   tables: TsTableAccess[];
@@ -152,6 +155,8 @@ interface Fn {
   decorators: Deco[];
   /** Parameters and locals declared with a type: name -> type. */
   locals: Map<string, string>;
+  /** The parameters in order, with their decorators (`@RequestUser() user`); destructured ones as written. */
+  params?: Array<{ name: string; decorators: string[] }>;
   /** Token ranges of inline functions read as functions of their own: their calls are theirs, not this function's. */
   skip?: Array<[number, number]>;
   /** For an inline function: the token range of the whole function expression. */
@@ -181,6 +186,8 @@ interface File {
   exprs: Map<string, { start: number; end: number }>;
   /** Drizzle tables: `const x = sqliteTable("name", …)` (or pgTable, mysqlTable): const name -> table name. */
   drizzle: Map<string, string>;
+  /** String enums: `enum E { a = 'x' }`: enum -> member -> value. */
+  enums: Map<string, Map<string, string>>;
   /** Functions written inline in expressions (tRPC handlers and middlewares), named by where they are. */
   inline: Fn[];
   test: boolean;
@@ -263,6 +270,15 @@ function decorator(tokens: Token[], at: number): { deco: Deco; next: number } {
 /** Parameter and local names with declared types in a token range: `name: Type` after `(`, `,`, `let`, `const`, a modifier. */
 function typedNames(tokens: Token[], from: number, to: number, into: Map<string, string>): void {
   for (let i = from; i < to; i++) {
+    // `const x = [await] new C(…)`: x is a C. `const x = [await] C.m(…)`: x is what C's static method m returns, worked
+    // out when a call through x is resolved (FACTORY marks it).
+    if (isId(tokens[i]) && isP(tokens[i + 1], "=") && (isId(tokens[i - 1], "const") || isId(tokens[i - 1], "let") || isId(tokens[i - 1], "var")) && !into.has(tokens[i]!.value)) {
+      let k = i + 2;
+      if (isId(tokens[k], "await")) k++;
+      if (isId(tokens[k], "new") && isId(tokens[k + 1]) && /^[A-Z]/.test(tokens[k + 1]!.value) && isP(tokens[k + 2], "(")) into.set(tokens[i]!.value, tokens[k + 1]!.value);
+      else if (isId(tokens[k]) && /^[A-Z]/.test(tokens[k]!.value) && isP(tokens[k + 1], ".") && isId(tokens[k + 2]) && isP(tokens[k + 3], "(")) into.set(tokens[i]!.value, `${FACTORY}${tokens[k]!.value}.${tokens[k + 2]!.value}`);
+      continue;
+    }
     if (!isId(tokens[i]) || !isP(tokens[i + 1], ":")) continue;
     const before = tokens[i - 1];
     if (!(isP(before, "(") || isP(before, ",") || isId(before, "let") || isId(before, "const") || isId(before, "var") || (before?.kind === "id" && MODIFIERS.has(before.value)) || isP(before, ")"))) continue;
@@ -271,10 +287,32 @@ function typedNames(tokens: Token[], from: number, to: number, into: Map<string,
   }
 }
 
+/** Marks a local assigned from a static call `C.m(…)`, whose class is that of what m returns. */
+const FACTORY = "\u0000factory:";
+
+/** The parameters of a list opened at `open`: each one's name (or destructuring pattern, as written) and decorators. */
+function paramsOf(tokens: Token[], open: number): Array<{ name: string; decorators: string[] }> {
+  if (!isP(tokens[open], "(")) return [];
+  return argsOf(tokens, open).map(([a, b]) => {
+    const decorators: string[] = [];
+    let i = a;
+    while (isP(tokens[i], "@") && isId(tokens[i + 1])) {
+      decorators.push(tokens[i + 1]!.value);
+      i += 2;
+      if (isP(tokens[i], "(")) i = close(tokens, i) + 1;
+    }
+    while (isId(tokens[i]) && MODIFIERS.has(tokens[i]!.value) && (isId(tokens[i + 1]) || isP(tokens[i + 1], "{") || isP(tokens[i + 1], "["))) i++;
+    if (isP(tokens[i], "...")) i++;
+    let end = i + 1;
+    if (isP(tokens[i], "{") || isP(tokens[i], "[")) end = close(tokens, i) + 1;
+    return { name: textOf(tokens, i, Math.min(end, b)), decorators };
+  });
+}
+
 /** Reads one file's declarations. */
 function readFile(path: string, text: string): File {
   const tokens = tokenize(text);
-  const file: File = { path, tokens, imports: new Map(), classes: new Map(), functions: new Map(), consts: new Map(), exprs: new Map(), drizzle: new Map(), inline: [], test: /\.(spec|test|e2e-spec)\.[cm]?ts$/.test(path) || /(^|\/)(test|tests|__tests__|__mocks__)\//.test(path) };
+  const file: File = { path, tokens, imports: new Map(), classes: new Map(), functions: new Map(), consts: new Map(), exprs: new Map(), drizzle: new Map(), enums: new Map(), inline: [], test: /\.(spec|test|e2e-spec)\.[cm]?ts$/.test(path) || /(^|\/)(test|tests|__tests__|__mocks__)\//.test(path) };
   if (file.test) file.lines = text.split("\n");
   let pending: Deco[] = [];
   // Declarations are read at the top level; any other block is skipped whole (at the end of the loop).
@@ -299,6 +337,16 @@ function readFile(path: string, text: string): File {
       const { deco, next } = decorator(tokens, i);
       pending.push(deco);
       i = next - 1;
+      continue;
+    }
+    if (isId(t, "enum") && isId(tokens[i + 1]) && isP(tokens[i + 2], "{")) {
+      const end = close(tokens, i + 2);
+      if (end < 0) break;
+      const members = new Map<string, string>();
+      for (const [a, b] of argsOf(tokens, i + 2)) if (b - a === 3 && (isId(tokens[a]) || tokens[a]!.kind === "str") && isP(tokens[a + 1], "=") && tokens[a + 2]!.kind === "str") members.set(tokens[a]!.value, tokens[a + 2]!.value);
+      file.enums.set(tokens[i + 1]!.value, members);
+      i = end;
+      pending = [];
       continue;
     }
     if (isId(t, "class") || (isId(t, "interface") && isId(tokens[i + 1]))) {
@@ -334,6 +382,7 @@ function readFile(path: string, text: string): File {
       if (body >= 0) {
         const fn = makeFn(file, name, undefined, startOf(tokens, i), body, pending);
         typedNames(tokens, open, body, fn.locals);
+        fn.params = paramsOf(tokens, open);
         file.functions.set(name, fn);
         i = fn.close;
       }
@@ -361,6 +410,7 @@ function readFile(path: string, text: string): File {
           if (isP(tokens[b], "{")) {
             const fn = makeFn(file, name, undefined, startOf(tokens, i), b, pending);
             typedNames(tokens, k, b, fn.locals);
+            fn.params = paramsOf(tokens, k);
             file.functions.set(name, fn);
             i = fn.close;
           }
@@ -492,6 +542,7 @@ function readMembers(file: File, cls: Cls, open: number, end: number): void {
       if (body >= 0) {
         const fn = makeFn(file, name, cls.name, startOf(tokens, first), body, pending);
         typedNames(tokens, j, body, fn.locals);
+        fn.params = paramsOf(tokens, j);
         if (!cls.methods.get(name)) cls.methods.set(name, fn);
         i = fn.close;
       } else {
@@ -826,6 +877,31 @@ export function analyzeTypeScript(root: string, options: { include?: (path: stri
     }
     return undefined;
   };
+  /**
+   * The class a static call `C.m(…)` returns: every `return` of m (bare `return`, `null` and `undefined` aside) is
+   * `[await] new X(…)` or another such static call, and all name the same class. Anything else, or none: unknown.
+   */
+  const factoryClass = (file: File, call: string, depth = 0): Cls | undefined => {
+    const [owner, name] = call.split(".") as [string, string];
+    const c = classOf(file, owner);
+    const fn = c ? method(c, name)?.fn : undefined;
+    if (!c || !fn || depth > 3) return undefined;
+    const home = files.get(fn.path)!;
+    const t = home.tokens;
+    const found = new Set<Cls>();
+    for (let k = fn.open + 1; k < fn.close; k++) {
+      if (!isId(t[k], "return") || (fn.skip ?? []).some(([a, b]) => k > a && k < b)) continue;
+      let i = k + 1;
+      if (isP(t[i], ";") || isP(t[i], "}") || isId(t[i], "null") || isId(t[i], "undefined")) continue;
+      if (isId(t[i], "await")) i++;
+      let got: Cls | undefined;
+      if (isId(t[i], "new") && isId(t[i + 1]) && isP(t[i + 2], "(")) got = classOf(home, t[i + 1]!.value);
+      else if (isId(t[i]) && isP(t[i + 1], ".") && isId(t[i + 2]) && isP(t[i + 3], "(")) got = factoryClass(home, `${t[i]!.value === "this" ? c.name : t[i]!.value}.${t[i + 2]!.value}`, depth + 1);
+      if (!got) return undefined;
+      found.add(got);
+    }
+    return found.size === 1 ? [...found][0] : undefined;
+  };
   const implementers = (cls: Cls): Cls[] => {
     const out: Cls[] = [];
     for (const list of classesByName.values())
@@ -875,6 +951,13 @@ export function analyzeTypeScript(root: string, options: { include?: (path: stri
   /** The Drizzle table a name stands for in a file: a table const of the program, imported or declared there. */
   const drizzleTable = (file: File, name: string) => follow(file.path, name, (f, n) => f.drizzle.get(n));
   const fileOf = (fn: Fn) => files.get(fn.path)!;
+  /** The string a name or enum member stands for in a file (`FieldNameNote.id` → `id`, `TableNote` → `note`). */
+  const resolveName = (file: File, expression: string): string | undefined => {
+    const m = /^([A-Za-z_$][\w$]*)(?:\.([A-Za-z_$][\w$]*))?$/.exec(expression);
+    if (!m) return undefined;
+    if (m[2]) return follow(file.path, m[1]!, (f, n) => f.enums.get(n)?.get(m[2]!));
+    return follow(file.path, m[1]!, (f, n) => f.consts.get(n));
+  };
 
   const inlineAt = new Map<string, Fn>();
   const namesIn = new Map<string, Set<string>>();
@@ -891,6 +974,7 @@ export function analyzeTypeScript(root: string, options: { include?: (path: stri
     const block = isP(t[shape.body], "{");
     const fn: Fn = { symbol: `${file.path}:${unique}`, name: unique, path: file.path, startLine: t[shape.start]!.line, endLine: t[block ? shape.end : shape.end - 1]!.line, open: shape.body, close: shape.end, decorators: [], locals: new Map(), span: [shape.start, block ? shape.end : shape.end - 1] };
     typedNames(t, shape.params[0], shape.body, fn.locals);
+    fn.params = isP(t[shape.params[0]], "(") ? paramsOf(t, shape.params[0]) : isId(t[shape.params[0]]) ? [{ name: t[shape.params[0]]!.value, decorators: [] }] : [];
     typedNames(t, shape.body, shape.end, fn.locals);
     file.inline.push(fn);
     inlineAt.set(key, fn);
@@ -1116,7 +1200,7 @@ export function analyzeTypeScript(root: string, options: { include?: (path: stri
   }
   for (const fn of all) {
     const file = files.get(fn.path)!;
-    if (!file.test) functions.push({ symbol: fn.symbol, path: fn.path, startLine: fn.startLine, endLine: fn.endLine, name: fn.name, ...(fn.cls ? { class: fn.cls } : {}) });
+    if (!file.test) functions.push({ symbol: fn.symbol, path: fn.path, startLine: fn.startLine, endLine: fn.endLine, name: fn.name, ...(fn.cls ? { class: fn.cls } : {}), ...(fn.params ? { params: fn.params } : {}) });
   }
   for (const fn of all) {
     const file = files.get(fn.path)!;
@@ -1168,7 +1252,7 @@ export function analyzeTypeScript(root: string, options: { include?: (path: stri
         }
       } else if (!complex && parts.length === 2) {
         const local = fn.locals.get(parts[0]!);
-        const c = local ? classOf(file, local) : fn.locals.has(parts[0]!) ? undefined : classOf(file, parts[0]!);
+        const c = local?.startsWith(FACTORY) ? factoryClass(file, local.slice(FACTORY.length)) : local ? classOf(file, local) : fn.locals.has(parts[0]!) ? undefined : classOf(file, parts[0]!);
         if (c) hit = targets(c, name);
         else if (local && !functionNames.has(name)) continue;
       }
@@ -1176,7 +1260,7 @@ export function analyzeTypeScript(root: string, options: { include?: (path: stri
         const key = `${line}\0${hit.symbols.join(",")}`;
         if (seen.has(key)) continue;
         seen.add(key);
-        resolved.push({ path: fn.path, line, caller: fn.symbol, callee, targets: hit.symbols, via: hit.via, nested: nested(k) });
+        resolved.push({ path: fn.path, line, caller: fn.symbol, callee, targets: hit.symbols, via: hit.via, nested: nested(k), args: argsOf(t, k).map(([a, b]) => textOf(t, a, b)) });
       } else if (functionNames.has(name) && !(name === "next" && parts.length === 2 && middlewares.has(fn))) {
         // (`opts.next()` in a tRPC middleware is tRPC's continuation to the next middleware or the handler.)
         const key = `u${line}\0${callee}`;
@@ -1189,7 +1273,8 @@ export function analyzeTypeScript(root: string, options: { include?: (path: stri
     for (let k = fn.open + 1; k < fn.close; k++) {
       if (!isP(t[k], "(") || !isId(t[k - 1]) || !own(k)) continue;
       const end = close(t, k);
-      if (end !== k + 2) continue;
+      // One argument, with or without a trailing comma (`knex(\n  TableNote,\n)` as formatters write it).
+      if (end !== k + 2 && !(end === k + 3 && isP(t[k + 2], ","))) continue;
       const arg = t[k + 1]!;
       let table: string | undefined;
       let named = arg.value;
@@ -1200,19 +1285,15 @@ export function analyzeTypeScript(root: string, options: { include?: (path: stri
         named = arg.value;
       }
       if (!table) continue;
-      const methods: string[] = [];
-      for (let m = end + 1; m < fn.close; m++) {
-        if ((isP(t[m], ".") || isP(t[m], "?.")) && isId(t[m + 1]) && isP(t[m + 2], "(")) {
-          methods.push(t[m + 1]!.value);
-          m = close(t, m + 2);
-          continue;
-        }
-        break;
-      }
+      const chain = chainFrom(t, end + 1, fn.close).calls;
+      const methods = chain.map((c) => c.name);
       // A query: the chain starts with a query method and has one that only a query builder has (not `update`, which a hash has too).
       if (!methods.length || !QUERY.test(methods[0]!) || !methods.some((m) => QUERY_ONLY.test(m))) continue;
       const operation = methods.some((m) => WRITES.test(m)) ? "write" : methods.some((m) => READS.test(m) || /^where|^orWhere|^andWhere|^join/.test(m)) ? "read" : "unknown";
-      tables.push({ symbol: fn.symbol, path: fn.path, line: arg.line, table, name: named, operation, methods });
+      const shape = knexShape(t, chain, { resolve: (e) => resolveName(file, e) }, chainUse(t, k - 1));
+      const tx = transactionOf(t, chainStart(t, k - 1), fn.open, fn.close, (fn.params ?? []).map((p) => p.name));
+      if (tx) shape.transaction = tx;
+      tables.push({ symbol: fn.symbol, path: fn.path, line: arg.line, table, name: named, operation, methods, shape });
       tableNames[named] = table;
     }
     // Drizzle: `.insert(t)`, `.update(t)`, `.delete(t)` write; `.from(t)`, a join on `t`, `.query.t.findFirst|findMany()`
@@ -1237,22 +1318,31 @@ export function analyzeTypeScript(root: string, options: { include?: (path: stri
         let table: string | undefined;
         let methods: string[] = [];
         let operation: TsTableAccess["operation"] = "read";
+        let shape: QueryShape | undefined;
+        const dnames = { table: (n: string) => drizzleTable(file, n) };
         if (/^(insert|update|delete|from|join|innerJoin|leftJoin|rightJoin|fullJoin|crossJoin)$/.test(m) && isP(t[k + 2], "(") && isId(t[k + 3]) && (isP(t[k + 4], ")") || (isP(t[k + 4], ",") && /join$/i.test(m)))) {
           name = t[k + 3]!.value;
           table = drizzleTable(file, name);
           methods = [m, ...chainAfter(close(t, k + 2) + 1)];
           operation = /^(insert|update|delete)$/.test(m) ? "write" : "read";
+          // The filter belongs to the table the query starts from (`from`, or the one written to), not to a joined one.
+          if (!/join$/i.test(m)) {
+            shape = drizzleShape(t, chainFrom(t, close(t, k + 2) + 1, fn.close).calls, dnames, chainUse(t, k));
+            const tx = transactionOf(t, chainStart(t, k), fn.open, fn.close, (fn.params ?? []).map((p) => p.name));
+            if (tx) shape.transaction = tx;
+          }
         } else if (m === "query" && isP(t[k + 2], ".") && isId(t[k + 3]) && isP(t[k + 4], ".") && /^(findFirst|findMany)$/.test(t[k + 5]?.value ?? "") && isP(t[k + 6], "(")) {
           // The relational query API names the table by its key in the schema: the const's name.
           name = t[k + 3]!.value;
           const named = drizzleByName.get(name);
           table = drizzleTable(file, name) ?? (named?.size === 1 ? [...named][0] : undefined);
           methods = [t[k + 5]!.value];
+          if (table) shape = drizzleQueryOptions(t, k + 6, table, dnames);
         }
         if (!table || !name) continue;
         const line = t[k + 1]!.line;
         if (tables.some((x) => x.symbol === fn.symbol && x.line === line && x.table === table && x.operation === operation)) continue;
-        tables.push({ symbol: fn.symbol, path: fn.path, line, table, name, operation, methods });
+        tables.push({ symbol: fn.symbol, path: fn.path, line, table, name, operation, methods, ...(shape ? { shape } : {}) });
         tableNames[name] = table;
       }
     }
@@ -1496,7 +1586,7 @@ export function analyzeTypeScript(root: string, options: { include?: (path: stri
   }
 
   const limitations = [
-    "Calls are resolved by declared types, imports and class names, with no type checker: calls through locals without a type annotation, call results, `any`, generics and DI tokens are unresolved; a call by a name no program function has is not counted at all.",
+    "Calls are resolved by declared types, imports and class names, with no type checker; a local assigned `new C(…)` is a C, and one assigned a static call `C.m(…)` is the class every `return` of m constructs (directly or through another such call). Calls through other locals without a type annotation, call results, `any`, generics and DI tokens are unresolved; a call by a name no program function has is not counted at all.",
     "Interface and abstract calls dispatch to every implementing or extending class of the program.",
     "Guards and interceptors are read from @UseGuards/@UseInterceptors on the controller and the method, and from APP_GUARD providers; APP_INTERCEPTOR, middleware, pipes and param decorators (createParamDecorator) are not traced.",
     "A table is a string constant or string passed to a call that is then queried with a Knex-style method chain; raw SQL, query builders built across statements, and ORMs are not read.",

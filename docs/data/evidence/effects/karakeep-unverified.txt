@@ -1,0 +1,106 @@
+operations with writes not all filtered by the principal (35):
+  operation:trpc.admin.adminRegenerateBookmarkEmbedding: 0/1 write(s) principal-filtered
+    1 of 1 write(s) carry no filter on the principal
+    access is decided elsewhere (8 guard/denial site(s)); what they decide is not verified statically
+  operation:trpc.admin.forceStripeSync: 0/4 write(s) principal-filtered
+    4 of 4 write(s) carry no filter on the principal
+    access is decided elsewhere (8 guard/denial site(s)); what they decide is not verified statically
+  operation:trpc.admin.regenerateAllBookmarkEmbeddings: 0/1 write(s) principal-filtered
+    1 of 1 write(s) carry no filter on the principal
+    access is decided elsewhere (8 guard/denial site(s)); what they decide is not verified statically
+  operation:trpc.admin.resetPassword: 0/1 write(s) principal-filtered
+    1 of 1 write(s) carry no filter on the principal
+    access is decided elsewhere (8 guard/denial site(s)); what they decide is not verified statically
+  operation:trpc.admin.updateUser: 0/1 write(s) principal-filtered
+    1 of 1 write(s) carry no filter on the principal
+    access is decided elsewhere (8 guard/denial site(s)); what they decide is not verified statically
+  operation:trpc.apiKeys.validate: 0/1 write(s) principal-filtered
+    1 of 1 write(s) carry no filter on the principal
+    access is decided elsewhere (4 guard/denial site(s)); what they decide is not verified statically
+  operation:trpc.assets.detachAsset: 0/1 write(s) principal-filtered
+    1 of 1 write(s) carry no filter on the principal
+    access is decided elsewhere (8 guard/denial site(s)); what they decide is not verified statically
+  operation:trpc.assets.replaceAsset: 0/2 write(s) principal-filtered
+    2 of 2 write(s) carry no filter on the principal
+    access is decided elsewhere (8 guard/denial site(s)); what they decide is not verified statically
+  operation:trpc.bookmarks.recrawlBookmark: 0/2 write(s) principal-filtered
+    2 of 2 write(s) carry no filter on the principal
+    access is decided elsewhere (8 guard/denial site(s)); what they decide is not verified statically
+  operation:trpc.bookmarks.summarizeBookmark: 0/1 write(s) principal-filtered
+    1 of 1 write(s) carry no filter on the principal
+    access is decided elsewhere (9 guard/denial site(s)); what they decide is not verified statically
+  operation:trpc.bookmarks.updateBookmark: 1/4 write(s) principal-filtered
+    3 of 4 write(s) carry no filter on the principal
+    access is decided elsewhere (8 guard/denial site(s)); what they decide is not verified statically
+  operation:trpc.bookmarks.updateTags: 1/2 write(s) principal-filtered
+    1 of 2 write(s) carry no filter on the principal
+    access is decided elsewhere (8 guard/denial site(s)); what they decide is not verified statically
+  operation:trpc.feeds.delete: 0/1 write(s) principal-filtered
+    1 of 1 write(s) carry no filter on the principal
+    access is decided elsewhere (9 guard/denial site(s)); what they decide is not verified statically
+  operation:trpc.feeds.update: 0/1 write(s) principal-filtered
+    1 of 1 write(s) carry no filter on the principal
+    access is decided elsewhere (9 guard/denial site(s)); what they decide is not verified statically
+  operation:trpc.highlights.delete: 0/1 write(s) principal-filtered
+    1 of 1 write(s) carry no filter on the principal
+    access is decided elsewhere (9 guard/denial site(s)); what they decide is not verified statically
+  operation:trpc.highlights.update: 0/1 write(s) principal-filtered
+    1 of 1 write(s) carry no filter on the principal
+    access is decided elsewhere (9 guard/denial site(s)); what they decide is not verified statically
+  operation:trpc.importSessions.deleteImportSession: 0/1 write(s) principal-filtered
+    1 of 1 write(s) carry no filter on the principal
+    access is decided elsewhere (9 guard/denial site(s)); what they decide is not verified statically
+  operation:trpc.importSessions.finalizeImportStaging: 0/1 write(s) principal-filtered
+    1 of 1 write(s) carry no filter on the principal
+    access is decided elsewhere (9 guard/denial site(s)); what they decide is not verified statically
+  operation:trpc.importSessions.pauseImportSession: 0/1 write(s) principal-filtered
+    1 of 1 write(s) carry no filter on the principal
+    access is decided elsewhere (9 guard/denial site(s)); what they decide is not verified statically
+  operation:trpc.importSessions.resumeImportSession: 0/1 write(s) principal-filtered
+    1 of 1 write(s) carry no filter on the principal
+    access is decided elsewhere (9 guard/denial site(s)); what they decide is not verified statically
+  operation:trpc.invites.accept: 0/1 write(s) principal-filtered
+    1 of 1 write(s) carry no filter on the principal
+    access is decided elsewhere (4 guard/denial site(s)); what they decide is not verified statically
+  operation:trpc.invites.resend: 0/1 write(s) principal-filtered
+    1 of 1 write(s) carry no filter on the principal
+    access is decided elsewhere (8 guard/denial site(s)); what they decide is not verified statically
+  operation:trpc.invites.revoke: 0/1 write(s) principal-filtered
+    1 of 1 write(s) carry no filter on the principal
+    access is decided elsewhere (8 guard/denial site(s)); what they decide is not verified statically
+  operation:trpc.subscriptions.handleRevenueCatWebhook: 0/2 write(s) principal-filtered
+    2 of 2 write(s) carry no filter on the principal
+    access is decided elsewhere (5 guard/denial site(s)); what they decide is not verified statically
+  operation:trpc.subscriptions.handleWebhook: 0/4 write(s) principal-filtered
+    4 of 4 write(s) carry no filter on the principal
+    access is decided elsewhere (5 guard/denial site(s)); what they decide is not verified statically
+  operation:trpc.subscriptions.syncWithStripe: 0/4 write(s) principal-filtered
+    4 of 4 write(s) carry no filter on the principal
+    access is decided elsewhere (7 guard/denial site(s)); what they decide is not verified statically
+  operation:trpc.subscriptions.updateSubscriptionTier: 0/4 write(s) principal-filtered
+    4 of 4 write(s) carry no filter on the principal
+    access is decided elsewhere (8 guard/denial site(s)); what they decide is not verified statically
+  operation:trpc.tags.merge: 1/2 write(s) principal-filtered
+    1 of 2 write(s) carry no filter on the principal
+    access is decided elsewhere (7 guard/denial site(s)); what they decide is not verified statically
+  operation:trpc.users.delete: 0/1 write(s) principal-filtered
+    1 of 1 write(s) carry no filter on the principal
+    access is decided elsewhere (9 guard/denial site(s)); what they decide is not verified statically
+  operation:trpc.users.deleteAccount: 0/1 write(s) principal-filtered
+    1 of 1 write(s) carry no filter on the principal
+    access is decided elsewhere (8 guard/denial site(s)); what they decide is not verified statically
+  operation:trpc.users.updateAvatar: 0/3 write(s) principal-filtered
+    3 of 3 write(s) carry no filter on the principal
+    access is decided elsewhere (7 guard/denial site(s)); what they decide is not verified statically
+  operation:trpc.users.updateProfile: 0/1 write(s) principal-filtered
+    1 of 1 write(s) carry no filter on the principal
+    access is decided elsewhere (7 guard/denial site(s)); what they decide is not verified statically
+  operation:trpc.users.updateSettings: 0/1 write(s) principal-filtered
+    1 of 1 write(s) carry no filter on the principal
+    access is decided elsewhere (7 guard/denial site(s)); what they decide is not verified statically
+  operation:trpc.webhooks.delete: 0/1 write(s) principal-filtered
+    1 of 1 write(s) carry no filter on the principal
+    access is decided elsewhere (9 guard/denial site(s)); what they decide is not verified statically
+  operation:trpc.webhooks.update: 0/1 write(s) principal-filtered
+    1 of 1 write(s) carry no filter on the principal
+    access is decided elsewhere (9 guard/denial site(s)); what they decide is not verified statically

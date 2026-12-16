@@ -97,7 +97,8 @@ describe("the capability graph as a workspace asset", () => {
       expect(diff.successor).toBe(true);
       expect(diff.files.changed).toEqual(["store/store.go"]);
       expect(diff.findings.stale.map((f) => f.id)).toEqual(["get-note-reads-note"]);
-      expect(diff.edges.capability.removed).toContain(`reads:${GET_NOTE}->data:table:note`);
+      // The read is read again from the source; the stale finding's evidence does not come with it.
+      expect((await ws.graph(OPERATOR, second)).body.edges.find((e) => e.id === `reads:${GET_NOTE}->data:table:note`)!.evidence).not.toContain("finding:get-note-reads-note");
       // The first project's graph is untouched.
       expect((await ws.graph(OPERATOR, first)).body.digest).toBe(reread.body.digest);
 

@@ -1,0 +1,103 @@
+{
+  "purpose": "Deliberate source mutations of predicates in copies of the three applications, with the outcome each should have, written before the mutated trees were analyzed. The originals are not modified.",
+  "applications": {
+    "karakeep": { "revision": "27bf814dad41e572550b4d0deb9aaaab37f6d0d6", "mode": "ts" },
+    "hedgedoc": { "revision": "389206fce19abb92c8a2490e0ae95c66f1ea0903", "mode": "ts" },
+    "memos": { "revision": "e0ce8569589b2eccafd13e262ea3e320251858f2", "mode": "go" }
+  },
+  "mutations": [
+    {
+      "id": "K1-remove-owner-predicate",
+      "app": "karakeep",
+      "file": "packages/trpc/routers/apiKeys.ts",
+      "find": ".where(and(eq(apiKeys.id, input.id), eq(apiKeys.userId, ctx.user.id)));",
+      "replace": ".where(and(eq(apiKeys.id, input.id)));",
+      "target": { "operation": "operation:trpc.apiKeys.revoke", "table": "apiKey", "effect": "delete", "function": "apiKeysAppRouter.revoke" },
+      "expect": { "columnsGone": ["apiKey.userId"], "ownershipBefore": "principal-filter", "ownershipAfter": "no-principal-filter", "diff": "principalLost" }
+    },
+    {
+      "id": "K2-remove-owner-predicate-in-model",
+      "app": "karakeep",
+      "file": "packages/trpc/models/bookmarks.ts",
+      "find": "        and(\n          eq(bookmarks.userId, this.ctx.user.id),\n          eq(bookmarks.id, this.bookmark.id),\n        ),",
+      "replace": "        and(\n          eq(bookmarks.id, this.bookmark.id),\n        ),",
+      "target": { "operation": "operation:trpc.bookmarks.deleteBookmark", "table": "bookmarks", "effect": "delete", "function": "Bookmark.delete" },
+      "expect": { "columnsGone": ["bookmarks.userId"], "ownershipBefore": "principal-filter", "ownershipAfter": "unknown", "why": "the remaining id is this.bookmark.id, not traced: the answer must be unknown, not no-principal-filter", "diff": "principalLost" }
+    },
+    {
+      "id": "K3-owner-column-fed-by-input",
+      "app": "karakeep",
+      "file": "packages/trpc/routers/prompts.ts",
+      "find": "        .delete(customPrompts)\n        .where(\n          and(\n            eq(customPrompts.userId, ctx.user.id),",
+      "replace": "        .delete(customPrompts)\n        .where(\n          and(\n            eq(customPrompts.userId, input.promptId),",
+      "target": { "operation": "operation:trpc.prompts.delete", "table": "customPrompts", "effect": "delete", "function": "promptsAppRouter.delete" },
+      "expect": { "columnsKept": ["customPrompts.userId"], "sourceAfter": { "column": "customPrompts.userId", "kind": "input" }, "ownershipBefore": "principal-filter", "ownershipAfter": "no-principal-filter", "why": "a userId column is not ownership: its value now comes from the request input", "diff": "principalLost" }
+    },
+    {
+      "id": "K4-owner-predicate-made-conditional",
+      "app": "karakeep",
+      "file": "packages/trpc/models/tags.ts",
+      "find": "          eq(bookmarkTags.userId, ctx.user.id),\n          notExists(",
+      "replace": "          ctx.user.role === \"admin\" ? undefined : eq(bookmarkTags.userId, ctx.user.id),\n          notExists(",
+      "target": { "operation": "operation:trpc.tags.deleteUnused", "table": "bookmarkTags", "effect": "delete", "function": "Tag.deleteUnused" },
+      "expect": { "ownershipBefore": "principal-filter", "ownershipAfter": "conditional-principal-filter", "diff": "principalLost" }
+    },
+    {
+      "id": "K5-control-reorder-conditions",
+      "app": "karakeep",
+      "file": "packages/trpc/auth.ts",
+      "find": ".where(and(eq(apiKeys.id, id), eq(apiKeys.userId, userId)))",
+      "replace": ".where(and(eq(apiKeys.userId, userId), eq(apiKeys.id, id)))",
+      "control": true,
+      "expect": { "diff": "none", "why": "same filter, conditions reordered" }
+    },
+    {
+      "id": "K6-control-comment-moves-lines",
+      "app": "karakeep",
+      "file": "packages/trpc/models/bookmarks.ts",
+      "find": "  async delete() {\n    this.ensureOwnership();",
+      "replace": "  // A comment only: the query below moves down two lines.\n\n  async delete() {\n    this.ensureOwnership();",
+      "control": true,
+      "applyWith": "K2-remove-owner-predicate-in-model",
+      "expect": { "diff": "no change beyond K2", "why": "line moves are not effect changes" }
+    },
+    {
+      "id": "K7-owner-predicate-as-raw-sql",
+      "app": "karakeep",
+      "file": "packages/trpc/routers/prompts.ts",
+      "find": "        .where(\n          and(\n            eq(customPrompts.userId, ctx.user.id),\n            eq(customPrompts.id, input.promptId),\n          ),\n        )\n        .returning();",
+      "replace": "        .where(\n          and(\n            sql`${customPrompts.userId} = ${ctx.user.id}`,\n            eq(customPrompts.id, input.promptId),\n          ),\n        )\n        .returning();",
+      "target": { "operation": "operation:trpc.prompts.update", "table": "customPrompts", "effect": "update", "function": "promptsAppRouter.update" },
+      "expect": { "ownershipBefore": "principal-filter", "ownershipAfter": "unknown", "why": "the predicate is still there, in raw SQL the reader does not parse: unknown, never no-principal-filter", "diff": "principalLost" }
+    },
+    {
+      "id": "H1-remove-owner-predicate-knex",
+      "app": "hedgedoc",
+      "file": "backend/src/api-token/api-token.service.ts",
+      "find": "      .where(FieldNameApiToken.id, keyId)\n      .andWhere(FieldNameApiToken.userId, userId)\n      .delete();",
+      "replace": "      .where(FieldNameApiToken.id, keyId)\n      .delete();",
+      "target": { "operation": "operation:http.delete-tokens-keyid", "table": "api_token", "effect": "delete", "function": "ApiTokenService.removeToken" },
+      "expect": { "columnsGone": ["user_id"], "ownershipBefore": "principal-filter", "ownershipAfter": "no-principal-filter", "diff": "principalLost" }
+    },
+    {
+      "id": "G1-remove-user-predicate-go",
+      "app": "memos",
+      "file": "store/db/sqlite/space.go",
+      "find": "\"DELETE FROM space_member WHERE space_id = ? AND user_id = ? AND status = ?\", decline.SpaceID, decline.UserID, store.SpaceMemberStatusInvited)",
+      "replace": "\"DELETE FROM space_member WHERE space_id = ? AND status = ?\", decline.SpaceID, store.SpaceMemberStatusInvited)",
+      "target": { "table": "space_member", "effect": "delete", "function": "DB.DeclineSpaceInvitation", "path": "store/db/sqlite/space.go" },
+      "expect": { "columnsGone": ["user_id"], "ownershipBefore": "unknown", "ownershipAfter": "unknown", "why": "Go values are not traced, so neither side is a principal filter; the change must still be reported as a changed filter", "diff": "changed", "runtime": "the DeleteMemo runtime evidence must not attach to a graph of the mutated tree" }
+    },
+    {
+      "id": "G2-remove-where-go",
+      "app": "memos",
+      "file": "store/db/sqlite/user_delete.go",
+      "find": "\t\tclause, args := deleteUserInClause(1, batch)\n\t\tif _, err := tx.ExecContext(ctx, `DELETE FROM reaction WHERE memo_id IN `+clause, args...); err != nil {",
+      "replace": "\t\tclause, args := deleteUserInClause(1, batch)\n\t\t_ = clause\n\t\tif _, err := tx.ExecContext(ctx, `DELETE FROM reaction`, args[:0]...); err != nil {",
+      "applyWith": "G1-remove-user-predicate-go",
+      "target": { "operation": "operation:memos.api.MemoService.DeleteMemo", "table": "reaction", "effect": "delete", "function": "deleteReactionsByMemoIDsTx", "path": "store/db/sqlite/user_delete.go" },
+      "expect": { "filterAfter": "none", "diff": "changed", "why": "a delete with no WHERE touches every row: reported as such" }
+    }
+  ],
+  "independent": "Each expectation is checked from the graph JSON by a separate script that does not use the effects module; G1 and G2 are also run as SQL against seeded SQLite tables (original vs mutated statement), which observes the rows each deletes without the analyzer."
+}

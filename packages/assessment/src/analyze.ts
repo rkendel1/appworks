@@ -164,6 +164,8 @@ export interface ResolvedCallSite {
   callee: string;
   targets: string[];
   via: "direct" | "interface";
+  /** The arguments as written, in order (TypeScript call sites only): what a callee's parameters receive here. */
+  args?: string[];
 }
 
 type CallSite = ({ resolved: false } & UnresolvedCallSite) | ({ resolved: true } & ResolvedCallSite);

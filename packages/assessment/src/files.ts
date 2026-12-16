@@ -9,6 +9,7 @@
  * - Paths in results are repository-relative with `/` separators, and all lists are sorted, so results never depend on
  *   filesystem traversal order.
  */
+import { createHash } from "node:crypto";
 import { closeSync, constants, fstatSync, lstatSync, openSync, readFileSync, readSync, readdirSync, realpathSync } from "node:fs";
 import { join, relative, resolve, sep } from "node:path";
 
@@ -185,6 +186,57 @@ export function readRepositoryFile(root: string, path: string): string {
   } finally {
     closeSync(fd);
   }
+}
+
+/**
+ * The blob id git's index holds for each path, read from `.git/index` as a file (versions 2 and 3; nothing is executed).
+ * `undefined` when there is no index this reader can read (no `.git` directory, version 4, a malformed file).
+ */
+export function gitIndexBlobs(root: string): Map<string, { blob: string; size: number }> | undefined {
+  let buf: Buffer;
+  try {
+    const path = join(root, ".git", "index");
+    if (lstatSync(join(root, ".git")).isSymbolicLink() || lstatSync(path).isSymbolicLink()) return undefined;
+    buf = readFileSync(path);
+  } catch {
+    return undefined;
+  }
+  if (buf.length < 12 || buf.toString("latin1", 0, 4) !== "DIRC") return undefined;
+  const version = buf.readUInt32BE(4);
+  if (version !== 2 && version !== 3) return undefined;
+  const count = buf.readUInt32BE(8);
+  // A sha256 repository's ids are 32 bytes: read the object format from the config.
+  let config = "";
+  try {
+    config = readFileSync(join(root, ".git", "config"), "utf8");
+  } catch {
+    /* sha1 */
+  }
+  const idBytes = /objectformat\s*=\s*sha256/i.test(config) ? 32 : 20;
+  const out = new Map<string, { blob: string; size: number }>();
+  let at = 12;
+  for (let n = 0; n < count; n++) {
+    if (at + 40 + idBytes + 2 > buf.length) return undefined;
+    const size = buf.readUInt32BE(at + 36);
+    const blob = buf.toString("hex", at + 40, at + 40 + idBytes);
+    const flags = buf.readUInt16BE(at + 40 + idBytes);
+    let name = at + 40 + idBytes + 2;
+    if (version === 3 && flags & 0x4000) name += 2;
+    const end = buf.indexOf(0, name);
+    if (end < 0) return undefined;
+    const path = buf.toString("utf8", name, end);
+    // Entries are padded with 1 to 8 NULs to a multiple of 8 bytes.
+    const length = end - at;
+    at += length + (8 - (length % 8));
+    if ((flags >> 12) & 3) continue; // a merge stage: not a plain entry
+    out.set(path, { blob, size });
+  }
+  return out;
+}
+
+/** The id git gives a blob of `content` (sha1, or sha256 for a sha256 repository's 64-character ids). */
+export function gitBlobId(content: Buffer, sha256Ids = false): string {
+  return createHash(sha256Ids ? "sha256" : "sha1").update(`blob ${content.length}\0`).update(content).digest("hex");
 }
 
 /** The repository's identity from `.git` files, if present. Never runs git; credentials in remote URLs are removed. */

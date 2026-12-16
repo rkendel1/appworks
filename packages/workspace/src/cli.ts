@@ -34,7 +34,7 @@ import { fileURLToPath } from "node:url";
 import { parseEnv } from "node:util";
 import { main as extractionMain } from "@appport/extraction";
 import type { CliIO } from "@appport/assessment";
-import { dataOverview, dataOverviewLines, dataTable, dataTableLines, diffLines, explain, explainLines, summarize, traceLines } from "@appport/capability-graph";
+import { dataContract, dataContractLines, dataOverview, effectsQuery, dataOverviewLines, dataTable, dataTableLines, diffLines, explain, explainLines, summarize, traceLines } from "@appport/capability-graph";
 import { ACTIONS, perform } from "./actions.js";
 import { environmentCredentials, localAuthority } from "./authority.js";
 import { agentConfig, createAgent } from "./agent/config.js";
@@ -58,7 +58,7 @@ const USAGE = `usage:
   appworks project <action> <id> [--<input> <value> ...]      actions: ${ACTIONS.join(" ")}
   appworks project submit-findings <id> --file <findings.json>
   appworks project review-finding <id> --finding <finding-id> --verdict accepted|rejected [--note <why>]
-  appworks project graph <id> [summary | explain <node-id> | trace <operation-id> | data [<table>] | findings | history | impact | diff [<from> [<to>]]] [--graph <artifact>] [--json]
+  appworks project graph <id> [summary | explain <node-id> | trace <operation-id> | data [<table>] | effects <question> [<args>] | contract | findings | history | impact | diff [<from> [<to>]]] [--graph <artifact>] [--json]
   appworks project plan-observation <id> --operation <operation-id> [--tests <Name,...>] [--probe <repo path>=<file>,...] [--timeout <seconds>]
   appworks project approve <id> --action run-tests --subject <plan digest>;  appworks project observe <id>;  appworks project map <id>
   appworks agent run <id> [--end-to-end] [--agent <provider>] [--model <model>] [--task <text>] [--max-turns <n>] [--no-wait] [--json]
@@ -504,6 +504,23 @@ async function graphQuery(ws: Workspace, principal: Principal, id: string, query
     }
     return out(r, () => dataTableLines(r));
   }
+  if (query === "contract") {
+    // The application's data dependency contract: a projection of this graph, with its own digest.
+    const c = dataContract(body);
+    return out(c, () => dataContractLines(c));
+  }
+  if (query === "effects") {
+    // Record-level effects: which rows operations touch, filters and where their values come from, cleanup, ownership.
+    let r: ReturnType<typeof effectsQuery>;
+    try {
+      r = effectsQuery(body, rest);
+    } catch (error) {
+      const m = (error as Error).message;
+      if (m.startsWith("effects questions")) throw new UsageError(m);
+      throw new WorkspaceError("NOT_FOUND", m);
+    }
+    return out(r.value, () => r.lines);
+  }
   if (query === "findings") {
     const f = body.findings;
     return out(f, () => [
@@ -514,5 +531,5 @@ async function graphQuery(ws: Workspace, principal: Principal, id: string, query
       ...f.reviews.map((r) => `review    ${r.finding}  ${r.verdict} by ${r.by} at ${r.at}${r.note ? `: ${r.note}` : ""}`)
     ]);
   }
-  throw new UsageError(`unknown graph query ${query}; queries are summary, explain, trace, data, findings, history, impact, diff`);
+  throw new UsageError(`unknown graph query ${query}; queries are summary, explain, trace, data, effects, contract, findings, history, impact, diff`);
 }

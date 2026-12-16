@@ -1,0 +1,3515 @@
+{
+  "format": "appworks.data-contract/1",
+  "application": {
+    "name": "hedgedoc",
+    "revision": "389206fce19abb92c8a2490e0ae95c66f1ea0903"
+  },
+  "graph": "sha256:a5b43b1970cccc2adce5db35c56b60106d97cb3c7bf5e299995c0e77688c44ed",
+  "sources": [
+    {
+      "kind": "assessment",
+      "format": "appport.application-assessment/2",
+      "digest": "sha256:241b321fd138940b6204dfe7ac4b2515456c646398ceb07bfb2b924783b0d102"
+    },
+    {
+      "kind": "program",
+      "format": "appworks.ts-program/1",
+      "digest": "sha256:e50dd001eb2f2e71670d65318a1c9cf2f9b58349e31288f88b848d51c6df4d57",
+      "name": "appworks-ts-program@5"
+    },
+    {
+      "kind": "data-model",
+      "format": "appworks.data-model/1",
+      "digest": "sha256:daf80fb18030fd5887b7aaab6af9374a1eadcc32cb2f83c2732262ee7cd54df1",
+      "name": "appworks-data-model@1"
+    }
+  ],
+  "resources": [
+    {
+      "table": "alias",
+      "systems": [],
+      "schemas": [
+        {
+          "schema": "backend/src/database/migrations",
+          "dialect": "unknown",
+          "fields": 3,
+          "primaryKey": [
+            "alias"
+          ],
+          "applied": "unknown"
+        }
+      ],
+      "drift": []
+    },
+    {
+      "table": "api_token",
+      "systems": [],
+      "schemas": [
+        {
+          "schema": "backend/src/database/migrations",
+          "dialect": "unknown",
+          "fields": 7,
+          "primaryKey": [
+            "id"
+          ],
+          "applied": "unknown"
+        }
+      ],
+      "drift": []
+    },
+    {
+      "table": "authorship_info",
+      "systems": [],
+      "schemas": [
+        {
+          "schema": "backend/src/database/migrations",
+          "dialect": "unknown",
+          "fields": 5,
+          "primaryKey": [],
+          "applied": "unknown"
+        }
+      ],
+      "drift": []
+    },
+    {
+      "table": "group",
+      "systems": [],
+      "schemas": [
+        {
+          "schema": "backend/src/database/migrations",
+          "dialect": "unknown",
+          "fields": 4,
+          "primaryKey": [
+            "id"
+          ],
+          "applied": "unknown"
+        }
+      ],
+      "drift": []
+    },
+    {
+      "table": "group_user",
+      "systems": [],
+      "schemas": [
+        {
+          "schema": "backend/src/database/migrations",
+          "dialect": "unknown",
+          "fields": 2,
+          "primaryKey": [
+            "user_id",
+            "group_id"
+          ],
+          "applied": "unknown"
+        }
+      ],
+      "drift": []
+    },
+    {
+      "table": "identity",
+      "systems": [],
+      "schemas": [
+        {
+          "schema": "backend/src/database/migrations",
+          "dialect": "unknown",
+          "fields": 7,
+          "primaryKey": [],
+          "applied": "unknown"
+        }
+      ],
+      "drift": []
+    },
+    {
+      "table": "media_upload",
+      "systems": [],
+      "schemas": [
+        {
+          "schema": "backend/src/database/migrations",
+          "dialect": "unknown",
+          "fields": 6,
+          "primaryKey": [
+            "uuid"
+          ],
+          "applied": "unknown"
+        }
+      ],
+      "drift": []
+    },
+    {
+      "table": "media_upload_note",
+      "systems": [],
+      "schemas": [
+        {
+          "schema": "backend/src/database/migrations",
+          "dialect": "unknown",
+          "fields": 2,
+          "primaryKey": [
+            "media_upload_uuid",
+            "note_id"
+          ],
+          "applied": "unknown"
+        }
+      ],
+      "drift": []
+    },
+    {
+      "table": "note",
+      "systems": [],
+      "schemas": [
+        {
+          "schema": "backend/src/database/migrations",
+          "dialect": "unknown",
+          "fields": 5,
+          "primaryKey": [
+            "id"
+          ],
+          "applied": "unknown"
+        }
+      ],
+      "drift": []
+    },
+    {
+      "table": "note_group_permission",
+      "systems": [],
+      "schemas": [
+        {
+          "schema": "backend/src/database/migrations",
+          "dialect": "unknown",
+          "fields": 3,
+          "primaryKey": [
+            "note_id",
+            "group_id"
+          ],
+          "applied": "unknown"
+        }
+      ],
+      "drift": []
+    },
+    {
+      "table": "note_user_permission",
+      "systems": [],
+      "schemas": [
+        {
+          "schema": "backend/src/database/migrations",
+          "dialect": "unknown",
+          "fields": 3,
+          "primaryKey": [
+            "note_id",
+            "user_id"
+          ],
+          "applied": "unknown"
+        }
+      ],
+      "drift": []
+    },
+    {
+      "table": "revision",
+      "systems": [],
+      "schemas": [
+        {
+          "schema": "backend/src/database/migrations",
+          "dialect": "unknown",
+          "fields": 9,
+          "primaryKey": [
+            "uuid"
+          ],
+          "applied": "unknown"
+        }
+      ],
+      "drift": []
+    },
+    {
+      "table": "revision_tag",
+      "systems": [],
+      "schemas": [
+        {
+          "schema": "backend/src/database/migrations",
+          "dialect": "unknown",
+          "fields": 2,
+          "primaryKey": [
+            "revision_id",
+            "tag"
+          ],
+          "applied": "unknown"
+        }
+      ],
+      "drift": []
+    },
+    {
+      "table": "session",
+      "systems": [],
+      "schemas": [
+        {
+          "schema": "backend/src/database/migrations",
+          "dialect": "unknown",
+          "fields": 13,
+          "primaryKey": [
+            "id"
+          ],
+          "applied": "unknown"
+        }
+      ],
+      "drift": []
+    },
+    {
+      "table": "user",
+      "systems": [],
+      "schemas": [
+        {
+          "schema": "backend/src/database/migrations",
+          "dialect": "unknown",
+          "fields": 8,
+          "primaryKey": [
+            "id"
+          ],
+          "applied": "unknown"
+        }
+      ],
+      "drift": []
+    },
+    {
+      "table": "user_pinned_note",
+      "systems": [],
+      "schemas": [
+        {
+          "schema": "backend/src/database/migrations",
+          "dialect": "unknown",
+          "fields": 2,
+          "primaryKey": [
+            "user_id",
+            "note_id"
+          ],
+          "applied": "unknown"
+        }
+      ],
+      "drift": []
+    },
+    {
+      "table": "visited_notes",
+      "systems": [],
+      "schemas": [
+        {
+          "schema": "backend/src/database/migrations",
+          "dialect": "unknown",
+          "fields": 3,
+          "primaryKey": [
+            "user_id",
+            "note_id"
+          ],
+          "applied": "unknown"
+        }
+      ],
+      "drift": []
+    }
+  ],
+  "relationships": [
+    {
+      "from": "alias",
+      "to": "note",
+      "columns": [
+        "note_id"
+      ],
+      "refColumns": [
+        "id"
+      ],
+      "onDelete": "cascade",
+      "declaredBy": [
+        "knex"
+      ],
+      "enforced": "unknown: the engine is chosen at run time; enforcement is not read for it"
+    },
+    {
+      "from": "api_token",
+      "to": "user",
+      "columns": [
+        "user_id"
+      ],
+      "refColumns": [
+        "id"
+      ],
+      "onDelete": "cascade",
+      "declaredBy": [
+        "knex"
+      ],
+      "enforced": "unknown: the engine is chosen at run time; enforcement is not read for it"
+    },
+    {
+      "from": "authorship_info",
+      "to": "revision",
+      "columns": [
+        "revision_id"
+      ],
+      "refColumns": [
+        "uuid"
+      ],
+      "onDelete": "cascade",
+      "declaredBy": [
+        "knex"
+      ],
+      "enforced": "unknown: the engine is chosen at run time; enforcement is not read for it"
+    },
+    {
+      "from": "authorship_info",
+      "to": "user",
+      "columns": [
+        "author_id"
+      ],
+      "refColumns": [
+        "id"
+      ],
+      "onDelete": "cascade",
+      "declaredBy": [
+        "knex"
+      ],
+      "enforced": "unknown: the engine is chosen at run time; enforcement is not read for it"
+    },
+    {
+      "from": "group_user",
+      "to": "group",
+      "columns": [
+        "group_id"
+      ],
+      "refColumns": [
+        "id"
+      ],
+      "onDelete": "cascade",
+      "declaredBy": [
+        "knex"
+      ],
+      "enforced": "unknown: the engine is chosen at run time; enforcement is not read for it"
+    },
+    {
+      "from": "group_user",
+      "to": "user",
+      "columns": [
+        "user_id"
+      ],
+      "refColumns": [
+        "id"
+      ],
+      "onDelete": "cascade",
+      "declaredBy": [
+        "knex"
+      ],
+      "enforced": "unknown: the engine is chosen at run time; enforcement is not read for it"
+    },
+    {
+      "from": "identity",
+      "to": "user",
+      "columns": [
+        "user_id"
+      ],
+      "refColumns": [
+        "id"
+      ],
+      "onDelete": "cascade",
+      "declaredBy": [
+        "knex"
+      ],
+      "enforced": "unknown: the engine is chosen at run time; enforcement is not read for it"
+    },
+    {
+      "from": "media_upload",
+      "to": "user",
+      "columns": [
+        "user_id"
+      ],
+      "refColumns": [
+        "id"
+      ],
+      "onDelete": "no action",
+      "declaredBy": [
+        "knex"
+      ],
+      "enforced": "unknown: the engine is chosen at run time; enforcement is not read for it"
+    },
+    {
+      "from": "media_upload_note",
+      "to": "media_upload",
+      "columns": [
+        "media_upload_uuid"
+      ],
+      "refColumns": [
+        "uuid"
+      ],
+      "onDelete": "cascade",
+      "declaredBy": [
+        "knex"
+      ],
+      "enforced": "unknown: the engine is chosen at run time; enforcement is not read for it"
+    },
+    {
+      "from": "media_upload_note",
+      "to": "note",
+      "columns": [
+        "note_id"
+      ],
+      "refColumns": [
+        "id"
+      ],
+      "onDelete": "cascade",
+      "declaredBy": [
+        "knex"
+      ],
+      "enforced": "unknown: the engine is chosen at run time; enforcement is not read for it"
+    },
+    {
+      "from": "note",
+      "to": "user",
+      "columns": [
+        "owner_id"
+      ],
+      "refColumns": [
+        "id"
+      ],
+      "onDelete": "cascade",
+      "declaredBy": [
+        "knex"
+      ],
+      "enforced": "unknown: the engine is chosen at run time; enforcement is not read for it"
+    },
+    {
+      "from": "note_group_permission",
+      "to": "group",
+      "columns": [
+        "group_id"
+      ],
+      "refColumns": [
+        "id"
+      ],
+      "onDelete": "cascade",
+      "declaredBy": [
+        "knex"
+      ],
+      "enforced": "unknown: the engine is chosen at run time; enforcement is not read for it"
+    },
+    {
+      "from": "note_group_permission",
+      "to": "note",
+      "columns": [
+        "note_id"
+      ],
+      "refColumns": [
+        "id"
+      ],
+      "onDelete": "cascade",
+      "declaredBy": [
+        "knex"
+      ],
+      "enforced": "unknown: the engine is chosen at run time; enforcement is not read for it"
+    },
+    {
+      "from": "note_user_permission",
+      "to": "note",
+      "columns": [
+        "note_id"
+      ],
+      "refColumns": [
+        "id"
+      ],
+      "onDelete": "cascade",
+      "declaredBy": [
+        "knex"
+      ],
+      "enforced": "unknown: the engine is chosen at run time; enforcement is not read for it"
+    },
+    {
+      "from": "note_user_permission",
+      "to": "user",
+      "columns": [
+        "user_id"
+      ],
+      "refColumns": [
+        "id"
+      ],
+      "onDelete": "cascade",
+      "declaredBy": [
+        "knex"
+      ],
+      "enforced": "unknown: the engine is chosen at run time; enforcement is not read for it"
+    },
+    {
+      "from": "revision",
+      "to": "note",
+      "columns": [
+        "note_id"
+      ],
+      "refColumns": [
+        "id"
+      ],
+      "onDelete": "cascade",
+      "declaredBy": [
+        "knex"
+      ],
+      "enforced": "unknown: the engine is chosen at run time; enforcement is not read for it"
+    },
+    {
+      "from": "revision_tag",
+      "to": "revision",
+      "columns": [
+        "revision_id"
+      ],
+      "refColumns": [
+        "uuid"
+      ],
+      "onDelete": "cascade",
+      "declaredBy": [
+        "knex"
+      ],
+      "enforced": "unknown: the engine is chosen at run time; enforcement is not read for it"
+    },
+    {
+      "from": "session",
+      "to": "user",
+      "columns": [
+        "user_id"
+      ],
+      "refColumns": [
+        "id"
+      ],
+      "onDelete": "cascade",
+      "declaredBy": [
+        "knex"
+      ],
+      "enforced": "unknown: the engine is chosen at run time; enforcement is not read for it"
+    },
+    {
+      "from": "user_pinned_note",
+      "to": "note",
+      "columns": [
+        "note_id"
+      ],
+      "refColumns": [
+        "id"
+      ],
+      "onDelete": "cascade",
+      "declaredBy": [
+        "knex"
+      ],
+      "enforced": "unknown: the engine is chosen at run time; enforcement is not read for it"
+    },
+    {
+      "from": "user_pinned_note",
+      "to": "user",
+      "columns": [
+        "user_id"
+      ],
+      "refColumns": [
+        "id"
+      ],
+      "onDelete": "cascade",
+      "declaredBy": [
+        "knex"
+      ],
+      "enforced": "unknown: the engine is chosen at run time; enforcement is not read for it"
+    },
+    {
+      "from": "visited_notes",
+      "to": "note",
+      "columns": [
+        "note_id"
+      ],
+      "refColumns": [
+        "id"
+      ],
+      "onDelete": "cascade",
+      "declaredBy": [
+        "knex"
+      ],
+      "enforced": "unknown: the engine is chosen at run time; enforcement is not read for it"
+    },
+    {
+      "from": "visited_notes",
+      "to": "user",
+      "columns": [
+        "user_id"
+      ],
+      "refColumns": [
+        "id"
+      ],
+      "onDelete": "cascade",
+      "declaredBy": [
+        "knex"
+      ],
+      "enforced": "unknown: the engine is chosen at run time; enforcement is not read for it"
+    }
+  ],
+  "operations": [
+    {
+      "operation": "operation:http.delete-alias-alias",
+      "reads": [
+        "alias",
+        "note"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [
+        {
+          "table": "alias",
+          "effect": "delete",
+          "at": "backend/src/alias/alias.service.ts:171 (AliasService.removeAlias)",
+          "filter": "alias = dbAlias ← unresolved dbAlias AND note_id = noteId ← unresolved noteId AND is_primary = null",
+          "principal": "unknown",
+          "transaction": "callback"
+        }
+      ],
+      "principal": "not established",
+      "guards": 2,
+      "observed": false,
+      "notEstablished": [
+        "2 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:http.delete-alias-alias.2",
+      "reads": [
+        "alias",
+        "api_token",
+        "note"
+      ],
+      "creates": [],
+      "changes": [
+        {
+          "table": "api_token",
+          "effect": "update",
+          "at": "backend/src/api-token/api-token.service.ts:82 (ApiTokenService.getUserIdForToken)",
+          "filter": "id = keyId ← unresolved keyId",
+          "principal": "unknown",
+          "transaction": "callback"
+        }
+      ],
+      "deletes": [
+        {
+          "table": "alias",
+          "effect": "delete",
+          "at": "backend/src/alias/alias.service.ts:171 (AliasService.removeAlias)",
+          "filter": "alias = dbAlias ← unresolved dbAlias AND note_id = noteId ← unresolved noteId AND is_primary = null",
+          "principal": "unknown",
+          "transaction": "callback"
+        }
+      ],
+      "principal": "not established",
+      "guards": 2,
+      "observed": false,
+      "notEstablished": [
+        "4 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:http.delete-auth-logout",
+      "reads": [],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 2,
+      "observed": false,
+      "notEstablished": [
+        "4 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:http.delete-auth-pending-user",
+      "reads": [],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 1,
+      "observed": false,
+      "notEstablished": []
+    },
+    {
+      "operation": "operation:http.delete-me",
+      "reads": [
+        "media_upload"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [
+        {
+          "table": "media_upload",
+          "effect": "delete",
+          "at": "backend/src/media/media.service.ts:157 (MediaService.deleteFile)",
+          "filter": "uuid = uuid ← unresolved mediaUpload",
+          "principal": "unknown"
+        },
+        {
+          "table": "user",
+          "effect": "delete",
+          "at": "backend/src/users/users.service.ts:139 (UsersService.deleteUser)",
+          "filter": "id = userId ← principal userId",
+          "principal": "principal-filter"
+        }
+      ],
+      "principal": "some writes filtered by the principal, the others not established",
+      "guards": 2,
+      "observed": false,
+      "notEstablished": [
+        "2 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:http.delete-media-uuid",
+      "reads": [
+        "media_upload",
+        "media_upload_note",
+        "note"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [
+        {
+          "table": "media_upload",
+          "effect": "delete",
+          "at": "backend/src/media/media.service.ts:157 (MediaService.deleteFile)",
+          "filter": "uuid = uuid ← input uuid",
+          "principal": "no-principal-filter"
+        }
+      ],
+      "principal": "no write filtered by the principal",
+      "guards": 2,
+      "observed": false,
+      "notEstablished": [
+        "2 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:http.delete-media-uuid.2",
+      "reads": [
+        "api_token",
+        "media_upload",
+        "media_upload_note",
+        "note"
+      ],
+      "creates": [],
+      "changes": [
+        {
+          "table": "api_token",
+          "effect": "update",
+          "at": "backend/src/api-token/api-token.service.ts:82 (ApiTokenService.getUserIdForToken)",
+          "filter": "id = keyId ← unresolved keyId",
+          "principal": "unknown",
+          "transaction": "callback"
+        }
+      ],
+      "deletes": [
+        {
+          "table": "media_upload",
+          "effect": "delete",
+          "at": "backend/src/media/media.service.ts:157 (MediaService.deleteFile)",
+          "filter": "uuid = uuid ← input uuid",
+          "principal": "no-principal-filter"
+        }
+      ],
+      "principal": "not established",
+      "guards": 2,
+      "observed": false,
+      "notEstablished": [
+        "4 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:http.delete-notes-notealias",
+      "reads": [
+        "alias",
+        "group",
+        "media_upload",
+        "media_upload_note",
+        "note",
+        "note_group_permission",
+        "note_user_permission",
+        "user"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [
+        {
+          "table": "media_upload",
+          "effect": "delete",
+          "at": "backend/src/media/media.service.ts:157 (MediaService.deleteFile)",
+          "filter": "uuid = uuid ← unresolved mediaUpload",
+          "principal": "unknown"
+        },
+        {
+          "table": "media_upload_note",
+          "effect": "delete",
+          "at": "backend/src/media/media.service.ts:273 (MediaService.removeNoteFromMediaUpload)",
+          "filter": "media_upload_uuid = uuid ← unresolved mediaUpload AND note_id = noteId ← context noteId",
+          "principal": "unknown"
+        },
+        {
+          "table": "note",
+          "effect": "delete",
+          "at": "backend/src/notes/note.service.ts:229 (NoteService.deleteNote)",
+          "filter": "id = noteId ← context noteId",
+          "principal": "no-principal-filter"
+        }
+      ],
+      "principal": "not established",
+      "guards": 5,
+      "observed": false,
+      "notEstablished": [
+        "2 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:http.delete-notes-notealias-metadata-permissions-groups-groupname",
+      "reads": [
+        "alias",
+        "group",
+        "note",
+        "note_group_permission",
+        "note_user_permission",
+        "user"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [
+        {
+          "table": "note_group_permission",
+          "effect": "delete",
+          "at": "backend/src/permissions/permission.service.ts:356 (PermissionService.removeGroupPermission)",
+          "filter": "note_id = noteId ← context noteId AND group_id = groupId ← unresolved groupId",
+          "principal": "unknown"
+        }
+      ],
+      "principal": "not established",
+      "guards": 5,
+      "observed": false,
+      "notEstablished": [
+        "3 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:http.delete-notes-notealias-metadata-permissions-groups-groupname.2",
+      "reads": [
+        "alias",
+        "api_token",
+        "group",
+        "note",
+        "note_group_permission",
+        "note_user_permission",
+        "user"
+      ],
+      "creates": [],
+      "changes": [
+        {
+          "table": "api_token",
+          "effect": "update",
+          "at": "backend/src/api-token/api-token.service.ts:82 (ApiTokenService.getUserIdForToken)",
+          "filter": "id = keyId ← unresolved keyId",
+          "principal": "unknown",
+          "transaction": "callback"
+        }
+      ],
+      "deletes": [
+        {
+          "table": "note_group_permission",
+          "effect": "delete",
+          "at": "backend/src/permissions/permission.service.ts:356 (PermissionService.removeGroupPermission)",
+          "filter": "note_id = noteId ← context noteId AND group_id = groupId ← unresolved groupId",
+          "principal": "unknown"
+        }
+      ],
+      "principal": "not established",
+      "guards": 5,
+      "observed": false,
+      "notEstablished": [
+        "5 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:http.delete-notes-notealias-metadata-permissions-users-username",
+      "reads": [
+        "alias",
+        "group",
+        "note",
+        "note_group_permission",
+        "note_user_permission",
+        "user"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [
+        {
+          "table": "note_user_permission",
+          "effect": "delete",
+          "at": "backend/src/permissions/permission.service.ts:303 (PermissionService.removeUserPermission)",
+          "filter": "note_id = noteId ← context noteId AND user_id = userId ← unresolved userId",
+          "principal": "unknown",
+          "transaction": "callback"
+        },
+        {
+          "table": "visited_notes",
+          "effect": "delete",
+          "at": "backend/src/permissions/permission.service.ts:307 (PermissionService.removeUserPermission)",
+          "filter": "note_id = noteId ← context noteId AND user_id = userId ← unresolved userId",
+          "principal": "unknown",
+          "transaction": "callback"
+        }
+      ],
+      "principal": "not established",
+      "guards": 5,
+      "observed": false,
+      "notEstablished": [
+        "3 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:http.delete-notes-notealias-metadata-permissions-users-username.2",
+      "reads": [
+        "alias",
+        "api_token",
+        "group",
+        "note",
+        "note_group_permission",
+        "note_user_permission",
+        "user"
+      ],
+      "creates": [],
+      "changes": [
+        {
+          "table": "api_token",
+          "effect": "update",
+          "at": "backend/src/api-token/api-token.service.ts:82 (ApiTokenService.getUserIdForToken)",
+          "filter": "id = keyId ← unresolved keyId",
+          "principal": "unknown",
+          "transaction": "callback"
+        }
+      ],
+      "deletes": [
+        {
+          "table": "note_user_permission",
+          "effect": "delete",
+          "at": "backend/src/permissions/permission.service.ts:303 (PermissionService.removeUserPermission)",
+          "filter": "note_id = noteId ← context noteId AND user_id = userId ← unresolved targetUserId",
+          "principal": "unknown",
+          "transaction": "callback"
+        },
+        {
+          "table": "visited_notes",
+          "effect": "delete",
+          "at": "backend/src/permissions/permission.service.ts:307 (PermissionService.removeUserPermission)",
+          "filter": "note_id = noteId ← context noteId AND user_id = userId ← unresolved targetUserId",
+          "principal": "unknown",
+          "transaction": "callback"
+        }
+      ],
+      "principal": "not established",
+      "guards": 5,
+      "observed": false,
+      "notEstablished": [
+        "5 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:http.delete-notes-notealias-revisions",
+      "reads": [
+        "alias",
+        "group",
+        "note",
+        "note_group_permission",
+        "note_user_permission",
+        "revision",
+        "user"
+      ],
+      "creates": [],
+      "changes": [
+        {
+          "table": "revision",
+          "effect": "update",
+          "at": "backend/src/revisions/revisions.service.ts:199 (RevisionsService.purgeRevisions)",
+          "filter": "uuid = latestRevision[FieldNameRevision.uuid] ← unresolved latestRevision[FieldNameRevision.uuid]",
+          "principal": "unknown",
+          "transaction": "callback"
+        }
+      ],
+      "deletes": [
+        {
+          "table": "revision",
+          "effect": "delete",
+          "at": "backend/src/revisions/revisions.service.ts:196 (RevisionsService.purgeRevisions)",
+          "filter": "uuid in idsToDelete ← unresolved idsToDelete",
+          "principal": "unknown",
+          "transaction": "callback"
+        }
+      ],
+      "principal": "not established",
+      "guards": 5,
+      "observed": false,
+      "notEstablished": [
+        "3 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:http.delete-notes-notealias.2",
+      "reads": [
+        "alias",
+        "api_token",
+        "group",
+        "media_upload",
+        "media_upload_note",
+        "note",
+        "note_group_permission",
+        "note_user_permission",
+        "user"
+      ],
+      "creates": [],
+      "changes": [
+        {
+          "table": "api_token",
+          "effect": "update",
+          "at": "backend/src/api-token/api-token.service.ts:82 (ApiTokenService.getUserIdForToken)",
+          "filter": "id = keyId ← unresolved keyId",
+          "principal": "unknown",
+          "transaction": "callback"
+        }
+      ],
+      "deletes": [
+        {
+          "table": "media_upload",
+          "effect": "delete",
+          "at": "backend/src/media/media.service.ts:157 (MediaService.deleteFile)",
+          "filter": "uuid = uuid ← unresolved mediaUpload",
+          "principal": "unknown"
+        },
+        {
+          "table": "media_upload_note",
+          "effect": "delete",
+          "at": "backend/src/media/media.service.ts:273 (MediaService.removeNoteFromMediaUpload)",
+          "filter": "media_upload_uuid = uuid ← unresolved mediaUpload AND note_id = noteId ← context noteId",
+          "principal": "unknown"
+        },
+        {
+          "table": "note",
+          "effect": "delete",
+          "at": "backend/src/notes/note.service.ts:229 (NoteService.deleteNote)",
+          "filter": "id = noteId ← context noteId",
+          "principal": "no-principal-filter"
+        }
+      ],
+      "principal": "not established",
+      "guards": 5,
+      "observed": false,
+      "notEstablished": [
+        "4 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:http.delete-tokens-keyid",
+      "reads": [],
+      "creates": [],
+      "changes": [],
+      "deletes": [
+        {
+          "table": "api_token",
+          "effect": "delete",
+          "at": "backend/src/api-token/api-token.service.ts:220 (ApiTokenService.removeToken)",
+          "filter": "id = keyId ← input keyId AND user_id = userId ← principal userId",
+          "principal": "principal-filter"
+        }
+      ],
+      "principal": "every write filtered by the principal",
+      "guards": 2,
+      "observed": false,
+      "notEstablished": [
+        "2 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:http.get-alias-alias",
+      "reads": [
+        "alias",
+        "group",
+        "note",
+        "note_group_permission",
+        "note_user_permission",
+        "user"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 2,
+      "observed": false,
+      "notEstablished": [
+        "2 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:http.get-auth-oidc-oidcidentifier",
+      "reads": [],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 1,
+      "observed": false,
+      "notEstablished": [
+        "1 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:http.get-auth-oidc-oidcidentifier-callback",
+      "reads": [
+        "identity"
+      ],
+      "creates": [],
+      "changes": [
+        {
+          "table": "user",
+          "effect": "update",
+          "at": "backend/src/users/users.service.ts:185 (UsersService.updateUser)",
+          "filter": "id = userId ← unresolved userId",
+          "principal": "unknown"
+        }
+      ],
+      "deletes": [],
+      "principal": "not established",
+      "guards": 1,
+      "observed": false,
+      "notEstablished": [
+        "11 unresolved call(s)",
+        "1 filter(s) not fully read"
+      ]
+    },
+    {
+      "operation": "operation:http.get-auth-pending-user",
+      "reads": [],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 1,
+      "observed": false,
+      "notEstablished": [
+        "1 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:http.get-config",
+      "reads": [],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 1,
+      "observed": false,
+      "notEstablished": [
+        "5 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:http.get-csrf-token",
+      "reads": [],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 1,
+      "observed": false,
+      "notEstablished": [
+        "1 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:http.get-explore-my",
+      "reads": [
+        "revision",
+        "revision_tag"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 2,
+      "observed": false,
+      "notEstablished": [
+        "5 unresolved call(s)",
+        "1 filter(s) not fully read"
+      ]
+    },
+    {
+      "operation": "operation:http.get-explore-pinned",
+      "reads": [
+        "revision",
+        "revision_tag",
+        "user_pinned_note"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 2,
+      "observed": false,
+      "notEstablished": [
+        "5 unresolved call(s)",
+        "2 filter(s) not fully read"
+      ]
+    },
+    {
+      "operation": "operation:http.get-explore-public",
+      "reads": [
+        "group",
+        "note",
+        "revision",
+        "revision_tag"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 2,
+      "observed": false,
+      "notEstablished": [
+        "5 unresolved call(s)",
+        "2 filter(s) not fully read"
+      ]
+    },
+    {
+      "operation": "operation:http.get-explore-shared",
+      "reads": [
+        "note_user_permission",
+        "revision",
+        "revision_tag"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 2,
+      "observed": false,
+      "notEstablished": [
+        "5 unresolved call(s)",
+        "2 filter(s) not fully read"
+      ]
+    },
+    {
+      "operation": "operation:http.get-explore-visited",
+      "reads": [
+        "group",
+        "note",
+        "note_group_permission",
+        "note_user_permission",
+        "revision",
+        "revision_tag",
+        "user"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [
+        {
+          "table": "visited_notes",
+          "effect": "delete",
+          "at": "backend/src/explore/explore.service.ts:293 (ExploreService.checkPermissionsAndCleanUpRecentlyVisitedNotes)",
+          "filter": "user_id = userId ← principal userId | unresolved userId AND note_id = resultWithNoteIds[i] .noteId ← unresolved results[i] .noteId",
+          "principal": "conditional-principal-filter",
+          "transaction": "handle"
+        }
+      ],
+      "principal": "not established",
+      "guards": 2,
+      "observed": false,
+      "notEstablished": [
+        "5 unresolved call(s)",
+        "1 filter(s) not fully read"
+      ]
+    },
+    {
+      "operation": "operation:http.get-groups-groupname",
+      "reads": [
+        "group"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 2,
+      "observed": false,
+      "notEstablished": [
+        "3 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:http.get-me",
+      "reads": [
+        "user"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 2,
+      "observed": false,
+      "notEstablished": [
+        "3 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:http.get-me-media",
+      "reads": [
+        "media_upload",
+        "media_upload_note"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 2,
+      "observed": false,
+      "notEstablished": [
+        "3 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:http.get-me-media.2",
+      "reads": [
+        "api_token",
+        "media_upload",
+        "media_upload_note"
+      ],
+      "creates": [],
+      "changes": [
+        {
+          "table": "api_token",
+          "effect": "update",
+          "at": "backend/src/api-token/api-token.service.ts:82 (ApiTokenService.getUserIdForToken)",
+          "filter": "id = keyId ← unresolved keyId",
+          "principal": "unknown",
+          "transaction": "callback"
+        }
+      ],
+      "deletes": [],
+      "principal": "not established",
+      "guards": 2,
+      "observed": false,
+      "notEstablished": [
+        "5 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:http.get-me-notes",
+      "reads": [
+        "alias",
+        "api_token",
+        "authorship_info",
+        "note",
+        "note_group_permission",
+        "note_user_permission",
+        "revision",
+        "revision_tag"
+      ],
+      "creates": [],
+      "changes": [
+        {
+          "table": "api_token",
+          "effect": "update",
+          "at": "backend/src/api-token/api-token.service.ts:82 (ApiTokenService.getUserIdForToken)",
+          "filter": "id = keyId ← unresolved keyId",
+          "principal": "unknown",
+          "transaction": "callback"
+        }
+      ],
+      "deletes": [],
+      "principal": "not established",
+      "guards": 2,
+      "observed": false,
+      "notEstablished": [
+        "6 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:http.get-me.2",
+      "reads": [
+        "api_token",
+        "user"
+      ],
+      "creates": [],
+      "changes": [
+        {
+          "table": "api_token",
+          "effect": "update",
+          "at": "backend/src/api-token/api-token.service.ts:82 (ApiTokenService.getUserIdForToken)",
+          "filter": "id = keyId ← unresolved keyId",
+          "principal": "unknown",
+          "transaction": "callback"
+        }
+      ],
+      "deletes": [],
+      "principal": "not established",
+      "guards": 2,
+      "observed": false,
+      "notEstablished": [
+        "5 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:http.get-media-uuid",
+      "reads": [
+        "group",
+        "media_upload",
+        "media_upload_note",
+        "note",
+        "note_group_permission",
+        "note_user_permission",
+        "user"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 2,
+      "observed": false,
+      "notEstablished": [
+        "3 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:http.get-media-uuid.2",
+      "reads": [
+        "api_token",
+        "group",
+        "media_upload",
+        "media_upload_note",
+        "note",
+        "note_group_permission",
+        "note_user_permission",
+        "user"
+      ],
+      "creates": [],
+      "changes": [
+        {
+          "table": "api_token",
+          "effect": "update",
+          "at": "backend/src/api-token/api-token.service.ts:82 (ApiTokenService.getUserIdForToken)",
+          "filter": "id = keyId ← unresolved keyId",
+          "principal": "unknown",
+          "transaction": "callback"
+        }
+      ],
+      "deletes": [],
+      "principal": "not established",
+      "guards": 2,
+      "observed": false,
+      "notEstablished": [
+        "5 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:http.get-monitoring",
+      "reads": [],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 1,
+      "observed": false,
+      "notEstablished": [
+        "3 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:http.get-monitoring-health",
+      "reads": [],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 1,
+      "observed": false,
+      "notEstablished": [
+        "4 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:http.get-monitoring-prometheus",
+      "reads": [],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 1,
+      "observed": false,
+      "notEstablished": []
+    },
+    {
+      "operation": "operation:http.get-notes-notealias",
+      "reads": [
+        "alias",
+        "authorship_info",
+        "group",
+        "note",
+        "note_group_permission",
+        "note_user_permission",
+        "revision",
+        "revision_tag",
+        "user"
+      ],
+      "creates": [
+        {
+          "table": "visited_notes",
+          "effect": "insert",
+          "at": "backend/src/notes/note.service.ts:370 (NoteService.markNoteAsVisited)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)"
+        }
+      ],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 5,
+      "observed": false,
+      "notEstablished": [
+        "8 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:http.get-notes-notealias-content",
+      "reads": [
+        "alias",
+        "api_token",
+        "group",
+        "note",
+        "note_group_permission",
+        "note_user_permission",
+        "revision",
+        "user"
+      ],
+      "creates": [],
+      "changes": [
+        {
+          "table": "api_token",
+          "effect": "update",
+          "at": "backend/src/api-token/api-token.service.ts:82 (ApiTokenService.getUserIdForToken)",
+          "filter": "id = keyId ← unresolved keyId",
+          "principal": "unknown",
+          "transaction": "callback"
+        }
+      ],
+      "deletes": [],
+      "principal": "not established",
+      "guards": 5,
+      "observed": false,
+      "notEstablished": [
+        "7 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:http.get-notes-notealias-media",
+      "reads": [
+        "alias",
+        "group",
+        "media_upload",
+        "media_upload_note",
+        "note",
+        "note_group_permission",
+        "note_user_permission",
+        "user"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 5,
+      "observed": false,
+      "notEstablished": [
+        "3 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:http.get-notes-notealias-media.2",
+      "reads": [
+        "alias",
+        "api_token",
+        "group",
+        "media_upload",
+        "media_upload_note",
+        "note",
+        "note_group_permission",
+        "note_user_permission",
+        "user"
+      ],
+      "creates": [],
+      "changes": [
+        {
+          "table": "api_token",
+          "effect": "update",
+          "at": "backend/src/api-token/api-token.service.ts:82 (ApiTokenService.getUserIdForToken)",
+          "filter": "id = keyId ← unresolved keyId",
+          "principal": "unknown",
+          "transaction": "callback"
+        }
+      ],
+      "deletes": [],
+      "principal": "not established",
+      "guards": 5,
+      "observed": false,
+      "notEstablished": [
+        "5 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:http.get-notes-notealias-metadata",
+      "reads": [
+        "alias",
+        "authorship_info",
+        "group",
+        "note",
+        "note_group_permission",
+        "note_user_permission",
+        "revision",
+        "revision_tag",
+        "user"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 5,
+      "observed": false,
+      "notEstablished": [
+        "4 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:http.get-notes-notealias-metadata-permissions",
+      "reads": [
+        "alias",
+        "group",
+        "note",
+        "note_group_permission",
+        "note_user_permission",
+        "user"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 5,
+      "observed": false,
+      "notEstablished": [
+        "3 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:http.get-notes-notealias-metadata-permissions.2",
+      "reads": [
+        "alias",
+        "api_token",
+        "group",
+        "note",
+        "note_group_permission",
+        "note_user_permission",
+        "user"
+      ],
+      "creates": [],
+      "changes": [
+        {
+          "table": "api_token",
+          "effect": "update",
+          "at": "backend/src/api-token/api-token.service.ts:82 (ApiTokenService.getUserIdForToken)",
+          "filter": "id = keyId ← unresolved keyId",
+          "principal": "unknown",
+          "transaction": "callback"
+        }
+      ],
+      "deletes": [],
+      "principal": "not established",
+      "guards": 5,
+      "observed": false,
+      "notEstablished": [
+        "5 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:http.get-notes-notealias-metadata.2",
+      "reads": [
+        "alias",
+        "api_token",
+        "authorship_info",
+        "group",
+        "note",
+        "note_group_permission",
+        "note_user_permission",
+        "revision",
+        "revision_tag",
+        "user"
+      ],
+      "creates": [],
+      "changes": [
+        {
+          "table": "api_token",
+          "effect": "update",
+          "at": "backend/src/api-token/api-token.service.ts:82 (ApiTokenService.getUserIdForToken)",
+          "filter": "id = keyId ← unresolved keyId",
+          "principal": "unknown",
+          "transaction": "callback"
+        }
+      ],
+      "deletes": [],
+      "principal": "not established",
+      "guards": 5,
+      "observed": false,
+      "notEstablished": [
+        "6 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:http.get-notes-notealias-revisions",
+      "reads": [
+        "alias",
+        "group",
+        "note",
+        "note_group_permission",
+        "note_user_permission",
+        "revision",
+        "user"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 5,
+      "observed": false,
+      "notEstablished": [
+        "7 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:http.get-notes-notealias-revisions-revisionuuid",
+      "reads": [
+        "alias",
+        "group",
+        "note",
+        "note_group_permission",
+        "note_user_permission",
+        "revision",
+        "user"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 5,
+      "observed": false,
+      "notEstablished": [
+        "3 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:http.get-notes-notealias-revisions-revisionuuid.2",
+      "reads": [
+        "alias",
+        "api_token",
+        "group",
+        "note",
+        "note_group_permission",
+        "note_user_permission",
+        "revision",
+        "user"
+      ],
+      "creates": [],
+      "changes": [
+        {
+          "table": "api_token",
+          "effect": "update",
+          "at": "backend/src/api-token/api-token.service.ts:82 (ApiTokenService.getUserIdForToken)",
+          "filter": "id = keyId ← unresolved keyId",
+          "principal": "unknown",
+          "transaction": "callback"
+        }
+      ],
+      "deletes": [],
+      "principal": "not established",
+      "guards": 5,
+      "observed": false,
+      "notEstablished": [
+        "5 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:http.get-notes-notealias-revisions.2",
+      "reads": [
+        "alias",
+        "api_token",
+        "group",
+        "note",
+        "note_group_permission",
+        "note_user_permission",
+        "revision",
+        "user"
+      ],
+      "creates": [],
+      "changes": [
+        {
+          "table": "api_token",
+          "effect": "update",
+          "at": "backend/src/api-token/api-token.service.ts:82 (ApiTokenService.getUserIdForToken)",
+          "filter": "id = keyId ← unresolved keyId",
+          "principal": "unknown",
+          "transaction": "callback"
+        }
+      ],
+      "deletes": [],
+      "principal": "not established",
+      "guards": 5,
+      "observed": false,
+      "notEstablished": [
+        "9 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:http.get-notes-notealias.2",
+      "reads": [
+        "alias",
+        "api_token",
+        "authorship_info",
+        "group",
+        "note",
+        "note_group_permission",
+        "note_user_permission",
+        "revision",
+        "revision_tag",
+        "user"
+      ],
+      "creates": [],
+      "changes": [
+        {
+          "table": "api_token",
+          "effect": "update",
+          "at": "backend/src/api-token/api-token.service.ts:82 (ApiTokenService.getUserIdForToken)",
+          "filter": "id = keyId ← unresolved keyId",
+          "principal": "unknown",
+          "transaction": "callback"
+        }
+      ],
+      "deletes": [],
+      "principal": "not established",
+      "guards": 5,
+      "observed": false,
+      "notEstablished": [
+        "10 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:http.get-tokens",
+      "reads": [
+        "api_token"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 2,
+      "observed": false,
+      "notEstablished": [
+        "3 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:http.get-users-profile-username",
+      "reads": [
+        "user"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 1,
+      "observed": false,
+      "notEstablished": [
+        "1 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:http.get-uuid",
+      "reads": [
+        "group",
+        "media_upload",
+        "media_upload_note",
+        "note",
+        "note_group_permission",
+        "note_user_permission",
+        "user"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 1,
+      "observed": false,
+      "notEstablished": [
+        "8 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:http.post-alias",
+      "reads": [
+        "alias",
+        "note"
+      ],
+      "creates": [
+        {
+          "table": "alias",
+          "effect": "insert",
+          "at": "backend/src/alias/alias.service.ts:98 (AliasService.addAlias)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)"
+        }
+      ],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 2,
+      "observed": false,
+      "notEstablished": [
+        "2 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:http.post-alias.2",
+      "reads": [
+        "alias",
+        "api_token",
+        "note"
+      ],
+      "creates": [
+        {
+          "table": "alias",
+          "effect": "insert",
+          "at": "backend/src/alias/alias.service.ts:98 (AliasService.addAlias)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)"
+        }
+      ],
+      "changes": [
+        {
+          "table": "api_token",
+          "effect": "update",
+          "at": "backend/src/api-token/api-token.service.ts:82 (ApiTokenService.getUserIdForToken)",
+          "filter": "id = keyId ← unresolved keyId",
+          "principal": "unknown",
+          "transaction": "callback"
+        }
+      ],
+      "deletes": [],
+      "principal": "not established",
+      "guards": 2,
+      "observed": false,
+      "notEstablished": [
+        "5 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:http.post-auth-guest-login",
+      "reads": [
+        "user"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 2,
+      "observed": false,
+      "notEstablished": []
+    },
+    {
+      "operation": "operation:http.post-auth-guest-register",
+      "reads": [],
+      "creates": [
+        {
+          "table": "user",
+          "effect": "insert",
+          "at": "backend/src/users/users.service.ts:105 (UsersService.createGuestUser)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)"
+        }
+      ],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 2,
+      "observed": false,
+      "notEstablished": [
+        "1 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:http.post-auth-ldap-ldapidentifier-login",
+      "reads": [
+        "identity"
+      ],
+      "creates": [],
+      "changes": [
+        {
+          "table": "user",
+          "effect": "update",
+          "at": "backend/src/users/users.service.ts:185 (UsersService.updateUser)",
+          "filter": "id = userId ← unresolved identity[FieldNameIdentity.userId]",
+          "principal": "unknown"
+        }
+      ],
+      "deletes": [],
+      "principal": "not established",
+      "guards": 1,
+      "observed": false,
+      "notEstablished": [
+        "8 unresolved call(s)",
+        "1 filter(s) not fully read"
+      ]
+    },
+    {
+      "operation": "operation:http.post-auth-local",
+      "reads": [
+        "user"
+      ],
+      "creates": [
+        {
+          "table": "identity",
+          "effect": "insert",
+          "at": "backend/src/auth/identity.service.ts:101 (IdentityService.createIdentity)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)"
+        },
+        {
+          "table": "user",
+          "effect": "insert",
+          "at": "backend/src/users/users.service.ts:69 (UsersService.createUser)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)"
+        }
+      ],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 2,
+      "observed": false,
+      "notEstablished": [
+        "3 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:http.post-auth-local-login",
+      "reads": [
+        "identity"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 2,
+      "observed": false,
+      "notEstablished": [
+        "2 unresolved call(s)",
+        "1 filter(s) not fully read"
+      ]
+    },
+    {
+      "operation": "operation:http.post-auth-oidc-oidcidentifier-backchannel-logout",
+      "reads": [
+        "identity"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 1,
+      "observed": false,
+      "notEstablished": [
+        "3 unresolved call(s)",
+        "1 filter(s) not fully read"
+      ]
+    },
+    {
+      "operation": "operation:http.post-media",
+      "reads": [
+        "alias",
+        "group",
+        "media_upload",
+        "media_upload_note",
+        "note",
+        "note_group_permission",
+        "note_user_permission",
+        "user"
+      ],
+      "creates": [
+        {
+          "table": "media_upload",
+          "effect": "insert",
+          "at": "backend/src/media/media.service.ts:121 (MediaService.saveFile)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)",
+          "transaction": "callback"
+        },
+        {
+          "table": "media_upload_note",
+          "effect": "insert",
+          "at": "backend/src/media/media.service.ts:129 (MediaService.saveFile)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)",
+          "transaction": "callback"
+        }
+      ],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 5,
+      "observed": false,
+      "notEstablished": [
+        "3 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:http.post-media.2",
+      "reads": [
+        "alias",
+        "api_token",
+        "group",
+        "media_upload",
+        "media_upload_note",
+        "note",
+        "note_group_permission",
+        "note_user_permission",
+        "user"
+      ],
+      "creates": [
+        {
+          "table": "media_upload",
+          "effect": "insert",
+          "at": "backend/src/media/media.service.ts:121 (MediaService.saveFile)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)",
+          "transaction": "callback"
+        },
+        {
+          "table": "media_upload_note",
+          "effect": "insert",
+          "at": "backend/src/media/media.service.ts:129 (MediaService.saveFile)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)",
+          "transaction": "callback"
+        }
+      ],
+      "changes": [
+        {
+          "table": "api_token",
+          "effect": "update",
+          "at": "backend/src/api-token/api-token.service.ts:82 (ApiTokenService.getUserIdForToken)",
+          "filter": "id = keyId ← unresolved keyId",
+          "principal": "unknown",
+          "transaction": "callback"
+        }
+      ],
+      "deletes": [],
+      "principal": "not established",
+      "guards": 5,
+      "observed": false,
+      "notEstablished": [
+        "5 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:http.post-notes",
+      "reads": [
+        "alias",
+        "authorship_info",
+        "group",
+        "note",
+        "note_group_permission",
+        "note_user_permission",
+        "revision",
+        "revision_tag",
+        "user"
+      ],
+      "creates": [
+        {
+          "table": "alias",
+          "effect": "insert",
+          "at": "backend/src/alias/alias.service.ts:98 (AliasService.addAlias)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)"
+        },
+        {
+          "table": "note",
+          "effect": "insert",
+          "at": "backend/src/notes/note.service.ts:101 (NoteService.createNote)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)",
+          "transaction": "callback"
+        },
+        {
+          "table": "note_group_permission",
+          "effect": "insert",
+          "at": "backend/src/permissions/permission.service.ts:337 (PermissionService.setGroupPermission)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)"
+        },
+        {
+          "table": "revision",
+          "effect": "insert",
+          "at": "backend/src/revisions/revisions.service.ts:381 (RevisionsService.innerCreateRevision)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)",
+          "transaction": "handle"
+        },
+        {
+          "table": "revision_tag",
+          "effect": "insert",
+          "at": "backend/src/revisions/revisions.service.ts:405 (RevisionsService.innerCreateRevision)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)",
+          "transaction": "handle"
+        }
+      ],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 4,
+      "observed": false,
+      "notEstablished": [
+        "10 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:http.post-notes-newnotealias",
+      "reads": [
+        "alias",
+        "authorship_info",
+        "group",
+        "note",
+        "note_group_permission",
+        "note_user_permission",
+        "revision",
+        "revision_tag",
+        "user"
+      ],
+      "creates": [
+        {
+          "table": "alias",
+          "effect": "insert",
+          "at": "backend/src/alias/alias.service.ts:98 (AliasService.addAlias)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)"
+        },
+        {
+          "table": "note",
+          "effect": "insert",
+          "at": "backend/src/notes/note.service.ts:101 (NoteService.createNote)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)",
+          "transaction": "callback"
+        },
+        {
+          "table": "note_group_permission",
+          "effect": "insert",
+          "at": "backend/src/permissions/permission.service.ts:337 (PermissionService.setGroupPermission)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)"
+        },
+        {
+          "table": "revision",
+          "effect": "insert",
+          "at": "backend/src/revisions/revisions.service.ts:381 (RevisionsService.innerCreateRevision)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)",
+          "transaction": "handle"
+        },
+        {
+          "table": "revision_tag",
+          "effect": "insert",
+          "at": "backend/src/revisions/revisions.service.ts:405 (RevisionsService.innerCreateRevision)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)",
+          "transaction": "handle"
+        }
+      ],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 4,
+      "observed": false,
+      "notEstablished": [
+        "10 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:http.post-notes-newnotealias.2",
+      "reads": [
+        "alias",
+        "api_token",
+        "authorship_info",
+        "group",
+        "note",
+        "note_group_permission",
+        "note_user_permission",
+        "revision",
+        "revision_tag",
+        "user"
+      ],
+      "creates": [
+        {
+          "table": "alias",
+          "effect": "insert",
+          "at": "backend/src/alias/alias.service.ts:98 (AliasService.addAlias)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)"
+        },
+        {
+          "table": "note",
+          "effect": "insert",
+          "at": "backend/src/notes/note.service.ts:101 (NoteService.createNote)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)",
+          "transaction": "callback"
+        },
+        {
+          "table": "note_group_permission",
+          "effect": "insert",
+          "at": "backend/src/permissions/permission.service.ts:337 (PermissionService.setGroupPermission)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)"
+        },
+        {
+          "table": "revision",
+          "effect": "insert",
+          "at": "backend/src/revisions/revisions.service.ts:381 (RevisionsService.innerCreateRevision)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)",
+          "transaction": "handle"
+        },
+        {
+          "table": "revision_tag",
+          "effect": "insert",
+          "at": "backend/src/revisions/revisions.service.ts:405 (RevisionsService.innerCreateRevision)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)",
+          "transaction": "handle"
+        }
+      ],
+      "changes": [
+        {
+          "table": "api_token",
+          "effect": "update",
+          "at": "backend/src/api-token/api-token.service.ts:82 (ApiTokenService.getUserIdForToken)",
+          "filter": "id = keyId ← unresolved keyId",
+          "principal": "unknown",
+          "transaction": "callback"
+        }
+      ],
+      "deletes": [],
+      "principal": "not established",
+      "guards": 4,
+      "observed": false,
+      "notEstablished": [
+        "12 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:http.post-notes.2",
+      "reads": [
+        "alias",
+        "api_token",
+        "authorship_info",
+        "group",
+        "note",
+        "note_group_permission",
+        "note_user_permission",
+        "revision",
+        "revision_tag",
+        "user"
+      ],
+      "creates": [
+        {
+          "table": "alias",
+          "effect": "insert",
+          "at": "backend/src/alias/alias.service.ts:98 (AliasService.addAlias)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)"
+        },
+        {
+          "table": "note",
+          "effect": "insert",
+          "at": "backend/src/notes/note.service.ts:101 (NoteService.createNote)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)",
+          "transaction": "callback"
+        },
+        {
+          "table": "note_group_permission",
+          "effect": "insert",
+          "at": "backend/src/permissions/permission.service.ts:337 (PermissionService.setGroupPermission)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)"
+        },
+        {
+          "table": "revision",
+          "effect": "insert",
+          "at": "backend/src/revisions/revisions.service.ts:381 (RevisionsService.innerCreateRevision)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)",
+          "transaction": "handle"
+        },
+        {
+          "table": "revision_tag",
+          "effect": "insert",
+          "at": "backend/src/revisions/revisions.service.ts:405 (RevisionsService.innerCreateRevision)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)",
+          "transaction": "handle"
+        }
+      ],
+      "changes": [
+        {
+          "table": "api_token",
+          "effect": "update",
+          "at": "backend/src/api-token/api-token.service.ts:82 (ApiTokenService.getUserIdForToken)",
+          "filter": "id = keyId ← unresolved keyId",
+          "principal": "unknown",
+          "transaction": "callback"
+        }
+      ],
+      "deletes": [],
+      "principal": "not established",
+      "guards": 4,
+      "observed": false,
+      "notEstablished": [
+        "12 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:http.post-tokens",
+      "reads": [
+        "api_token"
+      ],
+      "creates": [
+        {
+          "table": "api_token",
+          "effect": "insert",
+          "at": "backend/src/api-token/api-token.service.ts:144 (ApiTokenService.createToken)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)",
+          "transaction": "callback"
+        }
+      ],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 2,
+      "observed": false,
+      "notEstablished": [
+        "5 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:http.post-users-check",
+      "reads": [
+        "user"
+      ],
+      "creates": [],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 1,
+      "observed": false,
+      "notEstablished": [
+        "1 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:http.put-alias-alias",
+      "reads": [
+        "alias",
+        "note"
+      ],
+      "creates": [],
+      "changes": [
+        {
+          "table": "alias",
+          "effect": "update",
+          "at": "backend/src/alias/alias.service.ts:114 (AliasService.makeAliasPrimary)",
+          "filter": "note_id = noteId ← unresolved noteId",
+          "principal": "unknown",
+          "transaction": "callback"
+        },
+        {
+          "table": "alias",
+          "effect": "update",
+          "at": "backend/src/alias/alias.service.ts:128 (AliasService.makeAliasPrimary)",
+          "filter": "alias whereEqualLowercase alias ← input alias AND note_id = noteId ← unresolved noteId",
+          "principal": "unknown",
+          "transaction": "callback"
+        }
+      ],
+      "deletes": [],
+      "principal": "not established",
+      "guards": 2,
+      "observed": false,
+      "notEstablished": [
+        "4 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:http.put-alias-alias.2",
+      "reads": [
+        "alias",
+        "api_token",
+        "note"
+      ],
+      "creates": [],
+      "changes": [
+        {
+          "table": "alias",
+          "effect": "update",
+          "at": "backend/src/alias/alias.service.ts:114 (AliasService.makeAliasPrimary)",
+          "filter": "note_id = noteId ← unresolved noteId",
+          "principal": "unknown",
+          "transaction": "callback"
+        },
+        {
+          "table": "alias",
+          "effect": "update",
+          "at": "backend/src/alias/alias.service.ts:128 (AliasService.makeAliasPrimary)",
+          "filter": "alias whereEqualLowercase alias ← input alias AND note_id = noteId ← unresolved noteId",
+          "principal": "unknown",
+          "transaction": "callback"
+        },
+        {
+          "table": "api_token",
+          "effect": "update",
+          "at": "backend/src/api-token/api-token.service.ts:82 (ApiTokenService.getUserIdForToken)",
+          "filter": "id = keyId ← unresolved keyId",
+          "principal": "unknown",
+          "transaction": "callback"
+        }
+      ],
+      "deletes": [],
+      "principal": "not established",
+      "guards": 2,
+      "observed": false,
+      "notEstablished": [
+        "7 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:http.put-auth-local",
+      "reads": [
+        "identity",
+        "user"
+      ],
+      "creates": [],
+      "changes": [
+        {
+          "table": "identity",
+          "effect": "update",
+          "at": "backend/src/auth/local/local.service.ts:89 (LocalService.updateLocalPassword)",
+          "filter": "provider_type = AuthProviderType.LOCAL ← unresolved AuthProviderType.LOCAL AND user_id = userId ← principal userId",
+          "principal": "principal-filter"
+        }
+      ],
+      "deletes": [],
+      "principal": "every write filtered by the principal",
+      "guards": 3,
+      "observed": false,
+      "notEstablished": [
+        "3 unresolved call(s)",
+        "1 filter(s) not fully read"
+      ]
+    },
+    {
+      "operation": "operation:http.put-auth-pending-user",
+      "reads": [
+        "user"
+      ],
+      "creates": [
+        {
+          "table": "identity",
+          "effect": "insert",
+          "at": "backend/src/auth/identity.service.ts:101 (IdentityService.createIdentity)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)"
+        },
+        {
+          "table": "user",
+          "effect": "insert",
+          "at": "backend/src/users/users.service.ts:69 (UsersService.createUser)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)"
+        }
+      ],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 1,
+      "observed": false,
+      "notEstablished": [
+        "3 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:http.put-explore-pin-notealias",
+      "reads": [
+        "alias",
+        "note",
+        "revision",
+        "revision_tag"
+      ],
+      "creates": [
+        {
+          "table": "user_pinned_note",
+          "effect": "insert",
+          "at": "backend/src/explore/explore.service.ts:462 (ExploreService.setNotePinStatus)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)",
+          "transaction": "callback"
+        }
+      ],
+      "changes": [],
+      "deletes": [
+        {
+          "table": "user_pinned_note",
+          "effect": "delete",
+          "at": "backend/src/explore/explore.service.ts:474 (ExploreService.setNotePinStatus)",
+          "filter": "user_id = userId ← principal userId AND note_id = noteId ← unresolved noteId",
+          "principal": "principal-filter",
+          "transaction": "callback"
+        }
+      ],
+      "principal": "every write filtered by the principal",
+      "guards": 2,
+      "observed": false,
+      "notEstablished": [
+        "7 unresolved call(s)",
+        "1 filter(s) not fully read"
+      ]
+    },
+    {
+      "operation": "operation:http.put-me-profile",
+      "reads": [],
+      "creates": [],
+      "changes": [
+        {
+          "table": "user",
+          "effect": "update",
+          "at": "backend/src/users/users.service.ts:185 (UsersService.updateUser)",
+          "filter": "id = userId ← principal userId",
+          "principal": "principal-filter"
+        }
+      ],
+      "deletes": [],
+      "principal": "every write filtered by the principal",
+      "guards": 2,
+      "observed": false,
+      "notEstablished": [
+        "3 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:http.put-media-uuid-notes-notealias",
+      "reads": [
+        "alias",
+        "group",
+        "media_upload",
+        "note",
+        "note_group_permission",
+        "note_user_permission",
+        "user"
+      ],
+      "creates": [
+        {
+          "table": "media_upload_note",
+          "effect": "insert",
+          "at": "backend/src/media/media.service.ts:286 (MediaService.addNoteToMediaUpload)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)"
+        }
+      ],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 2,
+      "observed": false,
+      "notEstablished": [
+        "2 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:http.put-notes-notealias",
+      "reads": [
+        "alias",
+        "api_token",
+        "authorship_info",
+        "group",
+        "note",
+        "note_group_permission",
+        "note_user_permission",
+        "revision",
+        "revision_tag",
+        "user"
+      ],
+      "creates": [
+        {
+          "table": "revision",
+          "effect": "insert",
+          "at": "backend/src/revisions/revisions.service.ts:381 (RevisionsService.innerCreateRevision)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)",
+          "transaction": "handle"
+        },
+        {
+          "table": "revision_tag",
+          "effect": "insert",
+          "at": "backend/src/revisions/revisions.service.ts:405 (RevisionsService.innerCreateRevision)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)",
+          "transaction": "handle"
+        }
+      ],
+      "changes": [
+        {
+          "table": "api_token",
+          "effect": "update",
+          "at": "backend/src/api-token/api-token.service.ts:82 (ApiTokenService.getUserIdForToken)",
+          "filter": "id = keyId ← unresolved keyId",
+          "principal": "unknown",
+          "transaction": "callback"
+        }
+      ],
+      "deletes": [],
+      "principal": "not established",
+      "guards": 5,
+      "observed": false,
+      "notEstablished": [
+        "12 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:http.put-notes-notealias-metadata-permissions-groups-groupname",
+      "reads": [
+        "alias",
+        "group",
+        "note",
+        "note_group_permission",
+        "note_user_permission",
+        "user"
+      ],
+      "creates": [
+        {
+          "table": "note_group_permission",
+          "effect": "insert",
+          "at": "backend/src/permissions/permission.service.ts:337 (PermissionService.setGroupPermission)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)"
+        }
+      ],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 5,
+      "observed": false,
+      "notEstablished": [
+        "3 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:http.put-notes-notealias-metadata-permissions-groups-groupname.2",
+      "reads": [
+        "alias",
+        "api_token",
+        "group",
+        "note",
+        "note_group_permission",
+        "note_user_permission",
+        "user"
+      ],
+      "creates": [
+        {
+          "table": "note_group_permission",
+          "effect": "insert",
+          "at": "backend/src/permissions/permission.service.ts:337 (PermissionService.setGroupPermission)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)"
+        }
+      ],
+      "changes": [
+        {
+          "table": "api_token",
+          "effect": "update",
+          "at": "backend/src/api-token/api-token.service.ts:82 (ApiTokenService.getUserIdForToken)",
+          "filter": "id = keyId ← unresolved keyId",
+          "principal": "unknown",
+          "transaction": "callback"
+        }
+      ],
+      "deletes": [],
+      "principal": "not established",
+      "guards": 5,
+      "observed": false,
+      "notEstablished": [
+        "5 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:http.put-notes-notealias-metadata-permissions-owner",
+      "reads": [
+        "alias",
+        "group",
+        "note",
+        "note_group_permission",
+        "note_user_permission",
+        "user"
+      ],
+      "creates": [],
+      "changes": [
+        {
+          "table": "note",
+          "effect": "update",
+          "at": "backend/src/permissions/permission.service.ts:378 (PermissionService.changeOwner)",
+          "filter": "id = noteId ← context noteId",
+          "principal": "no-principal-filter"
+        }
+      ],
+      "deletes": [],
+      "principal": "no write filtered by the principal",
+      "guards": 5,
+      "observed": false,
+      "notEstablished": [
+        "4 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:http.put-notes-notealias-metadata-permissions-owner.2",
+      "reads": [
+        "alias",
+        "api_token",
+        "authorship_info",
+        "group",
+        "note",
+        "note_group_permission",
+        "note_user_permission",
+        "revision",
+        "revision_tag",
+        "user"
+      ],
+      "creates": [],
+      "changes": [
+        {
+          "table": "api_token",
+          "effect": "update",
+          "at": "backend/src/api-token/api-token.service.ts:82 (ApiTokenService.getUserIdForToken)",
+          "filter": "id = keyId ← unresolved keyId",
+          "principal": "unknown",
+          "transaction": "callback"
+        },
+        {
+          "table": "note",
+          "effect": "update",
+          "at": "backend/src/permissions/permission.service.ts:378 (PermissionService.changeOwner)",
+          "filter": "id = noteId ← context noteId",
+          "principal": "no-principal-filter"
+        }
+      ],
+      "deletes": [],
+      "principal": "not established",
+      "guards": 5,
+      "observed": false,
+      "notEstablished": [
+        "7 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:http.put-notes-notealias-metadata-permissions-users-username",
+      "reads": [
+        "alias",
+        "group",
+        "note",
+        "note_group_permission",
+        "note_user_permission",
+        "user"
+      ],
+      "creates": [
+        {
+          "table": "note_user_permission",
+          "effect": "insert",
+          "at": "backend/src/permissions/permission.service.ts:282 (PermissionService.setUserPermission)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)",
+          "transaction": "callback"
+        }
+      ],
+      "changes": [],
+      "deletes": [],
+      "principal": "no update or delete",
+      "guards": 5,
+      "observed": false,
+      "notEstablished": [
+        "3 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:http.put-notes-notealias-metadata-permissions-users-username.2",
+      "reads": [
+        "alias",
+        "api_token",
+        "group",
+        "note",
+        "note_group_permission",
+        "note_user_permission",
+        "user"
+      ],
+      "creates": [
+        {
+          "table": "note_user_permission",
+          "effect": "insert",
+          "at": "backend/src/permissions/permission.service.ts:282 (PermissionService.setUserPermission)",
+          "filter": "(insert: no filter)",
+          "principal": "n/a (insert)",
+          "transaction": "callback"
+        }
+      ],
+      "changes": [
+        {
+          "table": "api_token",
+          "effect": "update",
+          "at": "backend/src/api-token/api-token.service.ts:82 (ApiTokenService.getUserIdForToken)",
+          "filter": "id = keyId ← unresolved keyId",
+          "principal": "unknown",
+          "transaction": "callback"
+        }
+      ],
+      "deletes": [],
+      "principal": "not established",
+      "guards": 5,
+      "observed": false,
+      "notEstablished": [
+        "5 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:http.put-notes-notealias-metadata-permissions-visibility",
+      "reads": [
+        "alias",
+        "group",
+        "note",
+        "note_group_permission",
+        "note_user_permission",
+        "user"
+      ],
+      "creates": [],
+      "changes": [
+        {
+          "table": "note",
+          "effect": "update",
+          "at": "backend/src/permissions/permission.service.ts:397 (PermissionService.changePubliclyVisible)",
+          "filter": "id = noteId ← context noteId",
+          "principal": "no-principal-filter"
+        }
+      ],
+      "deletes": [],
+      "principal": "no write filtered by the principal",
+      "guards": 5,
+      "observed": false,
+      "notEstablished": [
+        "4 unresolved call(s)"
+      ]
+    },
+    {
+      "operation": "operation:http.put-notes-notealias-metadata-permissions-visibility.2",
+      "reads": [
+        "alias",
+        "api_token",
+        "authorship_info",
+        "group",
+        "note",
+        "note_group_permission",
+        "note_user_permission",
+        "revision",
+        "revision_tag",
+        "user"
+      ],
+      "creates": [],
+      "changes": [
+        {
+          "table": "api_token",
+          "effect": "update",
+          "at": "backend/src/api-token/api-token.service.ts:82 (ApiTokenService.getUserIdForToken)",
+          "filter": "id = keyId ← unresolved keyId",
+          "principal": "unknown",
+          "transaction": "callback"
+        },
+        {
+          "table": "note",
+          "effect": "update",
+          "at": "backend/src/permissions/permission.service.ts:397 (PermissionService.changePubliclyVisible)",
+          "filter": "id = noteId ← context noteId",
+          "principal": "no-principal-filter"
+        }
+      ],
+      "deletes": [],
+      "principal": "not established",
+      "guards": 5,
+      "observed": false,
+      "notEstablished": [
+        "7 unresolved call(s)"
+      ]
+    }
+  ],
+  "lifecycle": [
+    {
+      "table": "alias",
+      "deletedBy": [
+        "operation:http.delete-alias-alias",
+        "operation:http.delete-alias-alias.2",
+        "operation:http.delete-me",
+        "operation:http.delete-notes-notealias",
+        "operation:http.delete-notes-notealias.2"
+      ],
+      "onDelete": [],
+      "applicationCleanup": []
+    },
+    {
+      "table": "api_token",
+      "deletedBy": [
+        "operation:http.delete-me",
+        "operation:http.delete-tokens-keyid"
+      ],
+      "onDelete": [],
+      "applicationCleanup": []
+    },
+    {
+      "table": "authorship_info",
+      "deletedBy": [
+        "operation:http.delete-me",
+        "operation:http.delete-notes-notealias",
+        "operation:http.delete-notes-notealias-revisions",
+        "operation:http.delete-notes-notealias.2"
+      ],
+      "onDelete": [],
+      "applicationCleanup": []
+    },
+    {
+      "table": "group",
+      "deletedBy": [],
+      "onDelete": [
+        {
+          "table": "group_user",
+          "action": "cascade",
+          "enforcement": "unknown: the engine is chosen at run time; enforcement is not read for it"
+        },
+        {
+          "table": "note_group_permission",
+          "action": "cascade",
+          "enforcement": "unknown: the engine is chosen at run time; enforcement is not read for it"
+        }
+      ],
+      "applicationCleanup": []
+    },
+    {
+      "table": "group_user",
+      "deletedBy": [
+        "operation:http.delete-me"
+      ],
+      "onDelete": [],
+      "applicationCleanup": []
+    },
+    {
+      "table": "identity",
+      "deletedBy": [
+        "operation:http.delete-me"
+      ],
+      "onDelete": [],
+      "applicationCleanup": []
+    },
+    {
+      "table": "media_upload",
+      "deletedBy": [
+        "operation:http.delete-me",
+        "operation:http.delete-media-uuid",
+        "operation:http.delete-media-uuid.2",
+        "operation:http.delete-notes-notealias",
+        "operation:http.delete-notes-notealias.2"
+      ],
+      "onDelete": [
+        {
+          "table": "media_upload_note",
+          "action": "cascade",
+          "enforcement": "unknown: the engine is chosen at run time; enforcement is not read for it"
+        }
+      ],
+      "applicationCleanup": [
+        {
+          "operation": "operation:http.delete-notes-notealias",
+          "tables": [
+            {
+              "table": "media_upload_note",
+              "relation": "declared",
+              "declaredCascade": "declared, enforcement unknown"
+            }
+          ],
+          "ifCleanupFails": "3 delete(s) run outside any transaction the code shows (media_upload, media_upload_note, note): a failure part-way leaves the earlier deletes done and the later rows in place; the order is not established"
+        },
+        {
+          "operation": "operation:http.delete-notes-notealias.2",
+          "tables": [
+            {
+              "table": "media_upload_note",
+              "relation": "declared",
+              "declaredCascade": "declared, enforcement unknown"
+            }
+          ],
+          "ifCleanupFails": "3 delete(s) run outside any transaction the code shows (media_upload, media_upload_note, note): a failure part-way leaves the earlier deletes done and the later rows in place; the order is not established"
+        }
+      ]
+    },
+    {
+      "table": "media_upload_note",
+      "deletedBy": [
+        "operation:http.delete-me",
+        "operation:http.delete-media-uuid",
+        "operation:http.delete-media-uuid.2",
+        "operation:http.delete-notes-notealias",
+        "operation:http.delete-notes-notealias.2"
+      ],
+      "onDelete": [],
+      "applicationCleanup": []
+    },
+    {
+      "table": "note",
+      "deletedBy": [
+        "operation:http.delete-me",
+        "operation:http.delete-notes-notealias",
+        "operation:http.delete-notes-notealias.2"
+      ],
+      "onDelete": [
+        {
+          "table": "alias",
+          "action": "cascade",
+          "enforcement": "unknown: the engine is chosen at run time; enforcement is not read for it"
+        },
+        {
+          "table": "media_upload_note",
+          "action": "cascade",
+          "enforcement": "unknown: the engine is chosen at run time; enforcement is not read for it"
+        },
+        {
+          "table": "note_group_permission",
+          "action": "cascade",
+          "enforcement": "unknown: the engine is chosen at run time; enforcement is not read for it"
+        },
+        {
+          "table": "note_user_permission",
+          "action": "cascade",
+          "enforcement": "unknown: the engine is chosen at run time; enforcement is not read for it"
+        },
+        {
+          "table": "revision",
+          "action": "cascade",
+          "enforcement": "unknown: the engine is chosen at run time; enforcement is not read for it"
+        },
+        {
+          "table": "authorship_info",
+          "action": "cascade",
+          "enforcement": "unknown: the engine is chosen at run time; enforcement is not read for it"
+        },
+        {
+          "table": "revision_tag",
+          "action": "cascade",
+          "enforcement": "unknown: the engine is chosen at run time; enforcement is not read for it"
+        },
+        {
+          "table": "user_pinned_note",
+          "action": "cascade",
+          "enforcement": "unknown: the engine is chosen at run time; enforcement is not read for it"
+        },
+        {
+          "table": "visited_notes",
+          "action": "cascade",
+          "enforcement": "unknown: the engine is chosen at run time; enforcement is not read for it"
+        }
+      ],
+      "applicationCleanup": [
+        {
+          "operation": "operation:http.delete-notes-notealias",
+          "tables": [
+            {
+              "table": "media_upload_note",
+              "relation": "declared",
+              "declaredCascade": "declared, enforcement unknown"
+            }
+          ],
+          "ifCleanupFails": "3 delete(s) run outside any transaction the code shows (media_upload, media_upload_note, note): a failure part-way leaves the earlier deletes done and the later rows in place; the order is not established"
+        },
+        {
+          "operation": "operation:http.delete-notes-notealias.2",
+          "tables": [
+            {
+              "table": "media_upload_note",
+              "relation": "declared",
+              "declaredCascade": "declared, enforcement unknown"
+            }
+          ],
+          "ifCleanupFails": "3 delete(s) run outside any transaction the code shows (media_upload, media_upload_note, note): a failure part-way leaves the earlier deletes done and the later rows in place; the order is not established"
+        }
+      ]
+    },
+    {
+      "table": "note_group_permission",
+      "deletedBy": [
+        "operation:http.delete-me",
+        "operation:http.delete-notes-notealias",
+        "operation:http.delete-notes-notealias-metadata-permissions-groups-groupname",
+        "operation:http.delete-notes-notealias-metadata-permissions-groups-groupname.2",
+        "operation:http.delete-notes-notealias.2"
+      ],
+      "onDelete": [],
+      "applicationCleanup": []
+    },
+    {
+      "table": "note_user_permission",
+      "deletedBy": [
+        "operation:http.delete-me",
+        "operation:http.delete-notes-notealias",
+        "operation:http.delete-notes-notealias-metadata-permissions-users-username",
+        "operation:http.delete-notes-notealias-metadata-permissions-users-username.2",
+        "operation:http.delete-notes-notealias.2"
+      ],
+      "onDelete": [],
+      "applicationCleanup": []
+    },
+    {
+      "table": "revision",
+      "deletedBy": [
+        "operation:http.delete-me",
+        "operation:http.delete-notes-notealias",
+        "operation:http.delete-notes-notealias-revisions",
+        "operation:http.delete-notes-notealias.2"
+      ],
+      "onDelete": [
+        {
+          "table": "authorship_info",
+          "action": "cascade",
+          "enforcement": "unknown: the engine is chosen at run time; enforcement is not read for it"
+        },
+        {
+          "table": "revision_tag",
+          "action": "cascade",
+          "enforcement": "unknown: the engine is chosen at run time; enforcement is not read for it"
+        }
+      ],
+      "applicationCleanup": []
+    },
+    {
+      "table": "revision_tag",
+      "deletedBy": [
+        "operation:http.delete-me",
+        "operation:http.delete-notes-notealias",
+        "operation:http.delete-notes-notealias-revisions",
+        "operation:http.delete-notes-notealias.2"
+      ],
+      "onDelete": [],
+      "applicationCleanup": []
+    },
+    {
+      "table": "session",
+      "deletedBy": [
+        "operation:http.delete-me"
+      ],
+      "onDelete": [],
+      "applicationCleanup": []
+    },
+    {
+      "table": "user",
+      "deletedBy": [
+        "operation:http.delete-me"
+      ],
+      "onDelete": [
+        {
+          "table": "api_token",
+          "action": "cascade",
+          "enforcement": "unknown: the engine is chosen at run time; enforcement is not read for it"
+        },
+        {
+          "table": "authorship_info",
+          "action": "cascade",
+          "enforcement": "unknown: the engine is chosen at run time; enforcement is not read for it"
+        },
+        {
+          "table": "group_user",
+          "action": "cascade",
+          "enforcement": "unknown: the engine is chosen at run time; enforcement is not read for it"
+        },
+        {
+          "table": "identity",
+          "action": "cascade",
+          "enforcement": "unknown: the engine is chosen at run time; enforcement is not read for it"
+        },
+        {
+          "table": "media_upload",
+          "action": "no action",
+          "enforcement": "unknown: the engine is chosen at run time; enforcement is not read for it"
+        },
+        {
+          "table": "note",
+          "action": "cascade",
+          "enforcement": "unknown: the engine is chosen at run time; enforcement is not read for it"
+        },
+        {
+          "table": "alias",
+          "action": "cascade",
+          "enforcement": "unknown: the engine is chosen at run time; enforcement is not read for it"
+        },
+        {
+          "table": "media_upload_note",
+          "action": "cascade",
+          "enforcement": "unknown: the engine is chosen at run time; enforcement is not read for it"
+        },
+        {
+          "table": "note_group_permission",
+          "action": "cascade",
+          "enforcement": "unknown: the engine is chosen at run time; enforcement is not read for it"
+        },
+        {
+          "table": "note_user_permission",
+          "action": "cascade",
+          "enforcement": "unknown: the engine is chosen at run time; enforcement is not read for it"
+        },
+        {
+          "table": "revision",
+          "action": "cascade",
+          "enforcement": "unknown: the engine is chosen at run time; enforcement is not read for it"
+        },
+        {
+          "table": "authorship_info",
+          "action": "cascade",
+          "enforcement": "unknown: the engine is chosen at run time; enforcement is not read for it"
+        },
+        {
+          "table": "revision_tag",
+          "action": "cascade",
+          "enforcement": "unknown: the engine is chosen at run time; enforcement is not read for it"
+        },
+        {
+          "table": "user_pinned_note",
+          "action": "cascade",
+          "enforcement": "unknown: the engine is chosen at run time; enforcement is not read for it"
+        },
+        {
+          "table": "visited_notes",
+          "action": "cascade",
+          "enforcement": "unknown: the engine is chosen at run time; enforcement is not read for it"
+        },
+        {
+          "table": "note_user_permission",
+          "action": "cascade",
+          "enforcement": "unknown: the engine is chosen at run time; enforcement is not read for it"
+        },
+        {
+          "table": "session",
+          "action": "cascade",
+          "enforcement": "unknown: the engine is chosen at run time; enforcement is not read for it"
+        },
+        {
+          "table": "user_pinned_note",
+          "action": "cascade",
+          "enforcement": "unknown: the engine is chosen at run time; enforcement is not read for it"
+        },
+        {
+          "table": "visited_notes",
+          "action": "cascade",
+          "enforcement": "unknown: the engine is chosen at run time; enforcement is not read for it"
+        }
+      ],
+      "applicationCleanup": [
+        {
+          "operation": "operation:http.delete-me",
+          "tables": [
+            {
+              "table": "media_upload",
+              "relation": "declared",
+              "declaredCascade": "none declared"
+            }
+          ],
+          "ifCleanupFails": "2 delete(s) run outside any transaction the code shows (media_upload, user): a failure part-way leaves the earlier deletes done and the later rows in place; the order is not established"
+        }
+      ]
+    },
+    {
+      "table": "user_pinned_note",
+      "deletedBy": [
+        "operation:http.delete-me",
+        "operation:http.delete-notes-notealias",
+        "operation:http.delete-notes-notealias.2",
+        "operation:http.put-explore-pin-notealias"
+      ],
+      "onDelete": [],
+      "applicationCleanup": []
+    },
+    {
+      "table": "visited_notes",
+      "deletedBy": [
+        "operation:http.delete-me",
+        "operation:http.delete-notes-notealias",
+        "operation:http.delete-notes-notealias-metadata-permissions-users-username",
+        "operation:http.delete-notes-notealias-metadata-permissions-users-username.2",
+        "operation:http.delete-notes-notealias.2",
+        "operation:http.get-explore-visited"
+      ],
+      "onDelete": [],
+      "applicationCleanup": []
+    }
+  ],
+  "unverified": {
+    "operationsWithoutPrincipalFilter": [
+      "operation:http.delete-media-uuid",
+      "operation:http.put-notes-notealias-metadata-permissions-owner",
+      "operation:http.put-notes-notealias-metadata-permissions-visibility"
+    ],
+    "operationsNotEstablished": [
+      "operation:http.delete-alias-alias",
+      "operation:http.delete-alias-alias.2",
+      "operation:http.delete-me",
+      "operation:http.delete-media-uuid.2",
+      "operation:http.delete-notes-notealias",
+      "operation:http.delete-notes-notealias-metadata-permissions-groups-groupname",
+      "operation:http.delete-notes-notealias-metadata-permissions-groups-groupname.2",
+      "operation:http.delete-notes-notealias-metadata-permissions-users-username",
+      "operation:http.delete-notes-notealias-metadata-permissions-users-username.2",
+      "operation:http.delete-notes-notealias-revisions",
+      "operation:http.delete-notes-notealias.2",
+      "operation:http.get-auth-oidc-oidcidentifier-callback",
+      "operation:http.get-explore-visited",
+      "operation:http.get-me-media.2",
+      "operation:http.get-me-notes",
+      "operation:http.get-me.2",
+      "operation:http.get-media-uuid.2",
+      "operation:http.get-notes-notealias-content",
+      "operation:http.get-notes-notealias-media.2",
+      "operation:http.get-notes-notealias-metadata-permissions.2",
+      "operation:http.get-notes-notealias-metadata.2",
+      "operation:http.get-notes-notealias-revisions-revisionuuid.2",
+      "operation:http.get-notes-notealias-revisions.2",
+      "operation:http.get-notes-notealias.2",
+      "operation:http.post-alias.2",
+      "operation:http.post-auth-ldap-ldapidentifier-login",
+      "operation:http.post-media.2",
+      "operation:http.post-notes-newnotealias.2",
+      "operation:http.post-notes.2",
+      "operation:http.put-alias-alias",
+      "operation:http.put-alias-alias.2",
+      "operation:http.put-notes-notealias",
+      "operation:http.put-notes-notealias-metadata-permissions-groups-groupname.2",
+      "operation:http.put-notes-notealias-metadata-permissions-owner.2",
+      "operation:http.put-notes-notealias-metadata-permissions-users-username.2",
+      "operation:http.put-notes-notealias-metadata-permissions-visibility.2"
+    ],
+    "unresolvedCalls": 379,
+    "filtersNotFullyRead": 5,
+    "drift": 0,
+    "note": "A principal filter is a filter, not an authorization guarantee; its absence is not a vulnerability (access may be decided by a guard or middleware). Unresolved calls may have effects not listed."
+  },
+  "scope": {
+    "provesAuthorization": false,
+    "provesRuntimeBehavior": false,
+    "describes": "the source at the graph's revision, read statically, with any runtime evidence the graph holds"
+  },
+  "digest": "sha256:db8a2799150c80b11cc7f33e3d840173f26b9243868b1e0dba3771d3875e8f2c"
+}

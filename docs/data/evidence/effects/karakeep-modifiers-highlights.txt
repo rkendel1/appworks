@@ -1,0 +1,9 @@
+operations that can modify highlights (3):
+  operation:trpc.highlights.create  [insert]
+    highlights insert via HighlightsRepo.create (packages/trpc/models/highlights.repo.ts:46, depth 2): (insert: no filter); sets bookmarkId, startOffset, endOffset, color, text, prefix, suffix, note, userId
+  operation:trpc.highlights.delete  [delete]
+    highlights delete via HighlightsRepo.delete (packages/trpc/models/highlights.repo.ts:172, depth 2): highlights.id = id ← context ctx.highlight.id (set by ensureHighlightOwnership)
+  operation:trpc.highlights.update  [update]
+    highlights update via HighlightsRepo.update (packages/trpc/models/highlights.repo.ts:184, depth 2): highlights.id = id ← context ctx.highlight.id (set by ensureHighlightOwnership); sets color, note
+not established:
+  146 other operation(s) reach unresolved calls; they may modify highlights through them

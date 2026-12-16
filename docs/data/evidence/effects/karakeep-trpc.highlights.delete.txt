@@ -1,0 +1,7 @@
+operation:trpc.highlights.delete  (graph sha256:379505c81a7efa6f7eda2fdbd1ecea64e3115b6391846ea9801e2affd50031ae)
+deletes (1):
+  highlights delete via HighlightsRepo.delete (packages/trpc/models/highlights.repo.ts:172, depth 2): highlights.id = id ← context ctx.highlight.id (set by ensureHighlightOwnership)
+reads (1):
+  highlights read via HighlightsRepo.get (packages/trpc/models/highlights.repo.ts:35, depth 3): highlights.id = id ← input opts.input.highlightId
+not established:
+  2 call(s) reached by this operation are unresolved: what they do to data is not seen

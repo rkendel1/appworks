@@ -1,6 +1,9 @@
+import { createHash } from "node:crypto";
+import { readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
 import { assessRepository, type ApplicationAssessment } from "@appport/assessment";
-import { buildGraph, goTestVerdict, jestAssertions, jestSuiteError, jestVerdict, parseIstanbulCoverage, locateCallSites, outcomeOf, parseGoCoverProfile, RUNTIME_EVIDENCE_FORMAT, sealRuntime, traceLines, type CallSites, type RuntimeEvidence, type TestRun } from "../src/index.js";
+import { buildGraph, goTestFailure, goTestOutput, goTestVerdict, stateChangesOf, jestAssertions, jestSuiteError, jestVerdict, parseIstanbulCoverage, locateCallSites, outcomeOf, parseGoCoverProfile, RUNTIME_EVIDENCE_FORMAT, sealRuntime, traceLines, type CallSites, type RuntimeEvidence, type TestRun } from "../src/index.js";
 import { notesApp } from "./notes-app.js";
 
 const GET = "operation:notes.api.NoteService.GetNote";
@@ -123,6 +126,27 @@ describe("joining runtime evidence to the graph", () => {
     expect(() => buildGraph({ assessment, repo: app.repo, runtime: [evidence([], { application: { repository: "r", revision: "f".repeat(40) } })] })).toThrow(/ran at/);
     expect(() => buildGraph({ assessment, repo: app.repo, runtime: [evidence([], { assessment: "sha256:" + "1".repeat(64) })] })).toThrow(/planned from assessment/);
   });
+
+  it("refuses runtime evidence when the checkout changes a file its runs executed, at the same revision and assessment", () => {
+    const store = join(app.repo, "store/store.go");
+    const original = readFileSync(store, "utf8");
+    const h = handlerLines();
+    const touchesStore = evidence([run({}, { "server/api/service.go": [[h.startLine, h.startLine + 2]], "store/store.go": [[1, 3]] })]);
+    const handlerOnly = evidence([run({}, { "server/api/service.go": [[h.startLine, h.startLine + 2]] })]);
+    // With the files' digests as they ran (what the runner now records), and without (read against git's index).
+    const recorded = evidence([run({}, { "store/store.go": [[1, 3]] })], { sources: { "store/store.go": `sha256:${createHash("sha256").update(original).digest("hex")}` } });
+    expect(buildGraph({ assessment, repo: app.repo, callSites, runtime: [recorded] }).sources.filter((x) => x.kind === "runtime")).toHaveLength(1);
+    try {
+      writeFileSync(store, `${original}\n// an uncommitted edit\n`);
+      expect(() => buildGraph({ assessment, repo: app.repo, callSites, runtime: [touchesStore] })).toThrow(/changes files its runs executed: store\/store.go/);
+      expect(() => buildGraph({ assessment, repo: app.repo, callSites, runtime: [recorded] })).toThrow(/changes files its runs executed: store\/store.go/);
+      // Evidence whose runs did not execute the edited file is still carried.
+      expect(buildGraph({ assessment, repo: app.repo, callSites, runtime: [handlerOnly] }).sources.filter((x) => x.kind === "runtime")).toHaveLength(1);
+    } finally {
+      writeFileSync(store, original);
+    }
+    expect(buildGraph({ assessment, repo: app.repo, callSites, runtime: [touchesStore] }).sources.filter((x) => x.kind === "runtime")).toHaveLength(1);
+  });
 });
 
 describe("jest runtime evidence", () => {
@@ -163,3 +187,27 @@ describe("state changes a probe prints", () => {
     expect(stateChangesOf(out)).toEqual([{ label: "a", change: { t: { removed: 1, added: 0 } } }, { label: "b", change: {} }]);
   });
 });
+
+describe("go test -json output", () => {
+  // Captured from go 1.27.2 (the toolchain Memos pins) with GOPROXY=off: a passing test that prints a state line, a test
+  // file that does not compile, and an import no module provides.
+  const OK = "{\"Time\":\"2026-12-16T02:44:28.276143093Z\",\"Action\":\"run\",\"Package\":\"example.com/p/ok\",\"Test\":\"TestState\"}\n{\"Time\":\"2026-12-16T02:44:28.276200332Z\",\"Action\":\"output\",\"Package\":\"example.com/p/ok\",\"Test\":\"TestState\",\"Output\":\"=== RUN   TestState\\n\",\"OutputType\":\"frame\"}\n{\"Time\":\"2026-12-16T02:44:28.27622953Z\",\"Action\":\"output\",\"Package\":\"example.com/p/ok\",\"Test\":\"TestState\",\"Output\":\"APPWORKS-STATE {\\\"label\\\":\\\"x\\\",\\\"change\\\":{\\\"memo\\\":{\\\"removed\\\":1,\\\"added\\\":0}}}\\n\"}\n{\"Time\":\"2026-12-16T02:44:28.276241778Z\",\"Action\":\"output\",\"Package\":\"example.com/p/ok\",\"Test\":\"TestState\",\"Output\":\"--- PASS: TestState (0.00s)\\n\",\"OutputType\":\"frame\"}\n{\"Time\":\"2026-12-16T02:44:28.276244514Z\",\"Action\":\"pass\",\"Package\":\"example.com/p/ok\",\"Test\":\"TestState\",\"Elapsed\":0}";
+  const BUILD = "{\"ImportPath\":\"example.com/p/build [example.com/p/build.test]\",\"Action\":\"build-output\",\"Output\":\"# example.com/p/build [example.com/p/build.test]\\n\"}\n{\"ImportPath\":\"example.com/p/build [example.com/p/build.test]\",\"Action\":\"build-output\",\"Output\":\"build/b_test.go:5:33: undefined: undefinedThing\\n\"}\n{\"ImportPath\":\"example.com/p/build [example.com/p/build.test]\",\"Action\":\"build-fail\"}\n{\"Time\":\"2026-12-16T02:44:28.353129234Z\",\"Action\":\"start\",\"Package\":\"example.com/p/build\"}\n{\"Time\":\"2026-12-16T02:44:28.353177941Z\",\"Action\":\"output\",\"Package\":\"example.com/p/build\",\"Output\":\"FAIL\\texample.com/p/build [build failed]\\n\",\"OutputType\":\"frame\"}\n{\"Time\":\"2026-12-16T02:44:28.353194895Z\",\"Action\":\"fail\",\"Package\":\"example.com/p/build\",\"Elapsed\":0,\"FailedBuild\":\"example.com/p/build [example.com/p/build.test]\"}";
+  const SETUP = "go: finding module for package example.org/not/available\n{\"ImportPath\":\"example.org/not/available\",\"Action\":\"build-output\",\"Output\":\"# example.com/p/setup\\n\"}\n{\"ImportPath\":\"example.org/not/available\",\"Action\":\"build-output\",\"Output\":\"setup/s_test.go:6:2: cannot find module providing package example.org/not/available: module lookup disabled by GOPROXY=off\\n\"}\n{\"ImportPath\":\"example.org/not/available\",\"Action\":\"build-fail\"}\n{\"Time\":\"2026-12-16T02:44:28.384145319Z\",\"Action\":\"start\",\"Package\":\"example.com/p/setup\"}\n{\"Time\":\"2026-12-16T02:44:28.38419573Z\",\"Action\":\"output\",\"Package\":\"example.com/p/setup\",\"Output\":\"FAIL\\texample.com/p/setup [setup failed]\\n\",\"OutputType\":\"frame\"}\n{\"Time\":\"2026-12-16T02:44:28.384204294Z\",\"Action\":\"fail\",\"Package\":\"example.com/p/setup\",\"Elapsed\":0,\"FailedBuild\":\"example.org/not/available\"}";
+
+  it("decodes what the test printed, so a probe's state lines are read from go's events", () => {
+    expect(goTestOutput(OK)).toContain('APPWORKS-STATE {"label":"x"');
+    expect(stateChangesOf(goTestOutput(OK))).toEqual([{ label: "x", change: { memo: { removed: 1, added: 0 } } }]);
+    // Read raw, the line is JSON-escaped inside an event and is not a state line.
+    expect(stateChangesOf(OK)).toEqual([]);
+  });
+
+  it("tells a package that did not compile from one whose modules did not resolve, and from a test that ran", () => {
+    expect(goTestFailure(BUILD)).toBe("build");
+    expect(goTestFailure(SETUP)).toBe("setup");
+    expect(goTestFailure(OK)).toBeUndefined();
+    expect(goTestVerdict(BUILD, "TestBroken")).toBe("none");
+    expect(outcomeOf(1, false, goTestVerdict(BUILD, "TestBroken"))).toBe("incomplete");
+  });
+});
+

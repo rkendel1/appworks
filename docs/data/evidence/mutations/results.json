@@ -1,0 +1,371 @@
+{
+ "graphs": {
+  "karakeep": {
+   "original": "sha256:379505c81a7efa6f7eda2fdbd1ecea64e3115b6391846ea9801e2affd50031ae",
+   "mutated": "sha256:35b8a891e890f005c5b4a9438569d09c46e581e382fbe03ba6a32452955b51ec"
+  },
+  "hedgedoc": {
+   "original": "sha256:a5b43b1970cccc2adce5db35c56b60106d97cb3c7bf5e299995c0e77688c44ed",
+   "mutated": "sha256:ecaa0f012003f6c8499b647378ea0e88fb01306d5b1626491fb4ce2392863cf2"
+  },
+  "memos": {
+   "original": "sha256:b7de7e5ec14edd68e400cc8eada7dda42fef6557bfedb9c128116331627129ec",
+   "mutated": "sha256:733ab51692a6a18e039ae84ba43e7cf38df4e4223d72212afd838a95f9b915e2"
+  }
+ },
+ "static": [
+  {
+   "id": "K1-remove-owner-predicate",
+   "pass": true,
+   "ownership": [
+    [
+     "principal-filter"
+    ],
+    [
+     "no-principal-filter"
+    ]
+   ],
+   "operations": [
+    "operation:trpc.apiKeys.revoke"
+   ],
+   "notes": []
+  },
+  {
+   "id": "K2-remove-owner-predicate-in-model",
+   "pass": true,
+   "ownership": [
+    [
+     "principal-filter"
+    ],
+    [
+     "unknown"
+    ]
+   ],
+   "operations": [
+    "operation:trpc.bookmarks.deleteBookmark"
+   ],
+   "notes": []
+  },
+  {
+   "id": "K3-owner-column-fed-by-input",
+   "pass": true,
+   "ownership": [
+    [
+     "principal-filter"
+    ],
+    [
+     "no-principal-filter"
+    ]
+   ],
+   "operations": [
+    "operation:trpc.prompts.delete"
+   ],
+   "notes": []
+  },
+  {
+   "id": "K4-owner-predicate-made-conditional",
+   "pass": true,
+   "ownership": [
+    [
+     "principal-filter"
+    ],
+    [
+     "conditional-principal-filter"
+    ]
+   ],
+   "operations": [
+    "operation:trpc.tags.deleteUnused"
+   ],
+   "notes": []
+  },
+  {
+   "id": "K5-control-reorder-conditions",
+   "control": true
+  },
+  {
+   "id": "K6-control-comment-moves-lines",
+   "control": true
+  },
+  {
+   "id": "K7-owner-predicate-as-raw-sql",
+   "pass": true,
+   "ownership": [
+    [
+     "principal-filter"
+    ],
+    [
+     "unknown"
+    ]
+   ],
+   "operations": [
+    "operation:trpc.prompts.update"
+   ],
+   "notes": []
+  },
+  {
+   "id": "H1-remove-owner-predicate-knex",
+   "pass": true,
+   "ownership": [
+    [
+     "principal-filter"
+    ],
+    [
+     "no-principal-filter"
+    ]
+   ],
+   "operations": [
+    "operation:http.delete-tokens-keyid"
+   ],
+   "notes": []
+  },
+  {
+   "id": "G1-remove-user-predicate-go",
+   "pass": true,
+   "ownership": [
+    [
+     "unknown"
+    ],
+    [
+     "unknown"
+    ]
+   ],
+   "operations": [
+    "operation:memos.api.SpaceService.DeclineSpaceInvitation"
+   ],
+   "notes": []
+  },
+  {
+   "id": "G2-remove-where-go",
+   "pass": true,
+   "ownership": [
+    [
+     "unknown"
+    ],
+    [
+     "no-principal-filter"
+    ]
+   ],
+   "operations": [
+    "operation:memos.api.MemoService.DeleteMemo"
+   ],
+   "notes": []
+  }
+ ],
+ "diff": {
+  "karakeep": {
+   "entries": 5,
+   "unexpected": [],
+   "perTarget": [
+    {
+     "id": "K1-remove-owner-predicate",
+     "expected": "principalLost",
+     "principalLost": true,
+     "changed": true,
+     "nowEveryRow": false,
+     "operations": [
+      "operation:trpc.apiKeys.revoke"
+     ]
+    },
+    {
+     "id": "K2-remove-owner-predicate-in-model",
+     "expected": "principalLost",
+     "principalLost": true,
+     "changed": true,
+     "nowEveryRow": false,
+     "operations": [
+      "operation:trpc.bookmarks.deleteBookmark"
+     ]
+    },
+    {
+     "id": "K3-owner-column-fed-by-input",
+     "expected": "principalLost",
+     "principalLost": true,
+     "changed": true,
+     "nowEveryRow": false,
+     "operations": [
+      "operation:trpc.prompts.delete"
+     ]
+    },
+    {
+     "id": "K4-owner-predicate-made-conditional",
+     "expected": "principalLost",
+     "principalLost": true,
+     "changed": true,
+     "nowEveryRow": false,
+     "operations": [
+      "operation:trpc.tags.deleteUnused"
+     ]
+    },
+    {
+     "id": "K7-owner-predicate-as-raw-sql",
+     "expected": "principalLost",
+     "principalLost": true,
+     "changed": true,
+     "nowEveryRow": false,
+     "operations": [
+      "operation:trpc.prompts.update"
+     ]
+    }
+   ],
+   "counts": {
+    "added": 0,
+    "removed": 0,
+    "changed": 5,
+    "principalLost": 5,
+    "principalGained": 0,
+    "nowEveryRow": 0
+   }
+  },
+  "hedgedoc": {
+   "entries": 1,
+   "unexpected": [],
+   "perTarget": [
+    {
+     "id": "H1-remove-owner-predicate-knex",
+     "expected": "principalLost",
+     "principalLost": true,
+     "changed": true,
+     "nowEveryRow": false,
+     "operations": [
+      "operation:http.delete-tokens-keyid"
+     ]
+    }
+   ],
+   "counts": {
+    "added": 0,
+    "removed": 0,
+    "changed": 1,
+    "principalLost": 1,
+    "principalGained": 0,
+    "nowEveryRow": 0
+   }
+  },
+  "memos": {
+   "entries": 4,
+   "unexpected": [
+    "operation:memos.api.SpaceService.DeleteSpace reaction delete store/db/sqlite:deleteReactionsByMemoIDsTx",
+    "operation:memos.api.UserService.DeleteUser reaction delete store/db/sqlite:deleteReactionsByMemoIDsTx"
+   ],
+   "perTarget": [
+    {
+     "id": "G1-remove-user-predicate-go",
+     "expected": "changed",
+     "principalLost": false,
+     "changed": true,
+     "nowEveryRow": false,
+     "operations": [
+      "operation:memos.api.SpaceService.DeclineSpaceInvitation"
+     ]
+    },
+    {
+     "id": "G2-remove-where-go",
+     "expected": "changed",
+     "principalLost": false,
+     "changed": true,
+     "nowEveryRow": true,
+     "operations": [
+      "operation:memos.api.MemoService.DeleteMemo"
+     ]
+    }
+   ],
+   "counts": {
+    "added": 0,
+    "removed": 0,
+    "changed": 4,
+    "principalLost": 0,
+    "principalGained": 0,
+    "nowEveryRow": 3
+   }
+  }
+ },
+ "sqlite": [
+  {
+   "id": "G1-remove-user-predicate-go",
+   "original": {
+    "statement": "DELETE FROM space_member WHERE space_id = ? AND user_id = ? AND status = ?",
+    "args": [
+     1,
+     10,
+     "INVITED"
+    ],
+    "changes": 1,
+    "removed": [
+     {
+      "space_id": 1,
+      "user_id": 10,
+      "status": "INVITED"
+     }
+    ]
+   },
+   "mutated": {
+    "statement": "DELETE FROM space_member WHERE space_id = ? AND status = ?",
+    "args": [
+     1,
+     "INVITED"
+    ],
+    "changes": 2,
+    "removed": [
+     {
+      "space_id": 1,
+      "user_id": 10,
+      "status": "INVITED"
+     },
+     {
+      "space_id": 1,
+      "user_id": 11,
+      "status": "INVITED"
+     }
+    ]
+   }
+  },
+  {
+   "id": "G2-remove-where-go",
+   "original": {
+    "statement": "DELETE FROM reaction WHERE memo_id IN (?)",
+    "args": [
+     100
+    ],
+    "changes": 2,
+    "removed": [
+     {
+      "id": 1,
+      "memo_id": 100,
+      "creator_id": 10
+     },
+     {
+      "id": 2,
+      "memo_id": 100,
+      "creator_id": 11
+     }
+    ]
+   },
+   "mutated": {
+    "statement": "DELETE FROM reaction",
+    "args": [],
+    "changes": 4,
+    "removed": [
+     {
+      "id": 1,
+      "memo_id": 100,
+      "creator_id": 10
+     },
+     {
+      "id": 2,
+      "memo_id": 100,
+      "creator_id": 11
+     },
+     {
+      "id": 3,
+      "memo_id": 200,
+      "creator_id": 11
+     },
+     {
+      "id": 4,
+      "memo_id": 300,
+      "creator_id": 12
+     }
+    ]
+   }
+  }
+ ]
+}

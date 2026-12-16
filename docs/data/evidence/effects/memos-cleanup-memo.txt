@@ -1,0 +1,63 @@
+operation:memos.api.MemoService.DeleteMemo deletes memo:
+  memo delete via deleteMemosTx (store/db/mysql/user_delete.go:372, depth 4) [tx handle]: id in clause ← unresolved clause
+  memo delete via deleteMemosTx (store/db/postgres/user_delete.go:368, depth 4) [tx handle]: id in clause ← unresolved clause
+  memo delete via deleteMemosTx (store/db/sqlite/user_delete.go:366, depth 4) [tx handle]: id in clause ← unresolved clause
+  and, in the same operation, related rows (cleanup):
+    memo_relation (relation to memo by column name only, not declared); cascade from memo: none declared → removed by the application
+      memo_relation delete via deleteMemoRelationsTx (store/db/mysql/user_delete.go:360, depth 4) [tx handle]: (memo_id in memoClause ← unresolved memoClause OR related_memo_id in relatedClause ← unresolved relatedClause)
+      memo_relation delete via deleteMemoRelationsTx (store/db/postgres/user_delete.go:356, depth 4) [tx handle]: (memo_id in memoClause ← unresolved memoClause OR related_memo_id in relatedClause ← unresolved relatedClause)
+      memo_relation delete via deleteMemoRelationsTx (store/db/sqlite/user_delete.go:354, depth 4) [tx handle]: (memo_id in memoClause ← unresolved memoClause OR related_memo_id in relatedClause ← unresolved relatedClause)
+    memo_share (declares a reference to memo); cascade from memo: declared, enforcement unknown → removed by the application
+      memo_share delete via deleteMySQLMemoSetShares (store/db/mysql/space_delete.go:133, depth 4) [tx handle]: memo_id in clause ← unresolved clause
+      memo_share delete via deletePostgresMemoSetShares (store/db/postgres/space_delete.go:134, depth 4) [tx handle]: memo_id in clause ← unresolved clause
+      memo_share delete via deleteSQLiteMemoSetShares (store/db/sqlite/space_delete.go:133, depth 4) [tx handle]: memo_id in clause ← unresolved clause
+    reaction (relation to memo by column name only, not declared); cascade from memo: none declared → removed by the application
+      reaction delete via deleteReactionsByMemoIDsTx (store/db/mysql/user_delete.go:301, depth 4) [tx handle]: memo_id in clause ← unresolved clause
+      reaction delete via deleteReactionsByMemoIDsTx (store/db/postgres/user_delete.go:297, depth 4) [tx handle]: memo_id in clause ← unresolved clause
+      reaction delete via deleteReactionsByMemoIDsTx (store/db/sqlite/user_delete.go:295, depth 4) [tx handle]: memo_id in clause ← unresolved clause
+  also deletes, relation to memo not established: attachment
+  if a cleanup statement fails: every delete runs in a transaction as the code reads (a handle or a callback): a failing statement should roll the others back with it; not observed
+operation:memos.api.SpaceService.DeleteSpace deletes memo:
+  memo delete via deleteMemosTx (store/db/mysql/user_delete.go:372, depth 4) [tx handle]: id in clause ← unresolved clause
+  memo delete via deleteMemosTx (store/db/postgres/user_delete.go:368, depth 4) [tx handle]: id in clause ← unresolved clause
+  memo delete via deleteMemosTx (store/db/sqlite/user_delete.go:366, depth 4) [tx handle]: id in clause ← unresolved clause
+  and, in the same operation, related rows (cleanup):
+    memo_relation (relation to memo by column name only, not declared); cascade from memo: none declared → removed by the application
+      memo_relation delete via deleteMemoRelationsTx (store/db/mysql/user_delete.go:360, depth 4) [tx handle]: (memo_id in memoClause ← unresolved memoClause OR related_memo_id in relatedClause ← unresolved relatedClause)
+      memo_relation delete via deleteMemoRelationsTx (store/db/postgres/user_delete.go:356, depth 4) [tx handle]: (memo_id in memoClause ← unresolved memoClause OR related_memo_id in relatedClause ← unresolved relatedClause)
+      memo_relation delete via deleteMemoRelationsTx (store/db/sqlite/user_delete.go:354, depth 4) [tx handle]: (memo_id in memoClause ← unresolved memoClause OR related_memo_id in relatedClause ← unresolved relatedClause)
+    memo_share (declares a reference to memo); cascade from memo: declared, enforcement unknown → removed by the application
+      memo_share delete via deleteMySQLMemoSetShares (store/db/mysql/space_delete.go:133, depth 4) [tx handle]: memo_id in clause ← unresolved clause
+      memo_share delete via deletePostgresMemoSetShares (store/db/postgres/space_delete.go:134, depth 4) [tx handle]: memo_id in clause ← unresolved clause
+      memo_share delete via deleteSQLiteMemoSetShares (store/db/sqlite/space_delete.go:133, depth 4) [tx handle]: memo_id in clause ← unresolved clause
+    reaction (relation to memo by column name only, not declared); cascade from memo: none declared → removed by the application
+      reaction delete via deleteReactionsByMemoIDsTx (store/db/mysql/user_delete.go:301, depth 4) [tx handle]: memo_id in clause ← unresolved clause
+      reaction delete via deleteReactionsByMemoIDsTx (store/db/postgres/user_delete.go:297, depth 4) [tx handle]: memo_id in clause ← unresolved clause
+      reaction delete via deleteReactionsByMemoIDsTx (store/db/sqlite/user_delete.go:295, depth 4) [tx handle]: memo_id in clause ← unresolved clause
+  also deletes, relation to memo not established: attachment, space, space_member
+  if a cleanup statement fails: every delete runs in a transaction as the code reads (a handle or a callback): a failing statement should roll the others back with it; not observed
+operation:memos.api.UserService.DeleteUser deletes memo:
+  memo delete via deleteMemosTx (store/db/mysql/user_delete.go:372, depth 4) [tx handle]: id in clause ← unresolved clause
+  memo delete via deleteMemosTx (store/db/postgres/user_delete.go:368, depth 4) [tx handle]: id in clause ← unresolved clause
+  memo delete via deleteMemosTx (store/db/sqlite/user_delete.go:366, depth 4) [tx handle]: id in clause ← unresolved clause
+  and, in the same operation, related rows (cleanup):
+    memo_relation (relation to memo by column name only, not declared); cascade from memo: none declared → removed by the application
+      memo_relation delete via deleteMemoRelationsTx (store/db/mysql/user_delete.go:360, depth 4) [tx handle]: (memo_id in memoClause ← unresolved memoClause OR related_memo_id in relatedClause ← unresolved relatedClause)
+      memo_relation delete via deleteMemoRelationsTx (store/db/postgres/user_delete.go:356, depth 4) [tx handle]: (memo_id in memoClause ← unresolved memoClause OR related_memo_id in relatedClause ← unresolved relatedClause)
+      memo_relation delete via deleteMemoRelationsTx (store/db/sqlite/user_delete.go:354, depth 4) [tx handle]: (memo_id in memoClause ← unresolved memoClause OR related_memo_id in relatedClause ← unresolved relatedClause)
+    memo_share (declares a reference to memo); cascade from memo: declared, enforcement unknown → removed by the application
+      memo_share delete via deleteMemoSharesTx (store/db/mysql/user_delete.go:324, depth 4) [tx handle]: creator_id = deleteUserPlaceholder(1) ← unresolved deleteUserPlaceholder(1)
+      memo_share delete via deleteMemoSharesTx (store/db/mysql/user_delete.go:329, depth 4) [tx handle]: memo_id in clause ← unresolved clause
+      memo_share delete via deleteMemoSharesTx (store/db/postgres/user_delete.go:320, depth 4) [tx handle]: creator_id = deleteUserPlaceholder(1) ← unresolved deleteUserPlaceholder(1)
+      memo_share delete via deleteMemoSharesTx (store/db/postgres/user_delete.go:325, depth 4) [tx handle]: memo_id in clause ← unresolved clause
+      memo_share delete via deleteMemoSharesTx (store/db/sqlite/user_delete.go:318, depth 4) [tx handle]: creator_id = deleteUserPlaceholder(1) ← unresolved deleteUserPlaceholder(1)
+      memo_share delete via deleteMemoSharesTx (store/db/sqlite/user_delete.go:323, depth 4) [tx handle]: memo_id in clause ← unresolved clause
+    reaction (relation to memo by column name only, not declared); cascade from memo: none declared → removed by the application
+      reaction delete via deleteReactionsByMemoIDsTx (store/db/mysql/user_delete.go:301, depth 4) [tx handle]: memo_id in clause ← unresolved clause
+      reaction delete via deleteReactionsByCreatorTx (store/db/mysql/user_delete.go:319, depth 4) [tx handle]: creator_id = deleteUserPlaceholder(1) ← unresolved deleteUserPlaceholder(1)
+      reaction delete via deleteReactionsByMemoIDsTx (store/db/postgres/user_delete.go:297, depth 4) [tx handle]: memo_id in clause ← unresolved clause
+      reaction delete via deleteReactionsByCreatorTx (store/db/postgres/user_delete.go:315, depth 4) [tx handle]: creator_id = deleteUserPlaceholder(1) ← unresolved deleteUserPlaceholder(1)
+      reaction delete via deleteReactionsByMemoIDsTx (store/db/sqlite/user_delete.go:295, depth 4) [tx handle]: memo_id in clause ← unresolved clause
+      reaction delete via deleteReactionsByCreatorTx (store/db/sqlite/user_delete.go:313, depth 4) [tx handle]: creator_id = deleteUserPlaceholder(1) ← unresolved deleteUserPlaceholder(1)
+  also deletes, relation to memo not established: attachment, inbox, space_member, user, user_identity, user_setting
+  if a cleanup statement fails: every delete runs in a transaction as the code reads (a handle or a callback): a failing statement should roll the others back with it; not observed
