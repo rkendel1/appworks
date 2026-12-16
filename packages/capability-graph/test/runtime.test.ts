@@ -104,6 +104,19 @@ describe("joining runtime evidence to the graph", () => {
     expect(g2.unknowns.some((u) => u.subject === GET && /AppWorks probe P/.test(g2.evidence.find((e) => e.id === u.evidence)!.statement))).toBe(false);
   });
 
+  it("gives a test's lastRun from its latest run, whatever the order of the evidence's digests", () => {
+    const h = handlerLines();
+    const earlier = evidence([run({ startedAt: "2026-12-15T00:00:00Z", outcome: "not-run", verdict: "none", exitCode: null, note: "preparation step install failed" }, {})], { approval: "a1" });
+    for (let n = 0; n < 8; n++) {
+      // Later evidence with a digest both below and above the earlier one's.
+      const later = evidence([run({ startedAt: "2026-12-15T01:00:00Z" }, { "server/api/service.go": [[h.startLine, h.startLine]] })], { approval: `a2-${n}` });
+      for (const runtime of [[earlier, later], [later, earlier]]) {
+        const g = buildGraph({ assessment, repo: app.repo, callSites, runtime });
+        expect(g.nodes.find((x) => x.id === TEST)!.attributes.lastRun).toEqual({ outcome: "passed", runtime: later.digest });
+      }
+    }
+  });
+
   it("refuses runtime evidence that is tampered with, of another revision, or of another assessment", () => {
     const good = evidence([run({}, {})]);
     expect(() => buildGraph({ assessment, repo: app.repo, runtime: [{ ...good, runs: [] }] })).toThrow(/intact/);
