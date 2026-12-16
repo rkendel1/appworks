@@ -27,6 +27,18 @@ export function notesRepository(extra: Record<string, string> = {}): { work: str
   return { work, mirror, sha };
 }
 
+/** A repository of exactly `files` on `main`, one commit, and its bare mirror (what a project fetches from). */
+export function repositoryOf(files: Record<string, string>): { work: string; mirror: string; sha: string } {
+  const work = writeTree(tempDir("ws-repo-"), files);
+  git(work, "init", "-q", "-b", "main");
+  git(work, "add", "-A");
+  git(work, "-c", "user.email=t@example.com", "-c", "user.name=t", "-c", "commit.gpgsign=false", "commit", "-qm", "fixture");
+  const sha = git(work, "rev-parse", "HEAD");
+  const mirror = join(tempDir("ws-mirror-"), "repo.git");
+  git(work, "clone", "-q", "--bare", "--no-local", work, mirror);
+  return { work, mirror, sha };
+}
+
 /** Adds a commit on a side branch of the mirror (a revision not on main). */
 export function sideBranch(work: string, mirror: string, branch: string): string {
   git(work, "checkout", "-q", "-b", branch);
