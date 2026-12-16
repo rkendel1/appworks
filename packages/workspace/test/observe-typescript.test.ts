@@ -36,6 +36,7 @@ const BEHAVIORS: Record<string, string> = {
   "reads a note jest does not see": "no-match",
   "reads no note": "empty",
   "reads a note slowly": "hang",
+  "reads a note and ignores SIGTERM": "stubborn",
   "reads a note and crashes": "crash"
 };
 const testNode = (name: string) => `test:${SPEC}#Notes > ${name}`;
@@ -214,7 +215,7 @@ describe("observing a TypeScript route's jest tests under approval", () => {
       expect(failed.evidence.prepared!.map((x) => [x.name, x.exitCode])).toEqual([["install", 0], ["build-dependencies", 2]]);
       expect(failed.evidence.prepared![1]!.outputTail).toMatch(/error TS2304/);
       for (const r of failed.evidence.runs) expect(r).toMatchObject({ outcome: "not-run", verdict: "none", exitCode: null, note: "preparation step build-dependencies failed" });
-      expect(failed.record.summary).toMatchObject({ outcomes: { "not-run": 9 } });
+      expect(failed.record.summary).toMatchObject({ outcomes: { "not-run": 10 } });
       expect(tools.log().map((e) => e.step ?? e.tool)).toEqual(["install", "build"]);
       // One approval, one run; planning the same inputs again gives the same plan, whose approval is spent.
       await expect(step(ws, OPERATOR, id, "observe")).rejects.toMatchObject({ code: "APPROVAL_CONSUMED" });
@@ -254,9 +255,13 @@ describe("observing a TypeScript route's jest tests under approval", () => {
       expect(outcome("reads no note")).toEqual({ outcome: "not-run", verdict: "none", exitCode: 0, note: "jest ran no test by this name" });
       expect(outcome("reads a note slowly")).toMatchObject({ outcome: "timed-out", note: "timed out after 2s" });
       expect(run(evidence, "reads a note slowly").signal).toBe("SIGTERM");
+      // A test that outlives SIGTERM does not hold the run: it is killed, and the remaining tests still run.
+      expect(outcome("reads a note and ignores SIGTERM")).toMatchObject({ outcome: "timed-out", note: "timed out after 2s" });
+      expect(run(evidence, "reads a note and ignores SIGTERM")).toMatchObject({ signal: "SIGKILL" });
+      expect(run(evidence, "reads a note and ignores SIGTERM").outputTail).toMatch(/SIGTERM: closing the application/);
       expect(outcome("reads a note and crashes")).toEqual({ outcome: "incomplete", verdict: "none", exitCode: 134, note: "no coverage was written" });
       expect(run(evidence, "reads a note and crashes").outputTail).toMatch(/heap out of memory/);
-      expect(ran.record.summary).toMatchObject({ outcomes: { passed: 2, failed: 1, incomplete: 3, skipped: 1, "not-run": 1, "timed-out": 1 } });
+      expect(ran.record.summary).toMatchObject({ outcomes: { passed: 2, failed: 1, incomplete: 3, skipped: 1, "not-run": 1, "timed-out": 2 } });
       expect(ran.project.condition.reasons.find((r) => r.code === "RUNTIME_TESTS_NOT_PASSED")!.message).toMatch(/Notes > rejects a missing note failed/);
       // Istanbul coverage, repository-relative: the passing test ran the handler's lines; the cached read only the import.
       expect(run(evidence, "reads a note").coverage!.executed["backend/src/notes.controller.ts"]).toContainEqual([10, 10]);
@@ -273,7 +278,7 @@ describe("observing a TypeScript route's jest tests under approval", () => {
       expect(install.argv[install.argv.indexOf("--cache-dir") + 1]).toBe(tools.cache);
       expect(log[1]).toMatchObject({ tool: "pnpm", step: "build", filter: "backend^...", node: "24.22.3", home: install.home });
       const jest = log.slice(2);
-      expect(jest.map((e) => e.tool)).toEqual(Array(9).fill("jest"));
+      expect(jest.map((e) => e.tool)).toEqual(Array(10).fill("jest"));
       expect(jest.map((e) => e.argv[e.argv.indexOf("-t") + 1])).toEqual(second.tests.map((t) => `^Notes ${t.node.split(" > ")[1]}$`));
       for (const e of jest) {
         expect(e.argv.filter((a) => a === "-t")).toHaveLength(1);

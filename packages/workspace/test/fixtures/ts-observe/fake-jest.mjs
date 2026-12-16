@@ -11,6 +11,7 @@
  * - `no-match`: `-t` matched nothing: every test of the file pending, exit 0.
  * - `empty`: a result with no test at all, exit 0.
  * - `hang`: never exits.
+ * - `stubborn`: never exits, and a SIGTERM does not end it.
  * - `crash`: dies without a result or coverage.
  *
  * A suite whose workspace dependency was not built (`commons/dist`) fails to load, as jest would. Each call is recorded
@@ -37,6 +38,11 @@ export function run(control) {
   const behavior = !built ? "load-error" : selected.length === 1 ? (settings.tests?.[selected[0]] ?? "pass") : "no-match";
 
   if (behavior === "hang") return void setInterval(() => {}, 1_000);
+  if (behavior === "stubborn") {
+    // A test that installed a SIGTERM handler (an app's shutdown hook) whose shutdown never finishes.
+    process.on("SIGTERM", () => console.error("SIGTERM: closing the application"));
+    return void setInterval(() => {}, 1_000);
+  }
   if (behavior === "crash") {
     console.error("FATAL ERROR: Reached heap limit Allocation failed - JavaScript heap out of memory");
     process.exit(134);

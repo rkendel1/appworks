@@ -110,18 +110,26 @@ function collect(child: ChildProcessByStdio<null, Readable, Readable>, input: { 
     child.stdout.on("data", keep);
     child.stderr.on("data", keep);
     let timedOut = false;
+    // SIGTERM first; a process that outlives it (a shutdown hook that never finishes) is killed 5s later.
+    let escalation: NodeJS.Timeout | undefined;
+    const stop = () => {
+      child.kill("SIGTERM");
+      escalation ??= setTimeout(() => child.kill("SIGKILL"), 5_000);
+    };
     const timer = setTimeout(() => {
       timedOut = true;
-      child.kill("SIGTERM");
+      stop();
     }, input.timeoutMs);
-    const abort = () => child.kill("SIGTERM");
+    const abort = () => stop();
     input.signal?.addEventListener("abort", abort, { once: true });
     child.on("error", (error) => {
       clearTimeout(timer);
+      clearTimeout(escalation);
       fail(new WorkspaceError("RUNNER_FAILED", `${what} could not start: ${error.message}`));
     });
     child.on("close", (exitCode, signal) => {
       clearTimeout(timer);
+      clearTimeout(escalation);
       input.signal?.removeEventListener("abort", abort);
       done({ exitCode, signal, output: chunks.join(""), timedOut });
     });
