@@ -1,0 +1,7 @@
+operation:trpc.highlights.delete  [observed]  at 27bf814dad41e572550b4d0deb9aaaab37f6d0d6  (graph sha256:325cb55ab330fc707b3aa645117237388faba1fe427ec4d5cd42020e6ff216de)
+handler: function:packages/trpc/routers/highlights.ts:highlightsAppRouter.delete (packages/trpc/routers/highlights.ts:130-132)  not executed in any approved run
+findings (0 accepted):
+tests (1):
+  test:packages/trpc/routers/highlights.test.ts#Highlight Routes > delete highlight  [inferred]  not run
+      asserts (line 68): await expect(() => api.get({ highlightId: highlight.id })).rejects.toThrow(
+nothing here proves semantics, authorization correctness or production behavior: coverage shows what ran during tests

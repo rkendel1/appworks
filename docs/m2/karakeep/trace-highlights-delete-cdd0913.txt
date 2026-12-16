@@ -1,0 +1,26 @@
+operation:trpc.highlights.delete  [observed]  at cdd0913921efc0e55eafd114e81c4b5a321fc1d2  (graph sha256:edecf7a7e1b46597997dd5ea51b22290f78a400078bfa594ae73d09515be488a)
+handler: function:packages/trpc/routers/highlights.ts:highlightsAppRouter.delete (packages/trpc/routers/highlights.ts:130-132)  not executed in any approved run
+findings (8 accepted):
+  highlights-delete-classification  [agent, by agent appworks-investigator@1]  highlights.delete is a business capability: an owner-only mutation that deletes a user's highlight, reached via HighlightsService.delete and HighlightsRepo.delete. The tRPC procedure is only the entry point.
+      packages/trpc/routers/highlights.ts:131  handler in function:packages/trpc/routers/highlights.ts:highlightsAppRouter.delete; not executed in any approved run
+  highlights-delete-covered-by-test  [agent, by agent appworks-investigator@1]  The 'delete highlight' test in highlights.test.ts calls highlights.delete and then checks that a later get fails with 'Highlight not found'.
+      packages/trpc/routers/highlights.test.ts:65  test
+  highlights-delete-guarded-by-apikey-scope  [agent, by agent appworks-investigator@1]  highlights.delete is built with createScopedAuthedProcedure("highlights"). When the caller authenticates with an API key, the middleware requires the readwrite scope for highlights on a mutation. It throws FORBIDDEN if the scope is missing.
+      packages/trpc/index.ts:199  dispatch in function:packages/trpc/index.ts:createScopedAuthedProcedure.use#1 via packages/trpc/index.ts:191 (interface); not executed in any approved run
+  highlights-delete-guarded-by-isauthed  [agent, by agent appworks-investigator@1]  highlights.delete requires an authenticated user: the authedProcedure.isAuthed middleware throws UNAUTHORIZED when ctx.user has no id.
+      packages/trpc/index.ts:157  dispatch in function:packages/trpc/index.ts:authedProcedure.isAuthed via packages/trpc/index.ts:153 (interface); not executed in any approved run
+  highlights-delete-guarded-by-ownership  [agent, by agent appworks-investigator@1]  highlights.delete is guarded by the ensureHighlightOwnership middleware, which loads the highlight via HighlightsService.get; that service calls authorize(..., assertOwnership(actor, highlight.userId)) so only the owner may delete.
+      packages/trpc/routers/highlights.ts:129  outside-function
+      packages/trpc/models/highlights.service.ts:37  dispatch in function:packages/trpc/models/highlights.service.ts:HighlightsService.get via packages/trpc/routers/highlights.ts:129 (interface) → packages/trpc/routers/highlights.ts:41; not executed in any approved run
+  highlights-delete-reads-highlights  [agent, by agent appworks-investigator@1]  highlights.delete first loads the highlight row from the highlights table (ensureHighlightOwnership -> HighlightsService.get -> HighlightsRepo.get) before deleting it.
+      packages/trpc/models/highlights.repo.ts:35  dispatch in function:packages/trpc/models/highlights.repo.ts:HighlightsRepo.get via packages/trpc/routers/highlights.ts:129 (interface) → packages/trpc/routers/highlights.ts:41 → packages/trpc/models/highlights.service.ts:30; not executed in any approved run
+  highlights-delete-unknown-ratelimit-plugin  [agent, by agent appworks-investigator@1]  The globalAuthed rate-limit middleware that runs before highlights.delete gets its client from PluginManager.getClient(PluginType.RateLimit). Which implementation is registered, and whether it blocks the call or reads or writes any store, is not in this source.
+      packages/shared/ratelimiting.ts:39  dispatch in function:packages/shared/ratelimiting.ts:getRateLimitClient via packages/trpc/index.ts:146 (interface) → packages/trpc/lib/rateLimit.ts:39; not executed in any approved run
+  highlights-delete-writes-highlights  [agent, by agent appworks-investigator@1]  highlights.delete deletes the row from the highlights table via HighlightsService.delete -> HighlightsRepo.delete.
+      packages/trpc/models/highlights.repo.ts:172  transitive in function:packages/trpc/models/highlights.repo.ts:HighlightsRepo.delete via packages/trpc/routers/highlights.ts:131 → packages/trpc/models/highlights.service.ts:84; not executed in any approved run
+tests (1):
+  test:packages/trpc/routers/highlights.test.ts#Highlight Routes > delete highlight  [inferred]  not run
+      asserts (line 68): await expect(() => api.get({ highlightId: highlight.id })).rejects.toThrow(
+unknown (1):
+  Which RateLimit plugin client is registered at runtime, and what store does it use? The lookup is dynamic, so the trail ends at PluginManager.getClient. — The globalAuthed rate-limit middleware that runs before highlights.delete gets its client from PluginManager.getClient(PluginType.RateLimit). Which implementation is registered, and whether it blocks the call or reads or writes any store, is not in this source. [agent appworks-investigator@1, claude-sonnet-5-5; citations packages/shared/ratelimiting.ts:39]
+nothing here proves semantics, authorization correctness or production behavior: coverage shows what ran during tests

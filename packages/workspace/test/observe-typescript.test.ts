@@ -250,7 +250,10 @@ describe("observing a TypeScript route's jest tests under approval", () => {
       expect(outcome("reads a cached note")).toEqual({ outcome: "passed", verdict: "pass", exitCode: 0 });
       expect(outcome("reads a note under a coverage threshold")).toEqual({ outcome: "incomplete", verdict: "pass", exitCode: 1 });
       expect(outcome("reads a note before the module loads")).toMatchObject({ outcome: "incomplete", verdict: "none", exitCode: 1 });
-      expect(run(evidence, "reads a note before the module loads").note).toMatch(/^the test suite failed to load, so no test ran: ● Test suite failed to run Cannot find module 'commons'/);
+      // The runner's own reason comes before the missing coverage it explains, and a long output keeps its head.
+      expect(run(evidence, "reads a note before the module loads").note).toMatch(/^the test suite failed to load, so no test ran: ● Test suite failed to run Cannot find module 'commons'.*; no coverage was written$/);
+      expect(run(evidence, "reads a note before the module loads").outputHead).toMatch(/^SETUP ERROR: migrations folder not found/);
+      expect(run(evidence, "reads a note before the module loads").outputTail).not.toMatch(/SETUP ERROR/);
       expect(outcome("reads a note jest does not see")).toEqual({ outcome: "skipped", verdict: "skip", exitCode: 0 });
       expect(outcome("reads no note")).toEqual({ outcome: "not-run", verdict: "none", exitCode: 0, note: "jest ran no test by this name" });
       expect(outcome("reads a note slowly")).toMatchObject({ outcome: "timed-out", note: "timed out after 2s" });
@@ -259,7 +262,7 @@ describe("observing a TypeScript route's jest tests under approval", () => {
       expect(outcome("reads a note and ignores SIGTERM")).toMatchObject({ outcome: "timed-out", note: "timed out after 2s" });
       expect(run(evidence, "reads a note and ignores SIGTERM")).toMatchObject({ signal: "SIGKILL" });
       expect(run(evidence, "reads a note and ignores SIGTERM").outputTail).toMatch(/SIGTERM: closing the application/);
-      expect(outcome("reads a note and crashes")).toEqual({ outcome: "incomplete", verdict: "none", exitCode: 134, note: "no coverage was written" });
+      expect(outcome("reads a note and crashes")).toEqual({ outcome: "incomplete", verdict: "none", exitCode: 134, note: "jest wrote no result file; no coverage was written" });
       expect(run(evidence, "reads a note and crashes").outputTail).toMatch(/heap out of memory/);
       expect(ran.record.summary).toMatchObject({ outcomes: { passed: 2, failed: 1, incomplete: 3, skipped: 1, "not-run": 1, "timed-out": 2 } });
       expect(ran.project.condition.reasons.find((r) => r.code === "RUNTIME_TESTS_NOT_PASSED")!.message).toMatch(/Notes > rejects a missing note failed/);

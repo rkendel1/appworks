@@ -87,7 +87,8 @@ export interface TestRun {
   /** The verdict the test runner gives this test itself (`go test -json`, jest `--json`), distinct from the process's exit. */
   verdict: "pass" | "fail" | "skip" | "none";
   coverage?: RunCoverage;
-  /** The last bytes of the output, for a person; the whole output's digest. */
+  /** The first bytes of a long output (where a runner prints its setup errors) and the last bytes, for a person; the whole output's digest. */
+  outputHead?: string;
   outputTail: string;
   outputDigest: string;
   note?: string;
@@ -109,7 +110,7 @@ export interface RuntimeEvidence {
   handler: string;
   runner: { toolchain: string; platform: string };
   /** The preparation steps the plan listed, and how each ended. */
-  prepared?: Array<{ name: string; exitCode: number | null; durationMs: number; outputTail: string; outputDigest: string }>;
+  prepared?: Array<{ name: string; exitCode: number | null; durationMs: number; outputHead?: string; outputTail: string; outputDigest: string }>;
   runs: TestRun[];
   scope: { provesSemantics: false; provesAuthorization: false; provesProductionBehavior: false };
   digest: string;

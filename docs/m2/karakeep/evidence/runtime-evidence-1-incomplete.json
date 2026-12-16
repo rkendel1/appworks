@@ -1,0 +1,312 @@
+{
+  "format": "appworks.runtime-evidence/1",
+  "plan": "sha256:31c9cc944e1b35480022a713c73637d18a53c2180eddf6cfcad44390d61b8471",
+  "approval": "prj_81747aa72c924edc.approval.run-tests.31c9cc944e1b",
+  "application": {
+    "repository": "https://github.com/karakeep-app/karakeep",
+    "revision": "27bf814dad41e572550b4d0deb9aaaab37f6d0d6"
+  },
+  "graph": "sha256:325cb55ab330fc707b3aa645117237388faba1fe427ec4d5cd42020e6ff216de",
+  "assessment": "sha256:2ca603da9c83d1ae7db16de8a04d78923bc5a2f6ff3b2471ffde5e06c189f3f4",
+  "operation": "operation:trpc.highlights.delete",
+  "handler": "function:packages/trpc/routers/highlights.ts:highlightsAppRouter.delete",
+  "runner": {
+    "toolchain": "node v26.15.0",
+    "platform": "linux-x64"
+  },
+  "prepared": [
+    {
+      "name": "install",
+      "exitCode": 0,
+      "durationMs": 6288,
+      "outputTail": "[WARN] This project is configured to use 11.28.9 of pnpm. Your current pnpm is v11.24.0\nScope: 6 of 26 workspace projects\n✓ Lockfile passes supply-chain policies (verified 31m ago)\nLockfile is up to date, resolution step is skipped\n.                                        |    +2858 ++++++++++++++++++++++++++++\nProgress: resolved 0, reused 1, downloaded 0, added 0\nPackages are hard linked from the content-addressable store to the virtual store.\n  Content-addressable store is at: /root/.local/share/pnpm/store/v11\n  Virtual store is at:             node_modules/.pnpm\nProgress: resolved 0, reused 2631, downloaded 0, added 21\nProgress: resolved 0, reused 2631, downloaded 0, added 775\nProgress: resolved 0, reused 2631, downloaded 0, added 2680\nProgress: resolved 0, reused 2631, downloaded 0, added 2858, done\nDone in 6.1s using pnpm v11.24.0\n",
+      "outputDigest": "sha256:8572881f617dd1f5111f876efdf258e30b2f29499f496e50ab930453f8984b67"
+    },
+    {
+      "name": "add-coverage-provider",
+      "exitCode": 0,
+      "durationMs": 19973,
+      "outputTail": "[WARN] This project is configured to use 11.28.9 of pnpm. Your current pnpm is v11.24.0\n✓ Lockfile passes supply-chain policies (verified 31m ago)\nProgress: resolved 1, reused 0, downloaded 0, added 0\npackages/trpc                            | [WARN] deprecated prom-client@15.1.3\npackages/shared-server                   | [WARN] deprecated @opentelemetry/sdk-trace-node@2.2.0\npackages/shared-server                   | [WARN] deprecated @opentelemetry/sdk-trace-base@2.2.0\nProgress: resolved 180, reused 0, downloaded 0, added 0\nProgress: resolved 281, reused 0, downloaded 0, added 0\nProgress: resolved 499, reused 0, downloaded 0, added 0\nProgress: resolved 825, reused 0, downloaded 0, added 0\nProgress: resolved 1008, reused 0, downloaded 0, added 0\nProgress: resolved 1188, reused 0, downloaded 0, added 0\nProgress: resolved 1407, reused 0, downloaded 0, added 0\nProgress: resolved 1799, reused 0, downloaded 0, added 0\nProgress: resolved 2288, reused 0, downloaded 0, added 0\nProgress: resolved 2621, reused 0, downloaded 0, added 0\nProgress: resolved 2947, reused 0, downloaded 0, added 0\n[WARN] 16 deprecated subdependencies found: @esbuild-kit/core-utils@3.3.2, @esbuild-kit/esm-loader@2.6.5, @faker-js/faker@5.5.3, @opentelemetry/sdk-trace-base@2.6.0, @sentry/cli@3.6.0, @smithy/core@3.34.1, @ungap/structured-clone@1.3.0, crypto-js@4.2.0, dts-resolver@2.1.1, glob@10.5.0, glob@7.2.3, inflight@1.0.6, node-domexception@1.0.0, tsconfck@3.1.6, uuid@8.3.2, whatwg-encoding@3.1.1\nProgress: resolved 2951, reused 0, downloaded 0, added 0\n[WARN] Issues with peer dependencies found. Run \"pnpm peers check\" to list them.\nProgress: resolved 2951, reused 3, downloaded 0, added 0\nProgress: resolved 2951, reused 18, downloaded 0, added 0\n.                                        | +191 -413 ++++++++-------------------\nProgress: resolved 2951, reused 407, downloaded 0, added 191\nProgress: resolved 2951, reused 407, downloaded 0, added 191, done\nDone in 19.8s using pnpm v11.24.0\n",
+      "outputDigest": "sha256:b9a0addf82105a6f1b1ef4ae93773efc3e22ded40e907a2e33ad13e04d8f623e"
+    },
+    {
+      "name": "build-dependencies",
+      "exitCode": 0,
+      "durationMs": 552,
+      "outputTail": "[WARN] This project is configured to use 11.28.9 of pnpm. Your current pnpm is v11.24.0\nScope: 5 of 26 workspace projects\n",
+      "outputDigest": "sha256:fe375d7a22c5fe034126e49d0d9d4cb3e9acd860cb5d7b8646a83227608802e3"
+    }
+  ],
+  "runs": [
+    {
+      "node": "probe:packages/trpc/routers/appworks-probe.highlights-delete.test.ts#AppWorks probe: highlights.delete > an API key with only highlights:read is refused and nothing changes",
+      "name": "AppWorks probe: highlights.delete > an API key with only highlights:read is refused and nothing changes",
+      "argv": [
+        "node",
+        "../../node_modules/vitest/vitest.mjs",
+        "run",
+        "routers/appworks-probe.highlights-delete.test.ts",
+        "-t",
+        "(^|\\s)AppWorks probe: highlights\\.delete( > | )an API key with only highlights:read is refused and nothing changes$",
+        "--coverage.enabled",
+        "--coverage.provider=istanbul",
+        "--coverage.reporter=json",
+        "--coverage.reportsDirectory={coverdir}",
+        "--coverage.allowExternal",
+        "--reporter=json",
+        "--outputFile={result}"
+      ],
+      "startedAt": "2026-12-16T01:25:01.726Z",
+      "durationMs": 1399,
+      "exitCode": 1,
+      "signal": null,
+      "outcome": "incomplete",
+      "verdict": "none",
+      "outputTail": "rrors` option to true.\n[tsconfig-paths] An error occurred while parsing \"/tmp/claude-0/s/903454215489/scratchpad/ws-karakeep/workspaces/prj_81747aa72c924edc/27bf814dad41e572550b4d0deb9aaaab37f6d0d6/observe-31c9cc944e1b-1/clone/apps/mcp/tsconfig.json\". See below for details.\n[tsconfig-paths] An error occurred while parsing \"/tmp/claude-0/s/903454215489/scratchpad/ws-karakeep/workspaces/prj_81747aa72c924edc/27bf814dad41e572550b4d0deb9aaaab37f6d0d6/observe-31c9cc944e1b-1/clone/apps/web/tsconfig.json\". See below for details.\n[tsconfig-paths] An error occurred while parsing \"/tmp/claude-0/s/903454215489/scratchpad/ws-karakeep/workspaces/prj_81747aa72c924edc/27bf814dad41e572550b4d0deb9aaaab37f6d0d6/observe-31c9cc944e1b-1/clone/packages/api/tsconfig.json\". See below for details.\n[tsconfig-paths] An error occurred while parsing \"/tmp/claude-0/s/903454215489/scratchpad/ws-karakeep/workspaces/prj_81747aa72c924edc/27bf814dad41e572550b4d0deb9aaaab37f6d0d6/observe-31c9cc944e1b-1/clone/packages/benchmarks/tsconfig.json\". See below for details.\n[tsconfig-paths] An error occurred while parsing \"/tmp/claude-0/s/903454215489/scratchpad/ws-karakeep/workspaces/prj_81747aa72c924edc/27bf814dad41e572550b4d0deb9aaaab37f6d0d6/observe-31c9cc944e1b-1/clone/packages/e2e_tests/tsconfig.json\". See below for details.\n[tsconfig-paths] An error occurred while parsing \"/tmp/claude-0/s/903454215489/scratchpad/ws-karakeep/workspaces/prj_81747aa72c924edc/27bf814dad41e572550b4d0deb9aaaab37f6d0d6/observe-31c9cc944e1b-1/clone/apps/workers/tsconfig.json\". See below for details.\n[tsconfig-paths] An error occurred while parsing \"/tmp/claude-0/s/903454215489/scratchpad/ws-karakeep/workspaces/prj_81747aa72c924edc/27bf814dad41e572550b4d0deb9aaaab37f6d0d6/observe-31c9cc944e1b-1/clone/packages/open-api/tsconfig.json\". See below for details.\n[tsconfig-paths] An error occurred while parsing \"/tmp/claude-0/s/903454215489/scratchpad/ws-karakeep/workspaces/prj_81747aa72c924edc/27bf814dad41e572550b4d0deb9aaaab37f6d0d6/observe-31c9cc944e1b-1/clone/packages/sdk/tsconfig.json\". See below for details.\n[tsconfig-paths] An error occurred while parsing \"/tmp/claude-0/s/903454215489/scratchpad/ws-karakeep/workspaces/prj_81747aa72c924edc/27bf814dad41e572550b4d0deb9aaaab37f6d0d6/observe-31c9cc944e1b-1/clone/packages/shared-react/tsconfig.json\". See below for details.\n[tsconfig-paths] An error occurred while parsing \"/tmp/claude-0/s/903454215489/scratchpad/ws-karakeep/workspaces/prj_81747aa72c924edc/27bf814dad41e572550b4d0deb9aaaab37f6d0d6/observe-31c9cc944e1b-1/clone/tooling/tailwind/tsconfig.json\". See below for details.\n[tsconfig-paths] An error occurred while parsing \"/tmp/claude-0/s/903454215489/scratchpad/ws-karakeep/workspaces/prj_81747aa72c924edc/27bf814dad41e572550b4d0deb9aaaab37f6d0d6/observe-31c9cc944e1b-1/clone/tools/seed-snapshot/tsconfig.json\". See below for details.\nWarning: A vi.hoisted() call in \"/tmp/claude-0/s/903454215489/scratchpad/ws-karakeep/workspaces/prj_81747aa72c924edc/27bf814dad41e572550b4d0deb9aaaab37f6d0d6/observe-31c9cc944e1b-1/clone/packages/trpc/testUtils.ts\" is not at the top level of the module. Although it appears nested, it will be hoisted and executed before any tests run. Move it to the top level to reflect its actual execution order. This will become an error in a future version.\nSee: https://vitest.dev/guide/mocking/modules#how-it-works\nWarning: A vi.mock(\"@karakeep/shared-server\") call in \"/tmp/claude-0/s/903454215489/scratchpad/ws-karakeep/workspaces/prj_81747aa72c924edc/27bf814dad41e572550b4d0deb9aaaab37f6d0d6/observe-31c9cc944e1b-1/clone/packages/trpc/testUtils.ts\" is not at the top level of the module. Although it appears nested, it will be hoisted and executed before any tests run. Move it to the top level to reflect its actual execution order. This will become an error in a future version.\nSee: https://vitest.dev/guide/mocking/modules#how-it-works\nJSON report written to /tmp/claude-0/s/903454215489/scratchpad/ws-karakeep/workspaces/prj_81747aa72c924edc/27bf814dad41e572550b4d0deb9aaaab37f6d0d6/observe-31c9cc944e1b-1/scratch/0.result.json\n",
+      "outputDigest": "sha256:1900a74903b68425d8389b4f01168c3ab38fdc389c4232591e15d5b6a0fe0888",
+      "note": "no coverage was written",
+      "origin": "probe",
+      "expects": [
+        {
+          "line": 96,
+          "text": "await expect(readOnlyCaller.highlights.delete({ highlightId: own.id })).rejects.toThrow(/missing required scope: highlights:readwrite/);"
+        },
+        {
+          "line": 97,
+          "text": "expect(diff(before, await snapshot(db))).toEqual({});"
+        }
+      ]
+    },
+    {
+      "node": "probe:packages/trpc/routers/appworks-probe.highlights-delete.test.ts#AppWorks probe: highlights.delete > an unauthenticated caller is refused and nothing changes",
+      "name": "AppWorks probe: highlights.delete > an unauthenticated caller is refused and nothing changes",
+      "argv": [
+        "node",
+        "../../node_modules/vitest/vitest.mjs",
+        "run",
+        "routers/appworks-probe.highlights-delete.test.ts",
+        "-t",
+        "(^|\\s)AppWorks probe: highlights\\.delete( > | )an unauthenticated caller is refused and nothing changes$",
+        "--coverage.enabled",
+        "--coverage.provider=istanbul",
+        "--coverage.reporter=json",
+        "--coverage.reportsDirectory={coverdir}",
+        "--coverage.allowExternal",
+        "--reporter=json",
+        "--outputFile={result}"
+      ],
+      "startedAt": "2026-12-16T01:25:03.126Z",
+      "durationMs": 1409,
+      "exitCode": 1,
+      "signal": null,
+      "outcome": "incomplete",
+      "verdict": "none",
+      "outputTail": "rrors` option to true.\n[tsconfig-paths] An error occurred while parsing \"/tmp/claude-0/s/903454215489/scratchpad/ws-karakeep/workspaces/prj_81747aa72c924edc/27bf814dad41e572550b4d0deb9aaaab37f6d0d6/observe-31c9cc944e1b-1/clone/apps/mcp/tsconfig.json\". See below for details.\n[tsconfig-paths] An error occurred while parsing \"/tmp/claude-0/s/903454215489/scratchpad/ws-karakeep/workspaces/prj_81747aa72c924edc/27bf814dad41e572550b4d0deb9aaaab37f6d0d6/observe-31c9cc944e1b-1/clone/apps/web/tsconfig.json\". See below for details.\n[tsconfig-paths] An error occurred while parsing \"/tmp/claude-0/s/903454215489/scratchpad/ws-karakeep/workspaces/prj_81747aa72c924edc/27bf814dad41e572550b4d0deb9aaaab37f6d0d6/observe-31c9cc944e1b-1/clone/apps/workers/tsconfig.json\". See below for details.\n[tsconfig-paths] An error occurred while parsing \"/tmp/claude-0/s/903454215489/scratchpad/ws-karakeep/workspaces/prj_81747aa72c924edc/27bf814dad41e572550b4d0deb9aaaab37f6d0d6/observe-31c9cc944e1b-1/clone/packages/api/tsconfig.json\". See below for details.\n[tsconfig-paths] An error occurred while parsing \"/tmp/claude-0/s/903454215489/scratchpad/ws-karakeep/workspaces/prj_81747aa72c924edc/27bf814dad41e572550b4d0deb9aaaab37f6d0d6/observe-31c9cc944e1b-1/clone/packages/e2e_tests/tsconfig.json\". See below for details.\n[tsconfig-paths] An error occurred while parsing \"/tmp/claude-0/s/903454215489/scratchpad/ws-karakeep/workspaces/prj_81747aa72c924edc/27bf814dad41e572550b4d0deb9aaaab37f6d0d6/observe-31c9cc944e1b-1/clone/packages/open-api/tsconfig.json\". See below for details.\n[tsconfig-paths] An error occurred while parsing \"/tmp/claude-0/s/903454215489/scratchpad/ws-karakeep/workspaces/prj_81747aa72c924edc/27bf814dad41e572550b4d0deb9aaaab37f6d0d6/observe-31c9cc944e1b-1/clone/packages/benchmarks/tsconfig.json\". See below for details.\n[tsconfig-paths] An error occurred while parsing \"/tmp/claude-0/s/903454215489/scratchpad/ws-karakeep/workspaces/prj_81747aa72c924edc/27bf814dad41e572550b4d0deb9aaaab37f6d0d6/observe-31c9cc944e1b-1/clone/packages/sdk/tsconfig.json\". See below for details.\n[tsconfig-paths] An error occurred while parsing \"/tmp/claude-0/s/903454215489/scratchpad/ws-karakeep/workspaces/prj_81747aa72c924edc/27bf814dad41e572550b4d0deb9aaaab37f6d0d6/observe-31c9cc944e1b-1/clone/packages/shared-react/tsconfig.json\". See below for details.\n[tsconfig-paths] An error occurred while parsing \"/tmp/claude-0/s/903454215489/scratchpad/ws-karakeep/workspaces/prj_81747aa72c924edc/27bf814dad41e572550b4d0deb9aaaab37f6d0d6/observe-31c9cc944e1b-1/clone/tooling/tailwind/tsconfig.json\". See below for details.\n[tsconfig-paths] An error occurred while parsing \"/tmp/claude-0/s/903454215489/scratchpad/ws-karakeep/workspaces/prj_81747aa72c924edc/27bf814dad41e572550b4d0deb9aaaab37f6d0d6/observe-31c9cc944e1b-1/clone/tools/seed-snapshot/tsconfig.json\". See below for details.\nWarning: A vi.hoisted() call in \"/tmp/claude-0/s/903454215489/scratchpad/ws-karakeep/workspaces/prj_81747aa72c924edc/27bf814dad41e572550b4d0deb9aaaab37f6d0d6/observe-31c9cc944e1b-1/clone/packages/trpc/testUtils.ts\" is not at the top level of the module. Although it appears nested, it will be hoisted and executed before any tests run. Move it to the top level to reflect its actual execution order. This will become an error in a future version.\nSee: https://vitest.dev/guide/mocking/modules#how-it-works\nWarning: A vi.mock(\"@karakeep/shared-server\") call in \"/tmp/claude-0/s/903454215489/scratchpad/ws-karakeep/workspaces/prj_81747aa72c924edc/27bf814dad41e572550b4d0deb9aaaab37f6d0d6/observe-31c9cc944e1b-1/clone/packages/trpc/testUtils.ts\" is not at the top level of the module. Although it appears nested, it will be hoisted and executed before any tests run. Move it to the top level to reflect its actual execution order. This will become an error in a future version.\nSee: https://vitest.dev/guide/mocking/modules#how-it-works\nJSON report written to /tmp/claude-0/s/903454215489/scratchpad/ws-karakeep/workspaces/prj_81747aa72c924edc/27bf814dad41e572550b4d0deb9aaaab37f6d0d6/observe-31c9cc944e1b-1/scratch/1.result.json\n",
+      "outputDigest": "sha256:e0e37e32a9a5b02e64e7c4eb88944fcb3d78006e7696946968fd56ab715cfeca",
+      "note": "no coverage was written",
+      "origin": "probe",
+      "expects": [
+        {
+          "line": 87,
+          "text": "await expect(unauthedAPICaller.highlights.delete({ highlightId: own.id })).rejects.toThrow(/UNAUTHORIZED/);"
+        },
+        {
+          "line": 88,
+          "text": "expect(diff(before, await snapshot(db))).toEqual({});"
+        }
+      ]
+    },
+    {
+      "node": "probe:packages/trpc/routers/appworks-probe.highlights-delete.test.ts#AppWorks probe: highlights.delete > an unknown id is not found and nothing changes",
+      "name": "AppWorks probe: highlights.delete > an unknown id is not found and nothing changes",
+      "argv": [
+        "node",
+        "../../node_modules/vitest/vitest.mjs",
+        "run",
+        "routers/appworks-probe.highlights-delete.test.ts",
+        "-t",
+        "(^|\\s)AppWorks probe: highlights\\.delete( > | )an unknown id is not found and nothing changes$",
+        "--coverage.enabled",
+        "--coverage.provider=istanbul",
+        "--coverage.reporter=json",
+        "--coverage.reportsDirectory={coverdir}",
+        "--coverage.allowExternal",
+        "--reporter=json",
+        "--outputFile={result}"
+      ],
+      "startedAt": "2026-12-16T01:25:04.535Z",
+      "durationMs": 1305,
+      "exitCode": 1,
+      "signal": null,
+      "outcome": "incomplete",
+      "verdict": "none",
+      "outputTail": "rrors` option to true.\n[tsconfig-paths] An error occurred while parsing \"/tmp/claude-0/s/903454215489/scratchpad/ws-karakeep/workspaces/prj_81747aa72c924edc/27bf814dad41e572550b4d0deb9aaaab37f6d0d6/observe-31c9cc944e1b-1/clone/apps/mcp/tsconfig.json\". See below for details.\n[tsconfig-paths] An error occurred while parsing \"/tmp/claude-0/s/903454215489/scratchpad/ws-karakeep/workspaces/prj_81747aa72c924edc/27bf814dad41e572550b4d0deb9aaaab37f6d0d6/observe-31c9cc944e1b-1/clone/apps/web/tsconfig.json\". See below for details.\n[tsconfig-paths] An error occurred while parsing \"/tmp/claude-0/s/903454215489/scratchpad/ws-karakeep/workspaces/prj_81747aa72c924edc/27bf814dad41e572550b4d0deb9aaaab37f6d0d6/observe-31c9cc944e1b-1/clone/apps/workers/tsconfig.json\". See below for details.\n[tsconfig-paths] An error occurred while parsing \"/tmp/claude-0/s/903454215489/scratchpad/ws-karakeep/workspaces/prj_81747aa72c924edc/27bf814dad41e572550b4d0deb9aaaab37f6d0d6/observe-31c9cc944e1b-1/clone/packages/api/tsconfig.json\". See below for details.\n[tsconfig-paths] An error occurred while parsing \"/tmp/claude-0/s/903454215489/scratchpad/ws-karakeep/workspaces/prj_81747aa72c924edc/27bf814dad41e572550b4d0deb9aaaab37f6d0d6/observe-31c9cc944e1b-1/clone/packages/e2e_tests/tsconfig.json\". See below for details.\n[tsconfig-paths] An error occurred while parsing \"/tmp/claude-0/s/903454215489/scratchpad/ws-karakeep/workspaces/prj_81747aa72c924edc/27bf814dad41e572550b4d0deb9aaaab37f6d0d6/observe-31c9cc944e1b-1/clone/packages/open-api/tsconfig.json\". See below for details.\n[tsconfig-paths] An error occurred while parsing \"/tmp/claude-0/s/903454215489/scratchpad/ws-karakeep/workspaces/prj_81747aa72c924edc/27bf814dad41e572550b4d0deb9aaaab37f6d0d6/observe-31c9cc944e1b-1/clone/packages/benchmarks/tsconfig.json\". See below for details.\n[tsconfig-paths] An error occurred while parsing \"/tmp/claude-0/s/903454215489/scratchpad/ws-karakeep/workspaces/prj_81747aa72c924edc/27bf814dad41e572550b4d0deb9aaaab37f6d0d6/observe-31c9cc944e1b-1/clone/packages/sdk/tsconfig.json\". See below for details.\n[tsconfig-paths] An error occurred while parsing \"/tmp/claude-0/s/903454215489/scratchpad/ws-karakeep/workspaces/prj_81747aa72c924edc/27bf814dad41e572550b4d0deb9aaaab37f6d0d6/observe-31c9cc944e1b-1/clone/packages/shared-react/tsconfig.json\". See below for details.\n[tsconfig-paths] An error occurred while parsing \"/tmp/claude-0/s/903454215489/scratchpad/ws-karakeep/workspaces/prj_81747aa72c924edc/27bf814dad41e572550b4d0deb9aaaab37f6d0d6/observe-31c9cc944e1b-1/clone/tooling/tailwind/tsconfig.json\". See below for details.\n[tsconfig-paths] An error occurred while parsing \"/tmp/claude-0/s/903454215489/scratchpad/ws-karakeep/workspaces/prj_81747aa72c924edc/27bf814dad41e572550b4d0deb9aaaab37f6d0d6/observe-31c9cc944e1b-1/clone/tools/seed-snapshot/tsconfig.json\". See below for details.\nWarning: A vi.hoisted() call in \"/tmp/claude-0/s/903454215489/scratchpad/ws-karakeep/workspaces/prj_81747aa72c924edc/27bf814dad41e572550b4d0deb9aaaab37f6d0d6/observe-31c9cc944e1b-1/clone/packages/trpc/testUtils.ts\" is not at the top level of the module. Although it appears nested, it will be hoisted and executed before any tests run. Move it to the top level to reflect its actual execution order. This will become an error in a future version.\nSee: https://vitest.dev/guide/mocking/modules#how-it-works\nWarning: A vi.mock(\"@karakeep/shared-server\") call in \"/tmp/claude-0/s/903454215489/scratchpad/ws-karakeep/workspaces/prj_81747aa72c924edc/27bf814dad41e572550b4d0deb9aaaab37f6d0d6/observe-31c9cc944e1b-1/clone/packages/trpc/testUtils.ts\" is not at the top level of the module. Although it appears nested, it will be hoisted and executed before any tests run. Move it to the top level to reflect its actual execution order. This will become an error in a future version.\nSee: https://vitest.dev/guide/mocking/modules#how-it-works\nJSON report written to /tmp/claude-0/s/903454215489/scratchpad/ws-karakeep/workspaces/prj_81747aa72c924edc/27bf814dad41e572550b4d0deb9aaaab37f6d0d6/observe-31c9cc944e1b-1/scratch/2.result.json\n",
+      "outputDigest": "sha256:15a97f760808b6cec5e1b70e7b12428f18f03990c65bd32926a48459a015a072",
+      "note": "no coverage was written",
+      "origin": "probe",
+      "expects": [
+        {
+          "line": 80,
+          "text": "await expect(apiCallers[0].highlights.delete({ highlightId: \"appworks-probe-no-such-id\" })).rejects.toThrow(/Highlight not found/);"
+        },
+        {
+          "line": 81,
+          "text": "expect(diff(before, await snapshot(db))).toEqual({});"
+        }
+      ]
+    },
+    {
+      "node": "probe:packages/trpc/routers/appworks-probe.highlights-delete.test.ts#AppWorks probe: highlights.delete > another user cannot delete it and nothing changes",
+      "name": "AppWorks probe: highlights.delete > another user cannot delete it and nothing changes",
+      "argv": [
+        "node",
+        "../../node_modules/vitest/vitest.mjs",
+        "run",
+        "routers/appworks-probe.highlights-delete.test.ts",
+        "-t",
+        "(^|\\s)AppWorks probe: highlights\\.delete( > | )another user cannot delete it and nothing changes$",
+        "--coverage.enabled",
+        "--coverage.provider=istanbul",
+        "--coverage.reporter=json",
+        "--coverage.reportsDirectory={coverdir}",
+        "--coverage.allowExternal",
+        "--reporter=json",
+        "--outputFile={result}"
+      ],
+      "startedAt": "2026-12-16T01:25:05.840Z",
+      "durationMs": 1409,
+      "exitCode": 1,
+      "signal": null,
+      "outcome": "incomplete",
+      "verdict": "none",
+      "outputTail": "rrors` option to true.\n[tsconfig-paths] An error occurred while parsing \"/tmp/claude-0/s/903454215489/scratchpad/ws-karakeep/workspaces/prj_81747aa72c924edc/27bf814dad41e572550b4d0deb9aaaab37f6d0d6/observe-31c9cc944e1b-1/clone/apps/mcp/tsconfig.json\". See below for details.\n[tsconfig-paths] An error occurred while parsing \"/tmp/claude-0/s/903454215489/scratchpad/ws-karakeep/workspaces/prj_81747aa72c924edc/27bf814dad41e572550b4d0deb9aaaab37f6d0d6/observe-31c9cc944e1b-1/clone/apps/web/tsconfig.json\". See below for details.\n[tsconfig-paths] An error occurred while parsing \"/tmp/claude-0/s/903454215489/scratchpad/ws-karakeep/workspaces/prj_81747aa72c924edc/27bf814dad41e572550b4d0deb9aaaab37f6d0d6/observe-31c9cc944e1b-1/clone/apps/workers/tsconfig.json\". See below for details.\n[tsconfig-paths] An error occurred while parsing \"/tmp/claude-0/s/903454215489/scratchpad/ws-karakeep/workspaces/prj_81747aa72c924edc/27bf814dad41e572550b4d0deb9aaaab37f6d0d6/observe-31c9cc944e1b-1/clone/packages/api/tsconfig.json\". See below for details.\n[tsconfig-paths] An error occurred while parsing \"/tmp/claude-0/s/903454215489/scratchpad/ws-karakeep/workspaces/prj_81747aa72c924edc/27bf814dad41e572550b4d0deb9aaaab37f6d0d6/observe-31c9cc944e1b-1/clone/packages/benchmarks/tsconfig.json\". See below for details.\n[tsconfig-paths] An error occurred while parsing \"/tmp/claude-0/s/903454215489/scratchpad/ws-karakeep/workspaces/prj_81747aa72c924edc/27bf814dad41e572550b4d0deb9aaaab37f6d0d6/observe-31c9cc944e1b-1/clone/packages/open-api/tsconfig.json\". See below for details.\n[tsconfig-paths] An error occurred while parsing \"/tmp/claude-0/s/903454215489/scratchpad/ws-karakeep/workspaces/prj_81747aa72c924edc/27bf814dad41e572550b4d0deb9aaaab37f6d0d6/observe-31c9cc944e1b-1/clone/packages/e2e_tests/tsconfig.json\". See below for details.\n[tsconfig-paths] An error occurred while parsing \"/tmp/claude-0/s/903454215489/scratchpad/ws-karakeep/workspaces/prj_81747aa72c924edc/27bf814dad41e572550b4d0deb9aaaab37f6d0d6/observe-31c9cc944e1b-1/clone/packages/sdk/tsconfig.json\". See below for details.\n[tsconfig-paths] An error occurred while parsing \"/tmp/claude-0/s/903454215489/scratchpad/ws-karakeep/workspaces/prj_81747aa72c924edc/27bf814dad41e572550b4d0deb9aaaab37f6d0d6/observe-31c9cc944e1b-1/clone/packages/shared-react/tsconfig.json\". See below for details.\n[tsconfig-paths] An error occurred while parsing \"/tmp/claude-0/s/903454215489/scratchpad/ws-karakeep/workspaces/prj_81747aa72c924edc/27bf814dad41e572550b4d0deb9aaaab37f6d0d6/observe-31c9cc944e1b-1/clone/tools/seed-snapshot/tsconfig.json\". See below for details.\n[tsconfig-paths] An error occurred while parsing \"/tmp/claude-0/s/903454215489/scratchpad/ws-karakeep/workspaces/prj_81747aa72c924edc/27bf814dad41e572550b4d0deb9aaaab37f6d0d6/observe-31c9cc944e1b-1/clone/tooling/tailwind/tsconfig.json\". See below for details.\nWarning: A vi.hoisted() call in \"/tmp/claude-0/s/903454215489/scratchpad/ws-karakeep/workspaces/prj_81747aa72c924edc/27bf814dad41e572550b4d0deb9aaaab37f6d0d6/observe-31c9cc944e1b-1/clone/packages/trpc/testUtils.ts\" is not at the top level of the module. Although it appears nested, it will be hoisted and executed before any tests run. Move it to the top level to reflect its actual execution order. This will become an error in a future version.\nSee: https://vitest.dev/guide/mocking/modules#how-it-works\nWarning: A vi.mock(\"@karakeep/shared-server\") call in \"/tmp/claude-0/s/903454215489/scratchpad/ws-karakeep/workspaces/prj_81747aa72c924edc/27bf814dad41e572550b4d0deb9aaaab37f6d0d6/observe-31c9cc944e1b-1/clone/packages/trpc/testUtils.ts\" is not at the top level of the module. Although it appears nested, it will be hoisted and executed before any tests run. Move it to the top level to reflect its actual execution order. This will become an error in a future version.\nSee: https://vitest.dev/guide/mocking/modules#how-it-works\nJSON report written to /tmp/claude-0/s/903454215489/scratchpad/ws-karakeep/workspaces/prj_81747aa72c924edc/27bf814dad41e572550b4d0deb9aaaab37f6d0d6/observe-31c9cc944e1b-1/scratch/3.result.json\n",
+      "outputDigest": "sha256:0c7b72c45b2df9dc9407e1c4977ed5186717a14fa446295f05456e7556f94785",
+      "note": "no coverage was written",
+      "origin": "probe",
+      "expects": [
+        {
+          "line": 73,
+          "text": "await expect(apiCallers[1].highlights.delete({ highlightId: own.id })).rejects.toThrow(/User is not allowed to access resource/);"
+        },
+        {
+          "line": 74,
+          "text": "expect(diff(before, await snapshot(db))).toEqual({});"
+        }
+      ]
+    },
+    {
+      "node": "probe:packages/trpc/routers/appworks-probe.highlights-delete.test.ts#AppWorks probe: highlights.delete > owner deletes exactly one highlights row",
+      "name": "AppWorks probe: highlights.delete > owner deletes exactly one highlights row",
+      "argv": [
+        "node",
+        "../../node_modules/vitest/vitest.mjs",
+        "run",
+        "routers/appworks-probe.highlights-delete.test.ts",
+        "-t",
+        "(^|\\s)AppWorks probe: highlights\\.delete( > | )owner deletes exactly one highlights row$",
+        "--coverage.enabled",
+        "--coverage.provider=istanbul",
+        "--coverage.reporter=json",
+        "--coverage.reportsDirectory={coverdir}",
+        "--coverage.allowExternal",
+        "--reporter=json",
+        "--outputFile={result}"
+      ],
+      "startedAt": "2026-12-16T01:25:07.249Z",
+      "durationMs": 1308,
+      "exitCode": 1,
+      "signal": null,
+      "outcome": "incomplete",
+      "verdict": "none",
+      "outputTail": "rrors` option to true.\n[tsconfig-paths] An error occurred while parsing \"/tmp/claude-0/s/903454215489/scratchpad/ws-karakeep/workspaces/prj_81747aa72c924edc/27bf814dad41e572550b4d0deb9aaaab37f6d0d6/observe-31c9cc944e1b-1/clone/apps/mcp/tsconfig.json\". See below for details.\n[tsconfig-paths] An error occurred while parsing \"/tmp/claude-0/s/903454215489/scratchpad/ws-karakeep/workspaces/prj_81747aa72c924edc/27bf814dad41e572550b4d0deb9aaaab37f6d0d6/observe-31c9cc944e1b-1/clone/apps/web/tsconfig.json\". See below for details.\n[tsconfig-paths] An error occurred while parsing \"/tmp/claude-0/s/903454215489/scratchpad/ws-karakeep/workspaces/prj_81747aa72c924edc/27bf814dad41e572550b4d0deb9aaaab37f6d0d6/observe-31c9cc944e1b-1/clone/apps/workers/tsconfig.json\". See below for details.\n[tsconfig-paths] An error occurred while parsing \"/tmp/claude-0/s/903454215489/scratchpad/ws-karakeep/workspaces/prj_81747aa72c924edc/27bf814dad41e572550b4d0deb9aaaab37f6d0d6/observe-31c9cc944e1b-1/clone/packages/api/tsconfig.json\". See below for details.\n[tsconfig-paths] An error occurred while parsing \"/tmp/claude-0/s/903454215489/scratchpad/ws-karakeep/workspaces/prj_81747aa72c924edc/27bf814dad41e572550b4d0deb9aaaab37f6d0d6/observe-31c9cc944e1b-1/clone/packages/benchmarks/tsconfig.json\". See below for details.\n[tsconfig-paths] An error occurred while parsing \"/tmp/claude-0/s/903454215489/scratchpad/ws-karakeep/workspaces/prj_81747aa72c924edc/27bf814dad41e572550b4d0deb9aaaab37f6d0d6/observe-31c9cc944e1b-1/clone/packages/open-api/tsconfig.json\". See below for details.\n[tsconfig-paths] An error occurred while parsing \"/tmp/claude-0/s/903454215489/scratchpad/ws-karakeep/workspaces/prj_81747aa72c924edc/27bf814dad41e572550b4d0deb9aaaab37f6d0d6/observe-31c9cc944e1b-1/clone/packages/e2e_tests/tsconfig.json\". See below for details.\n[tsconfig-paths] An error occurred while parsing \"/tmp/claude-0/s/903454215489/scratchpad/ws-karakeep/workspaces/prj_81747aa72c924edc/27bf814dad41e572550b4d0deb9aaaab37f6d0d6/observe-31c9cc944e1b-1/clone/packages/sdk/tsconfig.json\". See below for details.\n[tsconfig-paths] An error occurred while parsing \"/tmp/claude-0/s/903454215489/scratchpad/ws-karakeep/workspaces/prj_81747aa72c924edc/27bf814dad41e572550b4d0deb9aaaab37f6d0d6/observe-31c9cc944e1b-1/clone/packages/shared-react/tsconfig.json\". See below for details.\n[tsconfig-paths] An error occurred while parsing \"/tmp/claude-0/s/903454215489/scratchpad/ws-karakeep/workspaces/prj_81747aa72c924edc/27bf814dad41e572550b4d0deb9aaaab37f6d0d6/observe-31c9cc944e1b-1/clone/tooling/tailwind/tsconfig.json\". See below for details.\n[tsconfig-paths] An error occurred while parsing \"/tmp/claude-0/s/903454215489/scratchpad/ws-karakeep/workspaces/prj_81747aa72c924edc/27bf814dad41e572550b4d0deb9aaaab37f6d0d6/observe-31c9cc944e1b-1/clone/tools/seed-snapshot/tsconfig.json\". See below for details.\nWarning: A vi.hoisted() call in \"/tmp/claude-0/s/903454215489/scratchpad/ws-karakeep/workspaces/prj_81747aa72c924edc/27bf814dad41e572550b4d0deb9aaaab37f6d0d6/observe-31c9cc944e1b-1/clone/packages/trpc/testUtils.ts\" is not at the top level of the module. Although it appears nested, it will be hoisted and executed before any tests run. Move it to the top level to reflect its actual execution order. This will become an error in a future version.\nSee: https://vitest.dev/guide/mocking/modules#how-it-works\nWarning: A vi.mock(\"@karakeep/shared-server\") call in \"/tmp/claude-0/s/903454215489/scratchpad/ws-karakeep/workspaces/prj_81747aa72c924edc/27bf814dad41e572550b4d0deb9aaaab37f6d0d6/observe-31c9cc944e1b-1/clone/packages/trpc/testUtils.ts\" is not at the top level of the module. Although it appears nested, it will be hoisted and executed before any tests run. Move it to the top level to reflect its actual execution order. This will become an error in a future version.\nSee: https://vitest.dev/guide/mocking/modules#how-it-works\nJSON report written to /tmp/claude-0/s/903454215489/scratchpad/ws-karakeep/workspaces/prj_81747aa72c924edc/27bf814dad41e572550b4d0deb9aaaab37f6d0d6/observe-31c9cc944e1b-1/scratch/4.result.json\n",
+      "outputDigest": "sha256:bff6b7fd58f2562e80f9e8fd5db1ce951297f0cabfb2f570f201166d248d42eb",
+      "note": "no coverage was written",
+      "origin": "probe",
+      "expects": [
+        {
+          "line": 55,
+          "text": "expect(deleted.id).toBe(own.id);"
+        },
+        {
+          "line": 56,
+          "text": "expect(diff(before, await snapshot(db))).toEqual({ highlights: { removed: 1, added: 0 } });"
+        }
+      ]
+    },
+    {
+      "node": "probe:packages/trpc/routers/appworks-probe.highlights-delete.test.ts#AppWorks probe: highlights.delete > the test database enforces foreign keys while deleting",
+      "name": "AppWorks probe: highlights.delete > the test database enforces foreign keys while deleting",
+      "argv": [
+        "node",
+        "../../node_modules/vitest/vitest.mjs",
+        "run",
+        "routers/appworks-probe.highlights-delete.test.ts",
+        "-t",
+        "(^|\\s)AppWorks probe: highlights\\.delete( > | )the test database enforces foreign keys while deleting$",
+        "--coverage.enabled",
+        "--coverage.provider=istanbul",
+        "--coverage.reporter=json",
+        "--coverage.reportsDirectory={coverdir}",
+        "--coverage.allowExternal",
+        "--reporter=json",
+        "--outputFile={result}"
+      ],
+      "startedAt": "2026-12-16T01:25:08.557Z",
+      "durationMs": 1445,
+      "exitCode": 1,
+      "signal": null,
+      "outcome": "incomplete",
+      "verdict": "none",
+      "outputTail": "rrors` option to true.\n[tsconfig-paths] An error occurred while parsing \"/tmp/claude-0/s/903454215489/scratchpad/ws-karakeep/workspaces/prj_81747aa72c924edc/27bf814dad41e572550b4d0deb9aaaab37f6d0d6/observe-31c9cc944e1b-1/clone/apps/workers/tsconfig.json\". See below for details.\n[tsconfig-paths] An error occurred while parsing \"/tmp/claude-0/s/903454215489/scratchpad/ws-karakeep/workspaces/prj_81747aa72c924edc/27bf814dad41e572550b4d0deb9aaaab37f6d0d6/observe-31c9cc944e1b-1/clone/apps/web/tsconfig.json\". See below for details.\n[tsconfig-paths] An error occurred while parsing \"/tmp/claude-0/s/903454215489/scratchpad/ws-karakeep/workspaces/prj_81747aa72c924edc/27bf814dad41e572550b4d0deb9aaaab37f6d0d6/observe-31c9cc944e1b-1/clone/apps/mcp/tsconfig.json\". See below for details.\n[tsconfig-paths] An error occurred while parsing \"/tmp/claude-0/s/903454215489/scratchpad/ws-karakeep/workspaces/prj_81747aa72c924edc/27bf814dad41e572550b4d0deb9aaaab37f6d0d6/observe-31c9cc944e1b-1/clone/packages/api/tsconfig.json\". See below for details.\n[tsconfig-paths] An error occurred while parsing \"/tmp/claude-0/s/903454215489/scratchpad/ws-karakeep/workspaces/prj_81747aa72c924edc/27bf814dad41e572550b4d0deb9aaaab37f6d0d6/observe-31c9cc944e1b-1/clone/packages/e2e_tests/tsconfig.json\". See below for details.\n[tsconfig-paths] An error occurred while parsing \"/tmp/claude-0/s/903454215489/scratchpad/ws-karakeep/workspaces/prj_81747aa72c924edc/27bf814dad41e572550b4d0deb9aaaab37f6d0d6/observe-31c9cc944e1b-1/clone/packages/benchmarks/tsconfig.json\". See below for details.\n[tsconfig-paths] An error occurred while parsing \"/tmp/claude-0/s/903454215489/scratchpad/ws-karakeep/workspaces/prj_81747aa72c924edc/27bf814dad41e572550b4d0deb9aaaab37f6d0d6/observe-31c9cc944e1b-1/clone/packages/open-api/tsconfig.json\". See below for details.\n[tsconfig-paths] An error occurred while parsing \"/tmp/claude-0/s/903454215489/scratchpad/ws-karakeep/workspaces/prj_81747aa72c924edc/27bf814dad41e572550b4d0deb9aaaab37f6d0d6/observe-31c9cc944e1b-1/clone/packages/sdk/tsconfig.json\". See below for details.\n[tsconfig-paths] An error occurred while parsing \"/tmp/claude-0/s/903454215489/scratchpad/ws-karakeep/workspaces/prj_81747aa72c924edc/27bf814dad41e572550b4d0deb9aaaab37f6d0d6/observe-31c9cc944e1b-1/clone/packages/shared-react/tsconfig.json\". See below for details.\n[tsconfig-paths] An error occurred while parsing \"/tmp/claude-0/s/903454215489/scratchpad/ws-karakeep/workspaces/prj_81747aa72c924edc/27bf814dad41e572550b4d0deb9aaaab37f6d0d6/observe-31c9cc944e1b-1/clone/tooling/tailwind/tsconfig.json\". See below for details.\n[tsconfig-paths] An error occurred while parsing \"/tmp/claude-0/s/903454215489/scratchpad/ws-karakeep/workspaces/prj_81747aa72c924edc/27bf814dad41e572550b4d0deb9aaaab37f6d0d6/observe-31c9cc944e1b-1/clone/tools/seed-snapshot/tsconfig.json\". See below for details.\nWarning: A vi.hoisted() call in \"/tmp/claude-0/s/903454215489/scratchpad/ws-karakeep/workspaces/prj_81747aa72c924edc/27bf814dad41e572550b4d0deb9aaaab37f6d0d6/observe-31c9cc944e1b-1/clone/packages/trpc/testUtils.ts\" is not at the top level of the module. Although it appears nested, it will be hoisted and executed before any tests run. Move it to the top level to reflect its actual execution order. This will become an error in a future version.\nSee: https://vitest.dev/guide/mocking/modules#how-it-works\nWarning: A vi.mock(\"@karakeep/shared-server\") call in \"/tmp/claude-0/s/903454215489/scratchpad/ws-karakeep/workspaces/prj_81747aa72c924edc/27bf814dad41e572550b4d0deb9aaaab37f6d0d6/observe-31c9cc944e1b-1/clone/packages/trpc/testUtils.ts\" is not at the top level of the module. Although it appears nested, it will be hoisted and executed before any tests run. Move it to the top level to reflect its actual execution order. This will become an error in a future version.\nSee: https://vitest.dev/guide/mocking/modules#how-it-works\nJSON report written to /tmp/claude-0/s/903454215489/scratchpad/ws-karakeep/workspaces/prj_81747aa72c924edc/27bf814dad41e572550b4d0deb9aaaab37f6d0d6/observe-31c9cc944e1b-1/scratch/5.result.json\n",
+      "outputDigest": "sha256:933a085e167543992e3fa6bbf2ea1ba41787c9c896453d41dbd9109f246f8072",
+      "note": "no coverage was written",
+      "origin": "probe",
+      "expects": [
+        {
+          "line": 67,
+          "text": "expect(foreignKeys[0]?.foreign_keys).toBe(1);"
+        }
+      ]
+    },
+    {
+      "node": "test:packages/trpc/routers/highlights.test.ts#Highlight Routes > delete highlight",
+      "name": "Highlight Routes > delete highlight",
+      "argv": [
+        "node",
+        "../../node_modules/vitest/vitest.mjs",
+        "run",
+        "routers/highlights.test.ts",
+        "-t",
+        "(^|\\s)Highlight Routes( > | )delete highlight$",
+        "--coverage.enabled",
+        "--coverage.provider=istanbul",
+        "--coverage.reporter=json",
+        "--coverage.reportsDirectory={coverdir}",
+        "--coverage.allowExternal",
+        "--reporter=json",
+        "--outputFile={result}"
+      ],
+      "startedAt": "2026-12-16T01:25:10.002Z",
+      "durationMs": 1267,
+      "exitCode": 1,
+      "signal": null,
+      "outcome": "incomplete",
+      "verdict": "none",
+      "outputTail": "rrors` option to true.\n[tsconfig-paths] An error occurred while parsing \"/tmp/claude-0/s/903454215489/scratchpad/ws-karakeep/workspaces/prj_81747aa72c924edc/27bf814dad41e572550b4d0deb9aaaab37f6d0d6/observe-31c9cc944e1b-1/clone/apps/mcp/tsconfig.json\". See below for details.\n[tsconfig-paths] An error occurred while parsing \"/tmp/claude-0/s/903454215489/scratchpad/ws-karakeep/workspaces/prj_81747aa72c924edc/27bf814dad41e572550b4d0deb9aaaab37f6d0d6/observe-31c9cc944e1b-1/clone/apps/web/tsconfig.json\". See below for details.\n[tsconfig-paths] An error occurred while parsing \"/tmp/claude-0/s/903454215489/scratchpad/ws-karakeep/workspaces/prj_81747aa72c924edc/27bf814dad41e572550b4d0deb9aaaab37f6d0d6/observe-31c9cc944e1b-1/clone/apps/workers/tsconfig.json\". See below for details.\n[tsconfig-paths] An error occurred while parsing \"/tmp/claude-0/s/903454215489/scratchpad/ws-karakeep/workspaces/prj_81747aa72c924edc/27bf814dad41e572550b4d0deb9aaaab37f6d0d6/observe-31c9cc944e1b-1/clone/packages/api/tsconfig.json\". See below for details.\n[tsconfig-paths] An error occurred while parsing \"/tmp/claude-0/s/903454215489/scratchpad/ws-karakeep/workspaces/prj_81747aa72c924edc/27bf814dad41e572550b4d0deb9aaaab37f6d0d6/observe-31c9cc944e1b-1/clone/packages/benchmarks/tsconfig.json\". See below for details.\n[tsconfig-paths] An error occurred while parsing \"/tmp/claude-0/s/903454215489/scratchpad/ws-karakeep/workspaces/prj_81747aa72c924edc/27bf814dad41e572550b4d0deb9aaaab37f6d0d6/observe-31c9cc944e1b-1/clone/packages/e2e_tests/tsconfig.json\". See below for details.\n[tsconfig-paths] An error occurred while parsing \"/tmp/claude-0/s/903454215489/scratchpad/ws-karakeep/workspaces/prj_81747aa72c924edc/27bf814dad41e572550b4d0deb9aaaab37f6d0d6/observe-31c9cc944e1b-1/clone/packages/open-api/tsconfig.json\". See below for details.\n[tsconfig-paths] An error occurred while parsing \"/tmp/claude-0/s/903454215489/scratchpad/ws-karakeep/workspaces/prj_81747aa72c924edc/27bf814dad41e572550b4d0deb9aaaab37f6d0d6/observe-31c9cc944e1b-1/clone/packages/sdk/tsconfig.json\". See below for details.\n[tsconfig-paths] An error occurred while parsing \"/tmp/claude-0/s/903454215489/scratchpad/ws-karakeep/workspaces/prj_81747aa72c924edc/27bf814dad41e572550b4d0deb9aaaab37f6d0d6/observe-31c9cc944e1b-1/clone/packages/shared-react/tsconfig.json\". See below for details.\n[tsconfig-paths] An error occurred while parsing \"/tmp/claude-0/s/903454215489/scratchpad/ws-karakeep/workspaces/prj_81747aa72c924edc/27bf814dad41e572550b4d0deb9aaaab37f6d0d6/observe-31c9cc944e1b-1/clone/tooling/tailwind/tsconfig.json\". See below for details.\n[tsconfig-paths] An error occurred while parsing \"/tmp/claude-0/s/903454215489/scratchpad/ws-karakeep/workspaces/prj_81747aa72c924edc/27bf814dad41e572550b4d0deb9aaaab37f6d0d6/observe-31c9cc944e1b-1/clone/tools/seed-snapshot/tsconfig.json\". See below for details.\nWarning: A vi.hoisted() call in \"/tmp/claude-0/s/903454215489/scratchpad/ws-karakeep/workspaces/prj_81747aa72c924edc/27bf814dad41e572550b4d0deb9aaaab37f6d0d6/observe-31c9cc944e1b-1/clone/packages/trpc/testUtils.ts\" is not at the top level of the module. Although it appears nested, it will be hoisted and executed before any tests run. Move it to the top level to reflect its actual execution order. This will become an error in a future version.\nSee: https://vitest.dev/guide/mocking/modules#how-it-works\nWarning: A vi.mock(\"@karakeep/shared-server\") call in \"/tmp/claude-0/s/903454215489/scratchpad/ws-karakeep/workspaces/prj_81747aa72c924edc/27bf814dad41e572550b4d0deb9aaaab37f6d0d6/observe-31c9cc944e1b-1/clone/packages/trpc/testUtils.ts\" is not at the top level of the module. Although it appears nested, it will be hoisted and executed before any tests run. Move it to the top level to reflect its actual execution order. This will become an error in a future version.\nSee: https://vitest.dev/guide/mocking/modules#how-it-works\nJSON report written to /tmp/claude-0/s/903454215489/scratchpad/ws-karakeep/workspaces/prj_81747aa72c924edc/27bf814dad41e572550b4d0deb9aaaab37f6d0d6/observe-31c9cc944e1b-1/scratch/6.result.json\n",
+      "outputDigest": "sha256:7696a4e0e590efeae0f30c6a382654cab03fcac720cb05045ae28f9032a2b95b",
+      "note": "no coverage was written",
+      "expects": [
+        {
+          "line": 68,
+          "text": "await expect(() => api.get({ highlightId: highlight.id })).rejects.toThrow("
+        }
+      ]
+    }
+  ],
+  "scope": {
+    "provesSemantics": false,
+    "provesAuthorization": false,
+    "provesProductionBehavior": false
+  },
+  "digest": "sha256:61afe5e70ff0882f3d2ef6ae4a16b1b99ddb773c8addf506df5b9be21b566f80"
+}

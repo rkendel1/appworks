@@ -286,6 +286,56 @@ Istanbul statement coverage and jest's `--json` result as the verdict.
 On HedgeDoc 2 at 389206f (`docs/restart/evidence/hedgedoc/`): 919 files, 1,216 functions, 85 routes, 15 tables, 364 tests linked to
 operations.
 
+### tRPC, Drizzle and vitest (`appworks-ts-program@3`)
+
+A tRPC application's procedures are not HTTP routes the assessment reads: scanner 2 finds no candidate for them. The program
+analysis finds them, and the graph adds each as an operation of its own, `operation:trpc.<key path>` (`origin: "program"`,
+`readiness: "not-assessed"`, `effect: "unknown"`, an `exposes` edge from the application and `ts.trpc-procedure` evidence,
+observed, at the procedure's key). It is not added when the assessment already has an operation with that id or with the same
+handler (that operation gets the procedure's facts instead), so nothing is counted twice. `map` reads the program when an
+assessment's handler is TypeScript or when a package.json of the repository depends on `@trpc/server`.
+
+| Fact | How it is read | In the graph |
+|---|---|---|
+| procedures | `key: <chain>.query|mutation|subscription(handler)` entries of `router({…})` consts (`t.router`, `createTRPCRouter`); a key whose value is another router const mounts it; the key path from the root routers (those no router mounts) is the procedure's id | an operation with `procedure: { id, type, router, base, input, inputReads, ctx }`; the handler `reaches` edge (`link: "trpc-procedure"`) |
+| inline functions | the handler (named `<router>.<key>`, e.g. `highlightsAppRouter.delete`), and middlewares written inline (`<owner>.<name>` for a named function expression, `<owner>.use#n`, `<factory>.returned`, or the const holding it) are functions of their own; their calls are not the enclosing function's | `function` nodes with ranges |
+| middleware chain | from the base (`t.procedure`), through consts and program functions that build procedures (their `return`), each `.use(m)` in the order tRPC runs it. `m` is an inline function, a program function, a const holding `….create(fn)` / `t.middleware(fn)`, or a factory call whose `return` is one | each middleware is a `calls` edge from the handler (`interface` dispatch: tRPC makes the call, so its body is on the path) and `guarded-by` to `authority:middleware:<function>` (`form: "middleware"`, `order`, `decides`); a program function the chain was built through, with its arguments, is `authority:requirement:createScopedAuthedProcedure("highlights")` |
+| input | `.input(schema)`: the schema as written, and its field names when it is a `z.object({…})` literal of the program (directly or through a const); `input.x` reads in the handler | `procedure.input`, `procedure.inputReads` (for a later check of declared inputs against what the handler reads) |
+| context | `opts.next({ ctx: { member: new Class(…), record } })` in a middleware: a service, or a value (a loaded record) | `procedure.ctx`; `ctx.member.m()` / `opts.ctx.member.m()` in a later middleware or the handler resolves to `Class.m` |
+| Drizzle tables | `const t = sqliteTable("name", …)` (`pgTable`, `mysqlTable`); `.insert(t)`, `.update(t)`, `.delete(t)` write; `.from(t)`, a join on `t`, `.query.t.findFirst|findMany()` read; on any receiver (`db`, `ctx.db`, `tx` in a transaction callback, `this.db`) | `reads`/`writes` to `data:table:<name>`; the data node's `names` lists the const |
+| vitest tests | `test<Context>("name", …)` / `it<…>` (the type argument skipped); a call `caller.router.procedure(…)` on a root named like a caller or api, directly (`apiCallers[0].highlights.delete(…)`) or through `const` aliases (`const api = apiCallers[0].highlights; api.delete(…)`), matched by the longest key path it ends with | `covered-by` with `ts.test-request` evidence; `expects` kept |
+
+Two framework calls are not unresolved: `opts.next()` in a middleware (tRPC's continuation), and a Drizzle query method
+called with a table const (`db.delete(highlights)`). A keyword used as a member name (`this.service.delete(…)`) is now a call
+(`appworks-ts-program@2` skipped it); on a call's result (`knex(T).where(…).delete()`) it is still a query builder's.
+
+Limitations: what a middleware decides (authentication, an API-key scope, a rate limit, tracing) is not judged — every
+middleware is a `guarded-by` relationship, and which of them is an authorization decision is a finding's to say; `mergeRouters`,
+routers built inside functions, procedures held in other consts, and callers named otherwise are not read; a context member
+set from anything but `new Class(…)` (a factory's result) does not resolve calls; Drizzle `sql` templates, `db.run`, aliased
+tables and tables passed through variables are not read; a table whose relational-query key no import names is matched by the
+const's name across the program only when that name is unique.
+
+Runtime evidence for a vitest package (§5b): the plan runs `node <vitest.mjs> run <file> -t <pattern> --coverage.enabled
+--coverage.provider=v8|istanbul --coverage.reporter=json --coverage.reportsDirectory={coverdir} --coverage.allowExternal
+--coverage.reportOnFailure --reporter=json --outputFile={result}` in the package's directory (vitest from the package's node_modules, or the root's with
+the hoisted linker). The pattern accepts vitest's ` > ` and older space-joined full names. The coverage provider is the one the
+lockfile lets the package resolve, v8 preferred (istanbul rewrites each module before it runs, and that rewrite breaks
+`vi.hoisted` in a helper module: every Karakeep suite failed to parse under it); when it holds none (Karakeep at 27bf814 holds neither), the plan adds a
+step, `add-coverage-provider`, that adds `@vitest/coverage-v8` at the locked vitest's version to the package in the clone
+only, offline from the same store (the store must hold it), and says so in its isolation. vitest's JSON reporter writes jest's
+result shape, so the verdict, the per-test assertions and a suite that failed to load are read as for jest, and its
+`coverage-final.json` with the Istanbul reader. A `packageManager` pin of another version of the plan's pnpm major is run by
+the plan's pnpm without switching versions (pnpm 11: `--pm-on-fail=warn`; earlier: `--config.manage-package-manager-versions=false`),
+which the plan's isolation states; a pin of another major or another package manager is refused. The pnpm's own version is
+asked outside the repository, where the pin does not make it switch.
+
+On Karakeep at 27bf814 (analysis only, nothing run): 653 files, 1,816 functions, 149 procedures (94 mutations, 55 queries), all
+with handlers, 1,167 middleware guards (every `.use` resolved to a function), 33 tables (3 of them Knex-style false positives in
+cheerio code no procedure reaches), 414 tests calling procedures, 118 procedures covered. No procedure has complete
+reachability: the rate-limit middleware every authed procedure runs calls `client.checkRateLimit` on a value the analysis does
+not type.
+
 ## 6. Incremental re-analysis
 
 * **Impact.** `impact(graph, checkout)` re-digests only the files in `files` and reports those changed or missing, the nodes and
@@ -318,8 +368,8 @@ checkout and says what must be investigated again.
 * SQL tables are not identified statically (`data-access` nodes); tables enter through findings.
 * `calls` covers Go (scanner 1) and TypeScript (§5c). JavaScript routes, and TypeScript resolved without a type checker
   (locals without annotations, call results, generics, DI tokens), are where the call graph stops: §5c lists what is read.
-* TypeScript tables come only from Knex-style chains over string constants; raw SQL, ORMs and query builders assembled
-  across statements are not read. Global interceptors, middleware, pipes and param decorators are not traced.
+* TypeScript tables come only from Knex-style chains over string constants and Drizzle table consts (§5c); raw SQL, other ORMs and query builders assembled
+  across statements are not read. NestJS global interceptors, middleware, pipes and param decorators are not traced.
 * Four-segment interface calls (`s.Store.Cache.Remember`), calls on local values and function values are unresolved by the
   scanner; §5a says how that bounds `unreached`.
 * Table naming and read/write signs are textual: a table named in a comment inside an on-path function that reads elsewhere

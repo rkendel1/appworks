@@ -430,11 +430,36 @@ function addProgram(b: Builder, program: TsProgram): void {
   const tablesBy = new Map<string, TsProgram["tables"]>();
   for (const t of program.tables) tablesBy.set(`function:${t.symbol}`, [...(tablesBy.get(`function:${t.symbol}`) ?? []), t]);
   const routeOf = new Map(program.routes.map((r) => [`function:${r.symbol}`, r]));
-  const handlers = [...b.edges.values()].filter((e) => e.kind === "reaches" && e.attributes.role === "handler" && routeOf.has(e.to));
+  // tRPC procedures are operations the assessment does not read: the program adds them (`origin: "program"`), unless an
+  // operation of the assessment already has the same id or the same handler, which then gets the procedure's facts.
+  const procedureOf = new Map<string, NonNullable<TsProgram["procedures"]>[number]>();
+  const app = `application:${b.assessment.target.name}`;
+  for (const p of [...(program.procedures ?? [])].sort((x, y) => (x.id < y.id ? -1 : 1))) {
+    if (!p.handler || !b.nodes.has(`function:${p.handler}`)) continue;
+    const handler = `function:${p.handler}`;
+    procedureOf.set(handler, p);
+    const id = `operation:trpc.${p.id}`;
+    const existing = b.nodes.get(id) ?? [...b.edges.values()].find((e) => e.kind === "reaches" && e.attributes.role === "handler" && e.to === handler && b.nodes.get(e.from)?.kind === "operation");
+    if (existing) continue;
+    const ref = b.addEvidence({ id: `procedure:${short(`${p.path}\0${p.line}\0${p.id}`)}`, status: "observed", kind: "ts.trpc-procedure", statement: `${p.id} is a tRPC ${p.type} procedure, declared in ${p.router.split(":").pop()} and mounted at ${p.id}; its handler is ${p.handler}`, location: { path: p.path, startLine: p.line, endLine: p.line }, subject: `trpc.${p.id}`, source: src });
+    const op = b.node("operation", `trpc.${p.id}`, `trpc.${p.id}`, [ref], {
+      description: `tRPC ${p.type} ${p.id}`,
+      entryPoints: [{ kind: "trpc", subject: p.id }],
+      origin: "program",
+      readiness: "not-assessed",
+      effect: "unknown",
+      proposedCapability: null
+    });
+    b.edge("exposes", app, op.id, [ref]);
+    b.edge("reaches", op.id, handler, [ref], { depth: 0, role: "handler", link: "trpc-procedure" });
+    delete b.nodes.get(handler)!.attributes.reachedByAnOperation;
+  }
+  const handlers = [...b.edges.values()].filter((e) => e.kind === "reaches" && e.attributes.role === "handler" && (routeOf.has(e.to) || procedureOf.has(e.to)));
   const namesOf = new Map<string, Set<string>>();
   for (const h of handlers) {
     const op = b.nodes.get(h.from)!;
-    const route = routeOf.get(h.to)!;
+    const route = routeOf.get(h.to);
+    const procedure = procedureOf.get(h.to);
     // Breadth first from the handler: each function's depth and the call site that first reached it.
     const depth = new Map<string, { depth: number; ref?: string }>([[h.to, { depth: 0 }]]);
     const queue = [h.to];
@@ -465,8 +490,20 @@ function addProgram(b: Builder, program: TsProgram): void {
     op.attributes.unresolvedCalls = unresolved;
     op.attributes.unresolvedCallSitesLocated = true;
     op.attributes.reachabilityComplete = unresolved === 0;
-    op.attributes.route = { method: route.method, path: route.path };
+    if (route) op.attributes.route = { method: route.method, path: route.path };
+    if (procedure) op.attributes.procedure = { id: procedure.id, type: procedure.type, router: procedure.router, base: procedure.base, input: procedure.input, inputReads: procedure.inputReads, ctx: procedure.ctx };
+    let order = 0;
     for (const g of program.guards.filter((x) => `function:${x.symbol}` === h.to)) {
+      if (g.decorator === "trpc.use" || g.decorator === "trpc.procedure") {
+        // tRPC: the procedure a chain starts from (`createScopedAuthedProcedure("highlights")`), and each middleware in
+        // the order tRPC runs it. What a middleware decides (authentication, a scope, a rate limit) is not judged here.
+        const use = g.decorator === "trpc.use";
+        const ref = b.addEvidence({ id: `guard:${short(`${g.path}\0${g.line}\0${g.decorator}\0${g.argument}\0${g.symbol}`)}`, status: "observed", kind: use ? "trpc.middleware" : "trpc.procedure-base", statement: use ? `the middleware ${g.argument} runs before ${g.symbol}` : `${g.symbol}'s procedure is built by ${g.argument}`, location: { path: g.path, startLine: g.line, endLine: g.line }, subject: g.argument, source: src });
+        const key = use ? `middleware:${g.target ?? `${g.path}:${g.line}:${g.argument}`}` : `requirement:${g.argument}`;
+        b.node("authority", key, g.argument, [ref], { form: use ? "middleware" : "requirement", scope: g.scope, ...(g.target ? { decides: `function:${g.target}` } : {}) });
+        b.edge("guarded-by", op.id, `authority:${key}`, [ref], { scope: g.scope, ...(use ? { order: ++order } : {}) });
+        continue;
+      }
       const requirement = !/^(UseGuards|UseInterceptors|APP_GUARD)$/.test(g.decorator);
       const ref = b.addEvidence({ id: `guard:${short(`${g.path}\0${g.line}\0${g.decorator}\0${g.argument}\0${g.symbol}`)}`, status: "observed", kind: "nest.guard", statement: `${g.decorator}(${g.argument}) applies to ${g.symbol} (${g.scope})`, location: { path: g.path, startLine: g.line, endLine: g.line }, subject: g.argument, source: src });
       const key = requirement ? `requirement:${g.decorator}(${g.argument})` : `${g.decorator === "UseInterceptors" ? "interceptor" : "guard"}:${g.argument}`;
@@ -474,7 +511,7 @@ function addProgram(b: Builder, program: TsProgram): void {
       b.edge("guarded-by", op.id, `authority:${key}`, [ref], { scope: g.scope });
     }
     for (const t of program.tests) {
-      const hits = [...t.calls.filter((c) => `function:${c.symbol}` === h.to).map((c) => ({ line: c.line, how: "calls the handler" })), ...t.requests.filter((r) => r.symbols.some((x) => `function:${x}` === h.to)).map((r) => ({ line: r.line, how: `requests ${r.method} ${r.url}` }))];
+      const hits = [...t.calls.filter((c) => `function:${c.symbol}` === h.to).map((c) => ({ line: c.line, how: procedure ? `calls the tRPC procedure ${procedure.id}` : "calls the handler" })), ...t.requests.filter((r) => r.symbols.some((x) => `function:${x}` === h.to)).map((r) => ({ line: r.line, how: `requests ${r.method} ${r.url}` }))];
       if (!hits.length) continue;
       const refs = hits.map((x) => b.addEvidence({ id: `test-call:${short(`${t.path}\0${x.line}\0${h.to}`)}`, status: "inferred", kind: "ts.test-request", statement: `${t.name} ${x.how}`, location: { path: t.path, startLine: x.line, endLine: x.line }, subject: h.to.slice("function:".length), source: src }));
       const test = b.node("test", `${t.path}#${t.name}`, t.name, refs, { path: t.path, location: { path: t.path, startLine: t.line, endLine: t.endLine }, parts: t.name.split(" > "), literalName: t.literal, ...(t.expects?.length ? { assertions: t.expects } : {}) });

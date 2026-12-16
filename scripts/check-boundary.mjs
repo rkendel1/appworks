@@ -12,7 +12,9 @@
 // 5. The recipe model contains no code-execution primitive: recipes are data.
 // 6. @appport/assessment depends only on @appport/protocol at run time and never on @appport/core or Distribution
 //    Protocol. Its source contains no code-execution or network primitive, and only its CLI writes a file (the
-//    assessment output): it reads the repository it assesses and nothing else.
+//    assessment output): it reads the repository it assesses and nothing else. The one exception to "executes nothing"
+//    is SQL: src/sql-ddl.ts applies a repository's SQL migration files to an in-memory SQLite (node:sqlite, ":memory:"
+//    only) to read back the schema they produce; no other file uses node:sqlite.
 // 7. @appport/extraction depends only on @appport/protocol, @appport/schema and @appport/assessment at run time; never
 //    on @appport/core, @appport/sdk or Distribution Protocol; nothing depends on it from below (assessment, recipe).
 //    Its source has no code-execution or network primitive, and only its CLI writes a file. Adapters live in private
@@ -45,7 +47,7 @@
 //    findings. It depends at run time only on @appport/assessment, @appport/extraction (types) and @appport/protocol
 //    (digests). It executes nothing, opens no network connection, calls no model and imports no provider SDK (findings
 //    arrive as data, whoever produced them), opens no store, and only its CLI writes a file. Nothing below it depends on it.
-import { readFileSync, readdirSync, statSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -86,6 +88,10 @@ else {
     if (/\beval\s*\(|new\s+Function\s*\(|child_process|node:vm\b|\bimport\s*\(|node:(?:http|https|http2|net|tls|dgram|dns|worker_threads)\b|\bfetch\s*\(|\bWebSocket\b/.test(text)) fail(`${file} contains a code-execution or network primitive; assessment only reads`);
     const writes = text.match(/\b(?:writeFile|appendFile|mkdir|rmdir|rm|unlink|rename|chmod|chown|symlink|link|copyFile|truncate|utimes|cp|createWriteStream|mkdtemp)(?:Sync)?\s*\(/g) ?? [];
     if (writes.length && !file.endsWith("/src/cli.ts")) fail(`${file} writes to the filesystem (${writes.join(", ")}); only the CLI writes, and only its output file`);
+    // The data-model extractor applies a repository's SQL migrations to an in-memory SQLite: only src/sql-ddl.ts uses
+    // node:sqlite, and only on ":memory:" (never a file, so nothing is written).
+    if (/getBuiltinModule[^)]*node:sqlite|from\s+["']node:sqlite["']|require\s*\(\s*["']node:sqlite|new\s+[\w.]*DatabaseSync\s*\(/.test(text) && !file.endsWith("/src/sql-ddl.ts")) fail(`${file} uses node:sqlite; only src/sql-ddl.ts applies SQL, to an in-memory database`);
+    for (const m of text.matchAll(/new\s+[\w.]*DatabaseSync\s*\(([^,)]*)/g)) if (m[1].trim() !== '":memory:"') fail(`${file} opens a SQLite database other than ":memory:" (${m[1].trim()})`);
   }
 }
 
@@ -214,6 +220,8 @@ for (const lower of ["@appport/assessment", "@appport/extraction", "@appport/rec
   if (m && "@appport/workspace" in { ...m.dependencies, ...m.peerDependencies, ...m.devDependencies }) fail(`${lower} depends on @appport/workspace; the workspace consumes them, never the reverse`);
 }
 for (const dir of readdirSync(join(root, "extractions"))) {
+  // A directory without a package.json holds no adapter (evaluation material only): nothing to check.
+  if (!existsSync(join(root, "extractions", dir, "package.json"))) continue;
   const manifest = json(`extractions/${dir}/package.json`);
   if (manifest.private !== true) fail(`extractions/${dir} must be private: adapters are review and test material, not published packages`);
   for (const [name, spec] of Object.entries({ ...manifest.dependencies, ...manifest.devDependencies })) {

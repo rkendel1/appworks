@@ -1,0 +1,4888 @@
+{
+  "format": "appworks.data-model/1",
+  "analyzer": "appworks-data-model@1",
+  "schemas": [
+    {
+      "id": "store/migration/mysql",
+      "kind": "sql",
+      "dialect": "mysql",
+      "dialectBasis": "directory mysql",
+      "sources": [
+        "store/migration/mysql/LATEST.sql",
+        "store/migration/mysql/26.10/00__add_creator_indexes.sql"
+      ],
+      "applied": {
+        "status": "not-applied",
+        "reason": "dialect mysql: only SQLite SQL is applied"
+      }
+    },
+    {
+      "id": "store/migration/postgres",
+      "kind": "sql",
+      "dialect": "postgres",
+      "dialectBasis": "directory postgres",
+      "sources": [
+        "store/migration/postgres/LATEST.sql",
+        "store/migration/postgres/26.10/00__add_creator_indexes.sql"
+      ],
+      "applied": {
+        "status": "not-applied",
+        "reason": "dialect postgres: only SQLite SQL is applied"
+      }
+    },
+    {
+      "id": "store/migration/sqlite",
+      "kind": "sql",
+      "dialect": "sqlite",
+      "dialectBasis": "directory sqlite",
+      "sources": [
+        "store/migration/sqlite/LATEST.sql",
+        "store/migration/sqlite/26.10/00__add_creator_indexes.sql"
+      ],
+      "applied": {
+        "status": "applied",
+        "sqlite": "3.54.1",
+        "executed": 22,
+        "skippedData": 0,
+        "refused": 0,
+        "failed": 0,
+        "onlyApplied": []
+      }
+    }
+  ],
+  "sources": [
+    {
+      "kind": "sql",
+      "path": "store/migration/mysql/LATEST.sql",
+      "sha256": "sha256:150d5bc6ef4b107873d1728c1cb31dad68fa6f6f39af23d4002d7ba1e28b04f4",
+      "schema": "store/migration/mysql",
+      "dialect": "mysql",
+      "order": 0,
+      "role": "baseline",
+      "statements": {
+        "schema": 21,
+        "data": 0,
+        "other": 0,
+        "notModelled": 0
+      }
+    },
+    {
+      "kind": "sql",
+      "path": "store/migration/mysql/26.10/00__add_creator_indexes.sql",
+      "sha256": "sha256:91cd61a1c2e5a0db1b0c2e3cc17333f1e4742c6b0d6f2f6ad456215ff831a17c",
+      "schema": "store/migration/mysql",
+      "dialect": "mysql",
+      "order": 1,
+      "role": "migration",
+      "statements": {
+        "schema": 2,
+        "data": 0,
+        "other": 0,
+        "notModelled": 2
+      }
+    },
+    {
+      "kind": "sql",
+      "path": "store/migration/postgres/LATEST.sql",
+      "sha256": "sha256:7ab976d32b1f6f9486452564d6b49265ff182f2eaf984497871485e19d9f78c7",
+      "schema": "store/migration/postgres",
+      "dialect": "postgres",
+      "order": 0,
+      "role": "baseline",
+      "statements": {
+        "schema": 21,
+        "data": 0,
+        "other": 0,
+        "notModelled": 0
+      }
+    },
+    {
+      "kind": "sql",
+      "path": "store/migration/postgres/26.10/00__add_creator_indexes.sql",
+      "sha256": "sha256:7440026c1b1b8ab7c875b24c86cff9fa36d05565b93f680bc7e016b4b4aaae2b",
+      "schema": "store/migration/postgres",
+      "dialect": "postgres",
+      "order": 1,
+      "role": "migration",
+      "statements": {
+        "schema": 2,
+        "data": 0,
+        "other": 0,
+        "notModelled": 0
+      }
+    },
+    {
+      "kind": "sql",
+      "path": "store/migration/sqlite/LATEST.sql",
+      "sha256": "sha256:d2546c38ee761642a61f9cfa4dd63486233f367b74d0d18278b828be1c75ff71",
+      "schema": "store/migration/sqlite",
+      "dialect": "sqlite",
+      "order": 0,
+      "role": "baseline",
+      "statements": {
+        "schema": 21,
+        "data": 0,
+        "other": 0,
+        "notModelled": 0
+      }
+    },
+    {
+      "kind": "sql",
+      "path": "store/migration/sqlite/26.10/00__add_creator_indexes.sql",
+      "sha256": "sha256:1871bc3fc46ebfab84e98eeb0fabbca4a2f40b41002632bd8f88f02aa8bb433c",
+      "schema": "store/migration/sqlite",
+      "dialect": "sqlite",
+      "order": 1,
+      "role": "migration",
+      "statements": {
+        "schema": 1,
+        "data": 0,
+        "other": 0,
+        "notModelled": 0
+      }
+    }
+  ],
+  "entities": [
+    {
+      "schema": "store/migration/mysql",
+      "name": "attachment",
+      "declaredBy": [
+        "sql"
+      ],
+      "declaredAt": [
+        {
+          "path": "store/migration/mysql/LATEST.sql",
+          "line": 83
+        }
+      ],
+      "fields": [
+        {
+          "name": "id",
+          "type": "INT",
+          "nullable": false,
+          "autoIncrement": true,
+          "primaryKey": true,
+          "declaredAt": {
+            "path": "store/migration/mysql/LATEST.sql",
+            "line": 84
+          }
+        },
+        {
+          "name": "uid",
+          "type": "VARCHAR(256)",
+          "nullable": false,
+          "unique": true,
+          "declaredAt": {
+            "path": "store/migration/mysql/LATEST.sql",
+            "line": 85
+          }
+        },
+        {
+          "name": "creator_id",
+          "type": "INT",
+          "nullable": false,
+          "declaredAt": {
+            "path": "store/migration/mysql/LATEST.sql",
+            "line": 86
+          }
+        },
+        {
+          "name": "created_ts",
+          "type": "TIMESTAMP",
+          "nullable": false,
+          "default": {
+            "kind": "expression",
+            "text": "CURRENT_TIMESTAMP"
+          },
+          "declaredAt": {
+            "path": "store/migration/mysql/LATEST.sql",
+            "line": 87
+          }
+        },
+        {
+          "name": "updated_ts",
+          "type": "TIMESTAMP",
+          "nullable": false,
+          "default": {
+            "kind": "expression",
+            "text": "CURRENT_TIMESTAMP"
+          },
+          "declaredAt": {
+            "path": "store/migration/mysql/LATEST.sql",
+            "line": 88
+          }
+        },
+        {
+          "name": "filename",
+          "type": "TEXT",
+          "nullable": false,
+          "declaredAt": {
+            "path": "store/migration/mysql/LATEST.sql",
+            "line": 89
+          }
+        },
+        {
+          "name": "blob",
+          "type": "MEDIUMBLOB",
+          "nullable": true,
+          "declaredAt": {
+            "path": "store/migration/mysql/LATEST.sql",
+            "line": 90
+          }
+        },
+        {
+          "name": "type",
+          "type": "VARCHAR(256)",
+          "nullable": false,
+          "default": {
+            "kind": "literal",
+            "text": "''"
+          },
+          "declaredAt": {
+            "path": "store/migration/mysql/LATEST.sql",
+            "line": 91
+          }
+        },
+        {
+          "name": "size",
+          "type": "INT",
+          "nullable": false,
+          "default": {
+            "kind": "literal",
+            "text": "'0'"
+          },
+          "declaredAt": {
+            "path": "store/migration/mysql/LATEST.sql",
+            "line": 92
+          }
+        },
+        {
+          "name": "memo_id",
+          "type": "INT",
+          "nullable": true,
+          "default": {
+            "kind": "literal",
+            "text": "NULL"
+          },
+          "declaredAt": {
+            "path": "store/migration/mysql/LATEST.sql",
+            "line": 93
+          }
+        },
+        {
+          "name": "storage_type",
+          "type": "VARCHAR(256)",
+          "nullable": false,
+          "default": {
+            "kind": "literal",
+            "text": "''"
+          },
+          "declaredAt": {
+            "path": "store/migration/mysql/LATEST.sql",
+            "line": 94
+          }
+        },
+        {
+          "name": "reference",
+          "type": "TEXT",
+          "nullable": false,
+          "default": {
+            "kind": "expression",
+            "text": "('')"
+          },
+          "declaredAt": {
+            "path": "store/migration/mysql/LATEST.sql",
+            "line": 95
+          }
+        },
+        {
+          "name": "payload",
+          "type": "TEXT",
+          "nullable": false,
+          "declaredAt": {
+            "path": "store/migration/mysql/LATEST.sql",
+            "line": 96
+          }
+        }
+      ],
+      "primaryKey": {
+        "columns": [
+          "id"
+        ],
+        "declaredAt": {
+          "path": "store/migration/mysql/LATEST.sql",
+          "line": 84
+        }
+      },
+      "uniques": [
+        {
+          "columns": [
+            "uid"
+          ],
+          "declaredAt": {
+            "path": "store/migration/mysql/LATEST.sql",
+            "line": 85
+          }
+        }
+      ],
+      "indexes": [
+        {
+          "name": "idx_attachment_creator_id",
+          "columns": [
+            "creator_id"
+          ],
+          "unique": false,
+          "declaredAt": {
+            "path": "store/migration/mysql/LATEST.sql",
+            "line": 99
+          }
+        }
+      ],
+      "checks": [],
+      "applied": {
+        "status": "unknown",
+        "reason": "dialect mysql: only SQLite SQL is applied"
+      }
+    },
+    {
+      "schema": "store/migration/mysql",
+      "name": "idp",
+      "declaredBy": [
+        "sql"
+      ],
+      "declaredAt": [
+        {
+          "path": "store/migration/mysql/LATEST.sql",
+          "line": 102
+        }
+      ],
+      "fields": [
+        {
+          "name": "id",
+          "type": "INT",
+          "nullable": false,
+          "autoIncrement": true,
+          "primaryKey": true,
+          "declaredAt": {
+            "path": "store/migration/mysql/LATEST.sql",
+            "line": 103
+          }
+        },
+        {
+          "name": "uid",
+          "type": "VARCHAR(256)",
+          "nullable": false,
+          "unique": true,
+          "declaredAt": {
+            "path": "store/migration/mysql/LATEST.sql",
+            "line": 104
+          }
+        },
+        {
+          "name": "name",
+          "type": "TEXT",
+          "nullable": false,
+          "declaredAt": {
+            "path": "store/migration/mysql/LATEST.sql",
+            "line": 105
+          }
+        },
+        {
+          "name": "type",
+          "type": "TEXT",
+          "nullable": false,
+          "declaredAt": {
+            "path": "store/migration/mysql/LATEST.sql",
+            "line": 106
+          }
+        },
+        {
+          "name": "identifier_filter",
+          "type": "VARCHAR(256)",
+          "nullable": false,
+          "default": {
+            "kind": "literal",
+            "text": "''"
+          },
+          "declaredAt": {
+            "path": "store/migration/mysql/LATEST.sql",
+            "line": 107
+          }
+        },
+        {
+          "name": "config",
+          "type": "TEXT",
+          "nullable": false,
+          "declaredAt": {
+            "path": "store/migration/mysql/LATEST.sql",
+            "line": 108
+          }
+        }
+      ],
+      "primaryKey": {
+        "columns": [
+          "id"
+        ],
+        "declaredAt": {
+          "path": "store/migration/mysql/LATEST.sql",
+          "line": 103
+        }
+      },
+      "uniques": [
+        {
+          "columns": [
+            "uid"
+          ],
+          "declaredAt": {
+            "path": "store/migration/mysql/LATEST.sql",
+            "line": 104
+          }
+        }
+      ],
+      "indexes": [],
+      "checks": [],
+      "applied": {
+        "status": "unknown",
+        "reason": "dialect mysql: only SQLite SQL is applied"
+      }
+    },
+    {
+      "schema": "store/migration/mysql",
+      "name": "inbox",
+      "declaredBy": [
+        "sql"
+      ],
+      "declaredAt": [
+        {
+          "path": "store/migration/mysql/LATEST.sql",
+          "line": 112
+        }
+      ],
+      "fields": [
+        {
+          "name": "id",
+          "type": "INT",
+          "nullable": false,
+          "autoIncrement": true,
+          "primaryKey": true,
+          "declaredAt": {
+            "path": "store/migration/mysql/LATEST.sql",
+            "line": 113
+          }
+        },
+        {
+          "name": "created_ts",
+          "type": "TIMESTAMP",
+          "nullable": false,
+          "default": {
+            "kind": "expression",
+            "text": "CURRENT_TIMESTAMP"
+          },
+          "declaredAt": {
+            "path": "store/migration/mysql/LATEST.sql",
+            "line": 114
+          }
+        },
+        {
+          "name": "sender_id",
+          "type": "INT",
+          "nullable": false,
+          "declaredAt": {
+            "path": "store/migration/mysql/LATEST.sql",
+            "line": 115
+          }
+        },
+        {
+          "name": "receiver_id",
+          "type": "INT",
+          "nullable": false,
+          "declaredAt": {
+            "path": "store/migration/mysql/LATEST.sql",
+            "line": 116
+          }
+        },
+        {
+          "name": "status",
+          "type": "TEXT",
+          "nullable": false,
+          "declaredAt": {
+            "path": "store/migration/mysql/LATEST.sql",
+            "line": 117
+          }
+        },
+        {
+          "name": "message",
+          "type": "TEXT",
+          "nullable": false,
+          "declaredAt": {
+            "path": "store/migration/mysql/LATEST.sql",
+            "line": 118
+          }
+        }
+      ],
+      "primaryKey": {
+        "columns": [
+          "id"
+        ],
+        "declaredAt": {
+          "path": "store/migration/mysql/LATEST.sql",
+          "line": 113
+        }
+      },
+      "uniques": [],
+      "indexes": [],
+      "checks": [],
+      "applied": {
+        "status": "unknown",
+        "reason": "dialect mysql: only SQLite SQL is applied"
+      }
+    },
+    {
+      "schema": "store/migration/mysql",
+      "name": "memo",
+      "declaredBy": [
+        "sql"
+      ],
+      "declaredAt": [
+        {
+          "path": "store/migration/mysql/LATEST.sql",
+          "line": 54
+        }
+      ],
+      "fields": [
+        {
+          "name": "id",
+          "type": "INT",
+          "nullable": false,
+          "autoIncrement": true,
+          "primaryKey": true,
+          "declaredAt": {
+            "path": "store/migration/mysql/LATEST.sql",
+            "line": 55
+          }
+        },
+        {
+          "name": "uid",
+          "type": "VARCHAR(256)",
+          "nullable": false,
+          "unique": true,
+          "declaredAt": {
+            "path": "store/migration/mysql/LATEST.sql",
+            "line": 56
+          }
+        },
+        {
+          "name": "creator_id",
+          "type": "INT",
+          "nullable": false,
+          "declaredAt": {
+            "path": "store/migration/mysql/LATEST.sql",
+            "line": 57
+          }
+        },
+        {
+          "name": "created_ts",
+          "type": "TIMESTAMP",
+          "nullable": false,
+          "default": {
+            "kind": "expression",
+            "text": "CURRENT_TIMESTAMP"
+          },
+          "declaredAt": {
+            "path": "store/migration/mysql/LATEST.sql",
+            "line": 58
+          }
+        },
+        {
+          "name": "updated_ts",
+          "type": "TIMESTAMP",
+          "nullable": false,
+          "default": {
+            "kind": "expression",
+            "text": "CURRENT_TIMESTAMP"
+          },
+          "declaredAt": {
+            "path": "store/migration/mysql/LATEST.sql",
+            "line": 59
+          }
+        },
+        {
+          "name": "row_status",
+          "type": "VARCHAR(256)",
+          "nullable": false,
+          "default": {
+            "kind": "literal",
+            "text": "'NORMAL'"
+          },
+          "declaredAt": {
+            "path": "store/migration/mysql/LATEST.sql",
+            "line": 60
+          }
+        },
+        {
+          "name": "content",
+          "type": "TEXT",
+          "nullable": false,
+          "declaredAt": {
+            "path": "store/migration/mysql/LATEST.sql",
+            "line": 61
+          }
+        },
+        {
+          "name": "visibility",
+          "type": "VARCHAR(256)",
+          "nullable": false,
+          "default": {
+            "kind": "literal",
+            "text": "'PRIVATE'"
+          },
+          "declaredAt": {
+            "path": "store/migration/mysql/LATEST.sql",
+            "line": 62
+          }
+        },
+        {
+          "name": "pinned",
+          "type": "BOOLEAN",
+          "nullable": false,
+          "default": {
+            "kind": "literal",
+            "text": "FALSE"
+          },
+          "declaredAt": {
+            "path": "store/migration/mysql/LATEST.sql",
+            "line": 63
+          }
+        },
+        {
+          "name": "payload",
+          "type": "JSON",
+          "nullable": false,
+          "declaredAt": {
+            "path": "store/migration/mysql/LATEST.sql",
+            "line": 64
+          }
+        },
+        {
+          "name": "space_id",
+          "type": "INT",
+          "nullable": true,
+          "default": {
+            "kind": "literal",
+            "text": "NULL"
+          },
+          "declaredAt": {
+            "path": "store/migration/mysql/LATEST.sql",
+            "line": 65
+          }
+        }
+      ],
+      "primaryKey": {
+        "columns": [
+          "id"
+        ],
+        "declaredAt": {
+          "path": "store/migration/mysql/LATEST.sql",
+          "line": 55
+        }
+      },
+      "uniques": [
+        {
+          "columns": [
+            "uid"
+          ],
+          "declaredAt": {
+            "path": "store/migration/mysql/LATEST.sql",
+            "line": 56
+          }
+        }
+      ],
+      "indexes": [
+        {
+          "name": "idx_memo_creator_id",
+          "columns": [
+            "creator_id"
+          ],
+          "unique": false,
+          "declaredAt": {
+            "path": "store/migration/mysql/LATEST.sql",
+            "line": 69
+          }
+        },
+        {
+          "name": "idx_memo_space_id",
+          "columns": [
+            "space_id",
+            "row_status",
+            "created_ts",
+            "id"
+          ],
+          "unique": false,
+          "declaredAt": {
+            "path": "store/migration/mysql/LATEST.sql",
+            "line": 68
+          }
+        }
+      ],
+      "checks": [],
+      "applied": {
+        "status": "unknown",
+        "reason": "dialect mysql: only SQLite SQL is applied"
+      }
+    },
+    {
+      "schema": "store/migration/mysql",
+      "name": "memo_relation",
+      "declaredBy": [
+        "sql"
+      ],
+      "declaredAt": [
+        {
+          "path": "store/migration/mysql/LATEST.sql",
+          "line": 72
+        }
+      ],
+      "fields": [
+        {
+          "name": "memo_id",
+          "type": "INT",
+          "nullable": false,
+          "declaredAt": {
+            "path": "store/migration/mysql/LATEST.sql",
+            "line": 73
+          }
+        },
+        {
+          "name": "related_memo_id",
+          "type": "INT",
+          "nullable": false,
+          "declaredAt": {
+            "path": "store/migration/mysql/LATEST.sql",
+            "line": 74
+          }
+        },
+        {
+          "name": "type",
+          "type": "VARCHAR(256)",
+          "nullable": false,
+          "declaredAt": {
+            "path": "store/migration/mysql/LATEST.sql",
+            "line": 75
+          }
+        }
+      ],
+      "primaryKey": null,
+      "uniques": [
+        {
+          "columns": [
+            "memo_id",
+            "related_memo_id",
+            "type"
+          ],
+          "declaredAt": {
+            "path": "store/migration/mysql/LATEST.sql",
+            "line": 76
+          }
+        }
+      ],
+      "indexes": [
+        {
+          "name": "idx_memo_relation_related_type_memo",
+          "columns": [
+            "related_memo_id",
+            "type",
+            "memo_id"
+          ],
+          "unique": false,
+          "declaredAt": {
+            "path": "store/migration/mysql/LATEST.sql",
+            "line": 79
+          }
+        }
+      ],
+      "checks": [],
+      "applied": {
+        "status": "unknown",
+        "reason": "dialect mysql: only SQLite SQL is applied"
+      }
+    },
+    {
+      "schema": "store/migration/mysql",
+      "name": "memo_share",
+      "declaredBy": [
+        "sql"
+      ],
+      "declaredAt": [
+        {
+          "path": "store/migration/mysql/LATEST.sql",
+          "line": 132
+        }
+      ],
+      "fields": [
+        {
+          "name": "id",
+          "type": "INT",
+          "nullable": false,
+          "autoIncrement": true,
+          "primaryKey": true,
+          "declaredAt": {
+            "path": "store/migration/mysql/LATEST.sql",
+            "line": 133
+          }
+        },
+        {
+          "name": "uid",
+          "type": "VARCHAR(255)",
+          "nullable": false,
+          "unique": true,
+          "declaredAt": {
+            "path": "store/migration/mysql/LATEST.sql",
+            "line": 134
+          }
+        },
+        {
+          "name": "memo_id",
+          "type": "INT",
+          "nullable": false,
+          "declaredAt": {
+            "path": "store/migration/mysql/LATEST.sql",
+            "line": 135
+          }
+        },
+        {
+          "name": "creator_id",
+          "type": "INT",
+          "nullable": false,
+          "declaredAt": {
+            "path": "store/migration/mysql/LATEST.sql",
+            "line": 136
+          }
+        },
+        {
+          "name": "created_ts",
+          "type": "BIGINT",
+          "nullable": false,
+          "default": {
+            "kind": "expression",
+            "text": "(UNIX_TIMESTAMP())"
+          },
+          "declaredAt": {
+            "path": "store/migration/mysql/LATEST.sql",
+            "line": 137
+          }
+        },
+        {
+          "name": "expires_ts",
+          "type": "BIGINT",
+          "nullable": true,
+          "default": {
+            "kind": "literal",
+            "text": "NULL"
+          },
+          "declaredAt": {
+            "path": "store/migration/mysql/LATEST.sql",
+            "line": 138
+          }
+        }
+      ],
+      "primaryKey": {
+        "columns": [
+          "id"
+        ],
+        "declaredAt": {
+          "path": "store/migration/mysql/LATEST.sql",
+          "line": 133
+        }
+      },
+      "uniques": [
+        {
+          "columns": [
+            "uid"
+          ],
+          "declaredAt": {
+            "path": "store/migration/mysql/LATEST.sql",
+            "line": 134
+          }
+        }
+      ],
+      "indexes": [
+        {
+          "name": "idx_memo_share_memo_id",
+          "columns": [
+            "memo_id"
+          ],
+          "unique": false,
+          "declaredAt": {
+            "path": "store/migration/mysql/LATEST.sql",
+            "line": 142
+          }
+        }
+      ],
+      "checks": [],
+      "applied": {
+        "status": "unknown",
+        "reason": "dialect mysql: only SQLite SQL is applied"
+      }
+    },
+    {
+      "schema": "store/migration/mysql",
+      "name": "reaction",
+      "declaredBy": [
+        "sql"
+      ],
+      "declaredAt": [
+        {
+          "path": "store/migration/mysql/LATEST.sql",
+          "line": 122
+        }
+      ],
+      "fields": [
+        {
+          "name": "id",
+          "type": "INT",
+          "nullable": false,
+          "autoIncrement": true,
+          "primaryKey": true,
+          "declaredAt": {
+            "path": "store/migration/mysql/LATEST.sql",
+            "line": 123
+          }
+        },
+        {
+          "name": "created_ts",
+          "type": "TIMESTAMP",
+          "nullable": false,
+          "default": {
+            "kind": "expression",
+            "text": "CURRENT_TIMESTAMP"
+          },
+          "declaredAt": {
+            "path": "store/migration/mysql/LATEST.sql",
+            "line": 124
+          }
+        },
+        {
+          "name": "creator_id",
+          "type": "INT",
+          "nullable": false,
+          "declaredAt": {
+            "path": "store/migration/mysql/LATEST.sql",
+            "line": 125
+          }
+        },
+        {
+          "name": "memo_id",
+          "type": "INT",
+          "nullable": false,
+          "declaredAt": {
+            "path": "store/migration/mysql/LATEST.sql",
+            "line": 126
+          }
+        },
+        {
+          "name": "reaction_type",
+          "type": "VARCHAR(256)",
+          "nullable": false,
+          "declaredAt": {
+            "path": "store/migration/mysql/LATEST.sql",
+            "line": 127
+          }
+        }
+      ],
+      "primaryKey": {
+        "columns": [
+          "id"
+        ],
+        "declaredAt": {
+          "path": "store/migration/mysql/LATEST.sql",
+          "line": 123
+        }
+      },
+      "uniques": [
+        {
+          "columns": [
+            "creator_id",
+            "memo_id",
+            "reaction_type"
+          ],
+          "declaredAt": {
+            "path": "store/migration/mysql/LATEST.sql",
+            "line": 128
+          }
+        }
+      ],
+      "indexes": [],
+      "checks": [],
+      "applied": {
+        "status": "unknown",
+        "reason": "dialect mysql: only SQLite SQL is applied"
+      }
+    },
+    {
+      "schema": "store/migration/mysql",
+      "name": "space",
+      "declaredBy": [
+        "sql"
+      ],
+      "declaredAt": [
+        {
+          "path": "store/migration/mysql/LATEST.sql",
+          "line": 34
+        }
+      ],
+      "fields": [
+        {
+          "name": "id",
+          "type": "INT",
+          "nullable": false,
+          "autoIncrement": true,
+          "primaryKey": true,
+          "declaredAt": {
+            "path": "store/migration/mysql/LATEST.sql",
+            "line": 35
+          }
+        },
+        {
+          "name": "uid",
+          "type": "VARCHAR(256)",
+          "nullable": false,
+          "unique": true,
+          "declaredAt": {
+            "path": "store/migration/mysql/LATEST.sql",
+            "line": 36
+          }
+        },
+        {
+          "name": "title",
+          "type": "TEXT",
+          "nullable": false,
+          "declaredAt": {
+            "path": "store/migration/mysql/LATEST.sql",
+            "line": 37
+          }
+        },
+        {
+          "name": "description",
+          "type": "TEXT",
+          "nullable": false,
+          "declaredAt": {
+            "path": "store/migration/mysql/LATEST.sql",
+            "line": 38
+          }
+        },
+        {
+          "name": "payload",
+          "type": "JSON",
+          "nullable": false,
+          "declaredAt": {
+            "path": "store/migration/mysql/LATEST.sql",
+            "line": 39
+          }
+        }
+      ],
+      "primaryKey": {
+        "columns": [
+          "id"
+        ],
+        "declaredAt": {
+          "path": "store/migration/mysql/LATEST.sql",
+          "line": 35
+        }
+      },
+      "uniques": [
+        {
+          "columns": [
+            "uid"
+          ],
+          "declaredAt": {
+            "path": "store/migration/mysql/LATEST.sql",
+            "line": 36
+          }
+        }
+      ],
+      "indexes": [],
+      "checks": [],
+      "applied": {
+        "status": "unknown",
+        "reason": "dialect mysql: only SQLite SQL is applied"
+      }
+    },
+    {
+      "schema": "store/migration/mysql",
+      "name": "space_member",
+      "declaredBy": [
+        "sql"
+      ],
+      "declaredAt": [
+        {
+          "path": "store/migration/mysql/LATEST.sql",
+          "line": 43
+        }
+      ],
+      "fields": [
+        {
+          "name": "space_id",
+          "type": "INT",
+          "nullable": false,
+          "primaryKey": true,
+          "declaredAt": {
+            "path": "store/migration/mysql/LATEST.sql",
+            "line": 44
+          }
+        },
+        {
+          "name": "user_id",
+          "type": "INT",
+          "nullable": false,
+          "primaryKey": true,
+          "declaredAt": {
+            "path": "store/migration/mysql/LATEST.sql",
+            "line": 45
+          }
+        },
+        {
+          "name": "status",
+          "type": "VARCHAR(256)",
+          "nullable": false,
+          "declaredAt": {
+            "path": "store/migration/mysql/LATEST.sql",
+            "line": 46
+          }
+        },
+        {
+          "name": "role",
+          "type": "VARCHAR(256)",
+          "nullable": false,
+          "declaredAt": {
+            "path": "store/migration/mysql/LATEST.sql",
+            "line": 47
+          }
+        }
+      ],
+      "primaryKey": {
+        "columns": [
+          "space_id",
+          "user_id"
+        ],
+        "declaredAt": {
+          "path": "store/migration/mysql/LATEST.sql",
+          "line": 48
+        }
+      },
+      "uniques": [],
+      "indexes": [
+        {
+          "name": "idx_space_member_user_id",
+          "columns": [
+            "user_id",
+            "space_id"
+          ],
+          "unique": false,
+          "declaredAt": {
+            "path": "store/migration/mysql/LATEST.sql",
+            "line": 51
+          }
+        }
+      ],
+      "checks": [
+        {
+          "text": "`role` IN ('ADMIN', 'USER')",
+          "column": "role",
+          "declaredAt": {
+            "path": "store/migration/mysql/LATEST.sql",
+            "line": 47
+          }
+        }
+      ],
+      "applied": {
+        "status": "unknown",
+        "reason": "dialect mysql: only SQLite SQL is applied"
+      }
+    },
+    {
+      "schema": "store/migration/mysql",
+      "name": "system_setting",
+      "declaredBy": [
+        "sql"
+      ],
+      "declaredAt": [
+        {
+          "path": "store/migration/mysql/LATEST.sql",
+          "line": 2
+        }
+      ],
+      "fields": [
+        {
+          "name": "name",
+          "type": "VARCHAR(256)",
+          "nullable": false,
+          "primaryKey": true,
+          "declaredAt": {
+            "path": "store/migration/mysql/LATEST.sql",
+            "line": 3
+          }
+        },
+        {
+          "name": "value",
+          "type": "LONGTEXT",
+          "nullable": false,
+          "declaredAt": {
+            "path": "store/migration/mysql/LATEST.sql",
+            "line": 4
+          }
+        },
+        {
+          "name": "description",
+          "type": "TEXT",
+          "nullable": false,
+          "declaredAt": {
+            "path": "store/migration/mysql/LATEST.sql",
+            "line": 5
+          }
+        }
+      ],
+      "primaryKey": {
+        "columns": [
+          "name"
+        ],
+        "declaredAt": {
+          "path": "store/migration/mysql/LATEST.sql",
+          "line": 3
+        }
+      },
+      "uniques": [],
+      "indexes": [],
+      "checks": [],
+      "applied": {
+        "status": "unknown",
+        "reason": "dialect mysql: only SQLite SQL is applied"
+      }
+    },
+    {
+      "schema": "store/migration/mysql",
+      "name": "user",
+      "declaredBy": [
+        "sql"
+      ],
+      "declaredAt": [
+        {
+          "path": "store/migration/mysql/LATEST.sql",
+          "line": 9
+        }
+      ],
+      "fields": [
+        {
+          "name": "id",
+          "type": "INT",
+          "nullable": false,
+          "autoIncrement": true,
+          "primaryKey": true,
+          "declaredAt": {
+            "path": "store/migration/mysql/LATEST.sql",
+            "line": 10
+          }
+        },
+        {
+          "name": "created_ts",
+          "type": "TIMESTAMP",
+          "nullable": false,
+          "default": {
+            "kind": "expression",
+            "text": "CURRENT_TIMESTAMP"
+          },
+          "declaredAt": {
+            "path": "store/migration/mysql/LATEST.sql",
+            "line": 11
+          }
+        },
+        {
+          "name": "updated_ts",
+          "type": "TIMESTAMP",
+          "nullable": false,
+          "default": {
+            "kind": "expression",
+            "text": "CURRENT_TIMESTAMP"
+          },
+          "declaredAt": {
+            "path": "store/migration/mysql/LATEST.sql",
+            "line": 12
+          }
+        },
+        {
+          "name": "row_status",
+          "type": "VARCHAR(256)",
+          "nullable": false,
+          "default": {
+            "kind": "literal",
+            "text": "'NORMAL'"
+          },
+          "declaredAt": {
+            "path": "store/migration/mysql/LATEST.sql",
+            "line": 13
+          }
+        },
+        {
+          "name": "username",
+          "type": "VARCHAR(256)",
+          "nullable": false,
+          "unique": true,
+          "declaredAt": {
+            "path": "store/migration/mysql/LATEST.sql",
+            "line": 14
+          }
+        },
+        {
+          "name": "role",
+          "type": "VARCHAR(256)",
+          "nullable": false,
+          "default": {
+            "kind": "literal",
+            "text": "'USER'"
+          },
+          "declaredAt": {
+            "path": "store/migration/mysql/LATEST.sql",
+            "line": 15
+          }
+        },
+        {
+          "name": "email",
+          "type": "VARCHAR(256)",
+          "nullable": true,
+          "default": {
+            "kind": "literal",
+            "text": "NULL"
+          },
+          "declaredAt": {
+            "path": "store/migration/mysql/LATEST.sql",
+            "line": 16
+          }
+        },
+        {
+          "name": "nickname",
+          "type": "VARCHAR(256)",
+          "nullable": false,
+          "default": {
+            "kind": "literal",
+            "text": "''"
+          },
+          "declaredAt": {
+            "path": "store/migration/mysql/LATEST.sql",
+            "line": 17
+          }
+        },
+        {
+          "name": "password_hash",
+          "type": "VARCHAR(256)",
+          "nullable": false,
+          "declaredAt": {
+            "path": "store/migration/mysql/LATEST.sql",
+            "line": 18
+          }
+        },
+        {
+          "name": "avatar_url",
+          "type": "LONGTEXT",
+          "nullable": false,
+          "declaredAt": {
+            "path": "store/migration/mysql/LATEST.sql",
+            "line": 19
+          }
+        },
+        {
+          "name": "description",
+          "type": "VARCHAR(256)",
+          "nullable": false,
+          "default": {
+            "kind": "literal",
+            "text": "''"
+          },
+          "declaredAt": {
+            "path": "store/migration/mysql/LATEST.sql",
+            "line": 20
+          }
+        }
+      ],
+      "primaryKey": {
+        "columns": [
+          "id"
+        ],
+        "declaredAt": {
+          "path": "store/migration/mysql/LATEST.sql",
+          "line": 10
+        }
+      },
+      "uniques": [
+        {
+          "columns": [
+            "username"
+          ],
+          "declaredAt": {
+            "path": "store/migration/mysql/LATEST.sql",
+            "line": 14
+          }
+        }
+      ],
+      "indexes": [
+        {
+          "name": "idx_user_email",
+          "columns": [
+            "email"
+          ],
+          "unique": true,
+          "declaredAt": {
+            "path": "store/migration/mysql/LATEST.sql",
+            "line": 23
+          }
+        }
+      ],
+      "checks": [],
+      "applied": {
+        "status": "unknown",
+        "reason": "dialect mysql: only SQLite SQL is applied"
+      }
+    },
+    {
+      "schema": "store/migration/mysql",
+      "name": "user_identity",
+      "declaredBy": [
+        "sql"
+      ],
+      "declaredAt": [
+        {
+          "path": "store/migration/mysql/LATEST.sql",
+          "line": 145
+        }
+      ],
+      "fields": [
+        {
+          "name": "id",
+          "type": "INT",
+          "nullable": false,
+          "autoIncrement": true,
+          "primaryKey": true,
+          "declaredAt": {
+            "path": "store/migration/mysql/LATEST.sql",
+            "line": 146
+          }
+        },
+        {
+          "name": "user_id",
+          "type": "INT",
+          "nullable": false,
+          "declaredAt": {
+            "path": "store/migration/mysql/LATEST.sql",
+            "line": 147
+          }
+        },
+        {
+          "name": "provider",
+          "type": "VARCHAR(256)",
+          "nullable": false,
+          "declaredAt": {
+            "path": "store/migration/mysql/LATEST.sql",
+            "line": 148
+          }
+        },
+        {
+          "name": "extern_uid",
+          "type": "VARCHAR(256)",
+          "nullable": false,
+          "declaredAt": {
+            "path": "store/migration/mysql/LATEST.sql",
+            "line": 149
+          }
+        },
+        {
+          "name": "created_ts",
+          "type": "BIGINT",
+          "nullable": false,
+          "default": {
+            "kind": "expression",
+            "text": "(UNIX_TIMESTAMP())"
+          },
+          "declaredAt": {
+            "path": "store/migration/mysql/LATEST.sql",
+            "line": 150
+          }
+        },
+        {
+          "name": "updated_ts",
+          "type": "BIGINT",
+          "nullable": false,
+          "default": {
+            "kind": "expression",
+            "text": "(UNIX_TIMESTAMP())"
+          },
+          "declaredAt": {
+            "path": "store/migration/mysql/LATEST.sql",
+            "line": 151
+          }
+        }
+      ],
+      "primaryKey": {
+        "columns": [
+          "id"
+        ],
+        "declaredAt": {
+          "path": "store/migration/mysql/LATEST.sql",
+          "line": 146
+        }
+      },
+      "uniques": [
+        {
+          "columns": [
+            "provider",
+            "extern_uid"
+          ],
+          "declaredAt": {
+            "path": "store/migration/mysql/LATEST.sql",
+            "line": 152
+          }
+        },
+        {
+          "columns": [
+            "user_id",
+            "provider"
+          ],
+          "declaredAt": {
+            "path": "store/migration/mysql/LATEST.sql",
+            "line": 153
+          }
+        }
+      ],
+      "indexes": [
+        {
+          "name": "idx_user_identity_user_id",
+          "columns": [
+            "user_id"
+          ],
+          "unique": false,
+          "declaredAt": {
+            "path": "store/migration/mysql/LATEST.sql",
+            "line": 156
+          }
+        }
+      ],
+      "checks": [],
+      "applied": {
+        "status": "unknown",
+        "reason": "dialect mysql: only SQLite SQL is applied"
+      }
+    },
+    {
+      "schema": "store/migration/mysql",
+      "name": "user_setting",
+      "declaredBy": [
+        "sql"
+      ],
+      "declaredAt": [
+        {
+          "path": "store/migration/mysql/LATEST.sql",
+          "line": 26
+        }
+      ],
+      "fields": [
+        {
+          "name": "user_id",
+          "type": "INT",
+          "nullable": false,
+          "declaredAt": {
+            "path": "store/migration/mysql/LATEST.sql",
+            "line": 27
+          }
+        },
+        {
+          "name": "key",
+          "type": "VARCHAR(256)",
+          "nullable": false,
+          "declaredAt": {
+            "path": "store/migration/mysql/LATEST.sql",
+            "line": 28
+          }
+        },
+        {
+          "name": "value",
+          "type": "LONGTEXT",
+          "nullable": false,
+          "declaredAt": {
+            "path": "store/migration/mysql/LATEST.sql",
+            "line": 29
+          }
+        }
+      ],
+      "primaryKey": null,
+      "uniques": [
+        {
+          "columns": [
+            "user_id",
+            "key"
+          ],
+          "declaredAt": {
+            "path": "store/migration/mysql/LATEST.sql",
+            "line": 30
+          }
+        }
+      ],
+      "indexes": [],
+      "checks": [],
+      "applied": {
+        "status": "unknown",
+        "reason": "dialect mysql: only SQLite SQL is applied"
+      }
+    },
+    {
+      "schema": "store/migration/postgres",
+      "name": "attachment",
+      "declaredBy": [
+        "sql"
+      ],
+      "declaredAt": [
+        {
+          "path": "store/migration/postgres/LATEST.sql",
+          "line": 83
+        }
+      ],
+      "fields": [
+        {
+          "name": "id",
+          "type": "SERIAL",
+          "nullable": true,
+          "primaryKey": true,
+          "declaredAt": {
+            "path": "store/migration/postgres/LATEST.sql",
+            "line": 84
+          }
+        },
+        {
+          "name": "uid",
+          "type": "TEXT",
+          "nullable": false,
+          "unique": true,
+          "declaredAt": {
+            "path": "store/migration/postgres/LATEST.sql",
+            "line": 85
+          }
+        },
+        {
+          "name": "creator_id",
+          "type": "INTEGER",
+          "nullable": false,
+          "declaredAt": {
+            "path": "store/migration/postgres/LATEST.sql",
+            "line": 86
+          }
+        },
+        {
+          "name": "created_ts",
+          "type": "BIGINT",
+          "nullable": false,
+          "default": {
+            "kind": "expression",
+            "text": "EXTRACT(EPOCH FROM NOW())"
+          },
+          "declaredAt": {
+            "path": "store/migration/postgres/LATEST.sql",
+            "line": 87
+          }
+        },
+        {
+          "name": "updated_ts",
+          "type": "BIGINT",
+          "nullable": false,
+          "default": {
+            "kind": "expression",
+            "text": "EXTRACT(EPOCH FROM NOW())"
+          },
+          "declaredAt": {
+            "path": "store/migration/postgres/LATEST.sql",
+            "line": 88
+          }
+        },
+        {
+          "name": "filename",
+          "type": "TEXT",
+          "nullable": false,
+          "declaredAt": {
+            "path": "store/migration/postgres/LATEST.sql",
+            "line": 89
+          }
+        },
+        {
+          "name": "blob",
+          "type": "BYTEA",
+          "nullable": true,
+          "declaredAt": {
+            "path": "store/migration/postgres/LATEST.sql",
+            "line": 90
+          }
+        },
+        {
+          "name": "type",
+          "type": "TEXT",
+          "nullable": false,
+          "default": {
+            "kind": "literal",
+            "text": "''"
+          },
+          "declaredAt": {
+            "path": "store/migration/postgres/LATEST.sql",
+            "line": 91
+          }
+        },
+        {
+          "name": "size",
+          "type": "INTEGER",
+          "nullable": false,
+          "default": {
+            "kind": "literal",
+            "text": "0"
+          },
+          "declaredAt": {
+            "path": "store/migration/postgres/LATEST.sql",
+            "line": 92
+          }
+        },
+        {
+          "name": "memo_id",
+          "type": "INTEGER",
+          "nullable": true,
+          "default": {
+            "kind": "literal",
+            "text": "NULL"
+          },
+          "declaredAt": {
+            "path": "store/migration/postgres/LATEST.sql",
+            "line": 93
+          }
+        },
+        {
+          "name": "storage_type",
+          "type": "TEXT",
+          "nullable": false,
+          "default": {
+            "kind": "literal",
+            "text": "''"
+          },
+          "declaredAt": {
+            "path": "store/migration/postgres/LATEST.sql",
+            "line": 94
+          }
+        },
+        {
+          "name": "reference",
+          "type": "TEXT",
+          "nullable": false,
+          "default": {
+            "kind": "literal",
+            "text": "''"
+          },
+          "declaredAt": {
+            "path": "store/migration/postgres/LATEST.sql",
+            "line": 95
+          }
+        },
+        {
+          "name": "payload",
+          "type": "TEXT",
+          "nullable": false,
+          "default": {
+            "kind": "literal",
+            "text": "'{}'"
+          },
+          "declaredAt": {
+            "path": "store/migration/postgres/LATEST.sql",
+            "line": 96
+          }
+        }
+      ],
+      "primaryKey": {
+        "columns": [
+          "id"
+        ],
+        "declaredAt": {
+          "path": "store/migration/postgres/LATEST.sql",
+          "line": 84
+        }
+      },
+      "uniques": [
+        {
+          "columns": [
+            "uid"
+          ],
+          "declaredAt": {
+            "path": "store/migration/postgres/LATEST.sql",
+            "line": 85
+          }
+        }
+      ],
+      "indexes": [
+        {
+          "name": "idx_attachment_creator_id",
+          "columns": [
+            "creator_id"
+          ],
+          "unique": false,
+          "declaredAt": {
+            "path": "store/migration/postgres/LATEST.sql",
+            "line": 99
+          }
+        }
+      ],
+      "checks": [],
+      "applied": {
+        "status": "unknown",
+        "reason": "dialect postgres: only SQLite SQL is applied"
+      }
+    },
+    {
+      "schema": "store/migration/postgres",
+      "name": "idp",
+      "declaredBy": [
+        "sql"
+      ],
+      "declaredAt": [
+        {
+          "path": "store/migration/postgres/LATEST.sql",
+          "line": 102
+        }
+      ],
+      "fields": [
+        {
+          "name": "id",
+          "type": "SERIAL",
+          "nullable": true,
+          "primaryKey": true,
+          "declaredAt": {
+            "path": "store/migration/postgres/LATEST.sql",
+            "line": 103
+          }
+        },
+        {
+          "name": "uid",
+          "type": "TEXT",
+          "nullable": false,
+          "unique": true,
+          "declaredAt": {
+            "path": "store/migration/postgres/LATEST.sql",
+            "line": 104
+          }
+        },
+        {
+          "name": "name",
+          "type": "TEXT",
+          "nullable": false,
+          "declaredAt": {
+            "path": "store/migration/postgres/LATEST.sql",
+            "line": 105
+          }
+        },
+        {
+          "name": "type",
+          "type": "TEXT",
+          "nullable": false,
+          "declaredAt": {
+            "path": "store/migration/postgres/LATEST.sql",
+            "line": 106
+          }
+        },
+        {
+          "name": "identifier_filter",
+          "type": "TEXT",
+          "nullable": false,
+          "default": {
+            "kind": "literal",
+            "text": "''"
+          },
+          "declaredAt": {
+            "path": "store/migration/postgres/LATEST.sql",
+            "line": 107
+          }
+        },
+        {
+          "name": "config",
+          "type": "JSONB",
+          "nullable": false,
+          "default": {
+            "kind": "literal",
+            "text": "'{}'"
+          },
+          "declaredAt": {
+            "path": "store/migration/postgres/LATEST.sql",
+            "line": 108
+          }
+        }
+      ],
+      "primaryKey": {
+        "columns": [
+          "id"
+        ],
+        "declaredAt": {
+          "path": "store/migration/postgres/LATEST.sql",
+          "line": 103
+        }
+      },
+      "uniques": [
+        {
+          "columns": [
+            "uid"
+          ],
+          "declaredAt": {
+            "path": "store/migration/postgres/LATEST.sql",
+            "line": 104
+          }
+        }
+      ],
+      "indexes": [],
+      "checks": [],
+      "applied": {
+        "status": "unknown",
+        "reason": "dialect postgres: only SQLite SQL is applied"
+      }
+    },
+    {
+      "schema": "store/migration/postgres",
+      "name": "inbox",
+      "declaredBy": [
+        "sql"
+      ],
+      "declaredAt": [
+        {
+          "path": "store/migration/postgres/LATEST.sql",
+          "line": 112
+        }
+      ],
+      "fields": [
+        {
+          "name": "id",
+          "type": "SERIAL",
+          "nullable": true,
+          "primaryKey": true,
+          "declaredAt": {
+            "path": "store/migration/postgres/LATEST.sql",
+            "line": 113
+          }
+        },
+        {
+          "name": "created_ts",
+          "type": "BIGINT",
+          "nullable": false,
+          "default": {
+            "kind": "expression",
+            "text": "EXTRACT(EPOCH FROM NOW())"
+          },
+          "declaredAt": {
+            "path": "store/migration/postgres/LATEST.sql",
+            "line": 114
+          }
+        },
+        {
+          "name": "sender_id",
+          "type": "INTEGER",
+          "nullable": false,
+          "declaredAt": {
+            "path": "store/migration/postgres/LATEST.sql",
+            "line": 115
+          }
+        },
+        {
+          "name": "receiver_id",
+          "type": "INTEGER",
+          "nullable": false,
+          "declaredAt": {
+            "path": "store/migration/postgres/LATEST.sql",
+            "line": 116
+          }
+        },
+        {
+          "name": "status",
+          "type": "TEXT",
+          "nullable": false,
+          "declaredAt": {
+            "path": "store/migration/postgres/LATEST.sql",
+            "line": 117
+          }
+        },
+        {
+          "name": "message",
+          "type": "TEXT",
+          "nullable": false,
+          "declaredAt": {
+            "path": "store/migration/postgres/LATEST.sql",
+            "line": 118
+          }
+        }
+      ],
+      "primaryKey": {
+        "columns": [
+          "id"
+        ],
+        "declaredAt": {
+          "path": "store/migration/postgres/LATEST.sql",
+          "line": 113
+        }
+      },
+      "uniques": [],
+      "indexes": [],
+      "checks": [],
+      "applied": {
+        "status": "unknown",
+        "reason": "dialect postgres: only SQLite SQL is applied"
+      }
+    },
+    {
+      "schema": "store/migration/postgres",
+      "name": "memo",
+      "declaredBy": [
+        "sql"
+      ],
+      "declaredAt": [
+        {
+          "path": "store/migration/postgres/LATEST.sql",
+          "line": 54
+        }
+      ],
+      "fields": [
+        {
+          "name": "id",
+          "type": "SERIAL",
+          "nullable": true,
+          "primaryKey": true,
+          "declaredAt": {
+            "path": "store/migration/postgres/LATEST.sql",
+            "line": 55
+          }
+        },
+        {
+          "name": "uid",
+          "type": "TEXT",
+          "nullable": false,
+          "unique": true,
+          "declaredAt": {
+            "path": "store/migration/postgres/LATEST.sql",
+            "line": 56
+          }
+        },
+        {
+          "name": "creator_id",
+          "type": "INTEGER",
+          "nullable": false,
+          "declaredAt": {
+            "path": "store/migration/postgres/LATEST.sql",
+            "line": 57
+          }
+        },
+        {
+          "name": "created_ts",
+          "type": "BIGINT",
+          "nullable": false,
+          "default": {
+            "kind": "expression",
+            "text": "EXTRACT(EPOCH FROM NOW())"
+          },
+          "declaredAt": {
+            "path": "store/migration/postgres/LATEST.sql",
+            "line": 58
+          }
+        },
+        {
+          "name": "updated_ts",
+          "type": "BIGINT",
+          "nullable": false,
+          "default": {
+            "kind": "expression",
+            "text": "EXTRACT(EPOCH FROM NOW())"
+          },
+          "declaredAt": {
+            "path": "store/migration/postgres/LATEST.sql",
+            "line": 59
+          }
+        },
+        {
+          "name": "row_status",
+          "type": "TEXT",
+          "nullable": false,
+          "default": {
+            "kind": "literal",
+            "text": "'NORMAL'"
+          },
+          "declaredAt": {
+            "path": "store/migration/postgres/LATEST.sql",
+            "line": 60
+          }
+        },
+        {
+          "name": "content",
+          "type": "TEXT",
+          "nullable": false,
+          "declaredAt": {
+            "path": "store/migration/postgres/LATEST.sql",
+            "line": 61
+          }
+        },
+        {
+          "name": "visibility",
+          "type": "TEXT",
+          "nullable": false,
+          "default": {
+            "kind": "literal",
+            "text": "'PRIVATE'"
+          },
+          "declaredAt": {
+            "path": "store/migration/postgres/LATEST.sql",
+            "line": 62
+          }
+        },
+        {
+          "name": "pinned",
+          "type": "BOOLEAN",
+          "nullable": false,
+          "default": {
+            "kind": "literal",
+            "text": "FALSE"
+          },
+          "declaredAt": {
+            "path": "store/migration/postgres/LATEST.sql",
+            "line": 63
+          }
+        },
+        {
+          "name": "payload",
+          "type": "JSONB",
+          "nullable": false,
+          "default": {
+            "kind": "literal",
+            "text": "'{}'"
+          },
+          "declaredAt": {
+            "path": "store/migration/postgres/LATEST.sql",
+            "line": 64
+          }
+        },
+        {
+          "name": "space_id",
+          "type": "INTEGER",
+          "nullable": true,
+          "default": {
+            "kind": "literal",
+            "text": "NULL"
+          },
+          "declaredAt": {
+            "path": "store/migration/postgres/LATEST.sql",
+            "line": 65
+          }
+        }
+      ],
+      "primaryKey": {
+        "columns": [
+          "id"
+        ],
+        "declaredAt": {
+          "path": "store/migration/postgres/LATEST.sql",
+          "line": 55
+        }
+      },
+      "uniques": [
+        {
+          "columns": [
+            "uid"
+          ],
+          "declaredAt": {
+            "path": "store/migration/postgres/LATEST.sql",
+            "line": 56
+          }
+        }
+      ],
+      "indexes": [
+        {
+          "name": "idx_memo_creator_id",
+          "columns": [
+            "creator_id"
+          ],
+          "unique": false,
+          "declaredAt": {
+            "path": "store/migration/postgres/LATEST.sql",
+            "line": 69
+          }
+        },
+        {
+          "name": "idx_memo_space_id",
+          "columns": [
+            "space_id",
+            "row_status",
+            "created_ts",
+            "id"
+          ],
+          "unique": false,
+          "declaredAt": {
+            "path": "store/migration/postgres/LATEST.sql",
+            "line": 68
+          }
+        }
+      ],
+      "checks": [],
+      "applied": {
+        "status": "unknown",
+        "reason": "dialect postgres: only SQLite SQL is applied"
+      }
+    },
+    {
+      "schema": "store/migration/postgres",
+      "name": "memo_relation",
+      "declaredBy": [
+        "sql"
+      ],
+      "declaredAt": [
+        {
+          "path": "store/migration/postgres/LATEST.sql",
+          "line": 72
+        }
+      ],
+      "fields": [
+        {
+          "name": "memo_id",
+          "type": "INTEGER",
+          "nullable": false,
+          "declaredAt": {
+            "path": "store/migration/postgres/LATEST.sql",
+            "line": 73
+          }
+        },
+        {
+          "name": "related_memo_id",
+          "type": "INTEGER",
+          "nullable": false,
+          "declaredAt": {
+            "path": "store/migration/postgres/LATEST.sql",
+            "line": 74
+          }
+        },
+        {
+          "name": "type",
+          "type": "TEXT",
+          "nullable": false,
+          "declaredAt": {
+            "path": "store/migration/postgres/LATEST.sql",
+            "line": 75
+          }
+        }
+      ],
+      "primaryKey": null,
+      "uniques": [
+        {
+          "columns": [
+            "memo_id",
+            "related_memo_id",
+            "type"
+          ],
+          "declaredAt": {
+            "path": "store/migration/postgres/LATEST.sql",
+            "line": 76
+          }
+        }
+      ],
+      "indexes": [
+        {
+          "name": "idx_memo_relation_related_type_memo",
+          "columns": [
+            "related_memo_id",
+            "type",
+            "memo_id"
+          ],
+          "unique": false,
+          "declaredAt": {
+            "path": "store/migration/postgres/LATEST.sql",
+            "line": 79
+          }
+        }
+      ],
+      "checks": [],
+      "applied": {
+        "status": "unknown",
+        "reason": "dialect postgres: only SQLite SQL is applied"
+      }
+    },
+    {
+      "schema": "store/migration/postgres",
+      "name": "memo_share",
+      "declaredBy": [
+        "sql"
+      ],
+      "declaredAt": [
+        {
+          "path": "store/migration/postgres/LATEST.sql",
+          "line": 132
+        }
+      ],
+      "fields": [
+        {
+          "name": "id",
+          "type": "SERIAL",
+          "nullable": true,
+          "primaryKey": true,
+          "declaredAt": {
+            "path": "store/migration/postgres/LATEST.sql",
+            "line": 133
+          }
+        },
+        {
+          "name": "uid",
+          "type": "TEXT",
+          "nullable": false,
+          "unique": true,
+          "declaredAt": {
+            "path": "store/migration/postgres/LATEST.sql",
+            "line": 134
+          }
+        },
+        {
+          "name": "memo_id",
+          "type": "INTEGER",
+          "nullable": false,
+          "declaredAt": {
+            "path": "store/migration/postgres/LATEST.sql",
+            "line": 135
+          }
+        },
+        {
+          "name": "creator_id",
+          "type": "INTEGER",
+          "nullable": false,
+          "declaredAt": {
+            "path": "store/migration/postgres/LATEST.sql",
+            "line": 136
+          }
+        },
+        {
+          "name": "created_ts",
+          "type": "BIGINT",
+          "nullable": false,
+          "default": {
+            "kind": "expression",
+            "text": "EXTRACT(EPOCH FROM NOW())"
+          },
+          "declaredAt": {
+            "path": "store/migration/postgres/LATEST.sql",
+            "line": 137
+          }
+        },
+        {
+          "name": "expires_ts",
+          "type": "BIGINT",
+          "nullable": true,
+          "default": {
+            "kind": "literal",
+            "text": "NULL"
+          },
+          "declaredAt": {
+            "path": "store/migration/postgres/LATEST.sql",
+            "line": 138
+          }
+        }
+      ],
+      "primaryKey": {
+        "columns": [
+          "id"
+        ],
+        "declaredAt": {
+          "path": "store/migration/postgres/LATEST.sql",
+          "line": 133
+        }
+      },
+      "uniques": [
+        {
+          "columns": [
+            "uid"
+          ],
+          "declaredAt": {
+            "path": "store/migration/postgres/LATEST.sql",
+            "line": 134
+          }
+        }
+      ],
+      "indexes": [
+        {
+          "name": "idx_memo_share_memo_id",
+          "columns": [
+            "memo_id"
+          ],
+          "unique": false,
+          "declaredAt": {
+            "path": "store/migration/postgres/LATEST.sql",
+            "line": 142
+          }
+        }
+      ],
+      "checks": [],
+      "applied": {
+        "status": "unknown",
+        "reason": "dialect postgres: only SQLite SQL is applied"
+      }
+    },
+    {
+      "schema": "store/migration/postgres",
+      "name": "reaction",
+      "declaredBy": [
+        "sql"
+      ],
+      "declaredAt": [
+        {
+          "path": "store/migration/postgres/LATEST.sql",
+          "line": 122
+        }
+      ],
+      "fields": [
+        {
+          "name": "id",
+          "type": "SERIAL",
+          "nullable": true,
+          "primaryKey": true,
+          "declaredAt": {
+            "path": "store/migration/postgres/LATEST.sql",
+            "line": 123
+          }
+        },
+        {
+          "name": "created_ts",
+          "type": "BIGINT",
+          "nullable": false,
+          "default": {
+            "kind": "expression",
+            "text": "EXTRACT(EPOCH FROM NOW())"
+          },
+          "declaredAt": {
+            "path": "store/migration/postgres/LATEST.sql",
+            "line": 124
+          }
+        },
+        {
+          "name": "creator_id",
+          "type": "INTEGER",
+          "nullable": false,
+          "declaredAt": {
+            "path": "store/migration/postgres/LATEST.sql",
+            "line": 125
+          }
+        },
+        {
+          "name": "memo_id",
+          "type": "INTEGER",
+          "nullable": false,
+          "declaredAt": {
+            "path": "store/migration/postgres/LATEST.sql",
+            "line": 126
+          }
+        },
+        {
+          "name": "reaction_type",
+          "type": "TEXT",
+          "nullable": false,
+          "declaredAt": {
+            "path": "store/migration/postgres/LATEST.sql",
+            "line": 127
+          }
+        }
+      ],
+      "primaryKey": {
+        "columns": [
+          "id"
+        ],
+        "declaredAt": {
+          "path": "store/migration/postgres/LATEST.sql",
+          "line": 123
+        }
+      },
+      "uniques": [
+        {
+          "columns": [
+            "creator_id",
+            "memo_id",
+            "reaction_type"
+          ],
+          "declaredAt": {
+            "path": "store/migration/postgres/LATEST.sql",
+            "line": 128
+          }
+        }
+      ],
+      "indexes": [],
+      "checks": [],
+      "applied": {
+        "status": "unknown",
+        "reason": "dialect postgres: only SQLite SQL is applied"
+      }
+    },
+    {
+      "schema": "store/migration/postgres",
+      "name": "space",
+      "declaredBy": [
+        "sql"
+      ],
+      "declaredAt": [
+        {
+          "path": "store/migration/postgres/LATEST.sql",
+          "line": 34
+        }
+      ],
+      "fields": [
+        {
+          "name": "id",
+          "type": "SERIAL",
+          "nullable": true,
+          "primaryKey": true,
+          "declaredAt": {
+            "path": "store/migration/postgres/LATEST.sql",
+            "line": 35
+          }
+        },
+        {
+          "name": "uid",
+          "type": "TEXT",
+          "nullable": false,
+          "unique": true,
+          "declaredAt": {
+            "path": "store/migration/postgres/LATEST.sql",
+            "line": 36
+          }
+        },
+        {
+          "name": "title",
+          "type": "TEXT",
+          "nullable": false,
+          "declaredAt": {
+            "path": "store/migration/postgres/LATEST.sql",
+            "line": 37
+          }
+        },
+        {
+          "name": "description",
+          "type": "TEXT",
+          "nullable": false,
+          "default": {
+            "kind": "literal",
+            "text": "''"
+          },
+          "declaredAt": {
+            "path": "store/migration/postgres/LATEST.sql",
+            "line": 38
+          }
+        },
+        {
+          "name": "payload",
+          "type": "JSONB",
+          "nullable": false,
+          "default": {
+            "kind": "literal",
+            "text": "'{}'"
+          },
+          "declaredAt": {
+            "path": "store/migration/postgres/LATEST.sql",
+            "line": 39
+          }
+        }
+      ],
+      "primaryKey": {
+        "columns": [
+          "id"
+        ],
+        "declaredAt": {
+          "path": "store/migration/postgres/LATEST.sql",
+          "line": 35
+        }
+      },
+      "uniques": [
+        {
+          "columns": [
+            "uid"
+          ],
+          "declaredAt": {
+            "path": "store/migration/postgres/LATEST.sql",
+            "line": 36
+          }
+        }
+      ],
+      "indexes": [],
+      "checks": [],
+      "applied": {
+        "status": "unknown",
+        "reason": "dialect postgres: only SQLite SQL is applied"
+      }
+    },
+    {
+      "schema": "store/migration/postgres",
+      "name": "space_member",
+      "declaredBy": [
+        "sql"
+      ],
+      "declaredAt": [
+        {
+          "path": "store/migration/postgres/LATEST.sql",
+          "line": 43
+        }
+      ],
+      "fields": [
+        {
+          "name": "space_id",
+          "type": "INTEGER",
+          "nullable": false,
+          "primaryKey": true,
+          "declaredAt": {
+            "path": "store/migration/postgres/LATEST.sql",
+            "line": 44
+          }
+        },
+        {
+          "name": "user_id",
+          "type": "INTEGER",
+          "nullable": false,
+          "primaryKey": true,
+          "declaredAt": {
+            "path": "store/migration/postgres/LATEST.sql",
+            "line": 45
+          }
+        },
+        {
+          "name": "status",
+          "type": "TEXT",
+          "nullable": false,
+          "declaredAt": {
+            "path": "store/migration/postgres/LATEST.sql",
+            "line": 46
+          }
+        },
+        {
+          "name": "role",
+          "type": "TEXT",
+          "nullable": false,
+          "declaredAt": {
+            "path": "store/migration/postgres/LATEST.sql",
+            "line": 47
+          }
+        }
+      ],
+      "primaryKey": {
+        "columns": [
+          "space_id",
+          "user_id"
+        ],
+        "declaredAt": {
+          "path": "store/migration/postgres/LATEST.sql",
+          "line": 48
+        }
+      },
+      "uniques": [],
+      "indexes": [
+        {
+          "name": "idx_space_member_user_id",
+          "columns": [
+            "user_id",
+            "space_id"
+          ],
+          "unique": false,
+          "declaredAt": {
+            "path": "store/migration/postgres/LATEST.sql",
+            "line": 51
+          }
+        }
+      ],
+      "checks": [
+        {
+          "text": "role IN ('ADMIN', 'USER')",
+          "column": "role",
+          "declaredAt": {
+            "path": "store/migration/postgres/LATEST.sql",
+            "line": 47
+          }
+        }
+      ],
+      "applied": {
+        "status": "unknown",
+        "reason": "dialect postgres: only SQLite SQL is applied"
+      }
+    },
+    {
+      "schema": "store/migration/postgres",
+      "name": "system_setting",
+      "declaredBy": [
+        "sql"
+      ],
+      "declaredAt": [
+        {
+          "path": "store/migration/postgres/LATEST.sql",
+          "line": 2
+        }
+      ],
+      "fields": [
+        {
+          "name": "name",
+          "type": "TEXT",
+          "nullable": false,
+          "primaryKey": true,
+          "declaredAt": {
+            "path": "store/migration/postgres/LATEST.sql",
+            "line": 3
+          }
+        },
+        {
+          "name": "value",
+          "type": "TEXT",
+          "nullable": false,
+          "declaredAt": {
+            "path": "store/migration/postgres/LATEST.sql",
+            "line": 4
+          }
+        },
+        {
+          "name": "description",
+          "type": "TEXT",
+          "nullable": false,
+          "declaredAt": {
+            "path": "store/migration/postgres/LATEST.sql",
+            "line": 5
+          }
+        }
+      ],
+      "primaryKey": {
+        "columns": [
+          "name"
+        ],
+        "declaredAt": {
+          "path": "store/migration/postgres/LATEST.sql",
+          "line": 3
+        }
+      },
+      "uniques": [],
+      "indexes": [],
+      "checks": [],
+      "applied": {
+        "status": "unknown",
+        "reason": "dialect postgres: only SQLite SQL is applied"
+      }
+    },
+    {
+      "schema": "store/migration/postgres",
+      "name": "user",
+      "declaredBy": [
+        "sql"
+      ],
+      "declaredAt": [
+        {
+          "path": "store/migration/postgres/LATEST.sql",
+          "line": 9
+        }
+      ],
+      "fields": [
+        {
+          "name": "id",
+          "type": "SERIAL",
+          "nullable": true,
+          "primaryKey": true,
+          "declaredAt": {
+            "path": "store/migration/postgres/LATEST.sql",
+            "line": 10
+          }
+        },
+        {
+          "name": "created_ts",
+          "type": "BIGINT",
+          "nullable": false,
+          "default": {
+            "kind": "expression",
+            "text": "EXTRACT(EPOCH FROM NOW())"
+          },
+          "declaredAt": {
+            "path": "store/migration/postgres/LATEST.sql",
+            "line": 11
+          }
+        },
+        {
+          "name": "updated_ts",
+          "type": "BIGINT",
+          "nullable": false,
+          "default": {
+            "kind": "expression",
+            "text": "EXTRACT(EPOCH FROM NOW())"
+          },
+          "declaredAt": {
+            "path": "store/migration/postgres/LATEST.sql",
+            "line": 12
+          }
+        },
+        {
+          "name": "row_status",
+          "type": "TEXT",
+          "nullable": false,
+          "default": {
+            "kind": "literal",
+            "text": "'NORMAL'"
+          },
+          "declaredAt": {
+            "path": "store/migration/postgres/LATEST.sql",
+            "line": 13
+          }
+        },
+        {
+          "name": "username",
+          "type": "TEXT",
+          "nullable": false,
+          "unique": true,
+          "declaredAt": {
+            "path": "store/migration/postgres/LATEST.sql",
+            "line": 14
+          }
+        },
+        {
+          "name": "role",
+          "type": "TEXT",
+          "nullable": false,
+          "default": {
+            "kind": "literal",
+            "text": "'USER'"
+          },
+          "declaredAt": {
+            "path": "store/migration/postgres/LATEST.sql",
+            "line": 15
+          }
+        },
+        {
+          "name": "email",
+          "type": "TEXT",
+          "nullable": true,
+          "default": {
+            "kind": "literal",
+            "text": "NULL"
+          },
+          "declaredAt": {
+            "path": "store/migration/postgres/LATEST.sql",
+            "line": 16
+          }
+        },
+        {
+          "name": "nickname",
+          "type": "TEXT",
+          "nullable": false,
+          "default": {
+            "kind": "literal",
+            "text": "''"
+          },
+          "declaredAt": {
+            "path": "store/migration/postgres/LATEST.sql",
+            "line": 17
+          }
+        },
+        {
+          "name": "password_hash",
+          "type": "TEXT",
+          "nullable": false,
+          "declaredAt": {
+            "path": "store/migration/postgres/LATEST.sql",
+            "line": 18
+          }
+        },
+        {
+          "name": "avatar_url",
+          "type": "TEXT",
+          "nullable": false,
+          "declaredAt": {
+            "path": "store/migration/postgres/LATEST.sql",
+            "line": 19
+          }
+        },
+        {
+          "name": "description",
+          "type": "TEXT",
+          "nullable": false,
+          "default": {
+            "kind": "literal",
+            "text": "''"
+          },
+          "declaredAt": {
+            "path": "store/migration/postgres/LATEST.sql",
+            "line": 20
+          }
+        }
+      ],
+      "primaryKey": {
+        "columns": [
+          "id"
+        ],
+        "declaredAt": {
+          "path": "store/migration/postgres/LATEST.sql",
+          "line": 10
+        }
+      },
+      "uniques": [
+        {
+          "columns": [
+            "username"
+          ],
+          "declaredAt": {
+            "path": "store/migration/postgres/LATEST.sql",
+            "line": 14
+          }
+        }
+      ],
+      "indexes": [
+        {
+          "name": "idx_user_email",
+          "columns": [
+            "email"
+          ],
+          "unique": true,
+          "declaredAt": {
+            "path": "store/migration/postgres/LATEST.sql",
+            "line": 23
+          }
+        }
+      ],
+      "checks": [],
+      "applied": {
+        "status": "unknown",
+        "reason": "dialect postgres: only SQLite SQL is applied"
+      }
+    },
+    {
+      "schema": "store/migration/postgres",
+      "name": "user_identity",
+      "declaredBy": [
+        "sql"
+      ],
+      "declaredAt": [
+        {
+          "path": "store/migration/postgres/LATEST.sql",
+          "line": 145
+        }
+      ],
+      "fields": [
+        {
+          "name": "id",
+          "type": "SERIAL",
+          "nullable": true,
+          "primaryKey": true,
+          "declaredAt": {
+            "path": "store/migration/postgres/LATEST.sql",
+            "line": 146
+          }
+        },
+        {
+          "name": "user_id",
+          "type": "INTEGER",
+          "nullable": false,
+          "declaredAt": {
+            "path": "store/migration/postgres/LATEST.sql",
+            "line": 147
+          }
+        },
+        {
+          "name": "provider",
+          "type": "TEXT",
+          "nullable": false,
+          "declaredAt": {
+            "path": "store/migration/postgres/LATEST.sql",
+            "line": 148
+          }
+        },
+        {
+          "name": "extern_uid",
+          "type": "TEXT",
+          "nullable": false,
+          "declaredAt": {
+            "path": "store/migration/postgres/LATEST.sql",
+            "line": 149
+          }
+        },
+        {
+          "name": "created_ts",
+          "type": "BIGINT",
+          "nullable": false,
+          "default": {
+            "kind": "expression",
+            "text": "EXTRACT(EPOCH FROM NOW())"
+          },
+          "declaredAt": {
+            "path": "store/migration/postgres/LATEST.sql",
+            "line": 150
+          }
+        },
+        {
+          "name": "updated_ts",
+          "type": "BIGINT",
+          "nullable": false,
+          "default": {
+            "kind": "expression",
+            "text": "EXTRACT(EPOCH FROM NOW())"
+          },
+          "declaredAt": {
+            "path": "store/migration/postgres/LATEST.sql",
+            "line": 151
+          }
+        }
+      ],
+      "primaryKey": {
+        "columns": [
+          "id"
+        ],
+        "declaredAt": {
+          "path": "store/migration/postgres/LATEST.sql",
+          "line": 146
+        }
+      },
+      "uniques": [
+        {
+          "columns": [
+            "provider",
+            "extern_uid"
+          ],
+          "declaredAt": {
+            "path": "store/migration/postgres/LATEST.sql",
+            "line": 152
+          }
+        },
+        {
+          "columns": [
+            "user_id",
+            "provider"
+          ],
+          "declaredAt": {
+            "path": "store/migration/postgres/LATEST.sql",
+            "line": 153
+          }
+        }
+      ],
+      "indexes": [
+        {
+          "name": "idx_user_identity_user_id",
+          "columns": [
+            "user_id"
+          ],
+          "unique": false,
+          "declaredAt": {
+            "path": "store/migration/postgres/LATEST.sql",
+            "line": 156
+          }
+        }
+      ],
+      "checks": [],
+      "applied": {
+        "status": "unknown",
+        "reason": "dialect postgres: only SQLite SQL is applied"
+      }
+    },
+    {
+      "schema": "store/migration/postgres",
+      "name": "user_setting",
+      "declaredBy": [
+        "sql"
+      ],
+      "declaredAt": [
+        {
+          "path": "store/migration/postgres/LATEST.sql",
+          "line": 26
+        }
+      ],
+      "fields": [
+        {
+          "name": "user_id",
+          "type": "INTEGER",
+          "nullable": false,
+          "declaredAt": {
+            "path": "store/migration/postgres/LATEST.sql",
+            "line": 27
+          }
+        },
+        {
+          "name": "key",
+          "type": "TEXT",
+          "nullable": false,
+          "declaredAt": {
+            "path": "store/migration/postgres/LATEST.sql",
+            "line": 28
+          }
+        },
+        {
+          "name": "value",
+          "type": "TEXT",
+          "nullable": false,
+          "declaredAt": {
+            "path": "store/migration/postgres/LATEST.sql",
+            "line": 29
+          }
+        }
+      ],
+      "primaryKey": null,
+      "uniques": [
+        {
+          "columns": [
+            "user_id",
+            "key"
+          ],
+          "declaredAt": {
+            "path": "store/migration/postgres/LATEST.sql",
+            "line": 30
+          }
+        }
+      ],
+      "indexes": [],
+      "checks": [],
+      "applied": {
+        "status": "unknown",
+        "reason": "dialect postgres: only SQLite SQL is applied"
+      }
+    },
+    {
+      "schema": "store/migration/sqlite",
+      "name": "attachment",
+      "declaredBy": [
+        "sql"
+      ],
+      "declaredAt": [
+        {
+          "path": "store/migration/sqlite/LATEST.sql",
+          "line": 84
+        }
+      ],
+      "fields": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "nullable": true,
+          "autoIncrement": true,
+          "primaryKey": true,
+          "declaredAt": {
+            "path": "store/migration/sqlite/LATEST.sql",
+            "line": 85
+          }
+        },
+        {
+          "name": "uid",
+          "type": "TEXT",
+          "nullable": false,
+          "unique": true,
+          "declaredAt": {
+            "path": "store/migration/sqlite/LATEST.sql",
+            "line": 86
+          }
+        },
+        {
+          "name": "creator_id",
+          "type": "INTEGER",
+          "nullable": false,
+          "declaredAt": {
+            "path": "store/migration/sqlite/LATEST.sql",
+            "line": 87
+          }
+        },
+        {
+          "name": "created_ts",
+          "type": "BIGINT",
+          "nullable": false,
+          "default": {
+            "kind": "expression",
+            "text": "(strftime('%s', 'now'))"
+          },
+          "declaredAt": {
+            "path": "store/migration/sqlite/LATEST.sql",
+            "line": 88
+          }
+        },
+        {
+          "name": "updated_ts",
+          "type": "BIGINT",
+          "nullable": false,
+          "default": {
+            "kind": "expression",
+            "text": "(strftime('%s', 'now'))"
+          },
+          "declaredAt": {
+            "path": "store/migration/sqlite/LATEST.sql",
+            "line": 89
+          }
+        },
+        {
+          "name": "filename",
+          "type": "TEXT",
+          "nullable": false,
+          "default": {
+            "kind": "literal",
+            "text": "''"
+          },
+          "declaredAt": {
+            "path": "store/migration/sqlite/LATEST.sql",
+            "line": 90
+          }
+        },
+        {
+          "name": "blob",
+          "type": "BLOB",
+          "nullable": true,
+          "default": {
+            "kind": "literal",
+            "text": "NULL"
+          },
+          "declaredAt": {
+            "path": "store/migration/sqlite/LATEST.sql",
+            "line": 91
+          }
+        },
+        {
+          "name": "type",
+          "type": "TEXT",
+          "nullable": false,
+          "default": {
+            "kind": "literal",
+            "text": "''"
+          },
+          "declaredAt": {
+            "path": "store/migration/sqlite/LATEST.sql",
+            "line": 92
+          }
+        },
+        {
+          "name": "size",
+          "type": "INTEGER",
+          "nullable": false,
+          "default": {
+            "kind": "literal",
+            "text": "0"
+          },
+          "declaredAt": {
+            "path": "store/migration/sqlite/LATEST.sql",
+            "line": 93
+          }
+        },
+        {
+          "name": "memo_id",
+          "type": "INTEGER",
+          "nullable": true,
+          "declaredAt": {
+            "path": "store/migration/sqlite/LATEST.sql",
+            "line": 94
+          }
+        },
+        {
+          "name": "storage_type",
+          "type": "TEXT",
+          "nullable": false,
+          "default": {
+            "kind": "literal",
+            "text": "''"
+          },
+          "declaredAt": {
+            "path": "store/migration/sqlite/LATEST.sql",
+            "line": 95
+          }
+        },
+        {
+          "name": "reference",
+          "type": "TEXT",
+          "nullable": false,
+          "default": {
+            "kind": "literal",
+            "text": "''"
+          },
+          "declaredAt": {
+            "path": "store/migration/sqlite/LATEST.sql",
+            "line": 96
+          }
+        },
+        {
+          "name": "payload",
+          "type": "TEXT",
+          "nullable": false,
+          "default": {
+            "kind": "literal",
+            "text": "'{}'"
+          },
+          "declaredAt": {
+            "path": "store/migration/sqlite/LATEST.sql",
+            "line": 97
+          }
+        }
+      ],
+      "primaryKey": {
+        "columns": [
+          "id"
+        ],
+        "declaredAt": {
+          "path": "store/migration/sqlite/LATEST.sql",
+          "line": 85
+        }
+      },
+      "uniques": [
+        {
+          "columns": [
+            "uid"
+          ],
+          "declaredAt": {
+            "path": "store/migration/sqlite/LATEST.sql",
+            "line": 86
+          }
+        }
+      ],
+      "indexes": [
+        {
+          "name": "idx_attachment_creator_id",
+          "columns": [
+            "creator_id"
+          ],
+          "unique": false,
+          "declaredAt": {
+            "path": "store/migration/sqlite/LATEST.sql",
+            "line": 100
+          }
+        }
+      ],
+      "checks": [],
+      "applied": {
+        "status": "matches",
+        "against": "store/migration/sqlite"
+      }
+    },
+    {
+      "schema": "store/migration/sqlite",
+      "name": "idp",
+      "declaredBy": [
+        "sql"
+      ],
+      "declaredAt": [
+        {
+          "path": "store/migration/sqlite/LATEST.sql",
+          "line": 103
+        }
+      ],
+      "fields": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "nullable": true,
+          "autoIncrement": true,
+          "primaryKey": true,
+          "declaredAt": {
+            "path": "store/migration/sqlite/LATEST.sql",
+            "line": 104
+          }
+        },
+        {
+          "name": "uid",
+          "type": "TEXT",
+          "nullable": false,
+          "unique": true,
+          "declaredAt": {
+            "path": "store/migration/sqlite/LATEST.sql",
+            "line": 105
+          }
+        },
+        {
+          "name": "name",
+          "type": "TEXT",
+          "nullable": false,
+          "declaredAt": {
+            "path": "store/migration/sqlite/LATEST.sql",
+            "line": 106
+          }
+        },
+        {
+          "name": "type",
+          "type": "TEXT",
+          "nullable": false,
+          "declaredAt": {
+            "path": "store/migration/sqlite/LATEST.sql",
+            "line": 107
+          }
+        },
+        {
+          "name": "identifier_filter",
+          "type": "TEXT",
+          "nullable": false,
+          "default": {
+            "kind": "literal",
+            "text": "''"
+          },
+          "declaredAt": {
+            "path": "store/migration/sqlite/LATEST.sql",
+            "line": 108
+          }
+        },
+        {
+          "name": "config",
+          "type": "TEXT",
+          "nullable": false,
+          "default": {
+            "kind": "literal",
+            "text": "'{}'"
+          },
+          "declaredAt": {
+            "path": "store/migration/sqlite/LATEST.sql",
+            "line": 109
+          }
+        }
+      ],
+      "primaryKey": {
+        "columns": [
+          "id"
+        ],
+        "declaredAt": {
+          "path": "store/migration/sqlite/LATEST.sql",
+          "line": 104
+        }
+      },
+      "uniques": [
+        {
+          "columns": [
+            "uid"
+          ],
+          "declaredAt": {
+            "path": "store/migration/sqlite/LATEST.sql",
+            "line": 105
+          }
+        }
+      ],
+      "indexes": [],
+      "checks": [],
+      "applied": {
+        "status": "matches",
+        "against": "store/migration/sqlite"
+      }
+    },
+    {
+      "schema": "store/migration/sqlite",
+      "name": "inbox",
+      "declaredBy": [
+        "sql"
+      ],
+      "declaredAt": [
+        {
+          "path": "store/migration/sqlite/LATEST.sql",
+          "line": 113
+        }
+      ],
+      "fields": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "nullable": true,
+          "autoIncrement": true,
+          "primaryKey": true,
+          "declaredAt": {
+            "path": "store/migration/sqlite/LATEST.sql",
+            "line": 114
+          }
+        },
+        {
+          "name": "created_ts",
+          "type": "BIGINT",
+          "nullable": false,
+          "default": {
+            "kind": "expression",
+            "text": "(strftime('%s', 'now'))"
+          },
+          "declaredAt": {
+            "path": "store/migration/sqlite/LATEST.sql",
+            "line": 115
+          }
+        },
+        {
+          "name": "sender_id",
+          "type": "INTEGER",
+          "nullable": false,
+          "declaredAt": {
+            "path": "store/migration/sqlite/LATEST.sql",
+            "line": 116
+          }
+        },
+        {
+          "name": "receiver_id",
+          "type": "INTEGER",
+          "nullable": false,
+          "declaredAt": {
+            "path": "store/migration/sqlite/LATEST.sql",
+            "line": 117
+          }
+        },
+        {
+          "name": "status",
+          "type": "TEXT",
+          "nullable": false,
+          "declaredAt": {
+            "path": "store/migration/sqlite/LATEST.sql",
+            "line": 118
+          }
+        },
+        {
+          "name": "message",
+          "type": "TEXT",
+          "nullable": false,
+          "default": {
+            "kind": "literal",
+            "text": "'{}'"
+          },
+          "declaredAt": {
+            "path": "store/migration/sqlite/LATEST.sql",
+            "line": 119
+          }
+        }
+      ],
+      "primaryKey": {
+        "columns": [
+          "id"
+        ],
+        "declaredAt": {
+          "path": "store/migration/sqlite/LATEST.sql",
+          "line": 114
+        }
+      },
+      "uniques": [],
+      "indexes": [],
+      "checks": [],
+      "applied": {
+        "status": "matches",
+        "against": "store/migration/sqlite"
+      }
+    },
+    {
+      "schema": "store/migration/sqlite",
+      "name": "memo",
+      "declaredBy": [
+        "sql"
+      ],
+      "declaredAt": [
+        {
+          "path": "store/migration/sqlite/LATEST.sql",
+          "line": 55
+        }
+      ],
+      "fields": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "nullable": true,
+          "autoIncrement": true,
+          "primaryKey": true,
+          "declaredAt": {
+            "path": "store/migration/sqlite/LATEST.sql",
+            "line": 56
+          }
+        },
+        {
+          "name": "uid",
+          "type": "TEXT",
+          "nullable": false,
+          "unique": true,
+          "declaredAt": {
+            "path": "store/migration/sqlite/LATEST.sql",
+            "line": 57
+          }
+        },
+        {
+          "name": "creator_id",
+          "type": "INTEGER",
+          "nullable": false,
+          "declaredAt": {
+            "path": "store/migration/sqlite/LATEST.sql",
+            "line": 58
+          }
+        },
+        {
+          "name": "created_ts",
+          "type": "BIGINT",
+          "nullable": false,
+          "default": {
+            "kind": "expression",
+            "text": "(strftime('%s', 'now'))"
+          },
+          "declaredAt": {
+            "path": "store/migration/sqlite/LATEST.sql",
+            "line": 59
+          }
+        },
+        {
+          "name": "updated_ts",
+          "type": "BIGINT",
+          "nullable": false,
+          "default": {
+            "kind": "expression",
+            "text": "(strftime('%s', 'now'))"
+          },
+          "declaredAt": {
+            "path": "store/migration/sqlite/LATEST.sql",
+            "line": 60
+          }
+        },
+        {
+          "name": "row_status",
+          "type": "TEXT",
+          "nullable": false,
+          "default": {
+            "kind": "literal",
+            "text": "'NORMAL'"
+          },
+          "declaredAt": {
+            "path": "store/migration/sqlite/LATEST.sql",
+            "line": 61
+          }
+        },
+        {
+          "name": "content",
+          "type": "TEXT",
+          "nullable": false,
+          "default": {
+            "kind": "literal",
+            "text": "''"
+          },
+          "declaredAt": {
+            "path": "store/migration/sqlite/LATEST.sql",
+            "line": 62
+          }
+        },
+        {
+          "name": "visibility",
+          "type": "TEXT",
+          "nullable": false,
+          "default": {
+            "kind": "literal",
+            "text": "'PRIVATE'"
+          },
+          "declaredAt": {
+            "path": "store/migration/sqlite/LATEST.sql",
+            "line": 63
+          }
+        },
+        {
+          "name": "pinned",
+          "type": "INTEGER",
+          "nullable": false,
+          "default": {
+            "kind": "literal",
+            "text": "0"
+          },
+          "declaredAt": {
+            "path": "store/migration/sqlite/LATEST.sql",
+            "line": 64
+          }
+        },
+        {
+          "name": "payload",
+          "type": "TEXT",
+          "nullable": false,
+          "default": {
+            "kind": "literal",
+            "text": "'{}'"
+          },
+          "declaredAt": {
+            "path": "store/migration/sqlite/LATEST.sql",
+            "line": 65
+          }
+        },
+        {
+          "name": "space_id",
+          "type": "INTEGER",
+          "nullable": true,
+          "default": {
+            "kind": "literal",
+            "text": "NULL"
+          },
+          "declaredAt": {
+            "path": "store/migration/sqlite/LATEST.sql",
+            "line": 66
+          }
+        }
+      ],
+      "primaryKey": {
+        "columns": [
+          "id"
+        ],
+        "declaredAt": {
+          "path": "store/migration/sqlite/LATEST.sql",
+          "line": 56
+        }
+      },
+      "uniques": [
+        {
+          "columns": [
+            "uid"
+          ],
+          "declaredAt": {
+            "path": "store/migration/sqlite/LATEST.sql",
+            "line": 57
+          }
+        }
+      ],
+      "indexes": [
+        {
+          "name": "idx_memo_creator_id",
+          "columns": [
+            "creator_id"
+          ],
+          "unique": false,
+          "declaredAt": {
+            "path": "store/migration/sqlite/LATEST.sql",
+            "line": 69
+          }
+        },
+        {
+          "name": "idx_memo_space_id",
+          "columns": [
+            "space_id",
+            "row_status",
+            "created_ts",
+            "id"
+          ],
+          "unique": false,
+          "declaredAt": {
+            "path": "store/migration/sqlite/LATEST.sql",
+            "line": 70
+          }
+        }
+      ],
+      "checks": [
+        {
+          "text": "row_status IN ('NORMAL', 'ARCHIVED')",
+          "column": "row_status",
+          "declaredAt": {
+            "path": "store/migration/sqlite/LATEST.sql",
+            "line": 61
+          }
+        },
+        {
+          "text": "visibility IN ('PUBLIC', 'PROTECTED', 'PRIVATE', 'SPACE')",
+          "column": "visibility",
+          "declaredAt": {
+            "path": "store/migration/sqlite/LATEST.sql",
+            "line": 63
+          }
+        },
+        {
+          "text": "pinned IN (0, 1)",
+          "column": "pinned",
+          "declaredAt": {
+            "path": "store/migration/sqlite/LATEST.sql",
+            "line": 64
+          }
+        }
+      ],
+      "applied": {
+        "status": "matches",
+        "against": "store/migration/sqlite"
+      }
+    },
+    {
+      "schema": "store/migration/sqlite",
+      "name": "memo_relation",
+      "declaredBy": [
+        "sql"
+      ],
+      "declaredAt": [
+        {
+          "path": "store/migration/sqlite/LATEST.sql",
+          "line": 73
+        }
+      ],
+      "fields": [
+        {
+          "name": "memo_id",
+          "type": "INTEGER",
+          "nullable": false,
+          "declaredAt": {
+            "path": "store/migration/sqlite/LATEST.sql",
+            "line": 74
+          }
+        },
+        {
+          "name": "related_memo_id",
+          "type": "INTEGER",
+          "nullable": false,
+          "declaredAt": {
+            "path": "store/migration/sqlite/LATEST.sql",
+            "line": 75
+          }
+        },
+        {
+          "name": "type",
+          "type": "TEXT",
+          "nullable": false,
+          "declaredAt": {
+            "path": "store/migration/sqlite/LATEST.sql",
+            "line": 76
+          }
+        }
+      ],
+      "primaryKey": null,
+      "uniques": [
+        {
+          "columns": [
+            "memo_id",
+            "related_memo_id",
+            "type"
+          ],
+          "declaredAt": {
+            "path": "store/migration/sqlite/LATEST.sql",
+            "line": 77
+          }
+        }
+      ],
+      "indexes": [
+        {
+          "name": "idx_memo_relation_related_type_memo",
+          "columns": [
+            "related_memo_id",
+            "type",
+            "memo_id"
+          ],
+          "unique": false,
+          "declaredAt": {
+            "path": "store/migration/sqlite/LATEST.sql",
+            "line": 80
+          }
+        }
+      ],
+      "checks": [],
+      "applied": {
+        "status": "matches",
+        "against": "store/migration/sqlite"
+      }
+    },
+    {
+      "schema": "store/migration/sqlite",
+      "name": "memo_share",
+      "declaredBy": [
+        "sql"
+      ],
+      "declaredAt": [
+        {
+          "path": "store/migration/sqlite/LATEST.sql",
+          "line": 133
+        }
+      ],
+      "fields": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "nullable": true,
+          "autoIncrement": true,
+          "primaryKey": true,
+          "declaredAt": {
+            "path": "store/migration/sqlite/LATEST.sql",
+            "line": 134
+          }
+        },
+        {
+          "name": "uid",
+          "type": "TEXT",
+          "nullable": false,
+          "unique": true,
+          "declaredAt": {
+            "path": "store/migration/sqlite/LATEST.sql",
+            "line": 135
+          }
+        },
+        {
+          "name": "memo_id",
+          "type": "INTEGER",
+          "nullable": false,
+          "declaredAt": {
+            "path": "store/migration/sqlite/LATEST.sql",
+            "line": 136
+          }
+        },
+        {
+          "name": "creator_id",
+          "type": "INTEGER",
+          "nullable": false,
+          "declaredAt": {
+            "path": "store/migration/sqlite/LATEST.sql",
+            "line": 137
+          }
+        },
+        {
+          "name": "created_ts",
+          "type": "BIGINT",
+          "nullable": false,
+          "default": {
+            "kind": "expression",
+            "text": "(strftime('%s', 'now'))"
+          },
+          "declaredAt": {
+            "path": "store/migration/sqlite/LATEST.sql",
+            "line": 138
+          }
+        },
+        {
+          "name": "expires_ts",
+          "type": "BIGINT",
+          "nullable": true,
+          "default": {
+            "kind": "literal",
+            "text": "NULL"
+          },
+          "declaredAt": {
+            "path": "store/migration/sqlite/LATEST.sql",
+            "line": 139
+          }
+        }
+      ],
+      "primaryKey": {
+        "columns": [
+          "id"
+        ],
+        "declaredAt": {
+          "path": "store/migration/sqlite/LATEST.sql",
+          "line": 134
+        }
+      },
+      "uniques": [
+        {
+          "columns": [
+            "uid"
+          ],
+          "declaredAt": {
+            "path": "store/migration/sqlite/LATEST.sql",
+            "line": 135
+          }
+        }
+      ],
+      "indexes": [
+        {
+          "name": "idx_memo_share_memo_id",
+          "columns": [
+            "memo_id"
+          ],
+          "unique": false,
+          "declaredAt": {
+            "path": "store/migration/sqlite/LATEST.sql",
+            "line": 143
+          }
+        }
+      ],
+      "checks": [],
+      "applied": {
+        "status": "matches",
+        "against": "store/migration/sqlite"
+      }
+    },
+    {
+      "schema": "store/migration/sqlite",
+      "name": "reaction",
+      "declaredBy": [
+        "sql"
+      ],
+      "declaredAt": [
+        {
+          "path": "store/migration/sqlite/LATEST.sql",
+          "line": 123
+        }
+      ],
+      "fields": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "nullable": true,
+          "autoIncrement": true,
+          "primaryKey": true,
+          "declaredAt": {
+            "path": "store/migration/sqlite/LATEST.sql",
+            "line": 124
+          }
+        },
+        {
+          "name": "created_ts",
+          "type": "BIGINT",
+          "nullable": false,
+          "default": {
+            "kind": "expression",
+            "text": "(strftime('%s', 'now'))"
+          },
+          "declaredAt": {
+            "path": "store/migration/sqlite/LATEST.sql",
+            "line": 125
+          }
+        },
+        {
+          "name": "creator_id",
+          "type": "INTEGER",
+          "nullable": false,
+          "declaredAt": {
+            "path": "store/migration/sqlite/LATEST.sql",
+            "line": 126
+          }
+        },
+        {
+          "name": "memo_id",
+          "type": "INTEGER",
+          "nullable": false,
+          "declaredAt": {
+            "path": "store/migration/sqlite/LATEST.sql",
+            "line": 127
+          }
+        },
+        {
+          "name": "reaction_type",
+          "type": "TEXT",
+          "nullable": false,
+          "declaredAt": {
+            "path": "store/migration/sqlite/LATEST.sql",
+            "line": 128
+          }
+        }
+      ],
+      "primaryKey": {
+        "columns": [
+          "id"
+        ],
+        "declaredAt": {
+          "path": "store/migration/sqlite/LATEST.sql",
+          "line": 124
+        }
+      },
+      "uniques": [
+        {
+          "columns": [
+            "creator_id",
+            "memo_id",
+            "reaction_type"
+          ],
+          "declaredAt": {
+            "path": "store/migration/sqlite/LATEST.sql",
+            "line": 129
+          }
+        }
+      ],
+      "indexes": [],
+      "checks": [],
+      "applied": {
+        "status": "matches",
+        "against": "store/migration/sqlite"
+      }
+    },
+    {
+      "schema": "store/migration/sqlite",
+      "name": "space",
+      "declaredBy": [
+        "sql"
+      ],
+      "declaredAt": [
+        {
+          "path": "store/migration/sqlite/LATEST.sql",
+          "line": 35
+        }
+      ],
+      "fields": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "nullable": true,
+          "autoIncrement": true,
+          "primaryKey": true,
+          "declaredAt": {
+            "path": "store/migration/sqlite/LATEST.sql",
+            "line": 36
+          }
+        },
+        {
+          "name": "uid",
+          "type": "TEXT",
+          "nullable": false,
+          "unique": true,
+          "declaredAt": {
+            "path": "store/migration/sqlite/LATEST.sql",
+            "line": 37
+          }
+        },
+        {
+          "name": "title",
+          "type": "TEXT",
+          "nullable": false,
+          "declaredAt": {
+            "path": "store/migration/sqlite/LATEST.sql",
+            "line": 38
+          }
+        },
+        {
+          "name": "description",
+          "type": "TEXT",
+          "nullable": false,
+          "default": {
+            "kind": "literal",
+            "text": "''"
+          },
+          "declaredAt": {
+            "path": "store/migration/sqlite/LATEST.sql",
+            "line": 39
+          }
+        },
+        {
+          "name": "payload",
+          "type": "TEXT",
+          "nullable": false,
+          "default": {
+            "kind": "literal",
+            "text": "'{}'"
+          },
+          "declaredAt": {
+            "path": "store/migration/sqlite/LATEST.sql",
+            "line": 40
+          }
+        }
+      ],
+      "primaryKey": {
+        "columns": [
+          "id"
+        ],
+        "declaredAt": {
+          "path": "store/migration/sqlite/LATEST.sql",
+          "line": 36
+        }
+      },
+      "uniques": [
+        {
+          "columns": [
+            "uid"
+          ],
+          "declaredAt": {
+            "path": "store/migration/sqlite/LATEST.sql",
+            "line": 37
+          }
+        }
+      ],
+      "indexes": [],
+      "checks": [],
+      "applied": {
+        "status": "matches",
+        "against": "store/migration/sqlite"
+      }
+    },
+    {
+      "schema": "store/migration/sqlite",
+      "name": "space_member",
+      "declaredBy": [
+        "sql"
+      ],
+      "declaredAt": [
+        {
+          "path": "store/migration/sqlite/LATEST.sql",
+          "line": 44
+        }
+      ],
+      "fields": [
+        {
+          "name": "space_id",
+          "type": "INTEGER",
+          "nullable": false,
+          "primaryKey": true,
+          "declaredAt": {
+            "path": "store/migration/sqlite/LATEST.sql",
+            "line": 45
+          }
+        },
+        {
+          "name": "user_id",
+          "type": "INTEGER",
+          "nullable": false,
+          "primaryKey": true,
+          "declaredAt": {
+            "path": "store/migration/sqlite/LATEST.sql",
+            "line": 46
+          }
+        },
+        {
+          "name": "status",
+          "type": "TEXT",
+          "nullable": false,
+          "declaredAt": {
+            "path": "store/migration/sqlite/LATEST.sql",
+            "line": 47
+          }
+        },
+        {
+          "name": "role",
+          "type": "TEXT",
+          "nullable": false,
+          "declaredAt": {
+            "path": "store/migration/sqlite/LATEST.sql",
+            "line": 48
+          }
+        }
+      ],
+      "primaryKey": {
+        "columns": [
+          "space_id",
+          "user_id"
+        ],
+        "declaredAt": {
+          "path": "store/migration/sqlite/LATEST.sql",
+          "line": 49
+        }
+      },
+      "uniques": [],
+      "indexes": [
+        {
+          "name": "idx_space_member_user_id",
+          "columns": [
+            "user_id",
+            "space_id"
+          ],
+          "unique": false,
+          "declaredAt": {
+            "path": "store/migration/sqlite/LATEST.sql",
+            "line": 52
+          }
+        }
+      ],
+      "checks": [
+        {
+          "text": "role IN ('ADMIN', 'USER')",
+          "column": "role",
+          "declaredAt": {
+            "path": "store/migration/sqlite/LATEST.sql",
+            "line": 48
+          }
+        }
+      ],
+      "applied": {
+        "status": "matches",
+        "against": "store/migration/sqlite"
+      }
+    },
+    {
+      "schema": "store/migration/sqlite",
+      "name": "system_setting",
+      "declaredBy": [
+        "sql"
+      ],
+      "declaredAt": [
+        {
+          "path": "store/migration/sqlite/LATEST.sql",
+          "line": 2
+        }
+      ],
+      "fields": [
+        {
+          "name": "name",
+          "type": "TEXT",
+          "nullable": false,
+          "unique": true,
+          "declaredAt": {
+            "path": "store/migration/sqlite/LATEST.sql",
+            "line": 3
+          }
+        },
+        {
+          "name": "value",
+          "type": "TEXT",
+          "nullable": false,
+          "declaredAt": {
+            "path": "store/migration/sqlite/LATEST.sql",
+            "line": 4
+          }
+        },
+        {
+          "name": "description",
+          "type": "TEXT",
+          "nullable": false,
+          "default": {
+            "kind": "literal",
+            "text": "''"
+          },
+          "declaredAt": {
+            "path": "store/migration/sqlite/LATEST.sql",
+            "line": 5
+          }
+        }
+      ],
+      "primaryKey": null,
+      "uniques": [
+        {
+          "columns": [
+            "name"
+          ],
+          "declaredAt": {
+            "path": "store/migration/sqlite/LATEST.sql",
+            "line": 6
+          }
+        }
+      ],
+      "indexes": [],
+      "checks": [],
+      "applied": {
+        "status": "matches",
+        "against": "store/migration/sqlite"
+      }
+    },
+    {
+      "schema": "store/migration/sqlite",
+      "name": "user",
+      "declaredBy": [
+        "sql"
+      ],
+      "declaredAt": [
+        {
+          "path": "store/migration/sqlite/LATEST.sql",
+          "line": 10
+        }
+      ],
+      "fields": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "nullable": true,
+          "autoIncrement": true,
+          "primaryKey": true,
+          "declaredAt": {
+            "path": "store/migration/sqlite/LATEST.sql",
+            "line": 11
+          }
+        },
+        {
+          "name": "created_ts",
+          "type": "BIGINT",
+          "nullable": false,
+          "default": {
+            "kind": "expression",
+            "text": "(strftime('%s', 'now'))"
+          },
+          "declaredAt": {
+            "path": "store/migration/sqlite/LATEST.sql",
+            "line": 12
+          }
+        },
+        {
+          "name": "updated_ts",
+          "type": "BIGINT",
+          "nullable": false,
+          "default": {
+            "kind": "expression",
+            "text": "(strftime('%s', 'now'))"
+          },
+          "declaredAt": {
+            "path": "store/migration/sqlite/LATEST.sql",
+            "line": 13
+          }
+        },
+        {
+          "name": "row_status",
+          "type": "TEXT",
+          "nullable": false,
+          "default": {
+            "kind": "literal",
+            "text": "'NORMAL'"
+          },
+          "declaredAt": {
+            "path": "store/migration/sqlite/LATEST.sql",
+            "line": 14
+          }
+        },
+        {
+          "name": "username",
+          "type": "TEXT",
+          "nullable": false,
+          "unique": true,
+          "declaredAt": {
+            "path": "store/migration/sqlite/LATEST.sql",
+            "line": 15
+          }
+        },
+        {
+          "name": "role",
+          "type": "TEXT",
+          "nullable": false,
+          "default": {
+            "kind": "literal",
+            "text": "'USER'"
+          },
+          "declaredAt": {
+            "path": "store/migration/sqlite/LATEST.sql",
+            "line": 16
+          }
+        },
+        {
+          "name": "email",
+          "type": "TEXT",
+          "nullable": true,
+          "default": {
+            "kind": "literal",
+            "text": "NULL"
+          },
+          "declaredAt": {
+            "path": "store/migration/sqlite/LATEST.sql",
+            "line": 17
+          }
+        },
+        {
+          "name": "nickname",
+          "type": "TEXT",
+          "nullable": false,
+          "default": {
+            "kind": "literal",
+            "text": "''"
+          },
+          "declaredAt": {
+            "path": "store/migration/sqlite/LATEST.sql",
+            "line": 18
+          }
+        },
+        {
+          "name": "password_hash",
+          "type": "TEXT",
+          "nullable": false,
+          "declaredAt": {
+            "path": "store/migration/sqlite/LATEST.sql",
+            "line": 19
+          }
+        },
+        {
+          "name": "avatar_url",
+          "type": "TEXT",
+          "nullable": false,
+          "default": {
+            "kind": "literal",
+            "text": "''"
+          },
+          "declaredAt": {
+            "path": "store/migration/sqlite/LATEST.sql",
+            "line": 20
+          }
+        },
+        {
+          "name": "description",
+          "type": "TEXT",
+          "nullable": false,
+          "default": {
+            "kind": "literal",
+            "text": "''"
+          },
+          "declaredAt": {
+            "path": "store/migration/sqlite/LATEST.sql",
+            "line": 21
+          }
+        }
+      ],
+      "primaryKey": {
+        "columns": [
+          "id"
+        ],
+        "declaredAt": {
+          "path": "store/migration/sqlite/LATEST.sql",
+          "line": 11
+        }
+      },
+      "uniques": [
+        {
+          "columns": [
+            "username"
+          ],
+          "declaredAt": {
+            "path": "store/migration/sqlite/LATEST.sql",
+            "line": 15
+          }
+        }
+      ],
+      "indexes": [
+        {
+          "name": "idx_user_email",
+          "columns": [
+            "email"
+          ],
+          "unique": true,
+          "declaredAt": {
+            "path": "store/migration/sqlite/LATEST.sql",
+            "line": 24
+          }
+        }
+      ],
+      "checks": [
+        {
+          "text": "row_status IN ('NORMAL', 'ARCHIVED')",
+          "column": "row_status",
+          "declaredAt": {
+            "path": "store/migration/sqlite/LATEST.sql",
+            "line": 14
+          }
+        }
+      ],
+      "applied": {
+        "status": "matches",
+        "against": "store/migration/sqlite"
+      }
+    },
+    {
+      "schema": "store/migration/sqlite",
+      "name": "user_identity",
+      "declaredBy": [
+        "sql"
+      ],
+      "declaredAt": [
+        {
+          "path": "store/migration/sqlite/LATEST.sql",
+          "line": 146
+        }
+      ],
+      "fields": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "nullable": true,
+          "autoIncrement": true,
+          "primaryKey": true,
+          "declaredAt": {
+            "path": "store/migration/sqlite/LATEST.sql",
+            "line": 147
+          }
+        },
+        {
+          "name": "user_id",
+          "type": "INTEGER",
+          "nullable": false,
+          "declaredAt": {
+            "path": "store/migration/sqlite/LATEST.sql",
+            "line": 148
+          }
+        },
+        {
+          "name": "provider",
+          "type": "TEXT",
+          "nullable": false,
+          "declaredAt": {
+            "path": "store/migration/sqlite/LATEST.sql",
+            "line": 149
+          }
+        },
+        {
+          "name": "extern_uid",
+          "type": "TEXT",
+          "nullable": false,
+          "declaredAt": {
+            "path": "store/migration/sqlite/LATEST.sql",
+            "line": 150
+          }
+        },
+        {
+          "name": "created_ts",
+          "type": "BIGINT",
+          "nullable": false,
+          "default": {
+            "kind": "expression",
+            "text": "(strftime('%s', 'now'))"
+          },
+          "declaredAt": {
+            "path": "store/migration/sqlite/LATEST.sql",
+            "line": 151
+          }
+        },
+        {
+          "name": "updated_ts",
+          "type": "BIGINT",
+          "nullable": false,
+          "default": {
+            "kind": "expression",
+            "text": "(strftime('%s', 'now'))"
+          },
+          "declaredAt": {
+            "path": "store/migration/sqlite/LATEST.sql",
+            "line": 152
+          }
+        }
+      ],
+      "primaryKey": {
+        "columns": [
+          "id"
+        ],
+        "declaredAt": {
+          "path": "store/migration/sqlite/LATEST.sql",
+          "line": 147
+        }
+      },
+      "uniques": [
+        {
+          "columns": [
+            "provider",
+            "extern_uid"
+          ],
+          "declaredAt": {
+            "path": "store/migration/sqlite/LATEST.sql",
+            "line": 153
+          }
+        },
+        {
+          "columns": [
+            "user_id",
+            "provider"
+          ],
+          "declaredAt": {
+            "path": "store/migration/sqlite/LATEST.sql",
+            "line": 154
+          }
+        }
+      ],
+      "indexes": [
+        {
+          "name": "idx_user_identity_user_id",
+          "columns": [
+            "user_id"
+          ],
+          "unique": false,
+          "declaredAt": {
+            "path": "store/migration/sqlite/LATEST.sql",
+            "line": 157
+          }
+        }
+      ],
+      "checks": [],
+      "applied": {
+        "status": "matches",
+        "against": "store/migration/sqlite"
+      }
+    },
+    {
+      "schema": "store/migration/sqlite",
+      "name": "user_setting",
+      "declaredBy": [
+        "sql"
+      ],
+      "declaredAt": [
+        {
+          "path": "store/migration/sqlite/LATEST.sql",
+          "line": 27
+        }
+      ],
+      "fields": [
+        {
+          "name": "user_id",
+          "type": "INTEGER",
+          "nullable": false,
+          "declaredAt": {
+            "path": "store/migration/sqlite/LATEST.sql",
+            "line": 28
+          }
+        },
+        {
+          "name": "key",
+          "type": "TEXT",
+          "nullable": false,
+          "declaredAt": {
+            "path": "store/migration/sqlite/LATEST.sql",
+            "line": 29
+          }
+        },
+        {
+          "name": "value",
+          "type": "TEXT",
+          "nullable": false,
+          "declaredAt": {
+            "path": "store/migration/sqlite/LATEST.sql",
+            "line": 30
+          }
+        }
+      ],
+      "primaryKey": null,
+      "uniques": [
+        {
+          "columns": [
+            "user_id",
+            "key"
+          ],
+          "declaredAt": {
+            "path": "store/migration/sqlite/LATEST.sql",
+            "line": 31
+          }
+        }
+      ],
+      "indexes": [],
+      "checks": [],
+      "applied": {
+        "status": "matches",
+        "against": "store/migration/sqlite"
+      }
+    }
+  ],
+  "references": [
+    {
+      "schema": "store/migration/mysql",
+      "from": {
+        "table": "memo_share",
+        "columns": [
+          "memo_id"
+        ]
+      },
+      "to": {
+        "table": "memo",
+        "columns": [
+          "id"
+        ]
+      },
+      "onDelete": "cascade",
+      "declaredBy": "sql",
+      "declaredAt": {
+        "path": "store/migration/mysql/LATEST.sql",
+        "line": 139
+      },
+      "enforced": "unknown",
+      "enforcement": {
+        "basis": "enforcement on mysql is not read",
+        "sites": [
+          {
+            "path": "store/db/sqlite/sqlite.go",
+            "line": 61
+          }
+        ]
+      },
+      "applied": "unknown"
+    },
+    {
+      "schema": "store/migration/postgres",
+      "from": {
+        "table": "memo_share",
+        "columns": [
+          "memo_id"
+        ]
+      },
+      "to": {
+        "table": "memo",
+        "columns": [
+          "id"
+        ]
+      },
+      "onDelete": "cascade",
+      "declaredBy": "sql",
+      "declaredAt": {
+        "path": "store/migration/postgres/LATEST.sql",
+        "line": 139
+      },
+      "enforced": "unknown",
+      "enforcement": {
+        "basis": "enforcement on postgres is not read",
+        "sites": [
+          {
+            "path": "store/db/sqlite/sqlite.go",
+            "line": 61
+          }
+        ]
+      },
+      "applied": "unknown"
+    },
+    {
+      "schema": "store/migration/sqlite",
+      "from": {
+        "table": "memo_share",
+        "columns": [
+          "memo_id"
+        ]
+      },
+      "to": {
+        "table": "memo",
+        "columns": [
+          "id"
+        ]
+      },
+      "onDelete": "cascade",
+      "declaredBy": "sql",
+      "declaredAt": {
+        "path": "store/migration/sqlite/LATEST.sql",
+        "line": 140
+      },
+      "enforced": "not-enforced",
+      "enforcement": {
+        "basis": "every application SQLite connection sets foreign_keys off",
+        "sites": [
+          {
+            "path": "store/db/sqlite/sqlite.go",
+            "line": 61
+          }
+        ]
+      },
+      "applied": "present"
+    }
+  ],
+  "ormRelations": [],
+  "connections": [
+    {
+      "path": "filter/engine_test.go",
+      "line": 309,
+      "engine": "sqlite",
+      "via": "go-sql-open",
+      "role": "test",
+      "foreignKeys": "not-set",
+      "text": "sql.Open(\"sqlite\", \":memory:\")"
+    },
+    {
+      "path": "filter/engine_test.go",
+      "line": 628,
+      "engine": "sqlite",
+      "via": "go-sql-open",
+      "role": "test",
+      "foreignKeys": "not-set",
+      "text": "sql.Open(\"sqlite\", \":memory:\")"
+    },
+    {
+      "path": "filter/engine_test.go",
+      "line": 705,
+      "engine": "sqlite",
+      "via": "go-sql-open",
+      "role": "test",
+      "foreignKeys": "not-set",
+      "text": "sql.Open(\"sqlite\", \":memory:\")"
+    },
+    {
+      "path": "store/db/sqlite/memo_validation_test.go",
+      "line": 14,
+      "engine": "sqlite",
+      "via": "go-sql-open",
+      "role": "test",
+      "foreignKeys": "not-set",
+      "text": "sql.Open(\"sqlite\", \":memory:\")"
+    },
+    {
+      "path": "store/db/sqlite/sqlite.go",
+      "line": 61,
+      "engine": "sqlite",
+      "via": "go-sql-open",
+      "role": "application",
+      "foreignKeys": "off",
+      "text": "sql.Open(\"sqlite\", profile.DSN+\"?_pragma=foreign_keys(0)&_pragma=busy_timeout(10000)&_pragma=journal_mode(WAL)&_pragma=mmap_size(0)&_txlock=immediate\")",
+      "setAt": {
+        "path": "store/db/sqlite/sqlite.go",
+        "line": 61,
+        "scope": "dsn"
+      }
+    }
+  ],
+  "refused": [],
+  "failures": [],
+  "unknowns": [
+    {
+      "path": "store/migration/mysql/26.10/00__add_creator_indexes.sql",
+      "line": 1,
+      "text": "CREATE INDEX `idx_memo_creator_id` ON `memo`(`creator_id`)",
+      "reason": "index idx_memo_creator_id already exists in the declared schema; without IF NOT EXISTS the database refuses this statement"
+    },
+    {
+      "path": "store/migration/mysql/26.10/00__add_creator_indexes.sql",
+      "line": 2,
+      "text": "CREATE INDEX `idx_attachment_creator_id` ON `attachment`(`creator_id`)",
+      "reason": "index idx_attachment_creator_id already exists in the declared schema; without IF NOT EXISTS the database refuses this statement"
+    },
+    {
+      "path": "web/tests/memo-detail-access.test.tsx",
+      "line": 23,
+      "text": "",
+      "reason": "not tokenized: unterminated regular expression"
+    }
+  ],
+  "excluded": [
+    {
+      "path": ".git",
+      "reason": "excluded directory (dependencies, build output or VCS)"
+    },
+    {
+      "path": "server/frontend/dist",
+      "reason": "excluded directory (dependencies, build output or VCS)"
+    }
+  ],
+  "limitations": [
+    "Static reading only: no application code is evaluated. Drizzle and Knex schemas are read from builder calls whose names and arguments are literal, or constants, enums and const objects resolvable through imports of the repository; a computed name is recorded as unknown.",
+    "SQL: the DDL subset common to SQLite, Postgres and MySQL (CREATE TABLE/INDEX, ALTER TABLE, RENAME, DROP). Views, triggers, types, sequences, functions and partitions are reported as not modelled. A SQL file is a migration only inside a directory named migration(s), drizzle, schema(s), db, database or sql; test, fixture, seed and example directories are excluded.",
+    "Migration order is lexical by path within a set, with a baseline file (LATEST.sql, schema.sql, baseline*.sql) first. A Drizzle `meta/_journal.json` is checked against that order when present; other migration tools' own ordering is not read.",
+    "Applied schema: only SQLite-dialect SQL sets are applied, to an empty in-memory SQLite (node:sqlite), statement by statement, with foreign-key enforcement off unless the files turn it on, and without the migration tool's transaction wrapping. Data statements (INSERT, UPDATE, DELETE, SELECT, WITH) are not executed; on an empty database they cannot change the schema. ATTACH, DETACH, VACUUM INTO, load_extension, recursive queries and PRAGMAs other than foreign_keys/defer_foreign_keys are refused. Postgres and MySQL SQL, and Knex and other code-defined migrations, are declared only: their applied schema is unknown.",
+    "Comparison of declared and applied: columns (type, nullability, default, generated), primary key, foreign keys (with actions; an omitted action is NO ACTION), unique column sets (constraint or unique index alike), other indexes by name and columns, and CHECK texts (read from the stored CREATE TABLE text, which no pragma exposes). A Drizzle schema is compared with the SQL migration set its drizzle.config names (or the one drizzle directory of its package); Drizzle types are compared as SQLite types, and `$defaultFn`/`$onUpdate` are application values, never database defaults.",
+    "Enforcement: SQLite connection sites are Go `sql.Open`/`sqlx.Open` with a sqlite driver name, `new X(...)` where X is imported from better-sqlite3, node:sqlite or sqlite3, and Knex configs with a SQLite client. The foreign_keys setting is read from the DSN, from a string in the enclosing function or config object, or (Go) from a PRAGMA string in the same file. A setting made elsewhere (another function, a pool hook in another module) is not seen; a library's compiled-in default is never assumed. A foreign key is `database` only when every application SQLite site sets foreign_keys on, `not-enforced` when every one sets it off, and `unknown` otherwise; non-SQLite and dialect-less (Knex) schemas are `unknown`.",
+    "ORM relations (Drizzle `relations()`) are recorded as declared by the ORM; they are never database constraints and never ownership."
+  ],
+  "digest": "sha256:19bfe48554d91464f943e746e9bf77e97b2fc5b9d1057b172d721223f1a3ed38"
+}

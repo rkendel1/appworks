@@ -1,0 +1,2597 @@
+{
+  "format": "appworks.data-model/1",
+  "analyzer": "appworks-data-model@1",
+  "schemas": [
+    {
+      "id": "backend/src/database/migrations",
+      "kind": "knex",
+      "dialect": "unknown",
+      "dialectBasis": "Knex migrations run on the engine the application is configured with",
+      "sources": [
+        "backend/src/database/migrations/20250312211152_initial.js"
+      ],
+      "applied": {
+        "status": "not-applied",
+        "reason": "code-defined migrations are never run"
+      }
+    }
+  ],
+  "sources": [
+    {
+      "kind": "knex",
+      "path": "backend/src/database/migrations/20250312211152_initial.js",
+      "sha256": "sha256:3cdcec9e5650f0e5e4ffac473e3b9041915c2c2bc7f1ddb9f3be02e4c6201227",
+      "schema": "backend/src/database/migrations",
+      "dialect": "unknown",
+      "order": 0,
+      "role": "migration"
+    }
+  ],
+  "entities": [
+    {
+      "schema": "backend/src/database/migrations",
+      "name": "alias",
+      "declaredBy": [
+        "knex"
+      ],
+      "declaredAt": [
+        {
+          "path": "backend/src/database/migrations/20250312211152_initial.js",
+          "line": 104
+        }
+      ],
+      "fields": [
+        {
+          "name": "alias",
+          "type": "string",
+          "nullable": true,
+          "primaryKey": true,
+          "declaredAt": {
+            "path": "backend/src/database/migrations/20250312211152_initial.js",
+            "line": 108
+          }
+        },
+        {
+          "name": "note_id",
+          "type": "integer",
+          "nullable": false,
+          "declaredAt": {
+            "path": "backend/src/database/migrations/20250312211152_initial.js",
+            "line": 110
+          }
+        },
+        {
+          "name": "is_primary",
+          "type": "boolean",
+          "nullable": true,
+          "declaredAt": {
+            "path": "backend/src/database/migrations/20250312211152_initial.js",
+            "line": 116
+          }
+        }
+      ],
+      "primaryKey": {
+        "columns": [
+          "alias"
+        ],
+        "declaredAt": {
+          "path": "backend/src/database/migrations/20250312211152_initial.js",
+          "line": 108
+        }
+      },
+      "uniques": [
+        {
+          "name": "only_one_note_can_be_primary",
+          "columns": [
+            "note_id",
+            "is_primary"
+          ],
+          "declaredAt": {
+            "path": "backend/src/database/migrations/20250312211152_initial.js",
+            "line": 117
+          }
+        }
+      ],
+      "indexes": [
+        {
+          "name": "idx_alias_note_id",
+          "columns": [
+            "note_id"
+          ],
+          "unique": false,
+          "declaredAt": {
+            "path": "backend/src/database/migrations/20250312211152_initial.js",
+            "line": 121
+          }
+        }
+      ],
+      "checks": [],
+      "applied": {
+        "status": "unknown",
+        "reason": "code-defined migrations are never run"
+      }
+    },
+    {
+      "schema": "backend/src/database/migrations",
+      "name": "api_token",
+      "declaredBy": [
+        "knex"
+      ],
+      "declaredAt": [
+        {
+          "path": "backend/src/database/migrations/20250312211152_initial.js",
+          "line": 125
+        }
+      ],
+      "fields": [
+        {
+          "name": "id",
+          "type": "string",
+          "nullable": true,
+          "primaryKey": true,
+          "declaredAt": {
+            "path": "backend/src/database/migrations/20250312211152_initial.js",
+            "line": 126
+          }
+        },
+        {
+          "name": "user_id",
+          "type": "integer",
+          "nullable": false,
+          "declaredAt": {
+            "path": "backend/src/database/migrations/20250312211152_initial.js",
+            "line": 128
+          }
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "nullable": false,
+          "declaredAt": {
+            "path": "backend/src/database/migrations/20250312211152_initial.js",
+            "line": 134
+          }
+        },
+        {
+          "name": "secret_hash",
+          "type": "string",
+          "nullable": false,
+          "declaredAt": {
+            "path": "backend/src/database/migrations/20250312211152_initial.js",
+            "line": 135
+          }
+        },
+        {
+          "name": "valid_until",
+          "type": "timestamp",
+          "nullable": false,
+          "declaredAt": {
+            "path": "backend/src/database/migrations/20250312211152_initial.js",
+            "line": 136
+          }
+        },
+        {
+          "name": "last_used_at",
+          "type": "timestamp",
+          "nullable": true,
+          "declaredAt": {
+            "path": "backend/src/database/migrations/20250312211152_initial.js",
+            "line": 137
+          }
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp",
+          "nullable": false,
+          "declaredAt": {
+            "path": "backend/src/database/migrations/20250312211152_initial.js",
+            "line": 138
+          }
+        }
+      ],
+      "primaryKey": {
+        "columns": [
+          "id"
+        ],
+        "declaredAt": {
+          "path": "backend/src/database/migrations/20250312211152_initial.js",
+          "line": 126
+        }
+      },
+      "uniques": [],
+      "indexes": [
+        {
+          "name": "idx_api_token_user_id",
+          "columns": [
+            "user_id"
+          ],
+          "unique": false,
+          "declaredAt": {
+            "path": "backend/src/database/migrations/20250312211152_initial.js",
+            "line": 139
+          }
+        }
+      ],
+      "checks": [],
+      "applied": {
+        "status": "unknown",
+        "reason": "code-defined migrations are never run"
+      }
+    },
+    {
+      "schema": "backend/src/database/migrations",
+      "name": "authorship_info",
+      "declaredBy": [
+        "knex"
+      ],
+      "declaredAt": [
+        {
+          "path": "backend/src/database/migrations/20250312211152_initial.js",
+          "line": 252
+        }
+      ],
+      "fields": [
+        {
+          "name": "revision_id",
+          "type": "uuid",
+          "nullable": false,
+          "declaredAt": {
+            "path": "backend/src/database/migrations/20250312211152_initial.js",
+            "line": 254
+          }
+        },
+        {
+          "name": "author_id",
+          "type": "integer",
+          "nullable": false,
+          "declaredAt": {
+            "path": "backend/src/database/migrations/20250312211152_initial.js",
+            "line": 260
+          }
+        },
+        {
+          "name": "start_position",
+          "type": "integer",
+          "nullable": false,
+          "declaredAt": {
+            "path": "backend/src/database/migrations/20250312211152_initial.js",
+            "line": 266
+          }
+        },
+        {
+          "name": "end_position",
+          "type": "integer",
+          "nullable": false,
+          "declaredAt": {
+            "path": "backend/src/database/migrations/20250312211152_initial.js",
+            "line": 267
+          }
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp",
+          "nullable": true,
+          "declaredAt": {
+            "path": "backend/src/database/migrations/20250312211152_initial.js",
+            "line": 268
+          }
+        }
+      ],
+      "primaryKey": null,
+      "uniques": [],
+      "indexes": [
+        {
+          "name": "idx_authorship_info_author_id",
+          "columns": [
+            "author_id"
+          ],
+          "unique": false,
+          "declaredAt": {
+            "path": "backend/src/database/migrations/20250312211152_initial.js",
+            "line": 273
+          }
+        },
+        {
+          "name": "idx_authorship_info_revision_uuid",
+          "columns": [
+            "revision_id"
+          ],
+          "unique": false,
+          "declaredAt": {
+            "path": "backend/src/database/migrations/20250312211152_initial.js",
+            "line": 272
+          }
+        }
+      ],
+      "checks": [],
+      "applied": {
+        "status": "unknown",
+        "reason": "code-defined migrations are never run"
+      }
+    },
+    {
+      "schema": "backend/src/database/migrations",
+      "name": "group",
+      "declaredBy": [
+        "knex"
+      ],
+      "declaredAt": [
+        {
+          "path": "backend/src/database/migrations/20250312211152_initial.js",
+          "line": 65
+        }
+      ],
+      "fields": [
+        {
+          "name": "id",
+          "type": "increments",
+          "nullable": false,
+          "autoIncrement": true,
+          "primaryKey": true,
+          "declaredAt": {
+            "path": "backend/src/database/migrations/20250312211152_initial.js",
+            "line": 66
+          }
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "nullable": false,
+          "declaredAt": {
+            "path": "backend/src/database/migrations/20250312211152_initial.js",
+            "line": 67
+          }
+        },
+        {
+          "name": "display_name",
+          "type": "string",
+          "nullable": false,
+          "declaredAt": {
+            "path": "backend/src/database/migrations/20250312211152_initial.js",
+            "line": 68
+          }
+        },
+        {
+          "name": "is_special",
+          "type": "boolean",
+          "nullable": false,
+          "default": {
+            "kind": "literal",
+            "text": "false"
+          },
+          "declaredAt": {
+            "path": "backend/src/database/migrations/20250312211152_initial.js",
+            "line": 69
+          }
+        }
+      ],
+      "primaryKey": {
+        "columns": [
+          "id"
+        ],
+        "declaredAt": {
+          "path": "backend/src/database/migrations/20250312211152_initial.js",
+          "line": 66
+        }
+      },
+      "uniques": [],
+      "indexes": [
+        {
+          "name": "idx_group_name",
+          "columns": [
+            "name"
+          ],
+          "unique": false,
+          "declaredAt": {
+            "path": "backend/src/database/migrations/20250312211152_initial.js",
+            "line": 70
+          }
+        }
+      ],
+      "checks": [],
+      "applied": {
+        "status": "unknown",
+        "reason": "code-defined migrations are never run"
+      }
+    },
+    {
+      "schema": "backend/src/database/migrations",
+      "name": "group_user",
+      "declaredBy": [
+        "knex"
+      ],
+      "declaredAt": [
+        {
+          "path": "backend/src/database/migrations/20250312211152_initial.js",
+          "line": 192
+        }
+      ],
+      "fields": [
+        {
+          "name": "user_id",
+          "type": "integer",
+          "nullable": false,
+          "primaryKey": true,
+          "declaredAt": {
+            "path": "backend/src/database/migrations/20250312211152_initial.js",
+            "line": 194
+          }
+        },
+        {
+          "name": "group_id",
+          "type": "integer",
+          "nullable": false,
+          "primaryKey": true,
+          "declaredAt": {
+            "path": "backend/src/database/migrations/20250312211152_initial.js",
+            "line": 201
+          }
+        }
+      ],
+      "primaryKey": {
+        "columns": [
+          "user_id",
+          "group_id"
+        ],
+        "declaredAt": {
+          "path": "backend/src/database/migrations/20250312211152_initial.js",
+          "line": 207
+        }
+      },
+      "uniques": [],
+      "indexes": [
+        {
+          "name": "idx_group_user_group_id",
+          "columns": [
+            "group_id"
+          ],
+          "unique": false,
+          "declaredAt": {
+            "path": "backend/src/database/migrations/20250312211152_initial.js",
+            "line": 209
+          }
+        },
+        {
+          "name": "idx_group_user_user_id",
+          "columns": [
+            "user_id"
+          ],
+          "unique": false,
+          "declaredAt": {
+            "path": "backend/src/database/migrations/20250312211152_initial.js",
+            "line": 208
+          }
+        }
+      ],
+      "checks": [],
+      "applied": {
+        "status": "unknown",
+        "reason": "code-defined migrations are never run"
+      }
+    },
+    {
+      "schema": "backend/src/database/migrations",
+      "name": "identity",
+      "declaredBy": [
+        "knex"
+      ],
+      "declaredAt": [
+        {
+          "path": "backend/src/database/migrations/20250312211152_initial.js",
+          "line": 143
+        }
+      ],
+      "fields": [
+        {
+          "name": "user_id",
+          "type": "integer",
+          "nullable": false,
+          "declaredAt": {
+            "path": "backend/src/database/migrations/20250312211152_initial.js",
+            "line": 145
+          }
+        },
+        {
+          "name": "provider_type",
+          "type": "enum",
+          "nullable": true,
+          "enum": [
+            "ldap",
+            "local",
+            "oidc"
+          ],
+          "declaredAt": {
+            "path": "backend/src/database/migrations/20250312211152_initial.js",
+            "line": 151
+          }
+        },
+        {
+          "name": "provider_identifier",
+          "type": "string",
+          "nullable": true,
+          "declaredAt": {
+            "path": "backend/src/database/migrations/20250312211152_initial.js",
+            "line": 159
+          }
+        },
+        {
+          "name": "provider_user_id",
+          "type": "string",
+          "nullable": true,
+          "declaredAt": {
+            "path": "backend/src/database/migrations/20250312211152_initial.js",
+            "line": 160
+          }
+        },
+        {
+          "name": "password_hash",
+          "type": "string",
+          "nullable": true,
+          "declaredAt": {
+            "path": "backend/src/database/migrations/20250312211152_initial.js",
+            "line": 161
+          }
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp",
+          "nullable": true,
+          "declaredAt": {
+            "path": "backend/src/database/migrations/20250312211152_initial.js",
+            "line": 162
+          }
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp",
+          "nullable": true,
+          "declaredAt": {
+            "path": "backend/src/database/migrations/20250312211152_initial.js",
+            "line": 166
+          }
+        }
+      ],
+      "primaryKey": null,
+      "uniques": [
+        {
+          "name": "each_user_has_only_one_account_per_provider",
+          "columns": [
+            "user_id",
+            "provider_type",
+            "provider_identifier"
+          ],
+          "declaredAt": {
+            "path": "backend/src/database/migrations/20250312211152_initial.js",
+            "line": 170
+          }
+        }
+      ],
+      "indexes": [
+        {
+          "name": "idx_identity_provider_user",
+          "columns": [
+            "provider_user_id",
+            "provider_type",
+            "provider_identifier"
+          ],
+          "unique": false,
+          "declaredAt": {
+            "path": "backend/src/database/migrations/20250312211152_initial.js",
+            "line": 181
+          }
+        }
+      ],
+      "checks": [],
+      "applied": {
+        "status": "unknown",
+        "reason": "code-defined migrations are never run"
+      }
+    },
+    {
+      "schema": "backend/src/database/migrations",
+      "name": "media_upload",
+      "declaredBy": [
+        "knex"
+      ],
+      "declaredAt": [
+        {
+          "path": "backend/src/database/migrations/20250312211152_initial.js",
+          "line": 321
+        }
+      ],
+      "fields": [
+        {
+          "name": "uuid",
+          "type": "uuid",
+          "nullable": true,
+          "primaryKey": true,
+          "declaredAt": {
+            "path": "backend/src/database/migrations/20250312211152_initial.js",
+            "line": 322
+          }
+        },
+        {
+          "name": "user_id",
+          "type": "integer",
+          "nullable": false,
+          "declaredAt": {
+            "path": "backend/src/database/migrations/20250312211152_initial.js",
+            "line": 324
+          }
+        },
+        {
+          "name": "file_name",
+          "type": "string",
+          "nullable": false,
+          "declaredAt": {
+            "path": "backend/src/database/migrations/20250312211152_initial.js",
+            "line": 329
+          }
+        },
+        {
+          "name": "backend_type",
+          "type": "enum",
+          "nullable": false,
+          "enum": [
+            "azure",
+            "filesystem",
+            "imgur",
+            "s3",
+            "webdav"
+          ],
+          "declaredAt": {
+            "path": "backend/src/database/migrations/20250312211152_initial.js",
+            "line": 331
+          }
+        },
+        {
+          "name": "backend_data",
+          "type": "text",
+          "nullable": true,
+          "declaredAt": {
+            "path": "backend/src/database/migrations/20250312211152_initial.js",
+            "line": 346
+          }
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp",
+          "nullable": true,
+          "declaredAt": {
+            "path": "backend/src/database/migrations/20250312211152_initial.js",
+            "line": 347
+          }
+        }
+      ],
+      "primaryKey": {
+        "columns": [
+          "uuid"
+        ],
+        "declaredAt": {
+          "path": "backend/src/database/migrations/20250312211152_initial.js",
+          "line": 322
+        }
+      },
+      "uniques": [],
+      "indexes": [
+        {
+          "name": "idx_media_upload_user_id",
+          "columns": [
+            "user_id"
+          ],
+          "unique": false,
+          "declaredAt": {
+            "path": "backend/src/database/migrations/20250312211152_initial.js",
+            "line": 351
+          }
+        }
+      ],
+      "checks": [],
+      "applied": {
+        "status": "unknown",
+        "reason": "code-defined migrations are never run"
+      }
+    },
+    {
+      "schema": "backend/src/database/migrations",
+      "name": "media_upload_note",
+      "declaredBy": [
+        "knex"
+      ],
+      "declaredAt": [
+        {
+          "path": "backend/src/database/migrations/20250312211152_initial.js",
+          "line": 355
+        }
+      ],
+      "fields": [
+        {
+          "name": "media_upload_uuid",
+          "type": "uuid",
+          "nullable": false,
+          "primaryKey": true,
+          "declaredAt": {
+            "path": "backend/src/database/migrations/20250312211152_initial.js",
+            "line": 357
+          }
+        },
+        {
+          "name": "note_id",
+          "type": "integer",
+          "nullable": false,
+          "primaryKey": true,
+          "declaredAt": {
+            "path": "backend/src/database/migrations/20250312211152_initial.js",
+            "line": 363
+          }
+        }
+      ],
+      "primaryKey": {
+        "columns": [
+          "media_upload_uuid",
+          "note_id"
+        ],
+        "declaredAt": {
+          "path": "backend/src/database/migrations/20250312211152_initial.js",
+          "line": 369
+        }
+      },
+      "uniques": [],
+      "indexes": [
+        {
+          "name": "idx_media_upload_note_media_upload_uuid",
+          "columns": [
+            "media_upload_uuid"
+          ],
+          "unique": false,
+          "declaredAt": {
+            "path": "backend/src/database/migrations/20250312211152_initial.js",
+            "line": 370
+          }
+        },
+        {
+          "name": "idx_media_upload_note_note_id",
+          "columns": [
+            "note_id"
+          ],
+          "unique": false,
+          "declaredAt": {
+            "path": "backend/src/database/migrations/20250312211152_initial.js",
+            "line": 374
+          }
+        }
+      ],
+      "checks": [],
+      "applied": {
+        "status": "unknown",
+        "reason": "code-defined migrations are never run"
+      }
+    },
+    {
+      "schema": "backend/src/database/migrations",
+      "name": "note",
+      "declaredBy": [
+        "knex"
+      ],
+      "declaredAt": [
+        {
+          "path": "backend/src/database/migrations/20250312211152_initial.js",
+          "line": 88
+        }
+      ],
+      "fields": [
+        {
+          "name": "id",
+          "type": "increments",
+          "nullable": false,
+          "autoIncrement": true,
+          "primaryKey": true,
+          "declaredAt": {
+            "path": "backend/src/database/migrations/20250312211152_initial.js",
+            "line": 89
+          }
+        },
+        {
+          "name": "version",
+          "type": "integer",
+          "nullable": false,
+          "default": {
+            "kind": "literal",
+            "text": "2"
+          },
+          "declaredAt": {
+            "path": "backend/src/database/migrations/20250312211152_initial.js",
+            "line": 90
+          }
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp",
+          "nullable": true,
+          "declaredAt": {
+            "path": "backend/src/database/migrations/20250312211152_initial.js",
+            "line": 91
+          }
+        },
+        {
+          "name": "owner_id",
+          "type": "integer",
+          "nullable": false,
+          "declaredAt": {
+            "path": "backend/src/database/migrations/20250312211152_initial.js",
+            "line": 93
+          }
+        },
+        {
+          "name": "publicly_visible",
+          "type": "boolean",
+          "nullable": false,
+          "declaredAt": {
+            "path": "backend/src/database/migrations/20250312211152_initial.js",
+            "line": 99
+          }
+        }
+      ],
+      "primaryKey": {
+        "columns": [
+          "id"
+        ],
+        "declaredAt": {
+          "path": "backend/src/database/migrations/20250312211152_initial.js",
+          "line": 89
+        }
+      },
+      "uniques": [],
+      "indexes": [
+        {
+          "name": "idx_note_owner_id",
+          "columns": [
+            "owner_id"
+          ],
+          "unique": false,
+          "declaredAt": {
+            "path": "backend/src/database/migrations/20250312211152_initial.js",
+            "line": 100
+          }
+        }
+      ],
+      "checks": [],
+      "applied": {
+        "status": "unknown",
+        "reason": "code-defined migrations are never run"
+      }
+    },
+    {
+      "schema": "backend/src/database/migrations",
+      "name": "note_group_permission",
+      "declaredBy": [
+        "knex"
+      ],
+      "declaredAt": [
+        {
+          "path": "backend/src/database/migrations/20250312211152_initial.js",
+          "line": 299
+        }
+      ],
+      "fields": [
+        {
+          "name": "note_id",
+          "type": "integer",
+          "nullable": false,
+          "primaryKey": true,
+          "declaredAt": {
+            "path": "backend/src/database/migrations/20250312211152_initial.js",
+            "line": 301
+          }
+        },
+        {
+          "name": "group_id",
+          "type": "integer",
+          "nullable": false,
+          "primaryKey": true,
+          "declaredAt": {
+            "path": "backend/src/database/migrations/20250312211152_initial.js",
+            "line": 308
+          }
+        },
+        {
+          "name": "can_edit",
+          "type": "boolean",
+          "nullable": false,
+          "default": {
+            "kind": "literal",
+            "text": "false"
+          },
+          "declaredAt": {
+            "path": "backend/src/database/migrations/20250312211152_initial.js",
+            "line": 314
+          }
+        }
+      ],
+      "primaryKey": {
+        "columns": [
+          "note_id",
+          "group_id"
+        ],
+        "declaredAt": {
+          "path": "backend/src/database/migrations/20250312211152_initial.js",
+          "line": 315
+        }
+      },
+      "uniques": [],
+      "indexes": [
+        {
+          "name": "idx_note_group_permission_group_id",
+          "columns": [
+            "group_id"
+          ],
+          "unique": false,
+          "declaredAt": {
+            "path": "backend/src/database/migrations/20250312211152_initial.js",
+            "line": 317
+          }
+        },
+        {
+          "name": "idx_note_group_permission_note_id",
+          "columns": [
+            "note_id"
+          ],
+          "unique": false,
+          "declaredAt": {
+            "path": "backend/src/database/migrations/20250312211152_initial.js",
+            "line": 316
+          }
+        }
+      ],
+      "checks": [],
+      "applied": {
+        "status": "unknown",
+        "reason": "code-defined migrations are never run"
+      }
+    },
+    {
+      "schema": "backend/src/database/migrations",
+      "name": "note_user_permission",
+      "declaredBy": [
+        "knex"
+      ],
+      "declaredAt": [
+        {
+          "path": "backend/src/database/migrations/20250312211152_initial.js",
+          "line": 277
+        }
+      ],
+      "fields": [
+        {
+          "name": "note_id",
+          "type": "integer",
+          "nullable": false,
+          "primaryKey": true,
+          "declaredAt": {
+            "path": "backend/src/database/migrations/20250312211152_initial.js",
+            "line": 279
+          }
+        },
+        {
+          "name": "user_id",
+          "type": "integer",
+          "nullable": false,
+          "primaryKey": true,
+          "declaredAt": {
+            "path": "backend/src/database/migrations/20250312211152_initial.js",
+            "line": 286
+          }
+        },
+        {
+          "name": "can_edit",
+          "type": "boolean",
+          "nullable": false,
+          "default": {
+            "kind": "literal",
+            "text": "false"
+          },
+          "declaredAt": {
+            "path": "backend/src/database/migrations/20250312211152_initial.js",
+            "line": 292
+          }
+        }
+      ],
+      "primaryKey": {
+        "columns": [
+          "note_id",
+          "user_id"
+        ],
+        "declaredAt": {
+          "path": "backend/src/database/migrations/20250312211152_initial.js",
+          "line": 293
+        }
+      },
+      "uniques": [],
+      "indexes": [
+        {
+          "name": "idx_note_user_permission_note_id",
+          "columns": [
+            "note_id"
+          ],
+          "unique": false,
+          "declaredAt": {
+            "path": "backend/src/database/migrations/20250312211152_initial.js",
+            "line": 294
+          }
+        },
+        {
+          "name": "idx_note_user_permission_user_id",
+          "columns": [
+            "user_id"
+          ],
+          "unique": false,
+          "declaredAt": {
+            "path": "backend/src/database/migrations/20250312211152_initial.js",
+            "line": 295
+          }
+        }
+      ],
+      "checks": [],
+      "applied": {
+        "status": "unknown",
+        "reason": "code-defined migrations are never run"
+      }
+    },
+    {
+      "schema": "backend/src/database/migrations",
+      "name": "revision",
+      "declaredBy": [
+        "knex"
+      ],
+      "declaredAt": [
+        {
+          "path": "backend/src/database/migrations/20250312211152_initial.js",
+          "line": 213
+        }
+      ],
+      "fields": [
+        {
+          "name": "uuid",
+          "type": "uuid",
+          "nullable": true,
+          "primaryKey": true,
+          "declaredAt": {
+            "path": "backend/src/database/migrations/20250312211152_initial.js",
+            "line": 214
+          }
+        },
+        {
+          "name": "note_id",
+          "type": "integer",
+          "nullable": false,
+          "declaredAt": {
+            "path": "backend/src/database/migrations/20250312211152_initial.js",
+            "line": 216
+          }
+        },
+        {
+          "name": "patch",
+          "type": "text",
+          "nullable": false,
+          "declaredAt": {
+            "path": "backend/src/database/migrations/20250312211152_initial.js",
+            "line": 222
+          }
+        },
+        {
+          "name": "content",
+          "type": "text",
+          "nullable": false,
+          "declaredAt": {
+            "path": "backend/src/database/migrations/20250312211152_initial.js",
+            "line": 223
+          }
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "nullable": false,
+          "declaredAt": {
+            "path": "backend/src/database/migrations/20250312211152_initial.js",
+            "line": 224
+          }
+        },
+        {
+          "name": "description",
+          "type": "text",
+          "nullable": false,
+          "declaredAt": {
+            "path": "backend/src/database/migrations/20250312211152_initial.js",
+            "line": 225
+          }
+        },
+        {
+          "name": "yjs_state_vector",
+          "type": "binary",
+          "nullable": true,
+          "declaredAt": {
+            "path": "backend/src/database/migrations/20250312211152_initial.js",
+            "line": 226
+          }
+        },
+        {
+          "name": "note_type",
+          "type": "enum",
+          "nullable": true,
+          "enum": [
+            "document",
+            "slide"
+          ],
+          "declaredAt": {
+            "path": "backend/src/database/migrations/20250312211152_initial.js",
+            "line": 227
+          }
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp",
+          "nullable": true,
+          "declaredAt": {
+            "path": "backend/src/database/migrations/20250312211152_initial.js",
+            "line": 231
+          }
+        }
+      ],
+      "primaryKey": {
+        "columns": [
+          "uuid"
+        ],
+        "declaredAt": {
+          "path": "backend/src/database/migrations/20250312211152_initial.js",
+          "line": 214
+        }
+      },
+      "uniques": [],
+      "indexes": [
+        {
+          "name": "idx_revision_note_id",
+          "columns": [
+            "note_id"
+          ],
+          "unique": false,
+          "declaredAt": {
+            "path": "backend/src/database/migrations/20250312211152_initial.js",
+            "line": 235
+          }
+        }
+      ],
+      "checks": [],
+      "applied": {
+        "status": "unknown",
+        "reason": "code-defined migrations are never run"
+      }
+    },
+    {
+      "schema": "backend/src/database/migrations",
+      "name": "revision_tag",
+      "declaredBy": [
+        "knex"
+      ],
+      "declaredAt": [
+        {
+          "path": "backend/src/database/migrations/20250312211152_initial.js",
+          "line": 239
+        }
+      ],
+      "fields": [
+        {
+          "name": "revision_id",
+          "type": "uuid",
+          "nullable": false,
+          "primaryKey": true,
+          "declaredAt": {
+            "path": "backend/src/database/migrations/20250312211152_initial.js",
+            "line": 241
+          }
+        },
+        {
+          "name": "tag",
+          "type": "string",
+          "nullable": false,
+          "primaryKey": true,
+          "declaredAt": {
+            "path": "backend/src/database/migrations/20250312211152_initial.js",
+            "line": 246
+          }
+        }
+      ],
+      "primaryKey": {
+        "columns": [
+          "revision_id",
+          "tag"
+        ],
+        "declaredAt": {
+          "path": "backend/src/database/migrations/20250312211152_initial.js",
+          "line": 247
+        }
+      },
+      "uniques": [],
+      "indexes": [
+        {
+          "name": "idx_revision_tag_revision_uuid",
+          "columns": [
+            "revision_id"
+          ],
+          "unique": false,
+          "declaredAt": {
+            "path": "backend/src/database/migrations/20250312211152_initial.js",
+            "line": 248
+          }
+        }
+      ],
+      "checks": [],
+      "applied": {
+        "status": "unknown",
+        "reason": "code-defined migrations are never run"
+      }
+    },
+    {
+      "schema": "backend/src/database/migrations",
+      "name": "session",
+      "declaredBy": [
+        "knex"
+      ],
+      "declaredAt": [
+        {
+          "path": "backend/src/database/migrations/20250312211152_initial.js",
+          "line": 425
+        }
+      ],
+      "fields": [
+        {
+          "name": "id",
+          "type": "string",
+          "nullable": true,
+          "primaryKey": true,
+          "declaredAt": {
+            "path": "backend/src/database/migrations/20250312211152_initial.js",
+            "line": 426
+          }
+        },
+        {
+          "name": "user_id",
+          "type": "integer",
+          "nullable": true,
+          "declaredAt": {
+            "path": "backend/src/database/migrations/20250312211152_initial.js",
+            "line": 428
+          }
+        },
+        {
+          "name": "csrf_token",
+          "type": "string",
+          "nullable": true,
+          "declaredAt": {
+            "path": "backend/src/database/migrations/20250312211152_initial.js",
+            "line": 434
+          }
+        },
+        {
+          "name": "login_auth_provider_type",
+          "type": "enum",
+          "nullable": true,
+          "enum": [
+            "ldap",
+            "local",
+            "oidc",
+            "guest"
+          ],
+          "declaredAt": {
+            "path": "backend/src/database/migrations/20250312211152_initial.js",
+            "line": 436
+          }
+        },
+        {
+          "name": "login_auth_provider_identifier",
+          "type": "string",
+          "nullable": true,
+          "declaredAt": {
+            "path": "backend/src/database/migrations/20250312211152_initial.js",
+            "line": 450
+          }
+        },
+        {
+          "name": "oidc_id_token",
+          "type": "text",
+          "nullable": true,
+          "declaredAt": {
+            "path": "backend/src/database/migrations/20250312211152_initial.js",
+            "line": 451
+          }
+        },
+        {
+          "name": "oidc_sid",
+          "type": "string",
+          "nullable": true,
+          "declaredAt": {
+            "path": "backend/src/database/migrations/20250312211152_initial.js",
+            "line": 452
+          }
+        },
+        {
+          "name": "oidc_login_state",
+          "type": "string",
+          "nullable": true,
+          "declaredAt": {
+            "path": "backend/src/database/migrations/20250312211152_initial.js",
+            "line": 453
+          }
+        },
+        {
+          "name": "oidc_login_code",
+          "type": "string",
+          "nullable": true,
+          "declaredAt": {
+            "path": "backend/src/database/migrations/20250312211152_initial.js",
+            "line": 454
+          }
+        },
+        {
+          "name": "pending_user_data",
+          "type": "text",
+          "nullable": true,
+          "declaredAt": {
+            "path": "backend/src/database/migrations/20250312211152_initial.js",
+            "line": 455
+          }
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp",
+          "nullable": false,
+          "declaredAt": {
+            "path": "backend/src/database/migrations/20250312211152_initial.js",
+            "line": 456
+          }
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp",
+          "nullable": false,
+          "declaredAt": {
+            "path": "backend/src/database/migrations/20250312211152_initial.js",
+            "line": 457
+          }
+        },
+        {
+          "name": "expires_at",
+          "type": "timestamp",
+          "nullable": false,
+          "declaredAt": {
+            "path": "backend/src/database/migrations/20250312211152_initial.js",
+            "line": 458
+          }
+        }
+      ],
+      "primaryKey": {
+        "columns": [
+          "id"
+        ],
+        "declaredAt": {
+          "path": "backend/src/database/migrations/20250312211152_initial.js",
+          "line": 426
+        }
+      },
+      "uniques": [],
+      "indexes": [
+        {
+          "name": "idx_session_expires_at",
+          "columns": [
+            "expires_at"
+          ],
+          "unique": false,
+          "declaredAt": {
+            "path": "backend/src/database/migrations/20250312211152_initial.js",
+            "line": 462
+          }
+        },
+        {
+          "name": "idx_session_oidc_sid",
+          "columns": [
+            "oidc_sid"
+          ],
+          "unique": false,
+          "declaredAt": {
+            "path": "backend/src/database/migrations/20250312211152_initial.js",
+            "line": 461
+          }
+        },
+        {
+          "name": "idx_session_user_id",
+          "columns": [
+            "user_id"
+          ],
+          "unique": false,
+          "declaredAt": {
+            "path": "backend/src/database/migrations/20250312211152_initial.js",
+            "line": 460
+          }
+        }
+      ],
+      "checks": [],
+      "applied": {
+        "status": "unknown",
+        "reason": "code-defined migrations are never run"
+      }
+    },
+    {
+      "schema": "backend/src/database/migrations",
+      "name": "user",
+      "declaredBy": [
+        "knex"
+      ],
+      "declaredAt": [
+        {
+          "path": "backend/src/database/migrations/20250312211152_initial.js",
+          "line": 51
+        }
+      ],
+      "fields": [
+        {
+          "name": "id",
+          "type": "increments",
+          "nullable": false,
+          "autoIncrement": true,
+          "primaryKey": true,
+          "declaredAt": {
+            "path": "backend/src/database/migrations/20250312211152_initial.js",
+            "line": 52
+          }
+        },
+        {
+          "name": "username",
+          "type": "string",
+          "nullable": true,
+          "unique": true,
+          "declaredAt": {
+            "path": "backend/src/database/migrations/20250312211152_initial.js",
+            "line": 53
+          }
+        },
+        {
+          "name": "display_name",
+          "type": "string",
+          "nullable": false,
+          "declaredAt": {
+            "path": "backend/src/database/migrations/20250312211152_initial.js",
+            "line": 54
+          }
+        },
+        {
+          "name": "photo_url",
+          "type": "string",
+          "nullable": true,
+          "declaredAt": {
+            "path": "backend/src/database/migrations/20250312211152_initial.js",
+            "line": 55
+          }
+        },
+        {
+          "name": "email",
+          "type": "string",
+          "nullable": true,
+          "declaredAt": {
+            "path": "backend/src/database/migrations/20250312211152_initial.js",
+            "line": 56
+          }
+        },
+        {
+          "name": "author_style",
+          "type": "integer",
+          "nullable": false,
+          "declaredAt": {
+            "path": "backend/src/database/migrations/20250312211152_initial.js",
+            "line": 57
+          }
+        },
+        {
+          "name": "guest_uuid",
+          "type": "uuid",
+          "nullable": true,
+          "unique": true,
+          "declaredAt": {
+            "path": "backend/src/database/migrations/20250312211152_initial.js",
+            "line": 58
+          }
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp",
+          "nullable": true,
+          "declaredAt": {
+            "path": "backend/src/database/migrations/20250312211152_initial.js",
+            "line": 59
+          }
+        }
+      ],
+      "primaryKey": {
+        "columns": [
+          "id"
+        ],
+        "declaredAt": {
+          "path": "backend/src/database/migrations/20250312211152_initial.js",
+          "line": 52
+        }
+      },
+      "uniques": [
+        {
+          "columns": [
+            "guest_uuid"
+          ],
+          "declaredAt": {
+            "path": "backend/src/database/migrations/20250312211152_initial.js",
+            "line": 58
+          }
+        },
+        {
+          "columns": [
+            "username"
+          ],
+          "declaredAt": {
+            "path": "backend/src/database/migrations/20250312211152_initial.js",
+            "line": 53
+          }
+        }
+      ],
+      "indexes": [
+        {
+          "name": "idx_user_guest_uuid",
+          "columns": [
+            "guest_uuid"
+          ],
+          "unique": false,
+          "declaredAt": {
+            "path": "backend/src/database/migrations/20250312211152_initial.js",
+            "line": 61
+          }
+        },
+        {
+          "name": "idx_user_username",
+          "columns": [
+            "username"
+          ],
+          "unique": false,
+          "declaredAt": {
+            "path": "backend/src/database/migrations/20250312211152_initial.js",
+            "line": 60
+          }
+        }
+      ],
+      "checks": [],
+      "applied": {
+        "status": "unknown",
+        "reason": "code-defined migrations are never run"
+      }
+    },
+    {
+      "schema": "backend/src/database/migrations",
+      "name": "user_pinned_note",
+      "declaredBy": [
+        "knex"
+      ],
+      "declaredAt": [
+        {
+          "path": "backend/src/database/migrations/20250312211152_initial.js",
+          "line": 378
+        }
+      ],
+      "fields": [
+        {
+          "name": "user_id",
+          "type": "integer",
+          "nullable": false,
+          "primaryKey": true,
+          "declaredAt": {
+            "path": "backend/src/database/migrations/20250312211152_initial.js",
+            "line": 380
+          }
+        },
+        {
+          "name": "note_id",
+          "type": "integer",
+          "nullable": false,
+          "primaryKey": true,
+          "declaredAt": {
+            "path": "backend/src/database/migrations/20250312211152_initial.js",
+            "line": 387
+          }
+        }
+      ],
+      "primaryKey": {
+        "columns": [
+          "user_id",
+          "note_id"
+        ],
+        "declaredAt": {
+          "path": "backend/src/database/migrations/20250312211152_initial.js",
+          "line": 393
+        }
+      },
+      "uniques": [],
+      "indexes": [
+        {
+          "name": "idx_user_pinned_note_note_id",
+          "columns": [
+            "note_id"
+          ],
+          "unique": false,
+          "declaredAt": {
+            "path": "backend/src/database/migrations/20250312211152_initial.js",
+            "line": 395
+          }
+        },
+        {
+          "name": "idx_user_pinned_note_user_id",
+          "columns": [
+            "user_id"
+          ],
+          "unique": false,
+          "declaredAt": {
+            "path": "backend/src/database/migrations/20250312211152_initial.js",
+            "line": 394
+          }
+        }
+      ],
+      "checks": [],
+      "applied": {
+        "status": "unknown",
+        "reason": "code-defined migrations are never run"
+      }
+    },
+    {
+      "schema": "backend/src/database/migrations",
+      "name": "visited_notes",
+      "declaredBy": [
+        "knex"
+      ],
+      "declaredAt": [
+        {
+          "path": "backend/src/database/migrations/20250312211152_initial.js",
+          "line": 399
+        }
+      ],
+      "fields": [
+        {
+          "name": "user_id",
+          "type": "integer",
+          "nullable": false,
+          "primaryKey": true,
+          "declaredAt": {
+            "path": "backend/src/database/migrations/20250312211152_initial.js",
+            "line": 401
+          }
+        },
+        {
+          "name": "note_id",
+          "type": "integer",
+          "nullable": false,
+          "primaryKey": true,
+          "declaredAt": {
+            "path": "backend/src/database/migrations/20250312211152_initial.js",
+            "line": 408
+          }
+        },
+        {
+          "name": "visited_at",
+          "type": "timestamp",
+          "nullable": true,
+          "declaredAt": {
+            "path": "backend/src/database/migrations/20250312211152_initial.js",
+            "line": 414
+          }
+        }
+      ],
+      "primaryKey": {
+        "columns": [
+          "user_id",
+          "note_id"
+        ],
+        "declaredAt": {
+          "path": "backend/src/database/migrations/20250312211152_initial.js",
+          "line": 419
+        }
+      },
+      "uniques": [],
+      "indexes": [
+        {
+          "name": "idx_visited_notes_note_id",
+          "columns": [
+            "note_id"
+          ],
+          "unique": false,
+          "declaredAt": {
+            "path": "backend/src/database/migrations/20250312211152_initial.js",
+            "line": 421
+          }
+        },
+        {
+          "name": "idx_visited_notes_user_id",
+          "columns": [
+            "user_id"
+          ],
+          "unique": false,
+          "declaredAt": {
+            "path": "backend/src/database/migrations/20250312211152_initial.js",
+            "line": 420
+          }
+        }
+      ],
+      "checks": [],
+      "applied": {
+        "status": "unknown",
+        "reason": "code-defined migrations are never run"
+      }
+    }
+  ],
+  "references": [
+    {
+      "schema": "backend/src/database/migrations",
+      "from": {
+        "table": "alias",
+        "columns": [
+          "note_id"
+        ]
+      },
+      "to": {
+        "table": "note",
+        "columns": [
+          "id"
+        ]
+      },
+      "onDelete": "cascade",
+      "declaredBy": "knex",
+      "declaredAt": {
+        "path": "backend/src/database/migrations/20250312211152_initial.js",
+        "line": 113
+      },
+      "enforced": "unknown",
+      "enforcement": {
+        "basis": "the engine is chosen at run time; enforcement is not read for it",
+        "sites": [
+          {
+            "path": "backend/knexfile.ts",
+            "line": 11
+          },
+          {
+            "path": "backend/src/config/database.config.ts",
+            "line": 172
+          }
+        ]
+      },
+      "applied": "unknown"
+    },
+    {
+      "schema": "backend/src/database/migrations",
+      "from": {
+        "table": "api_token",
+        "columns": [
+          "user_id"
+        ]
+      },
+      "to": {
+        "table": "user",
+        "columns": [
+          "id"
+        ]
+      },
+      "onDelete": "cascade",
+      "declaredBy": "knex",
+      "declaredAt": {
+        "path": "backend/src/database/migrations/20250312211152_initial.js",
+        "line": 131
+      },
+      "enforced": "unknown",
+      "enforcement": {
+        "basis": "the engine is chosen at run time; enforcement is not read for it",
+        "sites": [
+          {
+            "path": "backend/knexfile.ts",
+            "line": 11
+          },
+          {
+            "path": "backend/src/config/database.config.ts",
+            "line": 172
+          }
+        ]
+      },
+      "applied": "unknown"
+    },
+    {
+      "schema": "backend/src/database/migrations",
+      "from": {
+        "table": "authorship_info",
+        "columns": [
+          "author_id"
+        ]
+      },
+      "to": {
+        "table": "user",
+        "columns": [
+          "id"
+        ]
+      },
+      "onDelete": "cascade",
+      "declaredBy": "knex",
+      "declaredAt": {
+        "path": "backend/src/database/migrations/20250312211152_initial.js",
+        "line": 263
+      },
+      "enforced": "unknown",
+      "enforcement": {
+        "basis": "the engine is chosen at run time; enforcement is not read for it",
+        "sites": [
+          {
+            "path": "backend/knexfile.ts",
+            "line": 11
+          },
+          {
+            "path": "backend/src/config/database.config.ts",
+            "line": 172
+          }
+        ]
+      },
+      "applied": "unknown"
+    },
+    {
+      "schema": "backend/src/database/migrations",
+      "from": {
+        "table": "authorship_info",
+        "columns": [
+          "revision_id"
+        ]
+      },
+      "to": {
+        "table": "revision",
+        "columns": [
+          "uuid"
+        ]
+      },
+      "onDelete": "cascade",
+      "declaredBy": "knex",
+      "declaredAt": {
+        "path": "backend/src/database/migrations/20250312211152_initial.js",
+        "line": 256
+      },
+      "enforced": "unknown",
+      "enforcement": {
+        "basis": "the engine is chosen at run time; enforcement is not read for it",
+        "sites": [
+          {
+            "path": "backend/knexfile.ts",
+            "line": 11
+          },
+          {
+            "path": "backend/src/config/database.config.ts",
+            "line": 172
+          }
+        ]
+      },
+      "applied": "unknown"
+    },
+    {
+      "schema": "backend/src/database/migrations",
+      "from": {
+        "table": "group_user",
+        "columns": [
+          "group_id"
+        ]
+      },
+      "to": {
+        "table": "group",
+        "columns": [
+          "id"
+        ]
+      },
+      "onDelete": "cascade",
+      "declaredBy": "knex",
+      "declaredAt": {
+        "path": "backend/src/database/migrations/20250312211152_initial.js",
+        "line": 204
+      },
+      "enforced": "unknown",
+      "enforcement": {
+        "basis": "the engine is chosen at run time; enforcement is not read for it",
+        "sites": [
+          {
+            "path": "backend/knexfile.ts",
+            "line": 11
+          },
+          {
+            "path": "backend/src/config/database.config.ts",
+            "line": 172
+          }
+        ]
+      },
+      "applied": "unknown"
+    },
+    {
+      "schema": "backend/src/database/migrations",
+      "from": {
+        "table": "group_user",
+        "columns": [
+          "user_id"
+        ]
+      },
+      "to": {
+        "table": "user",
+        "columns": [
+          "id"
+        ]
+      },
+      "onDelete": "cascade",
+      "declaredBy": "knex",
+      "declaredAt": {
+        "path": "backend/src/database/migrations/20250312211152_initial.js",
+        "line": 197
+      },
+      "enforced": "unknown",
+      "enforcement": {
+        "basis": "the engine is chosen at run time; enforcement is not read for it",
+        "sites": [
+          {
+            "path": "backend/knexfile.ts",
+            "line": 11
+          },
+          {
+            "path": "backend/src/config/database.config.ts",
+            "line": 172
+          }
+        ]
+      },
+      "applied": "unknown"
+    },
+    {
+      "schema": "backend/src/database/migrations",
+      "from": {
+        "table": "identity",
+        "columns": [
+          "user_id"
+        ]
+      },
+      "to": {
+        "table": "user",
+        "columns": [
+          "id"
+        ]
+      },
+      "onDelete": "cascade",
+      "declaredBy": "knex",
+      "declaredAt": {
+        "path": "backend/src/database/migrations/20250312211152_initial.js",
+        "line": 148
+      },
+      "enforced": "unknown",
+      "enforcement": {
+        "basis": "the engine is chosen at run time; enforcement is not read for it",
+        "sites": [
+          {
+            "path": "backend/knexfile.ts",
+            "line": 11
+          },
+          {
+            "path": "backend/src/config/database.config.ts",
+            "line": 172
+          }
+        ]
+      },
+      "applied": "unknown"
+    },
+    {
+      "schema": "backend/src/database/migrations",
+      "from": {
+        "table": "media_upload",
+        "columns": [
+          "user_id"
+        ]
+      },
+      "to": {
+        "table": "user",
+        "columns": [
+          "id"
+        ]
+      },
+      "declaredBy": "knex",
+      "declaredAt": {
+        "path": "backend/src/database/migrations/20250312211152_initial.js",
+        "line": 327
+      },
+      "enforced": "unknown",
+      "enforcement": {
+        "basis": "the engine is chosen at run time; enforcement is not read for it",
+        "sites": [
+          {
+            "path": "backend/knexfile.ts",
+            "line": 11
+          },
+          {
+            "path": "backend/src/config/database.config.ts",
+            "line": 172
+          }
+        ]
+      },
+      "applied": "unknown"
+    },
+    {
+      "schema": "backend/src/database/migrations",
+      "from": {
+        "table": "media_upload_note",
+        "columns": [
+          "media_upload_uuid"
+        ]
+      },
+      "to": {
+        "table": "media_upload",
+        "columns": [
+          "uuid"
+        ]
+      },
+      "onDelete": "cascade",
+      "declaredBy": "knex",
+      "declaredAt": {
+        "path": "backend/src/database/migrations/20250312211152_initial.js",
+        "line": 359
+      },
+      "enforced": "unknown",
+      "enforcement": {
+        "basis": "the engine is chosen at run time; enforcement is not read for it",
+        "sites": [
+          {
+            "path": "backend/knexfile.ts",
+            "line": 11
+          },
+          {
+            "path": "backend/src/config/database.config.ts",
+            "line": 172
+          }
+        ]
+      },
+      "applied": "unknown"
+    },
+    {
+      "schema": "backend/src/database/migrations",
+      "from": {
+        "table": "media_upload_note",
+        "columns": [
+          "note_id"
+        ]
+      },
+      "to": {
+        "table": "note",
+        "columns": [
+          "id"
+        ]
+      },
+      "onDelete": "cascade",
+      "declaredBy": "knex",
+      "declaredAt": {
+        "path": "backend/src/database/migrations/20250312211152_initial.js",
+        "line": 366
+      },
+      "enforced": "unknown",
+      "enforcement": {
+        "basis": "the engine is chosen at run time; enforcement is not read for it",
+        "sites": [
+          {
+            "path": "backend/knexfile.ts",
+            "line": 11
+          },
+          {
+            "path": "backend/src/config/database.config.ts",
+            "line": 172
+          }
+        ]
+      },
+      "applied": "unknown"
+    },
+    {
+      "schema": "backend/src/database/migrations",
+      "from": {
+        "table": "note",
+        "columns": [
+          "owner_id"
+        ]
+      },
+      "to": {
+        "table": "user",
+        "columns": [
+          "id"
+        ]
+      },
+      "onDelete": "cascade",
+      "declaredBy": "knex",
+      "declaredAt": {
+        "path": "backend/src/database/migrations/20250312211152_initial.js",
+        "line": 96
+      },
+      "enforced": "unknown",
+      "enforcement": {
+        "basis": "the engine is chosen at run time; enforcement is not read for it",
+        "sites": [
+          {
+            "path": "backend/knexfile.ts",
+            "line": 11
+          },
+          {
+            "path": "backend/src/config/database.config.ts",
+            "line": 172
+          }
+        ]
+      },
+      "applied": "unknown"
+    },
+    {
+      "schema": "backend/src/database/migrations",
+      "from": {
+        "table": "note_group_permission",
+        "columns": [
+          "group_id"
+        ]
+      },
+      "to": {
+        "table": "group",
+        "columns": [
+          "id"
+        ]
+      },
+      "onDelete": "cascade",
+      "declaredBy": "knex",
+      "declaredAt": {
+        "path": "backend/src/database/migrations/20250312211152_initial.js",
+        "line": 311
+      },
+      "enforced": "unknown",
+      "enforcement": {
+        "basis": "the engine is chosen at run time; enforcement is not read for it",
+        "sites": [
+          {
+            "path": "backend/knexfile.ts",
+            "line": 11
+          },
+          {
+            "path": "backend/src/config/database.config.ts",
+            "line": 172
+          }
+        ]
+      },
+      "applied": "unknown"
+    },
+    {
+      "schema": "backend/src/database/migrations",
+      "from": {
+        "table": "note_group_permission",
+        "columns": [
+          "note_id"
+        ]
+      },
+      "to": {
+        "table": "note",
+        "columns": [
+          "id"
+        ]
+      },
+      "onDelete": "cascade",
+      "declaredBy": "knex",
+      "declaredAt": {
+        "path": "backend/src/database/migrations/20250312211152_initial.js",
+        "line": 304
+      },
+      "enforced": "unknown",
+      "enforcement": {
+        "basis": "the engine is chosen at run time; enforcement is not read for it",
+        "sites": [
+          {
+            "path": "backend/knexfile.ts",
+            "line": 11
+          },
+          {
+            "path": "backend/src/config/database.config.ts",
+            "line": 172
+          }
+        ]
+      },
+      "applied": "unknown"
+    },
+    {
+      "schema": "backend/src/database/migrations",
+      "from": {
+        "table": "note_user_permission",
+        "columns": [
+          "note_id"
+        ]
+      },
+      "to": {
+        "table": "note",
+        "columns": [
+          "id"
+        ]
+      },
+      "onDelete": "cascade",
+      "declaredBy": "knex",
+      "declaredAt": {
+        "path": "backend/src/database/migrations/20250312211152_initial.js",
+        "line": 282
+      },
+      "enforced": "unknown",
+      "enforcement": {
+        "basis": "the engine is chosen at run time; enforcement is not read for it",
+        "sites": [
+          {
+            "path": "backend/knexfile.ts",
+            "line": 11
+          },
+          {
+            "path": "backend/src/config/database.config.ts",
+            "line": 172
+          }
+        ]
+      },
+      "applied": "unknown"
+    },
+    {
+      "schema": "backend/src/database/migrations",
+      "from": {
+        "table": "note_user_permission",
+        "columns": [
+          "user_id"
+        ]
+      },
+      "to": {
+        "table": "user",
+        "columns": [
+          "id"
+        ]
+      },
+      "onDelete": "cascade",
+      "declaredBy": "knex",
+      "declaredAt": {
+        "path": "backend/src/database/migrations/20250312211152_initial.js",
+        "line": 289
+      },
+      "enforced": "unknown",
+      "enforcement": {
+        "basis": "the engine is chosen at run time; enforcement is not read for it",
+        "sites": [
+          {
+            "path": "backend/knexfile.ts",
+            "line": 11
+          },
+          {
+            "path": "backend/src/config/database.config.ts",
+            "line": 172
+          }
+        ]
+      },
+      "applied": "unknown"
+    },
+    {
+      "schema": "backend/src/database/migrations",
+      "from": {
+        "table": "revision",
+        "columns": [
+          "note_id"
+        ]
+      },
+      "to": {
+        "table": "note",
+        "columns": [
+          "id"
+        ]
+      },
+      "onDelete": "cascade",
+      "declaredBy": "knex",
+      "declaredAt": {
+        "path": "backend/src/database/migrations/20250312211152_initial.js",
+        "line": 219
+      },
+      "enforced": "unknown",
+      "enforcement": {
+        "basis": "the engine is chosen at run time; enforcement is not read for it",
+        "sites": [
+          {
+            "path": "backend/knexfile.ts",
+            "line": 11
+          },
+          {
+            "path": "backend/src/config/database.config.ts",
+            "line": 172
+          }
+        ]
+      },
+      "applied": "unknown"
+    },
+    {
+      "schema": "backend/src/database/migrations",
+      "from": {
+        "table": "revision_tag",
+        "columns": [
+          "revision_id"
+        ]
+      },
+      "to": {
+        "table": "revision",
+        "columns": [
+          "uuid"
+        ]
+      },
+      "onDelete": "cascade",
+      "declaredBy": "knex",
+      "declaredAt": {
+        "path": "backend/src/database/migrations/20250312211152_initial.js",
+        "line": 243
+      },
+      "enforced": "unknown",
+      "enforcement": {
+        "basis": "the engine is chosen at run time; enforcement is not read for it",
+        "sites": [
+          {
+            "path": "backend/knexfile.ts",
+            "line": 11
+          },
+          {
+            "path": "backend/src/config/database.config.ts",
+            "line": 172
+          }
+        ]
+      },
+      "applied": "unknown"
+    },
+    {
+      "schema": "backend/src/database/migrations",
+      "from": {
+        "table": "session",
+        "columns": [
+          "user_id"
+        ]
+      },
+      "to": {
+        "table": "user",
+        "columns": [
+          "id"
+        ]
+      },
+      "onDelete": "cascade",
+      "declaredBy": "knex",
+      "declaredAt": {
+        "path": "backend/src/database/migrations/20250312211152_initial.js",
+        "line": 431
+      },
+      "enforced": "unknown",
+      "enforcement": {
+        "basis": "the engine is chosen at run time; enforcement is not read for it",
+        "sites": [
+          {
+            "path": "backend/knexfile.ts",
+            "line": 11
+          },
+          {
+            "path": "backend/src/config/database.config.ts",
+            "line": 172
+          }
+        ]
+      },
+      "applied": "unknown"
+    },
+    {
+      "schema": "backend/src/database/migrations",
+      "from": {
+        "table": "user_pinned_note",
+        "columns": [
+          "note_id"
+        ]
+      },
+      "to": {
+        "table": "note",
+        "columns": [
+          "id"
+        ]
+      },
+      "onDelete": "cascade",
+      "declaredBy": "knex",
+      "declaredAt": {
+        "path": "backend/src/database/migrations/20250312211152_initial.js",
+        "line": 390
+      },
+      "enforced": "unknown",
+      "enforcement": {
+        "basis": "the engine is chosen at run time; enforcement is not read for it",
+        "sites": [
+          {
+            "path": "backend/knexfile.ts",
+            "line": 11
+          },
+          {
+            "path": "backend/src/config/database.config.ts",
+            "line": 172
+          }
+        ]
+      },
+      "applied": "unknown"
+    },
+    {
+      "schema": "backend/src/database/migrations",
+      "from": {
+        "table": "user_pinned_note",
+        "columns": [
+          "user_id"
+        ]
+      },
+      "to": {
+        "table": "user",
+        "columns": [
+          "id"
+        ]
+      },
+      "onDelete": "cascade",
+      "declaredBy": "knex",
+      "declaredAt": {
+        "path": "backend/src/database/migrations/20250312211152_initial.js",
+        "line": 383
+      },
+      "enforced": "unknown",
+      "enforcement": {
+        "basis": "the engine is chosen at run time; enforcement is not read for it",
+        "sites": [
+          {
+            "path": "backend/knexfile.ts",
+            "line": 11
+          },
+          {
+            "path": "backend/src/config/database.config.ts",
+            "line": 172
+          }
+        ]
+      },
+      "applied": "unknown"
+    },
+    {
+      "schema": "backend/src/database/migrations",
+      "from": {
+        "table": "visited_notes",
+        "columns": [
+          "note_id"
+        ]
+      },
+      "to": {
+        "table": "note",
+        "columns": [
+          "id"
+        ]
+      },
+      "onDelete": "cascade",
+      "declaredBy": "knex",
+      "declaredAt": {
+        "path": "backend/src/database/migrations/20250312211152_initial.js",
+        "line": 411
+      },
+      "enforced": "unknown",
+      "enforcement": {
+        "basis": "the engine is chosen at run time; enforcement is not read for it",
+        "sites": [
+          {
+            "path": "backend/knexfile.ts",
+            "line": 11
+          },
+          {
+            "path": "backend/src/config/database.config.ts",
+            "line": 172
+          }
+        ]
+      },
+      "applied": "unknown"
+    },
+    {
+      "schema": "backend/src/database/migrations",
+      "from": {
+        "table": "visited_notes",
+        "columns": [
+          "user_id"
+        ]
+      },
+      "to": {
+        "table": "user",
+        "columns": [
+          "id"
+        ]
+      },
+      "onDelete": "cascade",
+      "declaredBy": "knex",
+      "declaredAt": {
+        "path": "backend/src/database/migrations/20250312211152_initial.js",
+        "line": 404
+      },
+      "enforced": "unknown",
+      "enforcement": {
+        "basis": "the engine is chosen at run time; enforcement is not read for it",
+        "sites": [
+          {
+            "path": "backend/knexfile.ts",
+            "line": 11
+          },
+          {
+            "path": "backend/src/config/database.config.ts",
+            "line": 172
+          }
+        ]
+      },
+      "applied": "unknown"
+    }
+  ],
+  "ormRelations": [],
+  "connections": [
+    {
+      "path": "backend/knexfile.ts",
+      "line": 11,
+      "engine": "sqlite",
+      "via": "knex-config",
+      "role": "application",
+      "foreignKeys": "not-set",
+      "text": "client: 'better-sqlite3',"
+    },
+    {
+      "path": "backend/src/config/database.config.ts",
+      "line": 172,
+      "engine": "sqlite",
+      "via": "knex-config",
+      "role": "application",
+      "foreignKeys": "not-set",
+      "text": "client: 'better-sqlite3',"
+    },
+    {
+      "path": "backend/test/test-setup.ts",
+      "line": 212,
+      "engine": "sqlite",
+      "via": "knex-config",
+      "role": "test",
+      "foreignKeys": "not-set",
+      "text": "client: 'better-sqlite3',"
+    }
+  ],
+  "refused": [],
+  "failures": [],
+  "unknowns": [],
+  "excluded": [
+    {
+      "path": ".git",
+      "reason": "excluded directory (dependencies, build output or VCS)"
+    },
+    {
+      "path": "backend/node_modules",
+      "reason": "excluded directory (dependencies, build output or VCS)"
+    },
+    {
+      "path": "commons/node_modules",
+      "reason": "excluded directory (dependencies, build output or VCS)"
+    },
+    {
+      "path": "frontend/node_modules",
+      "reason": "excluded directory (dependencies, build output or VCS)"
+    },
+    {
+      "path": "html-to-react/node_modules",
+      "reason": "excluded directory (dependencies, build output or VCS)"
+    },
+    {
+      "path": "markdown-it-plugins/node_modules",
+      "reason": "excluded directory (dependencies, build output or VCS)"
+    },
+    {
+      "path": "node_modules",
+      "reason": "excluded directory (dependencies, build output or VCS)"
+    }
+  ],
+  "limitations": [
+    "Static reading only: no application code is evaluated. Drizzle and Knex schemas are read from builder calls whose names and arguments are literal, or constants, enums and const objects resolvable through imports of the repository; a computed name is recorded as unknown.",
+    "SQL: the DDL subset common to SQLite, Postgres and MySQL (CREATE TABLE/INDEX, ALTER TABLE, RENAME, DROP). Views, triggers, types, sequences, functions and partitions are reported as not modelled. A SQL file is a migration only inside a directory named migration(s), drizzle, schema(s), db, database or sql; test, fixture, seed and example directories are excluded.",
+    "Migration order is lexical by path within a set, with a baseline file (LATEST.sql, schema.sql, baseline*.sql) first. A Drizzle `meta/_journal.json` is checked against that order when present; other migration tools' own ordering is not read.",
+    "Applied schema: only SQLite-dialect SQL sets are applied, to an empty in-memory SQLite (node:sqlite), statement by statement, with foreign-key enforcement off unless the files turn it on, and without the migration tool's transaction wrapping. Data statements (INSERT, UPDATE, DELETE, SELECT, WITH) are not executed; on an empty database they cannot change the schema. ATTACH, DETACH, VACUUM INTO, load_extension, recursive queries and PRAGMAs other than foreign_keys/defer_foreign_keys are refused. Postgres and MySQL SQL, and Knex and other code-defined migrations, are declared only: their applied schema is unknown.",
+    "Comparison of declared and applied: columns (type, nullability, default, generated), primary key, foreign keys (with actions; an omitted action is NO ACTION), unique column sets (constraint or unique index alike), other indexes by name and columns, and CHECK texts (read from the stored CREATE TABLE text, which no pragma exposes). A Drizzle schema is compared with the SQL migration set its drizzle.config names (or the one drizzle directory of its package); Drizzle types are compared as SQLite types, and `$defaultFn`/`$onUpdate` are application values, never database defaults.",
+    "Enforcement: SQLite connection sites are Go `sql.Open`/`sqlx.Open` with a sqlite driver name, `new X(...)` where X is imported from better-sqlite3, node:sqlite or sqlite3, and Knex configs with a SQLite client. The foreign_keys setting is read from the DSN, from a string in the enclosing function or config object, or (Go) from a PRAGMA string in the same file. A setting made elsewhere (another function, a pool hook in another module) is not seen; a library's compiled-in default is never assumed. A foreign key is `database` only when every application SQLite site sets foreign_keys on, `not-enforced` when every one sets it off, and `unknown` otherwise; non-SQLite and dialect-less (Knex) schemas are `unknown`.",
+    "ORM relations (Drizzle `relations()`) are recorded as declared by the ORM; they are never database constraints and never ownership."
+  ],
+  "digest": "sha256:e8f9318851e379e39123624e673bc07f19e6a4304bb9b02e5d622a97ddefdafe"
+}

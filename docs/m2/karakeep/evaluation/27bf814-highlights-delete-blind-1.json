@@ -1,0 +1,770 @@
+{
+  "format": "appworks.investigation/1",
+  "application": {
+    "name": "@karakeep/root",
+    "repository": "https://github.com/karakeep-app/karakeep",
+    "revision": "27bf814dad41e572550b4d0deb9aaaab37f6d0d6"
+  },
+  "graph": "sha256:325cb55ab330fc707b3aa645117237388faba1fe427ec4d5cd42020e6ff216de",
+  "subject": "operation:trpc.highlights.delete",
+  "question": "Investigate this subject from its entry point to its side effects. Which data does it read and write (name the tables or stores)? What authorization guards it, and where is that decided? Which tests exercise it? Is it a business capability, a transport wrapper, infrastructure or internal? Record every relationship you can cite in the source, and record what you cannot determine as an unknown.",
+  "agent": {
+    "provider": "anthropic",
+    "implementation": "appworks-anthropic@1",
+    "model": "claude-sonnet-5-5"
+  },
+  "investigator": "appworks-investigator@1",
+  "instructions": "sha256:f2b9084f8db5b9907bb0bd1fda6f8c198b3f2a8334470956ec0b8f1ee6be06ca",
+  "limits": {
+    "maxTurns": 40,
+    "decisionTimeoutMs": 120000,
+    "maxRetries": 2,
+    "maxInvalid": 3,
+    "maxResultChars": 12000,
+    "keepResults": 6
+  },
+  "turns": [
+    {
+      "turn": 1,
+      "decision": {
+        "kind": "action",
+        "action": "source.read@1",
+        "arguments": {
+          "path": "packages/trpc/routers/highlights.ts",
+          "from": 1,
+          "to": 150
+        },
+        "rationale": "Read the router to see handler and middleware before citing."
+      },
+      "outcome": {
+        "status": "succeeded",
+        "summary": "packages/trpc/routers/highlights.ts lines 1-141 of 141"
+      },
+      "usage": {
+        "inputTokens": 7419,
+        "outputTokens": 118
+      }
+    },
+    {
+      "turn": 2,
+      "decision": {
+        "kind": "action",
+        "action": "source.read@1",
+        "arguments": {
+          "path": "packages/trpc/models/highlights.repo.ts",
+          "from": 1,
+          "to": 200
+        },
+        "rationale": "Read the service and repo to cite the read/write and authorization decision."
+      },
+      "outcome": {
+        "status": "succeeded",
+        "summary": "packages/trpc/models/highlights.repo.ts lines 1-195 of 195"
+      },
+      "usage": {
+        "inputTokens": 9798,
+        "outputTokens": 125
+      }
+    },
+    {
+      "turn": 3,
+      "decision": {
+        "kind": "action",
+        "action": "source.read@1",
+        "arguments": {
+          "path": "packages/trpc/models/highlights.service.ts"
+        },
+        "rationale": "Read the service to see where ownership is enforced (get/delete) before citing."
+      },
+      "outcome": {
+        "status": "succeeded",
+        "summary": "packages/trpc/models/highlights.service.ts lines 1-102 of 102"
+      },
+      "usage": {
+        "inputTokens": 12964,
+        "outputTokens": 152
+      }
+    },
+    {
+      "turn": 4,
+      "decision": {
+        "kind": "action",
+        "action": "graph.path@1",
+        "arguments": {
+          "path": "packages/trpc/models/highlights.repo.ts",
+          "line": 172
+        },
+        "rationale": "Confirm repo delete line is on the path before citing."
+      },
+      "outcome": {
+        "status": "succeeded",
+        "summary": "packages/trpc/models/highlights.repo.ts:172 is transitive in function:packages/trpc/models/highlights.repo.ts:HighlightsRepo.delete for operation:trpc.highlights.delete"
+      },
+      "usage": {
+        "inputTokens": 14773,
+        "outputTokens": 171
+      }
+    },
+    {
+      "turn": 5,
+      "decision": {
+        "kind": "action",
+        "action": "finding.propose@1",
+        "arguments": {
+          "finding": {
+            "id": "highlights-delete-writes-highlights",
+            "kind": "relationship",
+            "subject": "operation:trpc.highlights.delete",
+            "statement": "highlights.delete deletes the row from the highlights table via HighlightsService.delete -> HighlightsRepo.delete.",
+            "relation": "writes",
+            "object": "data:table:highlights",
+            "citations": [
+              {
+                "path": "packages/trpc/models/highlights.repo.ts",
+                "line": 172,
+                "quote": ".delete(highlights)"
+              }
+            ]
+          }
+        },
+        "rationale": "Cite the delete on the path (confirmed transitive) for the write relationship."
+      },
+      "outcome": {
+        "status": "succeeded",
+        "summary": "finding highlights-delete-writes-highlights holds against the source, the graph and this operation's path (packages/trpc/models/highlights.repo.ts:172 transitive in function:packages/trpc/models/highlights.repo.ts:HighlightsRepo.delete via packages/trpc/routers/highlights.ts:131 -> packages/trpc/models/highlights.service.ts:84) and is recorded"
+      },
+      "usage": {
+        "inputTokens": 15292,
+        "outputTokens": 355
+      }
+    },
+    {
+      "turn": 6,
+      "decision": {
+        "kind": "action",
+        "action": "graph.path@1",
+        "arguments": {
+          "path": "packages/trpc/models/highlights.repo.ts",
+          "line": 35
+        },
+        "rationale": "Confirm the repo get read (line 35) is on the path before citing it."
+      },
+      "outcome": {
+        "status": "succeeded",
+        "summary": "packages/trpc/models/highlights.repo.ts:35 is dispatch in function:packages/trpc/models/highlights.repo.ts:HighlightsRepo.get for operation:trpc.highlights.delete"
+      },
+      "usage": {
+        "inputTokens": 15796,
+        "outputTokens": 194
+      }
+    },
+    {
+      "turn": 7,
+      "decision": {
+        "kind": "action",
+        "action": "finding.propose@1",
+        "arguments": {
+          "finding": {
+            "id": "highlights-delete-reads-highlights",
+            "kind": "relationship",
+            "subject": "operation:trpc.highlights.delete",
+            "statement": "highlights.delete first loads the highlight row from the highlights table (ensureHighlightOwnership -> HighlightsService.get -> HighlightsRepo.get) before deleting it.",
+            "relation": "reads",
+            "object": "data:table:highlights",
+            "citations": [
+              {
+                "path": "packages/trpc/models/highlights.repo.ts",
+                "line": 35,
+                "quote": "const highlight = await this.db.query.highlights.findFirst({"
+              }
+            ]
+          }
+        },
+        "rationale": "Line 35 is on the path (via ensureHighlightOwnership middleware), so cite it for the read relationship."
+      },
+      "outcome": {
+        "status": "succeeded",
+        "summary": "finding highlights-delete-reads-highlights holds against the source, the graph and this operation's path (packages/trpc/models/highlights.repo.ts:35 dispatch in function:packages/trpc/models/highlights.repo.ts:HighlightsRepo.get via packages/trpc/routers/highlights.ts:129 -> packages/trpc/routers/highlights.ts:41 -> packages/trpc/models/highlights.service.ts:30) and is recorded"
+      },
+      "usage": {
+        "inputTokens": 16421,
+        "outputTokens": 369
+      }
+    },
+    {
+      "turn": 8,
+      "decision": {
+        "kind": "action",
+        "action": "source.read@1",
+        "arguments": {
+          "path": "packages/trpc/routers/highlights.ts",
+          "from": 15,
+          "to": 140
+        },
+        "rationale": "Re-read router lines to cite the guard exactly."
+      },
+      "outcome": {
+        "status": "succeeded",
+        "summary": "packages/trpc/routers/highlights.ts lines 15-140 of 141"
+      },
+      "usage": {
+        "inputTokens": 14785,
+        "outputTokens": 207
+      }
+    },
+    {
+      "turn": 9,
+      "decision": {
+        "kind": "action",
+        "action": "finding.propose@1",
+        "arguments": {
+          "finding": {
+            "id": "highlights-delete-guarded-by-ownership",
+            "kind": "relationship",
+            "subject": "operation:trpc.highlights.delete",
+            "statement": "highlights.delete is guarded by the ensureHighlightOwnership middleware, which loads the highlight via HighlightsService.get; that service calls authorize(..., assertOwnership(actor, highlight.userId)) so only the owner may delete.",
+            "relation": "guarded-by",
+            "object": "authority:middleware:packages/trpc/routers/highlights.ts:ensureHighlightOwnership",
+            "citations": [
+              {
+                "path": "packages/trpc/routers/highlights.ts",
+                "line": 129,
+                "quote": ".use(ensureHighlightOwnership)"
+              },
+              {
+                "path": "packages/trpc/models/highlights.service.ts",
+                "line": 37,
+                "quote": "return authorize(highlight, () => assertOwnership(actor, highlight.userId));"
+              }
+            ]
+          }
+        },
+        "rationale": "Record the ownership guard decided in ensureHighlightOwnership (cited on the procedure definition)."
+      },
+      "outcome": {
+        "status": "succeeded",
+        "summary": "finding highlights-delete-guarded-by-ownership holds against the source, the graph and this operation's path (packages/trpc/routers/highlights.ts:129 outside-function; packages/trpc/models/highlights.service.ts:37 dispatch in function:packages/trpc/models/highlights.service.ts:HighlightsService.get via packages/trpc/routers/highlights.ts:129 -> packages/trpc/routers/highlights.ts:41) and is recorded"
+      },
+      "usage": {
+        "inputTokens": 13916,
+        "outputTokens": 549
+      }
+    },
+    {
+      "turn": 10,
+      "decision": {
+        "kind": "action",
+        "action": "source.read@1",
+        "arguments": {
+          "path": "packages/trpc/routers/highlights.test.ts",
+          "from": 55,
+          "to": 80
+        },
+        "rationale": "Read the test lines before citing coverage."
+      },
+      "outcome": {
+        "status": "succeeded",
+        "summary": "packages/trpc/routers/highlights.test.ts lines 55-80 of 373"
+      },
+      "usage": {
+        "inputTokens": 12963,
+        "outputTokens": 180
+      }
+    },
+    {
+      "turn": 11,
+      "decision": {
+        "kind": "action",
+        "action": "finding.propose@1",
+        "arguments": {
+          "finding": {
+            "id": "highlights-delete-covered-by-test",
+            "kind": "relationship",
+            "subject": "operation:trpc.highlights.delete",
+            "statement": "The 'delete highlight' test in highlights.test.ts calls highlights.delete and then checks that a later get fails with 'Highlight not found'.",
+            "relation": "covered-by",
+            "object": "test:packages/trpc/routers/highlights.test.ts#Highlight Routes > delete highlight",
+            "citations": [
+              {
+                "path": "packages/trpc/routers/highlights.test.ts",
+                "line": 65,
+                "quote": "await api.delete({ highlightId: highlight.id });"
+              }
+            ]
+          }
+        },
+        "rationale": "The test read at line 65 calls highlights.delete, so I'm recording the coverage relationship."
+      },
+      "outcome": {
+        "status": "succeeded",
+        "summary": "finding highlights-delete-covered-by-test holds against the source, the graph and this operation's path (packages/trpc/routers/highlights.test.ts:65 test) and is recorded"
+      },
+      "usage": {
+        "inputTokens": 13271,
+        "outputTokens": 406
+      }
+    },
+    {
+      "turn": 12,
+      "decision": {
+        "kind": "action",
+        "action": "finding.propose@1",
+        "arguments": {
+          "finding": {
+            "id": "highlights-delete-classification",
+            "kind": "classification",
+            "subject": "operation:trpc.highlights.delete",
+            "statement": "highlights.delete is a business capability: an owner-only mutation that deletes a user's highlight, reached via HighlightsService.delete and HighlightsRepo.delete. The tRPC procedure is only the entry point.",
+            "classification": "business-capability",
+            "citations": [
+              {
+                "path": "packages/trpc/routers/highlights.ts",
+                "line": 131,
+                "quote": "return await ctx.highlightsService.delete(ctx.highlight);"
+              }
+            ]
+          }
+        },
+        "rationale": "Record the classification: the procedure deletes user-owned highlight data after an ownership check, so it is a business capability."
+      },
+      "outcome": {
+        "status": "succeeded",
+        "summary": "finding highlights-delete-classification holds against the source, the graph and this operation's path (packages/trpc/routers/highlights.ts:131 handler in function:packages/trpc/routers/highlights.ts:highlightsAppRouter.delete) and is recorded"
+      },
+      "usage": {
+        "inputTokens": 13740,
+        "outputTokens": 432
+      }
+    },
+    {
+      "turn": 13,
+      "decision": {
+        "kind": "action",
+        "action": "graph.node@1",
+        "arguments": {
+          "id": "operation:trpc.highlights.delete"
+        },
+        "rationale": "Locate the two unresolved call sites to record them as an unknown."
+      },
+      "outcome": {
+        "status": "succeeded",
+        "summary": "explained operation:trpc.highlights.delete"
+      },
+      "usage": {
+        "inputTokens": 13820,
+        "outputTokens": 196
+      }
+    },
+    {
+      "turn": 14,
+      "decision": {
+        "kind": "action",
+        "action": "source.read@1",
+        "arguments": {
+          "path": "packages/trpc/models/highlights.service.ts",
+          "from": 20,
+          "to": 102
+        },
+        "rationale": "Re-read service to locate where trail ends (unresolved calls) before proposing an unknown."
+      },
+      "outcome": {
+        "status": "succeeded",
+        "summary": "packages/trpc/models/highlights.service.ts lines 20-102 of 102"
+      },
+      "usage": {
+        "inputTokens": 16759,
+        "outputTokens": 239
+      }
+    },
+    {
+      "turn": 15,
+      "decision": {
+        "kind": "action",
+        "action": "source.read@1",
+        "arguments": {
+          "path": "packages/trpc/index.ts",
+          "from": 95,
+          "to": 195
+        },
+        "rationale": "Read the middleware chain to find where the trail ends (dynamic plugin/rate-limit calls) before proposing an unknown."
+      },
+      "outcome": {
+        "status": "succeeded",
+        "summary": "packages/trpc/index.ts lines 95-195 of 246"
+      },
+      "usage": {
+        "inputTokens": 16312,
+        "outputTokens": 354
+      }
+    },
+    {
+      "turn": 16,
+      "decision": {
+        "kind": "action",
+        "action": "source.read@1",
+        "arguments": {
+          "path": "packages/shared/ratelimiting.ts"
+        },
+        "rationale": "Find where the rate-limit trail ends (plugin client lookup) to cite an unknown."
+      },
+      "outcome": {
+        "status": "succeeded",
+        "summary": "packages/shared/ratelimiting.ts lines 1-66 of 66"
+      },
+      "usage": {
+        "inputTokens": 17850,
+        "outputTokens": 313
+      }
+    },
+    {
+      "turn": 17,
+      "decision": {
+        "kind": "action",
+        "action": "finding.propose@1",
+        "arguments": {
+          "finding": {
+            "id": "highlights-delete-unknown-ratelimit-plugin",
+            "kind": "unknown",
+            "subject": "operation:trpc.highlights.delete",
+            "statement": "The globalAuthed rate-limit middleware that runs before highlights.delete gets its client from PluginManager.getClient(PluginType.RateLimit). Which implementation is registered, and whether it blocks the call or reads or writes any store, is not in this source.",
+            "question": "Which RateLimit plugin client is registered at runtime, and what store does it use? The lookup is dynamic, so the trail ends at PluginManager.getClient.",
+            "citations": [
+              {
+                "path": "packages/shared/ratelimiting.ts",
+                "line": 39,
+                "quote": "return PluginManager.getClient(PluginType.RateLimit);"
+              }
+            ]
+          }
+        },
+        "rationale": "Two unresolved calls remain; the rate-limit client is resolved through the plugin manager at runtime, so the source cannot settle what it does. Record this as an unknown."
+      },
+      "outcome": {
+        "status": "succeeded",
+        "summary": "finding highlights-delete-unknown-ratelimit-plugin holds against the source, the graph and this operation's path (packages/shared/ratelimiting.ts:39 dispatch in function:packages/shared/ratelimiting.ts:getRateLimitClient via packages/trpc/index.ts:146 -> packages/trpc/lib/rateLimit.ts:39) and is recorded"
+      },
+      "usage": {
+        "inputTokens": 18571,
+        "outputTokens": 503
+      }
+    },
+    {
+      "turn": 18,
+      "decision": {
+        "kind": "action",
+        "action": "finding.propose@1",
+        "arguments": {
+          "finding": {
+            "id": "highlights-delete-guarded-by-isauthed",
+            "kind": "relationship",
+            "subject": "operation:trpc.highlights.delete",
+            "statement": "highlights.delete requires an authenticated user: the authedProcedure.isAuthed middleware throws UNAUTHORIZED when ctx.user has no id.",
+            "relation": "guarded-by",
+            "object": "authority:middleware:packages/trpc/index.ts:authedProcedure.isAuthed",
+            "citations": [
+              {
+                "path": "packages/trpc/index.ts",
+                "line": 157,
+                "quote": "throw new TRPCError({ code: \"UNAUTHORIZED\" });"
+              }
+            ]
+          }
+        },
+        "rationale": "Record the authentication guard (isAuthed) that rejects requests without a user, cited at the middleware definition on the path."
+      },
+      "outcome": {
+        "status": "succeeded",
+        "summary": "finding highlights-delete-guarded-by-isauthed holds against the source, the graph and this operation's path (packages/trpc/index.ts:157 dispatch in function:packages/trpc/index.ts:authedProcedure.isAuthed via packages/trpc/index.ts:153) and is recorded"
+      },
+      "usage": {
+        "inputTokens": 19193,
+        "outputTokens": 426
+      }
+    },
+    {
+      "turn": 19,
+      "decision": {
+        "kind": "action",
+        "action": "graph.inputs@1",
+        "arguments": {},
+        "rationale": "Check that the declared highlightId field is named on the path before finishing."
+      },
+      "outcome": {
+        "status": "succeeded",
+        "summary": "the graph records no declared request for operation:trpc.highlights.delete"
+      },
+      "usage": {
+        "inputTokens": 19723,
+        "outputTokens": 204
+      }
+    },
+    {
+      "turn": 20,
+      "decision": {
+        "kind": "action",
+        "action": "source.read@1",
+        "arguments": {
+          "path": "packages/trpc/index.ts",
+          "from": 190,
+          "to": 215
+        },
+        "rationale": "Read the API-key scope guard lines to cite it before recording that guard."
+      },
+      "outcome": {
+        "status": "succeeded",
+        "summary": "packages/trpc/index.ts lines 190-215 of 246"
+      },
+      "usage": {
+        "inputTokens": 17081,
+        "outputTokens": 344
+      }
+    },
+    {
+      "turn": 21,
+      "decision": {
+        "kind": "action",
+        "action": "finding.propose@1",
+        "arguments": {
+          "finding": {
+            "id": "highlights-delete-guarded-by-apikey-scope",
+            "kind": "relationship",
+            "subject": "operation:trpc.highlights.delete",
+            "statement": "highlights.delete is built with createScopedAuthedProcedure(\"highlights\"). When the caller authenticates with an API key, the middleware requires the readwrite scope for highlights on a mutation. It throws FORBIDDEN if the scope is missing.",
+            "relation": "guarded-by",
+            "object": "authority:middleware:packages/trpc/index.ts:createScopedAuthedProcedure.use#1",
+            "citations": [
+              {
+                "path": "packages/trpc/index.ts",
+                "line": 199,
+                "quote": "if (hasRequiredApiKeyScopes(opts.ctx.auth.scopes, [scope])) {"
+              }
+            ]
+          }
+        },
+        "rationale": "Record the API-key scope guard that I read at lines 190-208 and that is on the path."
+      },
+      "outcome": {
+        "status": "succeeded",
+        "summary": "finding highlights-delete-guarded-by-apikey-scope holds against the source, the graph and this operation's path (packages/trpc/index.ts:199 dispatch in function:packages/trpc/index.ts:createScopedAuthedProcedure.use#1 via packages/trpc/index.ts:191) and is recorded"
+      },
+      "usage": {
+        "inputTokens": 16394,
+        "outputTokens": 555
+      }
+    },
+    {
+      "turn": 22,
+      "decision": {
+        "kind": "finish",
+        "outcome": "done",
+        "rationale": "I recorded every relationship I could cite. The delete reads and writes the highlights table. Its guards are authentication (isAuthed), the API-key scope check and the ownership check. One test covers it. I classified it as a business capability. The rate-limit plugin lookup is recorded as an unknown, because the source doesn't show which plugin is registered at runtime."
+      },
+      "outcome": {
+        "status": "succeeded",
+        "summary": "finished: done"
+      },
+      "usage": {
+        "inputTokens": 15622,
+        "outputTokens": 301
+      }
+    }
+  ],
+  "outcome": {
+    "kind": "finished",
+    "reason": "done: I recorded every relationship I could cite. The delete reads and writes the highlights table. Its guards are authentication (isAuthed), the API-key scope check and the ownership check. One test covers it. I classified it as a business capability. The rate-limit plugin lookup is recorded as an unknown, because the source doesn't show which plugin is registered at runtime."
+  },
+  "proposals": [
+    {
+      "turn": 5,
+      "id": "highlights-delete-writes-highlights",
+      "accepted": true,
+      "reasons": []
+    },
+    {
+      "turn": 7,
+      "id": "highlights-delete-reads-highlights",
+      "accepted": true,
+      "reasons": []
+    },
+    {
+      "turn": 9,
+      "id": "highlights-delete-guarded-by-ownership",
+      "accepted": true,
+      "reasons": []
+    },
+    {
+      "turn": 11,
+      "id": "highlights-delete-covered-by-test",
+      "accepted": true,
+      "reasons": []
+    },
+    {
+      "turn": 12,
+      "id": "highlights-delete-classification",
+      "accepted": true,
+      "reasons": []
+    },
+    {
+      "turn": 17,
+      "id": "highlights-delete-unknown-ratelimit-plugin",
+      "accepted": true,
+      "reasons": []
+    },
+    {
+      "turn": 18,
+      "id": "highlights-delete-guarded-by-isauthed",
+      "accepted": true,
+      "reasons": []
+    },
+    {
+      "turn": 21,
+      "id": "highlights-delete-guarded-by-apikey-scope",
+      "accepted": true,
+      "reasons": []
+    }
+  ],
+  "findings": {
+    "format": "appworks.capability-findings/1",
+    "revision": "27bf814dad41e572550b4d0deb9aaaab37f6d0d6",
+    "producer": {
+      "kind": "agent",
+      "name": "appworks-investigator@1",
+      "model": "claude-sonnet-5-5"
+    },
+    "findings": [
+      {
+        "id": "highlights-delete-classification",
+        "kind": "classification",
+        "subject": "operation:trpc.highlights.delete",
+        "statement": "highlights.delete is a business capability: an owner-only mutation that deletes a user's highlight, reached via HighlightsService.delete and HighlightsRepo.delete. The tRPC procedure is only the entry point.",
+        "classification": "business-capability",
+        "citations": [
+          {
+            "path": "packages/trpc/routers/highlights.ts",
+            "line": 131,
+            "quote": "return await ctx.highlightsService.delete(ctx.highlight);"
+          }
+        ]
+      },
+      {
+        "id": "highlights-delete-covered-by-test",
+        "kind": "relationship",
+        "subject": "operation:trpc.highlights.delete",
+        "statement": "The 'delete highlight' test in highlights.test.ts calls highlights.delete and then checks that a later get fails with 'Highlight not found'.",
+        "relation": "covered-by",
+        "object": "test:packages/trpc/routers/highlights.test.ts#Highlight Routes > delete highlight",
+        "citations": [
+          {
+            "path": "packages/trpc/routers/highlights.test.ts",
+            "line": 65,
+            "quote": "await api.delete({ highlightId: highlight.id });"
+          }
+        ]
+      },
+      {
+        "id": "highlights-delete-guarded-by-apikey-scope",
+        "kind": "relationship",
+        "subject": "operation:trpc.highlights.delete",
+        "statement": "highlights.delete is built with createScopedAuthedProcedure(\"highlights\"). When the caller authenticates with an API key, the middleware requires the readwrite scope for highlights on a mutation. It throws FORBIDDEN if the scope is missing.",
+        "relation": "guarded-by",
+        "object": "authority:middleware:packages/trpc/index.ts:createScopedAuthedProcedure.use#1",
+        "citations": [
+          {
+            "path": "packages/trpc/index.ts",
+            "line": 199,
+            "quote": "if (hasRequiredApiKeyScopes(opts.ctx.auth.scopes, [scope])) {"
+          }
+        ]
+      },
+      {
+        "id": "highlights-delete-guarded-by-isauthed",
+        "kind": "relationship",
+        "subject": "operation:trpc.highlights.delete",
+        "statement": "highlights.delete requires an authenticated user: the authedProcedure.isAuthed middleware throws UNAUTHORIZED when ctx.user has no id.",
+        "relation": "guarded-by",
+        "object": "authority:middleware:packages/trpc/index.ts:authedProcedure.isAuthed",
+        "citations": [
+          {
+            "path": "packages/trpc/index.ts",
+            "line": 157,
+            "quote": "throw new TRPCError({ code: \"UNAUTHORIZED\" });"
+          }
+        ]
+      },
+      {
+        "id": "highlights-delete-guarded-by-ownership",
+        "kind": "relationship",
+        "subject": "operation:trpc.highlights.delete",
+        "statement": "highlights.delete is guarded by the ensureHighlightOwnership middleware, which loads the highlight via HighlightsService.get; that service calls authorize(..., assertOwnership(actor, highlight.userId)) so only the owner may delete.",
+        "relation": "guarded-by",
+        "object": "authority:middleware:packages/trpc/routers/highlights.ts:ensureHighlightOwnership",
+        "citations": [
+          {
+            "path": "packages/trpc/routers/highlights.ts",
+            "line": 129,
+            "quote": ".use(ensureHighlightOwnership)"
+          },
+          {
+            "path": "packages/trpc/models/highlights.service.ts",
+            "line": 37,
+            "quote": "return authorize(highlight, () => assertOwnership(actor, highlight.userId));"
+          }
+        ]
+      },
+      {
+        "id": "highlights-delete-reads-highlights",
+        "kind": "relationship",
+        "subject": "operation:trpc.highlights.delete",
+        "statement": "highlights.delete first loads the highlight row from the highlights table (ensureHighlightOwnership -> HighlightsService.get -> HighlightsRepo.get) before deleting it.",
+        "relation": "reads",
+        "object": "data:table:highlights",
+        "citations": [
+          {
+            "path": "packages/trpc/models/highlights.repo.ts",
+            "line": 35,
+            "quote": "const highlight = await this.db.query.highlights.findFirst({"
+          }
+        ]
+      },
+      {
+        "id": "highlights-delete-unknown-ratelimit-plugin",
+        "kind": "unknown",
+        "subject": "operation:trpc.highlights.delete",
+        "statement": "The globalAuthed rate-limit middleware that runs before highlights.delete gets its client from PluginManager.getClient(PluginType.RateLimit). Which implementation is registered, and whether it blocks the call or reads or writes any store, is not in this source.",
+        "question": "Which RateLimit plugin client is registered at runtime, and what store does it use? The lookup is dynamic, so the trail ends at PluginManager.getClient.",
+        "citations": [
+          {
+            "path": "packages/shared/ratelimiting.ts",
+            "line": 39,
+            "quote": "return PluginManager.getClient(PluginType.RateLimit);"
+          }
+        ]
+      },
+      {
+        "id": "highlights-delete-writes-highlights",
+        "kind": "relationship",
+        "subject": "operation:trpc.highlights.delete",
+        "statement": "highlights.delete deletes the row from the highlights table via HighlightsService.delete -> HighlightsRepo.delete.",
+        "relation": "writes",
+        "object": "data:table:highlights",
+        "citations": [
+          {
+            "path": "packages/trpc/models/highlights.repo.ts",
+            "line": 172,
+            "quote": ".delete(highlights)"
+          }
+        ]
+      }
+    ]
+  },
+  "usage": {
+    "inputTokens": 332463,
+    "outputTokens": 6693
+  },
+  "scope": {
+    "reads": "pinned-checkout-and-graph",
+    "writes": "none",
+    "executes": "nothing",
+    "network": "the agent's provider only"
+  }
+}
